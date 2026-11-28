@@ -44,6 +44,30 @@ final class OppositionFollowStrategy {
     }
     var decisive = ScoreSupport.decisive(view, facts, legal);
     if (decisive.isPresent()) {
+      var spend = decisive.get();
+      if (facts.remainingSeats().isEmpty() && spend.card() instanceof StandardCard point
+          && view.contract().trump().matches(point.suit()) && facts.winningActions().contains(spend)
+          && !view.contract().trump().matches(facts.conditions().leadSuit())) {
+        int target = 21 - view.contract().points();
+        var plans = new HashMap<Action, BoardInference.PlanAfter>();
+        legal.forEach(a -> plans.put(a, facts.board().planAfter(view, a)));
+        var now = plans.get(spend);
+        if (now.floor() >= target) {
+          var keep = facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
+              .filter(a -> a.card().points() == 0)
+              .filter(a -> {
+                var after = plans.get(a);
+                return after.floor() >= target && after.securedLater() > now.securedLater()
+                    && !after.possibleFutureCaptures().isEmpty();
+              }).min(Comparator.<Action>comparingLong(a -> view.hand().stream()
+                  .filter(c -> c instanceof StandardCard held
+                      && held.suit() == ((StandardCard) a.card()).suit()).count())
+                  .thenComparingInt(a -> ((StandardCard) a.card()).rank().value()));
+          if (keep.isPresent()) {
+            return new PlayDecision(keep.get(), "탑 기루를 남겨도 공약 실패가 확정되어 다음 점수 기루를 노립니다.");
+          }
+        }
+      }
       return new PlayDecision(decisive.get(), "현재 성패와 남은 공격 기회를 고려해 확보된 야당 승리에 점수를 지원합니다.");
     }
     var failurePressure = ContractFailurePressure.follow(view, facts, legal);

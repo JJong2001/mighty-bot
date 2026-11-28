@@ -24,10 +24,36 @@ public final class FriendWinningSupport {
     if (facts.remainingSeats().stream().anyMatch(seat -> !facts.teams().isAlly(seat))) {
       return Optional.empty();
     }
-    return PlaySupport.ordinary(facts.winningActions(), view).stream().filter(legal::contains)
+    var ordinaryWin = PlaySupport.ordinary(facts.winningActions(), view).stream().filter(legal::contains)
         .filter(a -> !facts.isSuitTop(a.card()))
         .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
         .map(a -> new PlayDecision(a, "뒤 야당이 없어 비탑 일반 카드로도 이기므로 마이티와 일반 탑을 함께 남깁니다."));
+    if (ordinaryWin.isEmpty() || !facts.allyWinning() || !facts.remainingSeats().isEmpty()
+        || !facts.currentWinner().orElseThrow().seat().equals(view.context().declarer())
+        || !(ordinaryWin.get().action().card() instanceof StandardCard winningCard)
+        || !view.contract().trump().matches(winningCard.suit())
+        || view.contract().trump().matches(facts.conditions().leadSuit())) {
+      return ordinaryWin;
+    }
+    // 확정된 주공 선을 유지할 수 있는 일반 수를 모두 비교한다.
+    var plans = new HashMap<Action, BoardInference.PlanAfter>();
+    legal.forEach(a -> plans.put(a, facts.board().planAfter(view, a)));
+    var passing = PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> plans.get(a).keepsLeadWithDeclarer()).toList();
+    return passing.stream().min(Comparator
+        .<Action>comparingInt(a -> -plans.get(a).floor())
+        .thenComparingInt(a -> facts.isSuitTop(a.card()) ? 1 : 0)
+        .thenComparingInt(a -> {
+          var c = (StandardCard) a.card();
+          if (c.points() == 0 || facts.isSuitTop(c)) return c.rank().value();
+          // 외부 상위가 같으면 높은 연결 점수로 신호한다.
+          return (int) facts.cards().outsideCards().stream()
+              .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+              .filter(o -> o.suit() == c.suit() && o.rank().value() > c.rank().value()).count()
+              * 16 - c.rank().value();
+        }))
+        .map(a -> new PlayDecision(a, "주공의 확정 승리를 간으로 덮지 않고 점수와 선을 보존합니다."))
+        .or(() -> ordinaryWin);
   }
 
   /**

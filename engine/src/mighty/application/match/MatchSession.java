@@ -340,14 +340,20 @@ public final class MatchSession {
 
   private void play(Action action, String source) throws IOException {
     View view = round.orElseThrow().currentView();
-    var decision = playPolicy.recommend(view);
+    var snapshot = new LinkedHashMap<>(ObservationSnapshot.play(view));
+    var decision = playPolicy.recommend(view, trace -> {
+      snapshot.put("recommendedAction", ActionConverter.encode(trace.selected()));
+      snapshot.put("selectionBranch", trace.branch());
+      snapshot.put("eliminated", trace.eliminated().stream().map(entry -> Map.of(
+          "action", ActionConverter.encode(entry.action()), "branch", entry.branch())).toList());
+    });
     List<String> alternatives = legalPlays(view).stream().map(ActionConverter::encode).toList();
     round.orElseThrow().play(new PublicPlay(view.self(), action));
     if (view.self().equals(HUMAN)) {
       visibleHand.remove(action.card());
     }
     journal.decision(id, view.self(), "PLAY / " + view.trickNumber().value() + "구",
-        ObservationSnapshot.play(view),
+        snapshot,
         ActionConverter.encode(action), alternatives,
         "당시 엔진 추천 " + ActionConverter.encode(decision.action())
             + " · " + decision.reason(), source);

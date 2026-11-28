@@ -30,9 +30,20 @@ public final class RulePlayPolicy implements PlayPolicy {
    * 선택 이유도 함께 반환해 당시 판단과 이후 교정을 구분할 수 있게 합니다.
    */
   public PlayDecision recommend(View view) {
+    return recommend(view, null);
+  }
+
+  /** 관측한 실제 턴만 기록하며 내부 비교 대국은 별도 기록하지 않습니다. */
+  public PlayDecision recommend(View view, java.util.function.Consumer<TurnTrace> observer) {
     Objects.requireNonNull(view);
     PlayFacts facts = new PlayFacts(view);
     List<Action> legal = policyCandidates(view, facts);
+    if (observer == null) return compareDecisions(view, facts, legal);
+    return TurnTrace.collect(facts.legalActions(), legal, () -> compareDecisions(view, facts, legal),
+        observer);
+  }
+
+  private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
     var usual = usualDecision(view, facts, legal);
     var top = spreadTopLead(view, facts, legal);
     if (top.isPresent() && !top.get().action().equals(usual.action())) {
@@ -130,9 +141,11 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     var shortSeats = facts.cards().trumps().likelyShortSeats();
     if (!shortSeats.isEmpty()) {
+      var original = decision;
       decision = new PlayDecision(decision.action(), decision.reason()
           + " 공개 추론: 기루 A에 점수를 따른 자리 " + shortSeats.stream().map(s -> s.index()).sorted().toList()
           + "는 잔여 기루가 적을 가능성이 있습니다. 확정 무기루와는 구분합니다.");
+      TurnTrace.inherit(original, decision);
     }
     return decision;
   }

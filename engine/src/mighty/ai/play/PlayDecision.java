@@ -11,6 +11,7 @@ public record PlayDecision(Action action, String reason) {
   public PlayDecision {
     Objects.requireNonNull(action);
     Objects.requireNonNull(reason);
+    TurnTrace.created(this);
   }
 
 }
