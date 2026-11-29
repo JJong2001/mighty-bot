@@ -3,7 +3,10 @@ package mighty.ai.play;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import mighty.game.Role;
 import mighty.game.action.Action;
+import mighty.game.friend.UnrevealedFriend;
+import mighty.game.trick.PublicPlay;
 import mighty.game.observation.View;
 import mighty.model.StandardCard;
 
@@ -37,6 +40,18 @@ public final class RuffPlan {
     if (ruffs.isEmpty()) {
       return Optional.empty();
     }
+    Action cheapest = PlaySupport.cheapest(ruffs, view);
+    if (view.role() == Role.OPPOSITION && ruffs.size() > 1) {
+      // 프렌드가 미공개면 추정한 팀을 확정으로 취급하지 않습니다.
+      boolean onlyAlliesBehind =
+          !(view.context().friendStatus() instanceof UnrevealedFriend)
+              && facts.remainingSeats().stream().allMatch(facts.teams()::isAlly);
+      if (facts.remainingSeats().isEmpty()
+          || onlyAlliesBehind
+          || facts.isSecured(new PublicPlay(view.self(), cheapest))) {
+        return Optional.of(cheapest);
+      }
+    }
     TrumpSurvival survival = new TrumpSurvival(view, facts);
     var exposedPoints =
         ruffs.stream()
@@ -56,6 +71,6 @@ public final class RuffPlan {
           .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
     }
     // 미확인 뒤자리의 모든 상위 카드를 이긴다는 이유로 A간을 강제하지 않습니다.
-    return Optional.of(PlaySupport.cheapest(ruffs, view));
+    return Optional.of(cheapest);
   }
 }

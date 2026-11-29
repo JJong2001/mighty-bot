@@ -86,6 +86,29 @@ class OppositionTrumpCandidateTest {
     assertChoice(view, "SA");
   }
 
+  @Test
+  void game202RuffsWithFourWhenOnlyOppositionRemains() {
+    assertChoice(
+        observation(
+            15, Trump.SPADE, 3, 2, "S4 D3 D6 CK D9 SK D8 S8", "DA", 1,
+            "3=13:SPADE 4=PASS 0=PASS 1=PASS 2=15:SPADE 3=PASS",
+            "2=CA 3=C5 4=C7 0=C2 1=CJ 2=S2 3=S3 4=S10 0=S7 1=DA",
+            "1=HA 2=H10"),
+        "S4");
+  }
+
+  @Test
+  void game346RuffsWithJackInLastSeat() {
+    assertChoice(
+        observation(
+            16, Trump.DIAMOND, 2, 1, "HJ DJ HA H8 C9 DA H5", "SA", -1,
+            "3=13:SPADE 4=PASS 0=15:CLUB 1=16:DIAMOND 2=PASS 3=PASS 0=PASS",
+            "1=S6 2=S10 3=S3 4=S4 0=SK 0=DK 1=D3 2=D9 3=D7 4=D2 "
+                + "0=C2 1=C6 2=C8 3=CK 4=C10",
+            "3=SJ 4=S7 0=S2 1=SQ"),
+        "DJ");
+  }
+
   private static View game18(String secondPlayOfThirdTrick) {
     return observation(
         16, Trump.SPADE, 3, 1, "C9 SA SJ H9 C4 C6 S10", "DA", 4,
