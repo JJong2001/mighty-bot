@@ -114,7 +114,7 @@ final class DeclarerShedding {
                     .contains(mighty.game.rule.Rules.mighty(view.contract().trump()))
                 ? 1
                 : 0);
-    return position.ordinary().stream()
+    var shed = position.ordinary().stream()
         .filter(a -> water.contains(a.card()))
         .filter(a -> ((StandardCard) a.card()).suit() != facts.conditions().leadSuit())
         .filter(
@@ -139,13 +139,79 @@ final class DeclarerShedding {
             })
         .min(
             Comparator.<Action>comparingDouble(a -> points + a.card().points() + behind)
-                .thenComparingInt(a -> -((StandardCard) a.card()).rank().value()))
-        .map(
+                .thenComparingInt(a -> -((StandardCard) a.card()).rank().value()));
+    if (shed.isPresent()
+        && shed.get().card().points() > 0
+        && view.trick().size() == 1
+        && points > 0
+        && behind > 0
+        && plan.lossAllowance() >= 0
+        && points + shed.get().card().points() > plan.lossAllowance()) {
+      // 이미 보이는 실점만으로 여유를 넘기면 점수를 쓰지 않는 최저 간을 먼저 비교합니다.
+      var lowRuffs = position.trumps().stream()
+          .filter(action -> action.card().points() == 0)
+          .filter(facts.winningActions()::contains)
+          .toList();
+      if (!lowRuffs.isEmpty()) {
+        return Optional.of(new PlayDecision(
+            PlaySupport.cheapest(lowRuffs, view), "점수를 얹어 흘리면 실점 여유를 넘어 낮은 기루로 간을 칩니다."));
+      }
+    }
+    var sideRuff = shed.flatMap(action -> ruffToDevelopSide(position, plan, action));
+    if (sideRuff.isPresent()) {
+      return sideRuff;
+    }
+    return shed.map(
             a ->
                 new PlayDecision(
                     a,
                     "현재 자기 카드까지 손실 "
                         + (points + a.card().points())
                         + "점과 뒤의 점수 위험을 추정해 나중의 집중 실점과 기루 소모를 줄입니다."));
+  }
+
+  private static Optional<PlayDecision> ruffToDevelopSide(
+      DeclarerPosition position, DeclarerPlan plan, Action discard) {
+    var view = position.view();
+    var facts = position.facts();
+    int allowance = plan.lossAllowance();
+    if (view.trick().size() != 1
+        || facts.trickPoints() == 0
+        || discard.card().points() == 0
+        || allowance < 0) {
+      return Optional.empty();
+    }
+    var candidates = position.trumps().stream()
+        .filter(action -> action.card().points() == 0)
+        .filter(facts.winningActions()::contains)
+        .toList();
+    if (candidates.isEmpty()) {
+      return Optional.empty();
+    }
+    var discardPlan = facts.board().planAfter(view, discard).declarerRuffOutlook();
+    if (discardPlan.isEmpty() || discardPlan.get().pointExposure().isEmpty()) {
+      return Optional.empty();
+    }
+    int shedExposure = discardPlan.get().pointExposure().getAsInt();
+    if (shedExposure <= allowance) {
+      return Optional.empty();
+    }
+    var ruff = PlaySupport.cheapest(candidates, view);
+    var ruffPlan = facts.board().planAfter(view, ruff).declarerRuffOutlook();
+    if (ruffPlan.isEmpty()
+        || ruffPlan.get().pointExposure().isEmpty()
+        || ruffPlan.get().pointExposure().getAsInt() > allowance
+        || ruffPlan.get().trumpReserve() <= 0
+        || !ruffPlan.get().promotableSidePoints().contains(discard.card())) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new PlayDecision(
+            ruff,
+            "낮은 기루로 실점 위험을 "
+                + shedExposure
+                + "점에서 "
+                + ruffPlan.get().pointExposure().getAsInt()
+                + "점으로 줄이고 다시 돌릴 부기루 점수를 남깁니다."));
   }
 }

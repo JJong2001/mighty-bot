@@ -189,6 +189,57 @@ final class OppositionRuffTiming {
         new PlayDecision(chosen, "주공이 흘렸고 뒤 야당이 리드 문양으로 잡을 여지가 있어 점수를 지원하고 기루 회수를 남깁니다."));
   }
 
+  /** 작은 사이드 승리와 주공의 기루 상위를 막는 두 장을 비교합니다. */
+  static Optional<PlayDecision> retainTrumpPair(
+      View view, PlayFacts facts, List<Action> legal, List<Action> winners, Action capture) {
+    var declarer = view.context().declarer();
+    if (!facts.remainingSeats().isEmpty()
+        || !facts.currentWinner().orElseThrow().seat().equals(declarer)
+        || facts.trickPoints() == 0) {
+      return Optional.empty();
+    }
+    var trump = view.contract().trump();
+    var trumps = facts.cards().trumps();
+    var own = trumps.own();
+    // 둘 중 하나를 쓰면 외부 상위를 막거나 그 아래에서 이길 수 있는 경로 하나가 사라집니다.
+    if (own.size() != 2
+        || winners.size() != own.size()
+        || winners.stream()
+            .anyMatch(action -> !own.contains(action.card()) || action.card().points() == 0)
+        || view.hand().size() - 1 < own.size()) {
+      return Optional.empty();
+    }
+    var rankOrder = Comparator.comparingInt((StandardCard card) -> card.rank().value());
+    var upper = own.stream().max(rankOrder).orElseThrow();
+    var lower = own.stream().min(rankOrder).orElseThrow();
+    var outsideTop = trumps.outside().stream().max(rankOrder);
+    if (outsideTop.isEmpty()
+        || rankOrder.compare(upper, outsideTop.get()) <= 0
+        || rankOrder.compare(outsideTop.get(), lower) <= 0
+        || !facts.locations().possibleHolders(outsideTop.get()).contains(declarer)) {
+      return Optional.empty();
+    }
+
+    var now = facts.board().planAfter(view, capture);
+    // 간으로 공약을 바로 깨거나, 남길 두 기루와 노릴 외부 상위보다 큰 점수 구를 확보하면 지금 잡습니다.
+    int pointsInTrumpLine = upper.points() + outsideTop.get().points() + lower.points();
+    if (now.pointsNeededToSet().orElseThrow() == 0 || now.securedNow() > pointsInTrumpLine) {
+      return Optional.empty();
+    }
+    var resources = new CardResources(view, facts);
+    return facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
+        .filter(action -> action.card().points() == 0)
+        .filter(action -> !trump.matches(((StandardCard) action.card()).suit()))
+        .min(Comparator.<Action>comparingInt(action -> resources.retentionPriority(action.card()))
+            .thenComparingLong(action -> view.hand().stream()
+                .filter(held -> held instanceof StandardCard card
+                    && card.suit() == ((StandardCard) action.card()).suit())
+                .count())
+            .thenComparingInt(action -> resources.preservationCost(action.card())))
+        .map(action -> new PlayDecision(
+            action, "흘려서 주공이 가질 수 있는 외부 탑 기루를 막을 상위와 그 아래 수비를 모두 남깁니다."));
+  }
+
   private static boolean declarerCanOvertakeByRuff(View view, PlayFacts facts) {
     var declarer = view.context().declarer();
     int winningStrength =

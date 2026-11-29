@@ -115,16 +115,15 @@ final class FriendLeadStrategy {
       }
       boolean uncertainReturn =
           !trumps.isEmpty() && trumps.stream().noneMatch(action -> facts.isSuitTop(action.card()));
+      var trumpJoker = jokers.stream()
+          .filter(a -> leadsTrump(a, view)).findFirst();
       if ((mightyOnTrump || uncertainReturn)
           && !alreadyCashedTrump
-          && !jokers.isEmpty()
+          && trumpJoker.isPresent()
           && !view.hand().contains(Rules.mighty(view.contract().trump()))
           && new TrumpControl(view, facts).needsSpecialSweep()) {
         return decision(
-            jokers.stream()
-                .filter(a -> view.contract().trump().matches(((JokerLead) a).declaredSuit()))
-                .findFirst()
-                .orElseThrow(),
+            trumpJoker.orElseThrow(),
             "일반 기루 탑카로 연결할 수 없어 조커로 외부 상위를 소모시키고 주공에게 연결합니다.");
       }
     }
@@ -210,6 +209,11 @@ final class FriendLeadStrategy {
     return decision(
         PlaySupport.cheapest(!low.isEmpty() ? low : !ordinary.isEmpty() ? ordinary : legal, view),
         "확인되지 않은 사이드 점수카드의 도박성 선취를 피합니다.");
+  }
+
+  private static boolean leadsTrump(Action action, View view) {
+    return view.contract().trump().matches(
+        Rules.conditionsFor(view.contract().trump(), view.trickNumber(), action).leadSuit());
   }
 
   private static boolean sideCanLead(Action action, View view, PlayFacts facts) {

@@ -12,6 +12,7 @@ import mighty.ai.planning.BidderSupportPlan;
 import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.observation.*;
+import mighty.game.rule.Rules;
 import mighty.model.*;
 
 /** 합법 공약별로 남길 패를 탐색하고, 실제 지불할 공약 안에서만 변경을 제안합니다. */
@@ -69,6 +70,59 @@ public final class PreparationPlanner {
   }
 
   public PreparationPlan choose(DiscardView view, Bid awarded, List<Bid> history) {
+    var selected = chooseUnrestricted(view, awarded, history);
+    var buried = selected.discarded();
+    if (Arrays.stream(Trump.values()).noneMatch(trump -> buried.contains(Rules.gun(trump)))
+        || (view.hand().contains(Joker.INSTANCE) && !buried.contains(Joker.INSTANCE))) {
+      return selected;
+    }
+
+    var finalView = afterDeclarations(view, awarded, history, selected);
+    if (!RetainedHandEvaluator.losesJokerControl(finalView, friend.choose(finalView))) {
+      return selected;
+    }
+
+    // 기존 공약의 버림 순서를 유지하며 제한 후보 밖에서도 조커콜을 살리는 대안을 찾습니다.
+    var draft = new DiscardView(view.self(), selected.contract(), view.hand(), view.auction());
+    for (var alternative : discard.ranked(draft, Integer.MAX_VALUE)) {
+      if (alternative.equals(buried)) {
+        continue;
+      }
+      var candidate = plan(selected.contract(), alternative, selected.friend());
+      var candidateView = afterDeclarations(view, awarded, history, candidate);
+      if (!alternative.contains(Rules.gun(candidateView.contract().trump()))) {
+        return plan(selected.contract(), alternative, friend.choose(candidateView));
+      }
+    }
+    return selected;
+  }
+
+  private FriendView afterDeclarations(
+      DiscardView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
+    var published = new ArrayList<>(history);
+    appendDeclarations(published, PreparationDeclarations.discardDeclarations(view, awarded, history, plan));
+    var kept = retained(view.hand(), plan.discarded());
+    var afterDiscard =
+        DiscardCandidateComparison.friendView(view, plan.contract(), published, kept, plan.discarded());
+    var friendDeclarations = declarations(afterDiscard, awarded, published);
+    appendDeclarations(published, friendDeclarations);
+    var finalBid =
+        friendDeclarations.isEmpty()
+            ? plan.contract()
+            : friendDeclarations.get(friendDeclarations.size() - 1);
+    return DiscardCandidateComparison.friendView(view, finalBid, published, kept, plan.discarded());
+  }
+
+  private static void appendDeclarations(List<Bid> history, List<Bid> declarations) {
+    // RoundState.reviseContract와 같이 현 공약을 다시 선언한 경우 이력에 추가하지 않습니다.
+    for (Bid declaration : declarations) {
+      if (history.isEmpty() || !history.get(history.size() - 1).equals(declaration)) {
+        history.add(declaration);
+      }
+    }
+  }
+
+  private PreparationPlan chooseUnrestricted(DiscardView view, Bid awarded, List<Bid> history) {
     var context =
         new ContractContext(view.self(), awarded, view.contract(), history, GamePhase.DISCARD);
     if (isFifteenNoTrump(context)) {

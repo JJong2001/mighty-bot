@@ -11,6 +11,8 @@ import mighty.ai.planning.NoTrumpPlan;
 import mighty.ai.planning.NoTrumpPlanner;
 import mighty.ai.planning.SuitFriendPlan;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.FriendSelection;
+import mighty.game.observation.FriendView;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
@@ -173,6 +175,13 @@ public final class RetainedHandEvaluator {
         mighty,
         joker,
         hasNoTrumpPlan);
+  }
+
+  // 회수 수단이 전혀 없는 후보에서만 기존 조커콜 보존 점수보다 보존 여부를 먼저 비교합니다.
+  static boolean losesJokerControl(FriendView view, FriendSelection friend) {
+    return view.discardedCards().contains(Rules.gun(view.contract().trump()))
+        && !view.hand().contains(Joker.INSTANCE)
+        && !(friend instanceof CardFriend called && called.card().equals(Joker.INSTANCE));
   }
 
   /** 탑카 뒤의 점수는 실제 연결이나 받침이 있을 때만 지원 가치를 더합니다. */

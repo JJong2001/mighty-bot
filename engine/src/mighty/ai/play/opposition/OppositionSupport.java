@@ -47,7 +47,7 @@ final class OppositionSupport {
     DeclarerPressure pressure = new DeclarerPressure(view, facts);
     int strength =
         Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
-    return PlaySupport.ordinary(legal, view).stream()
+    var feed = PlaySupport.ordinary(legal, view).stream()
         .filter(a -> a.card().points() > 0)
         .filter(a -> !view.contract().trump().matches(((StandardCard) a.card()).suit()))
         .filter(
@@ -66,8 +66,76 @@ final class OppositionSupport {
                                 .isVoid(view.context().declarer(), ((StandardCard) a.card()).suit())
                             ? 0
                             : 1)
-                .thenComparingInt(a -> supportCost((StandardCard) a.card())))
-        .map(a -> new PlayDecision(a, "주공 부기루를 직접 막을 수비를 남기고 다른 문양의 점수를 공격 기회에 지원합니다."));
+                .thenComparingInt(a -> supportCost((StandardCard) a.card())));
+    return feed.map(
+        action ->
+            preserveSideGuard(view, facts, legal, action)
+                .orElseGet(
+                    () ->
+                        new PlayDecision(
+                            action, "주공 부기루를 직접 막을 수비를 남기고 다른 문양의 점수를 공격 기회에 지원합니다.")));
+  }
+
+  private static Optional<PlayDecision> preserveSideGuard(
+      View view, PlayFacts facts, List<Action> legal, Action feed) {
+    if (!facts.remainingSeats().isEmpty()
+        || !facts.allyWinning()
+        || ((StandardCard) feed.card()).suit() == facts.conditions().leadSuit()) {
+      return Optional.empty();
+    }
+    var water = facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
+        .filter(action -> action.card().points() == 0)
+        .toList();
+    if (water.isEmpty()) {
+      return Optional.empty();
+    }
+    var alternative = PlaySupport.cheapest(water, view);
+    var retained = facts.board().planAfter(view, alternative);
+    if (!retained.sideGuards().contains(feed.card())
+        || retained.leadProspect() != BoardInference.LeadProspect.OWN_SIDE) {
+      return Optional.empty();
+    }
+    var invested = facts.board().planAfter(view, feed);
+    if (invested.leadProspect() != retained.leadProspect()
+        || (invested.pointsNeededToSet().orElseThrow() == 0
+            && retained.pointsNeededToSet().orElseThrow() > 0)) {
+      return Optional.empty();
+    }
+    return Optional.of(new PlayDecision(
+        alternative, "이번 점수로 공약 성패가 확정되지 않아 주공이 다시 돌릴 수 있는 부기루 수비를 남깁니다."));
+  }
+
+  static Optional<PlayDecision> investInsteadOfCheapOvertake(
+      View view, PlayFacts facts, List<Action> winners, Action cheapest) {
+    if (cheapest.card().points() != 0
+        || !(cheapest.card() instanceof StandardCard low)
+        || low.suit() != facts.conditions().leadSuit()
+        || !view.trick().get(0).seat().equals(view.context().declarer())) {
+      return Optional.empty();
+    }
+    var points = winners.stream()
+        .filter(action -> action.card() instanceof StandardCard card
+            && card.suit() == low.suit() && card.points() > 0)
+        .toList();
+    if (points.isEmpty()) {
+      return Optional.empty();
+    }
+    var retained = facts.board().planAfter(view, cheapest);
+    if (retained.leadProspect() != BoardInference.LeadProspect.OWN_SIDE) {
+      return Optional.empty();
+    }
+    return points.stream()
+        .filter(action -> retained.unsupportedPromotions().contains(action.card()))
+        .filter(action -> !retained.sideGuards().contains(action.card()))
+        .filter(action -> {
+          var invested = facts.board().planAfter(view, action);
+          return invested.leadProspect() == retained.leadProspect()
+              && invested.pointsNeededToSet().orElseThrow()
+                  <= retained.pointsNeededToSet().orElseThrow();
+        })
+        .min(Comparator.comparingInt(action -> supportCost((StandardCard) action.card())))
+        .map(action -> new PlayDecision(
+            action, "같이 선을 확보할 수 있으면 외부 상위와 받침을 비교해 승격이 어려운 점수를 확보합니다."));
   }
 
   private static boolean oppositionBehindCanTake(View view, PlayFacts facts) {

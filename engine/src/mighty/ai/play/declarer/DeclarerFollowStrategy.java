@@ -174,6 +174,25 @@ final class DeclarerFollowStrategy {
           && ordinary.stream().anyMatch(a -> a.card().points() > 0)) {
         var low = position.trumps().stream().filter(a -> a.card().points() == 0).toList();
         if (!low.isEmpty()) {
+          int leading = Rules.strength(
+              facts.currentWinner().orElseThrow().action().card(), facts.conditions());
+          var probe = low.stream()
+              .filter(facts.winningActions()::contains)
+              .filter(action -> {
+                int strength = Rules.strength(action.card(), facts.conditions());
+                return facts.cards().trumps().outside().stream().anyMatch(card -> {
+                  int outside = Rules.strength(card, facts.conditions());
+                  return leading < outside && outside < strength
+                      && facts.remainingSeats().stream()
+                          .filter(seat -> !facts.teams().isAlly(seat))
+                          .anyMatch(facts.locations().possibleHolders(card)::contains);
+                });
+              })
+              .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
+          if (probe.isPresent()) {
+            return Optional.of(new PlayDecision(
+                probe.get(), "점수를 내지 않고 앞 기루를 넘겨 뒤 상대의 중간 기루를 막습니다."));
+          }
           return Optional.of(
               new PlayDecision(
                   PlaySupport.cheapest(low, view), "뒤의 상위 기루에 점수를 내주지 않도록 낮은 기루로 따릅니다."));

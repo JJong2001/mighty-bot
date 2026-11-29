@@ -91,6 +91,9 @@ public final class RulePlayPolicy implements PlayPolicy {
   /** 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다. */
   private List<Action> policyCandidates(View view, PlayFacts facts) {
     List<Action> legal = facts.legalActions();
+    if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
+      legal = FriendStrategy.leadCandidates(view, facts, legal);
+    }
     if (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP) {
       List<Action> withoutCall =
           legal.stream()

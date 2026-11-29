@@ -148,7 +148,8 @@ public final class FollowStrategy {
                   action ->
                       action.card().points() > 0
                           && (!resources.reserved(action.card())
-                              || shouldFeedUnpromotablePoint(view, facts, action))
+                              || shouldFeedUnpromotablePoint(view, facts, action)
+                              || feedWeakOppositionPoint(view, facts, action))
                           && PointExposurePlan.allows(view, facts, action))
               .toList();
       if (!points.isEmpty()) {
@@ -191,6 +192,34 @@ public final class FollowStrategy {
         reason + " 강제 제출에서는 회수 자원 손실을 최소화합니다.");
   }
 
+
+  /** 확보된 야당 구에는 상위 제거에 필요한 기회가 부족한 점수를 지원합니다. */
+  private static boolean feedWeakOppositionPoint(View view, PlayFacts facts, Action action) {
+    if (view.role() != Role.OPPOSITION
+        || !(action.card() instanceof StandardCard card)
+        || card.suit() != facts.conditions().leadSuit()
+        || view.contract().trump().matches(card.suit())
+        || !facts.board().knownAlly(view, facts.currentWinner().orElseThrow().seat())
+        || !facts.isSecured(facts.currentWinner().orElseThrow())) {
+      return false;
+    }
+    var trumps = facts.cards().trumps();
+    var declarer = view.context().declarer();
+    int declarerHand = trumps.remainingHand(declarer);
+    // 미출 기루를 모두 주공 몫으로 보아도 남는 비기루 장수입니다.
+    int minSideCards = declarerHand - trumps.remainingCount();
+    if (minSideCards <= 0) {
+      return false;
+    }
+    var mighty = Rules.mighty(view.contract().trump());
+    long outsideHigher =
+        facts.cards().outsideCards(card.suit()).stream()
+            .filter(higher -> !higher.equals(mighty))
+            .filter(higher -> higher.rank().value() > card.rank().value())
+            .count();
+    // 외부 상위가 몇 장씩 함께 빠질지 모르므로 한 번에 한 장씩 빠지는 경우를 기준으로 봅니다.
+    return outsideHigher >= minSideCards;
+  }
 
   /** 보존한 부기루를 회수하려면 외부 상위를 빼고 다시 선을 잡을 수 있어야 합니다. */
   private static boolean shouldFeedUnpromotablePoint(View view, PlayFacts facts, Action action) {

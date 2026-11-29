@@ -2,6 +2,7 @@ package mighty.ai.play;
 
 import java.util.*;
 import mighty.game.Seat;
+import mighty.game.action.StandardPlay;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
@@ -99,6 +100,53 @@ public final class TrumpOwnership {
     // 모든 야당 후보에 점수 제출 근거가 있고 불확실한 낮은 잔여가 한 장 정도이면 교환을 멈춥니다.
     return live.stream().allMatch(possibleRemainder::containsKey)
         && live.stream().mapToInt(possibleRemainder::get).sum() <= 1;
+  }
+
+  /** 반환 판단 전용 소진 추정. 실제 무기루나 카드 위치 확정에는 사용하지 않습니다. */
+  public Set<Seat> likelyDepletedOpponents(PlayFacts facts) {
+    Set<Seat> depleted = new HashSet<>();
+    var trump = view.contract().trump();
+    var lowerCandidates = outside();
+    for (var trick : view.context().history()) {
+      List<PublicPlay> plays = trick.cards();
+      for (int i = 0; i < plays.size(); i++) {
+        var play = plays.get(i);
+        if (facts.teams().isAlly(play.seat())
+            || !(play.action().card() instanceof StandardCard card)
+            || !trump.matches(card.suit())) {
+          continue;
+        }
+        // 뒤에 기루가 다시 나왔다면 이전 소진 추정은 취소합니다.
+        depleted.remove(play.seat());
+        if (i == 0 || i == plays.size() - 1 || card.points() == 0) {
+          continue;
+        }
+        var ahead = Rules.currentWinner(trump, trick.number(), plays.subList(0, i)).orElseThrow();
+        var conditions = Rules.conditionsFor(trump, trick.number(), plays.get(0).action());
+        // 앞 야당의 승리를 바꿀 필요가 없었던 경우만 증거로 삼습니다.
+        if (facts.teams().isAlly(ahead.seat())
+            || Rules.strength(card, conditions) > Rules.strength(ahead.action().card(), conditions)) {
+          continue;
+        }
+        int position = i;
+        boolean lowerWasPlausible =
+            lowerCandidates.stream()
+                .filter(lower -> lower.rank().value() < card.rank().value())
+                .anyMatch(lower -> {
+                  if (!facts.locations().possibleHolders(lower).contains(play.seat())) {
+                    return false;
+                  }
+                  var alternative = new ArrayList<>(plays);
+                  alternative.set(position, new PublicPlay(play.seat(), new StandardPlay(lower, false)));
+                  return Rules.currentWinner(trump, trick.number(), alternative)
+                      .orElseThrow().seat().equals(trick.winner());
+                });
+        if (lowerWasPlausible) {
+          depleted.add(play.seat());
+        }
+      }
+    }
+    return Set.copyOf(depleted);
   }
 
   /** 자기 기루와 미확인 기루는 관측자의 개인 정보 범위를 유지합니다. */

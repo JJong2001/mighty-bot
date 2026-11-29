@@ -98,15 +98,27 @@ class OppositionTrumpCandidateTest {
   }
 
   @Test
-  void game346RuffsWithJackInLastSeat() {
-    assertChoice(
-        observation(
-            16, Trump.DIAMOND, 2, 1, "HJ DJ HA H8 C9 DA H5", "SA", -1,
-            "3=13:SPADE 4=PASS 0=15:CLUB 1=16:DIAMOND 2=PASS 3=PASS 0=PASS",
-            "1=S6 2=S10 3=S3 4=S4 0=SK 0=DK 1=D3 2=D9 3=D7 4=D2 "
-                + "0=C2 1=C6 2=C8 3=CK 4=C10",
-            "3=SJ 4=S7 0=S2 1=SQ"),
-        "DJ");
+  void game346PreservesBothPointTrumps() {
+    assertChoice(game346(16, "HJ DJ HA H8 C9 DA H5"), "C9");
+  }
+
+  @Test
+  void game346TakesTheTrickWhenItSetsTheContract() {
+    assertChoice(game346(18, "HJ DJ HA H8 C9 DA H5"), "DJ");
+  }
+
+  @Test
+  void game346RuffsWhenTheOutsideTopIsAboveBothOwnTrumps() {
+    assertChoice(game346(16, "HJ DJ HA H8 C9 D4 H5"), "D4");
+  }
+
+  private static View game346(int bid, String hand) {
+    return observation(
+        bid, Trump.DIAMOND, 2, 1, hand, "SA", -1,
+        "3=13:SPADE 4=PASS 0=15:CLUB 1=" + bid + ":DIAMOND 2=PASS 3=PASS 0=PASS",
+        "1=S6 2=S10 3=S3 4=S4 0=SK 0=DK 1=D3 2=D9 3=D7 4=D2 "
+            + "0=C2 1=C6 2=C8 3=CK 4=C10",
+        "3=SJ 4=S7 0=S2 1=SQ");
   }
 
   private static View game18(String secondPlayOfThirdTrick) {

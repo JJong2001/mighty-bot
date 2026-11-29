@@ -83,10 +83,15 @@ final class OppositionFollowStrategy {
     if (!facts.allyWinning() && !view.contract().trump().matches(facts.conditions().leadSuit())) {
       List<Action> winners = PlaySupport.ordinary(facts.winningActions(), view);
       if (!winners.isEmpty()) {
-        return new PlayDecision(
-            RuffPlan.choose(view, facts, winners)
-                .orElseGet(() -> PlaySupport.cheapest(winners, view)),
-            "문양과 숫자에 관계없이 여당의 현재 선두를 최소 일반 승리 카드로 공격합니다.");
+        var chosen = RuffPlan.choose(view, facts, winners)
+            .orElseGet(() -> PlaySupport.cheapest(winners, view));
+        var retained = OppositionRuffTiming.retainTrumpPair(view, facts, legal, winners, chosen);
+        if (retained.isPresent()) {
+          return retained.get();
+        }
+        return OppositionSupport.investInsteadOfCheapOvertake(view, facts, winners, chosen)
+            .orElseGet(() -> new PlayDecision(
+                chosen, "문양과 숫자에 관계없이 여당의 현재 선두를 최소 일반 승리 카드로 공격합니다."));
       }
     }
     var feed = OppositionSupport.choose(view, facts, legal);
