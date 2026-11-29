@@ -20,6 +20,7 @@ import mighty.model.*;
 public final class RetainedHandEvaluator {
 
   static final int TOP_RUN_VALUE = 12;
+  private static final int NO_TRUMP_GUN_VALUE = 16;
 
   /** 동점에서는 프렌드가 버림패를 몰라도 알아볼 수 있는 일반 탑을 남깁니다. */
   public int visibleTopCount(List<Card> kept, Trump trump) {
@@ -164,8 +165,21 @@ public final class RetainedHandEvaluator {
       }
     }
     // 총은 노기루 조커 처리 경로이며, 단순 비점수 물패로 버리지 않습니다.
-    if (hand.hasGun(trump)) {
-      score += trump == Trump.NO_TRUMP ? 16 : 1;
+    var gun = Rules.gun(trump);
+    boolean keepsGun = hand.contains(gun);
+    if (keepsGun) {
+      score += trump == Trump.NO_TRUMP ? NO_TRUMP_GUN_VALUE : 1;
+    }
+    // 조커를 총으로 빼면서 클럽 A 프렌드에게 선을 주면 남겨 둔 K가 탑이 됩니다.
+    if (trump == Trump.NO_TRUMP
+        && !joker
+        && discarded.contains(new StandardCard(gun.suit(), Rank.KING))
+        && !discarded.contains(Joker.INSTANCE)
+        && (keepsGun || discarded.contains(gun))) {
+      var ace = new StandardCard(gun.suit(), Rank.ACE);
+      if (!hand.contains(ace) && !discarded.contains(ace)) {
+        score -= NO_TRUMP_GUN_VALUE;
+      }
     }
     return new Assessment(
         score + discarded.stream().mapToInt(Card::points).sum(),
