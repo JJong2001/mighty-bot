@@ -18,8 +18,8 @@ final class HonorGamble {
 
   private HonorGamble() {}
 
-  static PlayDecision choose(View view, PlayFacts facts, List<Action> legal, PlayDecision usual,
-      RulePlayPolicy policy) {
+  static PlayDecision choose(
+      View view, PlayFacts facts, List<Action> legal, PlayDecision usual, RulePlayPolicy policy) {
     var candidate = candidate(view, facts, legal);
     if (candidate.isEmpty()) {
       // 보험이나 K의 소재 근거가 없을 때 기존 일반 후수도 우연히 같은 도박을 택할 수 있습니다.
@@ -41,37 +41,49 @@ final class HonorGamble {
       if (alternatives.isEmpty()) {
         return usual;
       }
-      var secure = alternatives.stream().filter(facts.winningActions()::contains)
-          .filter(a -> facts.isSecured(new PublicPlay(view.self(), a))).toList();
-      control = new PlayDecision(PlaySupport.cheapest(secure.isEmpty() ? alternatives : secure, view),
-          "프렌드의 기루 반환에 안정적인 진행을 유지합니다.");
+      var secure =
+          alternatives.stream()
+              .filter(facts.winningActions()::contains)
+              .filter(a -> facts.isSecured(new PublicPlay(view.self(), a)))
+              .toList();
+      control =
+          new PlayDecision(
+              PlaySupport.cheapest(secure.isEmpty() ? alternatives : secure, view),
+              "프렌드의 기루 반환에 안정적인 진행을 유지합니다.");
     }
     return HonorGambleTrial.compare(view, facts, control, candidate.get(), policy);
   }
 
   private static boolean openingMightyFriend(View view) {
-    return view.role() == Role.FRIEND && view.trickNumber().isFirst()
+    return view.role() == Role.FRIEND
+        && view.trickNumber().isFirst()
         && (view.trick().size() == 2 || view.trick().size() == 3)
-        && view.trick().get(0).action().card() instanceof StandardCard lead && lead.points() == 0
+        && view.trick().get(0).action().card() instanceof StandardCard lead
+        && lead.points() == 0
         && view.friendSelection() instanceof CardFriend friend
-        && friend.card().equals(Rules.mighty(view.contract().trump())) && view.hand().contains(friend.card());
+        && friend.card().equals(Rules.mighty(view.contract().trump()))
+        && view.hand().contains(friend.card());
   }
 
   private static PlayDecision mightyResponse(View view, List<Action> legal) {
     var mighty = Rules.mighty(view.contract().trump());
-    return new PlayDecision(legal.stream().filter(a -> a.card().equals(mighty)).findFirst()
-        .orElseThrow(), "초구를 마이티로 받아 확실하게 선을 잡습니다.");
+    return new PlayDecision(
+        legal.stream().filter(a -> a.card().equals(mighty)).findFirst().orElseThrow(),
+        "초구를 마이티로 받아 확실하게 선을 잡습니다.");
   }
 
   private static boolean isUncertainHonor(Action action, View view, PlayFacts facts) {
-    return action.card() instanceof StandardCard card && card.suit() == facts.conditions().leadSuit()
+    return action.card() instanceof StandardCard card
+        && card.suit() == facts.conditions().leadSuit()
         && (card.rank() == Rank.KING || card.rank() == Rank.QUEEN)
-        && facts.winningActions().contains(action) && !facts.isSuitTop(card)
+        && facts.winningActions().contains(action)
+        && !facts.isSuitTop(card)
         && !facts.isSecured(new PublicPlay(view.self(), action));
   }
 
   static Optional<Action> candidate(View view, PlayFacts facts, List<Action> legal) {
-    if (view.trick().isEmpty() || !(view.trick().get(0).action().card() instanceof StandardCard lead)) {
+    if (view.trick().isEmpty()
+        || !(view.trick().get(0).action().card() instanceof StandardCard lead)) {
       return Optional.empty();
     }
     var suit = lead.suit();
@@ -80,30 +92,44 @@ final class HonorGamble {
     if (view.role() == Role.FRIEND) {
       if (!openingMightyFriend(view)
           || legal.stream().noneMatch(a -> a.card().equals(mighty))
-          || behind == 2 && view.trick().stream().skip(1)
-              .noneMatch(p -> bidSuit(view, p.seat(), suit))) {
+          || behind == 2
+              && view.trick().stream().skip(1).noneMatch(p -> bidSuit(view, p.seat(), suit))) {
         return Optional.empty();
       }
-    } else if (view.role() != Role.DECLARER || behind != 1 || view.context().history().isEmpty()
-        || !facts.teams().isAlly(view.context().leader()) || !view.contract().trump().matches(suit)
+    } else if (view.role() != Role.DECLARER
+        || behind != 1
+        || view.context().history().isEmpty()
+        || !facts.teams().isAlly(view.context().leader())
+        || !view.contract().trump().matches(suit)
         || !facts.cards().outsideCards().contains(new StandardCard(suit, Rank.ACE))) {
       return Optional.empty();
     }
     for (var rank : List.of(Rank.KING, Rank.QUEEN)) {
       var card = new StandardCard(suit, rank);
-      var action = facts.winningActions().stream().filter(legal::contains)
-          .filter(a -> a.card().equals(card)).findFirst();
-      if (action.isEmpty() || facts.isSuitTop(card)
+      var action =
+          facts.winningActions().stream()
+              .filter(legal::contains)
+              .filter(a -> a.card().equals(card))
+              .findFirst();
+      if (action.isEmpty()
+          || facts.isSuitTop(card)
           || facts.isSecured(new PublicPlay(view.self(), action.get()))) {
         continue;
       }
       if (view.role() == Role.FRIEND) {
         // 시도가 실패해도 다음 스페이드 공격에 마이티 대신 낼 별도 보험을 남깁니다.
-        boolean insured = view.hand().stream().anyMatch(c -> !c.equals(card)
-            && c instanceof StandardCard s && s.suit() == Suit.SPADE
-            && (s.rank() == Rank.KING || s.rank() == Rank.QUEEN));
-        if (!insured || rank == Rank.QUEEN && (!bidSuit(view, view.context().declarer(), suit)
-            || !facts.cards().outsideCards().contains(new StandardCard(suit, Rank.KING)))) {
+        boolean insured =
+            view.hand().stream()
+                .anyMatch(
+                    c ->
+                        !c.equals(card)
+                            && c instanceof StandardCard s
+                            && s.suit() == Suit.SPADE
+                            && (s.rank() == Rank.KING || s.rank() == Rank.QUEEN));
+        if (!insured
+            || rank == Rank.QUEEN
+                && (!bidSuit(view, view.context().declarer(), suit)
+                    || !facts.cards().outsideCards().contains(new StandardCard(suit, Rank.KING)))) {
           continue;
         }
       }
@@ -113,9 +139,13 @@ final class HonorGamble {
   }
 
   private static boolean bidSuit(View view, Seat seat, Suit suit) {
-    return view.context().auction().stream().anyMatch(b -> b.seat().equals(seat)
-        && b.action() instanceof BidOffer offer && offer.bid().points() >= 16
-        && offer.bid().trump().matches(suit));
+    return view.context().auction().stream()
+        .anyMatch(
+            b ->
+                b.seat().equals(seat)
+                    && b.action() instanceof BidOffer offer
+                    && offer.bid().points() >= 16
+                    && offer.bid().trump().matches(suit));
   }
 
   static boolean improvesHardContract(int samples, int usualWins, int gambleWins, int netGain) {

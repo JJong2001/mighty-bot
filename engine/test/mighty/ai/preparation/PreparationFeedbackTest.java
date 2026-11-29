@@ -19,9 +19,9 @@ class PreparationFeedbackTest {
 
   @ParameterizedTest
   @CsvSource({
-      "SA S3 S4 S6 SJ DA DK C6 CK H2 H4 H6 H8, C6 CK SJ, C6 CK DA",
-      "SA H3 H4 H6 HJ CA CK D6 DK S2 S4 S5 S8, D6 DK HJ, D6 DK CA",
-      "SA S2 S3 S4 SJ DA DK C6 CK H2 H4 H6 H8, C6 CK SJ, C6 CK DK"
+    "SA S3 S4 S6 SJ DA DK C6 CK H2 H4 H6 H8, C6 CK SJ, C6 CK DA",
+    "SA H3 H4 H6 HJ CA CK D6 DK S2 S4 S5 S8, D6 DK HJ, D6 DK CA",
+    "SA S2 S3 S4 SJ DA DK C6 CK H2 H4 H6 H8, C6 CK SJ, C6 CK DK"
   })
   void preservesEstablishedTopsOverBlockedOrMerelyConnectedSide(
       String seen, String keepTops, String keepLength) {
@@ -51,20 +51,27 @@ class PreparationFeedbackTest {
 
   @Test
   void buriesIsolatedSidePointWithoutSpendingRecoveryAce() {
-    var view = new DiscardView(new Seat(0), new Bid(16, Trump.DIAMOND),
-        cards("S4 S8 D3 D4 D5 D6 D9 DQ DK C10 CA JK H3"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(16, Trump.DIAMOND),
+            cards("S4 S8 D3 D4 D5 D6 D9 DQ DK C10 CA JK H3"));
     var plan = new PreparationPlanner().choose(view);
     assertEquals(new Bid(17, Trump.NO_TRUMP), plan.contract());
     assertTrue(plan.discarded().contains(CardParser.parse("C10")));
     assertFalse(plan.discarded().contains(CardParser.parse("CA")));
-    assertFalse(plan.discarded().stream().anyMatch(card -> card instanceof StandardCard c
-        && c.suit() == Suit.DIAMOND));
+    assertFalse(
+        plan.discarded().stream()
+            .anyMatch(card -> card instanceof StandardCard c && c.suit() == Suit.DIAMOND));
   }
 
   @Test
   void doesNotCutProtectedSideJackToAvoidSingletonWater() {
-    var view = new DiscardView(new Seat(0), new Bid(15, Trump.HEART),
-        cards("S3 S4 D2 D3 DJ DK C2 C10 H2 H9 HJ HQ HK"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(15, Trump.HEART),
+            cards("S3 S4 D2 D3 DJ DK C2 C10 H2 H9 HJ HQ HK"));
     var discarded = new RuleDiscardPolicy().choose(view);
     assertTrue(Collections.disjoint(discarded, cards("D2 D3 DJ DK")));
     var kept = new ArrayList<>(view.hand());
@@ -72,7 +79,8 @@ class PreparationFeedbackTest {
     var chosen = new ArrayList<>(view.hand());
     chosen.removeAll(discarded);
     var evaluator = new RetainedHandEvaluator();
-    assertEquals(evaluator.score(kept, cards("S4 C2 C10"), Trump.HEART),
+    assertEquals(
+        evaluator.score(kept, cards("S4 C2 C10"), Trump.HEART),
         evaluator.score(chosen, discarded, Trump.HEART));
   }
 
@@ -81,16 +89,16 @@ class PreparationFeedbackTest {
   void retainsLongSideInsteadOfScatteredWater(String extra) {
     var hand = cards("SJ SA D3 D6 DJ DA C3 C4 C5 C10 H3 H8 " + extra);
     var view = new DiscardView(new Seat(0), new Bid(16, Trump.DIAMOND), hand);
-    assertEquals(new HashSet<>(cards("SJ H3 H8")),
-        new HashSet<>(new RuleDiscardPolicy().choose(view)));
+    assertEquals(
+        new HashSet<>(cards("SJ H3 H8")), new HashSet<>(new RuleDiscardPolicy().choose(view)));
   }
 
   @Test
   void preservesLongSideAndSingletonGun() {
     var hand = cards("S2 S3 S8 SQ SK D2 D4 C3 C6 H2 H6 H10 HK");
     var view = new DiscardView(new Seat(0), new Bid(16, Trump.HEART), hand);
-    assertEquals(new HashSet<>(cards("D2 D4 C6")),
-        new HashSet<>(new RuleDiscardPolicy().choose(view)));
+    assertEquals(
+        new HashSet<>(cards("D2 D4 C6")), new HashSet<>(new RuleDiscardPolicy().choose(view)));
   }
 
   private static List<Card> cards(String s) {
@@ -98,8 +106,11 @@ class PreparationFeedbackTest {
   }
 
   private static BidAssessment assess(String s, Trump trump) {
-    return new BiddingHandEvaluator().assess(BiddingHand.from(cards(s))).stream()
-        .filter(a -> a.trump() == trump).findFirst().orElseThrow();
+    return new BiddingHandEvaluator()
+        .assess(BiddingHand.from(cards(s))).stream()
+            .filter(a -> a.trump() == trump)
+            .findFirst()
+            .orElseThrow();
   }
 
   static Stream<Arguments> noTrumpFailures() {
@@ -163,16 +174,20 @@ class PreparationFeedbackTest {
   @Test
   @DisplayName("숫자들이 A 아래 있는 문양보다 K를 보호하는 부기루를 남긴다")
   void keepsProtectedSideKing() {
-    var view = new DiscardView(new Seat(0), new Bid(16, Trump.HEART),
-        cards("H2 H3 H4 H5 H6 H7 CA C2 C3 C4 DK D5 D8"));
+    var view =
+        new DiscardView(
+            new Seat(0), new Bid(16, Trump.HEART), cards("H2 H3 H4 H5 H6 H7 CA C2 C3 C4 DK D5 D8"));
     assertEquals(Set.copyOf(cards("C2 C3 C4")), Set.copyOf(new RuleDiscardPolicy().choose(view)));
   }
 
   @Test
   @DisplayName("16하트에서 막힌 클로버 KQ보다 선을 회수할 다이아 AK를 남긴다")
   void keepsDiamondRecoveryTopsOverBlockedClubHonors() {
-    var view = new DiscardView(new Seat(0), new Bid(16, Trump.HEART),
-        cards("H5 H7 H8 H10 HJ HQ DA DK C4 C6 CQ CK JK"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(16, Trump.HEART),
+            cards("H5 H7 H8 H10 HJ HQ DA DK C4 C6 CQ CK JK"));
     var discarded = new RuleDiscardPolicy().choose(view);
     assertEquals(Set.copyOf(cards("C4 CQ CK")), Set.copyOf(discarded));
   }
@@ -180,8 +195,11 @@ class PreparationFeedbackTest {
   @Test
   @DisplayName("강한 다리 패의 물패를 묻되 빵을 남기고 잘못된 노기루로 바꾸지 않는다")
   void discardAndContractAgree() {
-    var view = new DiscardView(new Seat(0), new Bid(17, Trump.DIAMOND),
-        cards("D2 D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(17, Trump.DIAMOND),
+            cards("D2 D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
     assertEquals(new Bid(17, Trump.DIAMOND), plan.contract());
     assertEquals(Set.copyOf(cards("H2 H4 C8")), Set.copyOf(plan.discarded()));
@@ -191,31 +209,44 @@ class PreparationFeedbackTest {
   @Test
   @DisplayName("바닥 뒤 긴 다리·조커가 완성되면 합법적인 곱노 변경을 한다")
   void revisesAfterKitty() {
-    var view = new DiscardView(new Seat(0), new Bid(16, Trump.DIAMOND),
-        cards("D3 D6 D7 D8 D9 DJ DQ C6 CA JK H2 H4 S2"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(16, Trump.DIAMOND),
+            cards("D3 D6 D7 D8 D9 DJ DQ C6 CA JK H2 H4 S2"));
     var plan = new PreparationPlanner().choose(view);
     assertEquals(new Bid(17, Trump.NO_TRUMP), plan.contract());
-    assertTrue(ContractChangeRules.canChange(view.contract(), view.contract(), plan.contract(),
-        GamePhase.DISCARD));
+    assertTrue(
+        ContractChangeRules.canChange(
+            view.contract(), view.contract(), plan.contract(), GamePhase.DISCARD));
     var kept = new ArrayList<>(view.hand());
     kept.removeAll(plan.discarded());
-    assertEquals(plan.contract(), new PreparationPlanner().finalContract(
-        new FriendView(view.self(), view.contract(), kept, plan.discarded()), view.contract()));
+    assertEquals(
+        plan.contract(),
+        new PreparationPlanner()
+            .finalContract(
+                new FriendView(view.self(), view.contract(), kept, plan.discarded()),
+                view.contract()));
   }
 
   @Test
   @DisplayName("변경 비용이 상한을 넘으면 바닥 뒤 문양을 억지로 바꾸지 않는다")
   void respectsRevisionCost() {
-    var view = new FriendView(new Seat(0), new Bid(17, Trump.DIAMOND),
-        cards("D3 D6 D7 D8 D9 DJ DQ C6 CA JK"), cards("H2 H4 S2"));
+    var view =
+        new FriendView(
+            new Seat(0),
+            new Bid(17, Trump.DIAMOND),
+            cards("D3 D6 D7 D8 D9 DJ DQ C6 CA JK"),
+            cards("H2 H4 S2"));
     assertEquals(view.contract(), new PreparationPlanner().finalContract(view, view.contract()));
   }
 
   @Test
   @DisplayName("삽 기루에서 자기 다리 마이티 아래 K를 잘못 묻지 않는다")
   void preservesKingBelowOwnedMighty() {
-    var view = new DiscardView(new Seat(0), new Bid(17, Trump.SPADE),
-        cards("SK SJ S7 S6 DA DK D8 HA HK H9 H8 CA CK"));
+    var view =
+        new DiscardView(
+            new Seat(0), new Bid(17, Trump.SPADE), cards("SK SJ S7 S6 DA DK D8 HA HK H9 H8 CA CK"));
     var plan = new PreparationPlanner().choose(view);
     assertEquals(new Bid(17, Trump.SPADE), plan.contract());
     assertEquals(Set.copyOf(cards("D8 H9 H8")), Set.copyOf(plan.discarded()));
@@ -225,39 +256,48 @@ class PreparationFeedbackTest {
   @Test
   @DisplayName("주력 A를 보강한 총 보유 패는 버리기 뒤 풀노로 변경한다")
   void finalFullNoTrumpUsesBothMultipliers() {
-    var view = new DiscardView(new Seat(0), new Bid(17, Trump.DIAMOND),
-        cards("DA D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(17, Trump.DIAMOND),
+            cards("DA D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
     assertEquals(new Bid(20, Trump.NO_TRUMP), plan.contract());
     assertEquals(Set.copyOf(cards("H2 H4 C8")), Set.copyOf(plan.discarded()));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {
-      "D", "H"
-  })
+  @ValueSource(strings = {"D", "H"})
   @DisplayName("주력 A 단절 판단은 다리뿐 아니라 하트에도 동일하게 적용한다")
   void primaryGapIsNotDiamondSpecific(String suit) {
-    String original = String.join(" ",
-        List.of("2", "4", "8", "9", "J", "Q", "K").stream().map(n -> suit + n).toList())
-        + " CA CK C3";
+    String original =
+        String.join(
+                " ",
+                List.of("2", "4", "8", "9", "J", "Q", "K").stream().map(n -> suit + n).toList())
+            + " CA CK C3";
     Trump trump = suit.equals("D") ? Trump.DIAMOND : Trump.HEART;
     assertFalse(assess(original, Trump.NO_TRUMP).canCompete());
     assertEquals(17, assess(original, trump).ceilingPoints());
-    assertEquals(20,
-        assess(original.replace(suit + "2", suit + "A"), Trump.NO_TRUMP).ceilingPoints());
+    assertEquals(
+        20, assess(original.replace(suit + "2", suit + "A"), Trump.NO_TRUMP).ceilingPoints());
   }
 
   @Test
   @DisplayName("풀노 직행 낙찰도 풀삽·풀노 공개 선언으로 반환 문양을 알려준다")
   void fullNoTrumpSignalsPrimarySuit() {
-    var view = new FriendView(new Seat(0), new Bid(20, Trump.NO_TRUMP),
-        cards("SK SQ S10 S8 S6 S5 S4 S3 CA C3"), cards("D2 H2 H3"));
+    var view =
+        new FriendView(
+            new Seat(0),
+            new Bid(20, Trump.NO_TRUMP),
+            cards("SK SQ S10 S8 S6 S5 S4 S3 CA C3"),
+            cards("D2 H2 H3"));
     var planner = new PreparationPlanner();
     var path = planner.declarations(view, view.contract(), List.of(view.contract()));
     assertEquals(List.of(new Bid(20, Trump.SPADE), view.contract()), path);
-    assertTrue(planner.declarations(view, view.contract(),
-        List.of(view.contract(), path.get(0), path.get(1))).isEmpty());
+    assertTrue(
+        planner
+            .declarations(view, view.contract(), List.of(view.contract(), path.get(0), path.get(1)))
+            .isEmpty());
   }
 
   @Test
@@ -272,16 +312,23 @@ class PreparationFeedbackTest {
   @Test
   @DisplayName("마쪼의 AQ 문양은 K 프렌드로 연결할 수 있다")
   void flexibleSpecialsCanCompleteAceQueen() {
-    var view = new FriendView(new Seat(0), new Bid(15, Trump.NO_TRUMP),
-        cards("S6 SA DK H3 HQ HA C5 C6 C10 JK"), cards("D2 H2 H4"));
+    var view =
+        new FriendView(
+            new Seat(0),
+            new Bid(15, Trump.NO_TRUMP),
+            cards("S6 SA DK H3 HQ HA C5 C6 C10 JK"),
+            cards("D2 H2 H4"));
     assertEquals(new CardFriend(CardParser.parse("HK")), new RuleFriendPolicy().choose(view));
   }
 
   @Test
   @DisplayName("닷노 진입 후 실제 바닥 삽 보강이 생기면 합법 곱삽으로 재평가한다")
   void flexibleOpeningReevaluatesRealKitty() {
-    var view = new DiscardView(new Seat(0), new Bid(15, Trump.NO_TRUMP),
-        cards("S6 SA DK H3 HQ HA C5 C6 C10 JK S2 S3 S4"));
+    var view =
+        new DiscardView(
+            new Seat(0),
+            new Bid(15, Trump.NO_TRUMP),
+            cards("S6 SA DK H3 HQ HA C5 C6 C10 JK S2 S3 S4"));
     var plan = new PreparationPlanner().choose(view);
     assertEquals(new Bid(17, Trump.SPADE), plan.contract());
     assertEquals(new CardFriend(CardParser.parse("DA")), plan.friend());
@@ -297,8 +344,8 @@ class PreparationFeedbackTest {
     assertEquals(20, a.ceilingPoints());
     assertFalse(assess(owned.replace("JK", "H2"), Trump.NO_TRUMP).canCompete());
     assertEquals(20, assess(owned.replace("HA", "H2"), Trump.NO_TRUMP).ceilingPoints());
-    assertEquals(17,
-        assess(owned.replace("HA", "H2").replace("CK", "H3"), Trump.NO_TRUMP).ceilingPoints());
+    assertEquals(
+        17, assess(owned.replace("HA", "H2").replace("CK", "H3"), Trump.NO_TRUMP).ceilingPoints());
   }
 
   @Test
@@ -312,9 +359,11 @@ class PreparationFeedbackTest {
   @Test
   void upgradedFullNoTrumpSignalsClubsForFirstTrickFriend() {
     var award = new Bid(15, Trump.NO_TRUMP);
-    var view = new FriendView(new Seat(0), award,
-        cards("SA H8 HK HA C2 C8 C9 CJ CA JK"), cards("S5 S8 S10"));
-    assertEquals(List.of(new Bid(20, Trump.CLUB), new Bid(20, Trump.NO_TRUMP)),
+    var view =
+        new FriendView(
+            new Seat(0), award, cards("SA H8 HK HA C2 C8 C9 CJ CA JK"), cards("S5 S8 S10"));
+    assertEquals(
+        List.of(new Bid(20, Trump.CLUB), new Bid(20, Trump.NO_TRUMP)),
         new PreparationPlanner().declarations(view, award, List.of(award)));
   }
 
@@ -333,11 +382,15 @@ class PreparationFeedbackTest {
     var planner = new PreparationPlanner();
     var finalBid = planner.finalContract(new FriendView(new Seat(0), award, hand, buried), award);
     assertEquals(new Bid(17, Trump.NO_TRUMP), finalBid);
-    assertEquals(new CardFriend(Joker.INSTANCE),
+    assertEquals(
+        new CardFriend(Joker.INSTANCE),
         new RuleFriendPolicy().choose(new FriendView(new Seat(0), finalBid, hand, buried)));
-    var solo = new FriendView(new Seat(0), new Bid(20, Trump.NO_TRUMP),
-        cards("SA D3 D7 D8 D9 DJ DK DA HA JK"), buried);
+    var solo =
+        new FriendView(
+            new Seat(0),
+            new Bid(20, Trump.NO_TRUMP),
+            cards("SA D3 D7 D8 D9 DJ DK DA HA JK"),
+            buried);
     assertEquals(mighty.game.friend.SpecialFriend.NONE, new RuleFriendPolicy().choose(solo));
   }
-
 }

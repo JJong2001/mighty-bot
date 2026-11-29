@@ -13,23 +13,28 @@ import mighty.model.*;
  */
 final class ControlRoute {
 
-  private ControlRoute() {
-  }
+  private ControlRoute() {}
 
-  static int pointsLost(ConditionalDeal deal, Card called, NoTrumpOpeningPlan plan,
-      NoTrumpControlPlan control) {
+  static int pointsLost(
+      ConditionalDeal deal, Card called, NoTrumpOpeningPlan plan, NoTrumpControlPlan control) {
     var own = deal.hands().get(new Seat(0));
     boolean ownMighty = own.contains(Rules.mighty(Trump.NO_TRUMP));
     boolean ownJoker = own.contains(Joker.INSTANCE);
     var partner =
         deal.friendIndex() < 0 ? List.<Card>of() : deal.hands().get(new Seat(deal.friendIndex()));
     boolean friendJoker = called instanceof Joker && !ownJoker && partner.contains(Joker.INSTANCE);
-    boolean friendMighty = called.equals(Rules.mighty(Trump.NO_TRUMP)) && !ownMighty
-        && partner.contains(Rules.mighty(Trump.NO_TRUMP));
+    boolean friendMighty =
+        called.equals(Rules.mighty(Trump.NO_TRUMP))
+            && !ownMighty
+            && partner.contains(Rules.mighty(Trump.NO_TRUMP));
     boolean gun = own.contains(Rules.gun(Trump.NO_TRUMP));
-    boolean jokerInOpposition = deal.hands().entrySet().stream().anyMatch(e ->
-        e.getKey().index() != 0 && e.getKey().index() != deal.friendIndex() && e.getValue()
-            .contains(Joker.INSTANCE));
+    boolean jokerInOpposition =
+        deal.hands().entrySet().stream()
+            .anyMatch(
+                e ->
+                    e.getKey().index() != 0
+                        && e.getKey().index() != deal.friendIndex()
+                        && e.getValue().contains(Joker.INSTANCE));
     int jokerBreaks = jokerInOpposition && !gun ? 1 : 0;
     if (jokerBreaks > 0 && !ownMighty) {
       return 20;
@@ -41,16 +46,26 @@ final class ControlRoute {
     var holdings = new DistributionHoldings(deal);
     boolean runFirst = plan.purpose() == NoTrumpOpeningPlan.Purpose.RUN_PRIMARY;
     var mainRanks = holdings.ranks(control.primary());
-    boolean primaryNeedsSweep = remainingThreat(mainRanks, control.holding().topRun(),
-        Math.max(0, mainRanks.get(0).size() - control.holding().topRun())) > 0;
+    boolean primaryNeedsSweep =
+        remainingThreat(
+                mainRanks,
+                control.holding().topRun(),
+                Math.max(0, mainRanks.get(0).size() - control.holding().topRun()))
+            > 0;
     int[][][] losses = new int[Suit.values().length][3][2];
     for (var suit : Suit.values()) {
       for (int sweeps = 0; sweeps <= freeMighty + freeJoker; sweeps++) {
         for (int support = 0; support <= (friendMighty || friendJoker ? 1 : 0); support++) {
-          losses[suit.ordinal()][sweeps][support] = suitLosses(deal, suit, holdings.ranks(suit),
-              sweeps, support == 1, gun && friendMighty && support == 1,
-              soloGun && suit == Rules.gun(Trump.NO_TRUMP).suit(),
-              runFirst && suit == control.primary());
+          losses[suit.ordinal()][sweeps][support] =
+              suitLosses(
+                  deal,
+                  suit,
+                  holdings.ranks(suit),
+                  sweeps,
+                  support == 1,
+                  gun && friendMighty && support == 1,
+                  soloGun && suit == Rules.gun(Trump.NO_TRUMP).suit(),
+                  runFirst && suit == control.primary());
         }
       }
     }
@@ -59,8 +74,12 @@ final class ControlRoute {
       if (runFirst && request == control.primary()) {
         continue;
       }
-      if (own.stream().noneMatch(c -> c instanceof StandardCard s && s.suit() == request
-          && !c.equals(Rules.mighty(Trump.NO_TRUMP)))) {
+      if (own.stream()
+          .noneMatch(
+              c ->
+                  c instanceof StandardCard s
+                      && s.suit() == request
+                      && !c.equals(Rules.mighty(Trump.NO_TRUMP)))) {
         continue;
       }
       if (friendMighty && gun && request != Rules.gun(Trump.NO_TRUMP).suit()) {
@@ -74,9 +93,11 @@ final class ControlRoute {
           if (freeJoker == 0 && jo != -1) {
             continue;
           }
-          if (runFirst && freeJoker > 0
-              && (primaryNeedsSweep ? jo != control.primary().ordinal()
-              : jo == control.primary().ordinal())) {
+          if (runFirst
+              && freeJoker > 0
+              && (primaryNeedsSweep
+                  ? jo != control.primary().ordinal()
+                  : jo == control.primary().ordinal())) {
             continue;
           }
           int lost = 3 * jokerBreaks;
@@ -92,9 +113,7 @@ final class ControlRoute {
     return best;
   }
 
-  /**
-   * 초구와 반환을 같은 배분에서 계산하고 조커 한 장을 한 문양에만 사용합니다.
-   */
+  /** 초구와 반환을 같은 배분에서 계산하고 조커 한 장을 한 문양에만 사용합니다. */
   static int openingReturnLoss(ConditionalDeal deal, Suit main, Suit returned, int mainTops) {
     var holdings = new DistributionHoldings(deal);
     var side = holdings.ranks(returned);
@@ -125,14 +144,28 @@ final class ControlRoute {
       return 0;
     }
     int lowest = ranks.get(0).get(0);
-    return Math.min(ownWater, ranks.subList(1, ranks.size()).stream()
-        .mapToInt(holding -> (int) Math.min(Math.max(0, holding.size() - rounds),
-            holding.stream().filter(rank -> rank > lowest).count()))
-        .max().orElse(0));
+    return Math.min(
+        ownWater,
+        ranks.subList(1, ranks.size()).stream()
+            .mapToInt(
+                holding ->
+                    (int)
+                        Math.min(
+                            Math.max(0, holding.size() - rounds),
+                            holding.stream().filter(rank -> rank > lowest).count()))
+            .max()
+            .orElse(0));
   }
 
-  private static int suitLosses(ConditionalDeal deal, Suit suit, List<List<Integer>> ranks,
-      int ownSweeps, boolean requested, boolean gun, boolean soloGun, boolean runFirst) {
+  private static int suitLosses(
+      ConditionalDeal deal,
+      Suit suit,
+      List<List<Integer>> ranks,
+      int ownSweeps,
+      boolean requested,
+      boolean gun,
+      boolean soloGun,
+      boolean runFirst) {
     List<Integer> own = ranks.get(0);
     if (own.isEmpty()) {
       return 0;
@@ -140,10 +173,11 @@ final class ControlRoute {
     // 총 전에 가능한 자기 탑카를 먼저 써도 되고, 지원부터 받아도 되는 두 순서를 비교합니다.
     int best = 20;
     for (boolean topsFirst : runFirst ? List.of(true) : List.of(false, true)) {
-      List<List<Integer>> state = ranks.stream().map(ArrayList::new).map(v -> (List<Integer>) v)
-          .toList();
+      List<List<Integer>> state =
+          ranks.stream().map(ArrayList::new).map(v -> (List<Integer>) v).toList();
       if (topsFirst) {
-        while (!state.get(0).isEmpty() && top(state.get(0)) > enemyTop(state, deal.friendIndex())
+        while (!state.get(0).isEmpty()
+            && top(state.get(0)) > enemyTop(state, deal.friendIndex())
             && (!soloGun || top(state.get(0)) != Rules.gun(Trump.NO_TRUMP).rank().value())) {
           ordinaryRound(state, deal.friendIndex(), deal, suit);
         }
@@ -167,11 +201,9 @@ final class ControlRoute {
     return best;
   }
 
-  /**
-   * 프렌드가 특수카드로 이긴 뒤에도 실제 반환 카드와 주공의 회수 자원이 필요합니다.
-   */
-  private static boolean hasReturnAfterSupport(ConditionalDeal deal, List<List<Integer>> state,
-      Suit requested) {
+  /** 프렌드가 특수카드로 이긴 뒤에도 실제 반환 카드와 주공의 회수 자원이 필요합니다. */
+  private static boolean hasReturnAfterSupport(
+      ConditionalDeal deal, List<List<Integer>> state, Suit requested) {
     var own = deal.hands().get(new Seat(0));
     if (own.contains(Rules.mighty(Trump.NO_TRUMP)) || own.contains(Joker.INSTANCE)) {
       return true;
@@ -179,7 +211,8 @@ final class ControlRoute {
     if (deal.friendIndex() < 0) {
       return false;
     }
-    if (!state.get(deal.friendIndex()).isEmpty() && !state.get(0).isEmpty()
+    if (!state.get(deal.friendIndex()).isEmpty()
+        && !state.get(0).isEmpty()
         && top(state.get(0)) > enemyTop(state, deal.friendIndex())) {
       return true;
     }
@@ -189,7 +222,8 @@ final class ControlRoute {
         continue;
       }
       var ranks = holdings.ranks(suit);
-      if (!ranks.get(deal.friendIndex()).isEmpty() && !ranks.get(0).isEmpty()
+      if (!ranks.get(deal.friendIndex()).isEmpty()
+          && !ranks.get(0).isEmpty()
           && top(ranks.get(0)) > enemyTop(ranks, deal.friendIndex())) {
         return true;
       }
@@ -197,9 +231,7 @@ final class ControlRoute {
     return false;
   }
 
-  /**
-   * 총을 쏘면 조커 자리는 리드슈트를 건너뛰고, 나머지는 실제로 낼 수 있는 카드만 계산합니다.
-   */
+  /** 총을 쏘면 조커 자리는 리드슈트를 건너뛰고, 나머지는 실제로 낼 수 있는 카드만 계산합니다. */
   private static int soloCall(List<List<Integer>> state, ConditionalDeal deal, Suit suit) {
     int gunRank = Rules.gun(Trump.NO_TRUMP).rank().value();
     if (!state.get(0).remove(Integer.valueOf(gunRank))) {
@@ -214,8 +246,12 @@ final class ControlRoute {
       }
       var holding = state.get(seat);
       if (holding.isEmpty()) {
-        if (hand.stream().anyMatch(card -> card instanceof StandardCard standard
-            && standard.suit() != suit && card.points() > 0)) {
+        if (hand.stream()
+            .anyMatch(
+                card ->
+                    card instanceof StandardCard standard
+                        && standard.suit() != suit
+                        && card.points() > 0)) {
           points++;
         }
       } else {
@@ -227,8 +263,12 @@ final class ControlRoute {
     return beaten ? points : 0;
   }
 
-  private static void forcedRound(List<List<Integer>> state, int friend, boolean friendPlaysSpecial,
-      boolean gun, ConditionalDeal deal) {
+  private static void forcedRound(
+      List<List<Integer>> state,
+      int friend,
+      boolean friendPlaysSpecial,
+      boolean gun,
+      ConditionalDeal deal) {
     for (int seat = 1; seat < 5; seat++) {
       if (seat == friend && friendPlaysSpecial) {
         continue;
@@ -242,8 +282,8 @@ final class ControlRoute {
     }
   }
 
-  private static int ordinaryRound(List<List<Integer>> state, int friend, ConditionalDeal deal,
-      Suit suit) {
+  private static int ordinaryRound(
+      List<List<Integer>> state, int friend, ConditionalDeal deal, Suit suit) {
     List<Integer> own = state.get(0);
     int enemy = enemyTop(state, friend);
     List<Integer> ally = friend < 0 ? List.of() : state.get(friend);
@@ -272,8 +312,9 @@ final class ControlRoute {
           int played = seat == attacking ? attack : state.get(seat).get(0);
           state.get(seat).remove(Integer.valueOf(played));
           points += point(played);
-        } else if (deal.hands().get(new Seat(seat)).stream().anyMatch(c ->
-            c instanceof StandardCard card && card.suit() != suit && c.points() > 0)) {
+        } else if (deal.hands().get(new Seat(seat)).stream()
+            .anyMatch(
+                c -> c instanceof StandardCard card && card.suit() != suit && c.points() > 0)) {
           points++;
         }
       }
@@ -283,9 +324,16 @@ final class ControlRoute {
     }
     int highestOrdinary =
         Rules.mighty(Trump.NO_TRUMP).suit() == suit ? Rank.KING.value() : Rank.ACE.value();
-    boolean ownEntry = deal.hands().get(new Seat(0)).contains(new StandardCard(suit,
-        Arrays.stream(Rank.values()).filter(r -> r.value() == highestOrdinary).findFirst()
-            .orElseThrow()));
+    boolean ownEntry =
+        deal.hands()
+            .get(new Seat(0))
+            .contains(
+                new StandardCard(
+                    suit,
+                    Arrays.stream(Rank.values())
+                        .filter(r -> r.value() == highestOrdinary)
+                        .findFirst()
+                        .orElseThrow()));
     // 회수·순서가 없는 사이드 패배를 단순히 0점 손실로 낙관하지 않습니다.
     return ownEntry ? points : Math.max(1, points);
   }
@@ -307,5 +355,4 @@ final class ControlRoute {
   private static int top(List<Integer> ranks) {
     return ranks.isEmpty() ? 0 : ranks.get(ranks.size() - 1);
   }
-
 }

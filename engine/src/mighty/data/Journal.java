@@ -19,9 +19,7 @@ import java.util.regex.Pattern;
 import mighty.ApplicationInfo;
 import mighty.game.Seat;
 
-/**
- * 과거 기록은 읽기 호환으로 보존하고 새 판단·피드백은 현재 형식으로 이어 씁니다.
- */
+/** 과거 기록은 읽기 호환으로 보존하고 새 판단·피드백은 현재 형식으로 이어 씁니다. */
 public final class Journal {
 
   private final Path directory;
@@ -40,13 +38,19 @@ public final class Journal {
     return readWarnings;
   }
 
-  /**
-   * 화면에 공개해도 되는 원래 판단입니다. 구형 엔진 코드에 의존하지 않습니다.
-   */
-  public record Review(String id, String version, String gameId, int seat, String stage,
-                       String selected, List<String> alternatives, String reason,
-                       Map<String, Object> snapshot,
-                       String feedback, boolean publicOnly) {
+  /** 화면에 공개해도 되는 원래 판단입니다. 구형 엔진 코드에 의존하지 않습니다. */
+  public record Review(
+      String id,
+      String version,
+      String gameId,
+      int seat,
+      String stage,
+      String selected,
+      List<String> alternatives,
+      String reason,
+      Map<String, Object> snapshot,
+      String feedback,
+      boolean publicOnly) {
 
     public Review {
       alternatives = List.copyOf(alternatives);
@@ -54,11 +58,17 @@ public final class Journal {
     }
   }
 
-  /**
-   * 현재 엔진의 자기 관측과 실제 선택을 원래 버전·출처와 함께 기록합니다.
-   */
-  public String decision(String gameId, Seat seat, String stage, Map<String, Object> snapshot,
-      String selected, List<String> alternatives, String reason, String source) throws IOException {
+  /** 현재 엔진의 자기 관측과 실제 선택을 원래 버전·출처와 함께 기록합니다. */
+  public String decision(
+      String gameId,
+      Seat seat,
+      String stage,
+      Map<String, Object> snapshot,
+      String selected,
+      List<String> alternatives,
+      String reason,
+      String source)
+      throws IOException {
     String id = UUID.randomUUID().toString();
     Map<String, Object> record = header("decision");
     record.put("id", id);
@@ -75,9 +85,7 @@ public final class Journal {
     return id;
   }
 
-  /**
-   * 종료·중단 정보는 복기 창의 상대 비공개 정보 공개 시점을 결정합니다.
-   */
+  /** 종료·중단 정보는 복기 창의 상대 비공개 정보 공개 시점을 결정합니다. */
   public void gameEvent(String gameId, String event, String detail) throws IOException {
     Map<String, Object> record = header("game-" + event);
     record.put("gameId", gameId);
@@ -85,9 +93,7 @@ public final class Journal {
     append(record);
   }
 
-  /**
-   * 새 형식과 과거 JSON 원본을 함께 읽고, 진행 중인 상대의 비공개 필드를 가립니다.
-   */
+  /** 새 형식과 과거 JSON 원본을 함께 읽고, 진행 중인 상대의 비공개 필드를 가립니다. */
   public List<Review> reviews() throws IOException {
     readWarnings = 0;
     Path file = directory.resolve("training.jsonl");
@@ -117,8 +123,9 @@ public final class Journal {
         closed.add(string(record, "gameId", ""));
       }
       if (type.equals("feedback")) {
-        feedback.put(string(record, "decisionId", ""), string(record, "verdict", "")
-            + " · " + string(record, "note", ""));
+        feedback.put(
+            string(record, "decisionId", ""),
+            string(record, "verdict", "") + " · " + string(record, "note", ""));
       }
       if (type.equals("game-play")) {
         var matcher = oldPlay.matcher(string(record, "detail", ""));
@@ -186,16 +193,25 @@ public final class Journal {
         alternatives = List.of();
         reason = "공개된 입찰·패스만 표시합니다. 비공개 정보는 대국 종료·중단 후 공개됩니다.";
       }
-      reviews.add(new Review(id, string(record, "engineVersion", "과거 버전"), game, seat,
-          stage, selected, alternatives, reason, snapshot, feedback.getOrDefault(id, ""), hidden));
+      reviews.add(
+          new Review(
+              id,
+              string(record, "engineVersion", "과거 버전"),
+              game,
+              seat,
+              stage,
+              selected,
+              alternatives,
+              reason,
+              snapshot,
+              feedback.getOrDefault(id, ""),
+              hidden));
     }
     Collections.reverse(reviews);
     return List.copyOf(reviews);
   }
 
-  /**
-   * 피드백과 당시 증거를 보존하며, 사람의 실수를 자동 정답으로 학습하지 않습니다.
-   */
+  /** 피드백과 당시 증거를 보존하며, 사람의 실수를 자동 정답으로 학습하지 않습니다. */
   public void feedback(Review review, String verdict, String alternative, String note)
       throws IOException {
     if (note == null || note.isBlank()) {
@@ -204,7 +220,8 @@ public final class Journal {
     if (!Set.of("잘못된 선택", "좋은 선택", "검토 필요").contains(verdict)) {
       throw new IllegalArgumentException("피드백 분류가 올바르지 않습니다.");
     }
-    if (!alternative.isBlank() && !review.alternatives().isEmpty()
+    if (!alternative.isBlank()
+        && !review.alternatives().isEmpty()
         && !review.alternatives().contains(alternative)) {
       throw new IllegalArgumentException("당시 선택지에 없는 대안입니다.");
     }
@@ -231,8 +248,12 @@ public final class Journal {
   }
 
   private synchronized void append(Map<String, Object> record) throws IOException {
-    Files.writeString(directory.resolve("training.jsonl"), Json.write(record) + "\n",
-        StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    Files.writeString(
+        directory.resolve("training.jsonl"),
+        Json.write(record) + "\n",
+        StandardCharsets.UTF_8,
+        StandardOpenOption.CREATE,
+        StandardOpenOption.APPEND);
   }
 
   private static String string(Map<String, Object> record, String key, String fallback) {
@@ -242,5 +263,4 @@ public final class Journal {
   private static Map<String, Object> objectOrEmpty(Object value) {
     return value instanceof Map<?, ?> ? Json.object(value) : Map.of();
   }
-
 }

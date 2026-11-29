@@ -35,17 +35,22 @@ class FullRoundIntegrationTest {
       for (int index = 0; index < 5; index++) {
         hands.put(seats.get(index), List.copyOf(deck.subList(index * 10, index * 10 + 10)));
       }
-      BiddingState bidding = BiddingState.start(new DealParticipants(
-          DealFormat.FIVE_PLAYER_OPENING, seats), seats.get(random.nextInt(5)));
+      BiddingState bidding =
+          BiddingState.start(
+              new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats),
+              seats.get(random.nextInt(5)));
       BiddingService biddingService = new BiddingService(new BaselineBiddingPolicy());
       while (!bidding.isFinished()) {
         Seat self = bidding.currentSeat().orElseThrow();
         bidding = biddingService.playTurn(new BiddingView(self, hands.get(self), 40, bidding));
       }
       BiddingResult auction = assertInstanceOf(BiddingResult.class, bidding.result().orElseThrow());
-      RoundState round = RoundState.start(PlayOrder.from(
-              new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats)),
-          auction, hands, deck.subList(50, 53));
+      RoundState round =
+          RoundState.start(
+              PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats)),
+              auction,
+              hands,
+              deck.subList(50, 53));
       RoundResult result = RoundService.baseline().playToEnd(round);
       assertEquals(GamePhase.FINISHED, round.phase());
       assertEquals(10, round.history().size());
@@ -55,5 +60,4 @@ class FullRoundIntegrationTest {
       assertEquals(result, RoundService.baseline().playToEnd(round));
     }
   }
-
 }

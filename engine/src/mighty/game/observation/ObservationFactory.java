@@ -9,8 +9,7 @@ import mighty.game.trick.PublicPlay;
 
 public final class ObservationFactory {
 
-  private ObservationFactory() {
-  }
+  private ObservationFactory() {}
 
   public static View create(
       Seat self,
@@ -18,23 +17,8 @@ public final class ObservationFactory {
       Bid contract,
       FriendSelection selection,
       Context context,
-      List<PublicPlay> trick
-  ) {
-    Role role = RoleResolver.resolve(
-        self,
-        privateInfo,
-        selection,
-        context
-    );
-    return new View(
-        self,
-        privateInfo,
-        role,
-        contract,
-        selection,
-        context,
-        trick
-    );
+      List<PublicPlay> trick) {
+    Role role = RoleResolver.resolve(self, privateInfo, selection, context);
+    return new View(self, privateInfo, role, contract, selection, context, trick);
   }
-
 }

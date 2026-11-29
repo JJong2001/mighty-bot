@@ -22,5 +22,4 @@ public enum Joker implements Card {
   public String toString() {
     return toCode();
   }
-
 }

@@ -7,8 +7,7 @@ import mighty.model.Trump;
 /** 긴 한 문양 없이 여러 문양의 탑과 두 특수카드로 선을 이어 가는 열 장의 패입니다. */
 public final class SpreadNoTrumpPlan {
 
-  private SpreadNoTrumpPlan() {
-  }
+  private SpreadNoTrumpPlan() {}
 
   public static boolean available(BiddingHand hand) {
     if (!hand.hasMighty(Trump.NO_TRUMP) || !hand.hasJoker()) {

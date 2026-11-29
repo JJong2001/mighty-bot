@@ -12,5 +12,4 @@ public enum GameMode {
   public int tablePlayerCount() {
     return tablePlayerCount;
   }
-
 }

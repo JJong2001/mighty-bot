@@ -24,10 +24,10 @@ class BaselineBiddingPolicyTest {
   private final BaselineBiddingPolicy policy = new BaselineBiddingPolicy();
 
   private static BiddingState start() {
-    return BiddingState.start(new DealParticipants(
-        DealFormat.FIVE_PLAYER_OPENING,
-        IntStream.range(0, 5).mapToObj(Seat::new).toList()
-    ), new Seat(0));
+    return BiddingState.start(
+        new DealParticipants(
+            DealFormat.FIVE_PLAYER_OPENING, IntStream.range(0, 5).mapToObj(Seat::new).toList()),
+        new Seat(0));
   }
 
   private static List<Card> longestSuitHand(Suit longest) {
@@ -47,16 +47,15 @@ class BaselineBiddingPolicyTest {
   @Test
   @DisplayName("첫 비딩에서 네 문양 각각의 최장 문양으로 13을 입찰한다")
   void opensAtThirteenInLongestSuit() {
-    Trump[] expected = {
-        Trump.SPADE, Trump.DIAMOND, Trump.HEART, Trump.CLUB
-    };
+    Trump[] expected = {Trump.SPADE, Trump.DIAMOND, Trump.HEART, Trump.CLUB};
     for (int index = 0; index < Suit.values().length; index++) {
-      BiddingView view = new BiddingView(new Seat(0),
-          longestSuitHand(Suit.values()[index]), 40, start());
+      BiddingView view =
+          new BiddingView(new Seat(0), longestSuitHand(Suit.values()[index]), 40, start());
       BiddingAction action = policy.choose(view);
       assertEquals(new BidOffer(new Bid(13, expected[index])), action);
-      assertTrue(LegalBiddingActions.legalActions(view.bidding(), view.hand(), view.playerScore())
-          .contains(action));
+      assertTrue(
+          LegalBiddingActions.legalActions(view.bidding(), view.hand(), view.playerScore())
+              .contains(action));
       assertTrue(view.bidding().history().isEmpty());
     }
   }
@@ -73,17 +72,19 @@ class BaselineBiddingPolicyTest {
     hand.add(new StandardCard(Suit.CLUB, Rank.TWO));
     hand.add(new StandardCard(Suit.CLUB, Rank.THREE));
     hand.add(Joker.INSTANCE);
-    assertEquals(new BidOffer(new Bid(13, Trump.DIAMOND)),
+    assertEquals(
+        new BidOffer(new Bid(13, Trump.DIAMOND)),
         policy.choose(new BiddingView(new Seat(0), hand, 40, start())));
   }
 
   @Test
   @DisplayName("앞선 입찰이 있으면 장수가 긴 손패라도 패스한다")
   void passesAfterExistingOffer() {
-    BiddingState state = start().submit(new PublicBid(
-        new Seat(0), new BidOffer(new Bid(13, Trump.SPADE))));
-    assertEquals(BidPass.INSTANCE, policy.choose(new BiddingView(
-        new Seat(1), longestSuitHand(Suit.HEART), 40, state)));
+    BiddingState state =
+        start().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(13, Trump.SPADE))));
+    assertEquals(
+        BidPass.INSTANCE,
+        policy.choose(new BiddingView(new Seat(1), longestSuitHand(Suit.HEART), 40, state)));
   }
 
   @Test
@@ -93,5 +94,4 @@ class BaselineBiddingPolicyTest {
     assertTrue(DealMissRules.canDeclare(view.bidding(), view.hand(), view.playerScore()));
     assertEquals(new BidOffer(new Bid(13, Trump.CLUB)), policy.choose(view));
   }
-
 }

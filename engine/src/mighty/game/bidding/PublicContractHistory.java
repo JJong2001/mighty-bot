@@ -7,13 +7,10 @@ import java.util.Optional;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
-/**
- * 공개 공약에서 기루 선언을 최근 순서로 읽습니다.
- */
+/** 공개 공약에서 기루 선언을 최근 순서로 읽습니다. */
 public final class PublicContractHistory {
 
-  private PublicContractHistory() {
-  }
+  private PublicContractHistory() {}
 
   public static Optional<Suit> latestSuit(List<Bid> history) {
     for (int index = history.size() - 1; index >= 0; index--) {
@@ -36,5 +33,4 @@ public final class PublicContractHistory {
   public static Optional<Suit> suitOf(Trump trump) {
     return Arrays.stream(Suit.values()).filter(trump::matches).findFirst();
   }
-
 }

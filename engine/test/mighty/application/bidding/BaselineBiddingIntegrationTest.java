@@ -25,23 +25,23 @@ class BaselineBiddingIntegrationTest {
   @DisplayName("여러 시작 자리와 배분에서 첫 입찰부터 전원 패스 및 낙찰까지 완료한다")
   void completesAuctionWithOwnHandObservations() {
     // 전체 손패는 테스트 진행부만 보관하고 정책에는 현재 참가자의 패만 전달합니다.
-    List<List<Seat>> configurations = List.of(
-        List.of(new Seat(0), new Seat(1), new Seat(2), new Seat(3), new Seat(4)),
-        List.of(new Seat(0), new Seat(1), new Seat(2), new Seat(3), new Seat(4), new Seat(5)),
-        List.of(new Seat(0), new Seat(1), new Seat(3), new Seat(4), new Seat(5))
-    );
+    List<List<Seat>> configurations =
+        List.of(
+            List.of(new Seat(0), new Seat(1), new Seat(2), new Seat(3), new Seat(4)),
+            List.of(new Seat(0), new Seat(1), new Seat(2), new Seat(3), new Seat(4), new Seat(5)),
+            List.of(new Seat(0), new Seat(1), new Seat(3), new Seat(4), new Seat(5)));
     BiddingService service = new BiddingService(new BaselineBiddingPolicy());
     for (List<Seat> seats : configurations) {
-      DealFormat format = seats.size() == 6
-          ? DealFormat.SIX_PLAYER_OPENING : DealFormat.FIVE_PLAYER_OPENING;
+      DealFormat format =
+          seats.size() == 6 ? DealFormat.SIX_PLAYER_OPENING : DealFormat.FIVE_PLAYER_OPENING;
       for (int seed = 0; seed < 20; seed++) {
         List<Card> deck = new ArrayList<>(DeckFactory.create());
         Collections.shuffle(deck, new Random(seed));
         Map<Seat, List<Card>> privateHands = new HashMap<>();
         for (int index = 0; index < seats.size(); index++) {
           int from = index * format.handSize();
-          privateHands.put(seats.get(index),
-              List.copyOf(deck.subList(from, from + format.handSize())));
+          privateHands.put(
+              seats.get(index), List.copyOf(deck.subList(from, from + format.handSize())));
         }
         Seat opening = seats.get(seed % seats.size());
         BiddingState state = BiddingState.start(new DealParticipants(format, seats), opening);
@@ -68,5 +68,4 @@ class BaselineBiddingIntegrationTest {
       }
     }
   }
-
 }

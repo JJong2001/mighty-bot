@@ -17,19 +17,26 @@ public record HighNoTrumpPlan(Suit primary, int tops, boolean mighty, boolean jo
         || (!hand.hasMighty(Trump.NO_TRUMP) && !hand.hasJoker())) {
       return Optional.empty();
     }
-    return Arrays.stream(Suit.values()).filter(s -> s != Suit.SPADE)
+    return Arrays.stream(Suit.values())
+        .filter(s -> s != Suit.SPADE)
         .filter(s -> hand.holding(s).size() >= 4)
         .filter(s -> hand.ordinaryTopRunLength(s, Trump.NO_TRUMP) >= 2)
-        .max(Comparator.<Suit>comparingInt(s -> hand.ordinaryTopRunLength(s, Trump.NO_TRUMP))
-            .thenComparingInt(s -> hand.holding(s).size()))
-        .map(s -> new HighNoTrumpPlan(s, hand.ordinaryTopRunLength(s, Trump.NO_TRUMP),
-            hand.hasMighty(Trump.NO_TRUMP), hand.hasJoker()));
+        .max(
+            Comparator.<Suit>comparingInt(s -> hand.ordinaryTopRunLength(s, Trump.NO_TRUMP))
+                .thenComparingInt(s -> hand.holding(s).size()))
+        .map(
+            s ->
+                new HighNoTrumpPlan(
+                    s,
+                    hand.ordinaryTopRunLength(s, Trump.NO_TRUMP),
+                    hand.hasMighty(Trump.NO_TRUMP),
+                    hand.hasJoker()));
   }
 
   /** 입찰에서 예상하는 주력과 실제 주공이 운영할 주력을 같은 기준으로 정합니다. */
   public static Optional<HighNoTrumpPlan> forContract(BiddingHand hand, Bid bid) {
-    if (bid.trump() != Trump.NO_TRUMP || (bid.points() != 16 && bid.points() != 17
-        && bid.points() != 20)) {
+    if (bid.trump() != Trump.NO_TRUMP
+        || (bid.points() != 16 && bid.points() != 17 && bid.points() != 20)) {
       return Optional.empty();
     }
     return find(hand).filter(plan -> bid.points() != 20 || plan.canRun(hand));
@@ -41,8 +48,10 @@ public record HighNoTrumpPlan(Suit primary, int tops, boolean mighty, boolean jo
 
   /** 이미 자력으로 긴 문양을 완성한 패는 기존 고공약 평가에 맡깁니다. */
   public boolean competitiveShape(BiddingHand hand) {
-    return hand.holding(primary).size() == 4 && tops <= 3
-        && hand.holding(Suit.SPADE).size() >= 3 && !canRun(hand);
+    return hand.holding(primary).size() == 4
+        && tops <= 3
+        && hand.holding(Suit.SPADE).size() >= 3
+        && !canRun(hand);
   }
 
   public Trump suited() {
@@ -68,12 +77,15 @@ public record HighNoTrumpPlan(Suit primary, int tops, boolean mighty, boolean jo
     // 두 특수카드를 확보했을 때 상대의 공개 문양 입찰에서 추가 지원을 기대합니다.
     for (int index = view.auction().size() - 1; index >= 0; index--) {
       PublicBid entry = view.auction().get(index);
-      if (entry.seat().equals(view.self()) || !(entry.action() instanceof BidOffer offer)
+      if (entry.seat().equals(view.self())
+          || !(entry.action() instanceof BidOffer offer)
           || offer.bid().points() < 16) {
         continue;
       }
       var suit = PublicContractHistory.suitOf(offer.bid().trump());
-      if (suit.isPresent() && suit.get() != primary && suit.get() != Suit.SPADE
+      if (suit.isPresent()
+          && suit.get() != primary
+          && suit.get() != Suit.SPADE
           && hand.holding(suit.get()).size() == 1) {
         Card ace = new StandardCard(suit.get(), Rank.ACE);
         if (!hand.contains(ace) && !view.discardedCards().contains(ace)) {
@@ -83,6 +95,7 @@ public record HighNoTrumpPlan(Suit primary, int tops, boolean mighty, boolean jo
     }
     var queen = new StandardCard(Suit.SPADE, Rank.QUEEN);
     return hand.contains(queen) || view.discardedCards().contains(queen)
-        ? Optional.empty() : Optional.of(queen);
+        ? Optional.empty()
+        : Optional.of(queen);
   }
 }

@@ -18,19 +18,24 @@ import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.Trump;
 
-/**
- * 기루의 마이티 확보와 노기루 공통 운영 계획의 지원 카드를 구분합니다.
- */
+/** 기루의 마이티 확보와 노기루 공통 운영 계획의 지원 카드를 구분합니다. */
 public final class RuleFriendPolicy implements FriendPolicy {
 
   @Override
   public FriendSelection choose(FriendView view) {
     Objects.requireNonNull(view);
     var hand = BiddingHand.from(view.hand());
+    var retained = chooseExisting(view, hand);
+    return NoTrumpDistributionEvaluator.bestSupport(
+        hand, view.discardedCards(), view.contract(), view.contractHistory(), retained);
+  }
+
+  private FriendSelection chooseExisting(FriendView view, BiddingHand hand) {
     if (hand.hasMighty(Trump.NO_TRUMP)) {
-      var support = BidderSupportPlan.forContract(hand, view.self(), view.auction(),
-          view.contract(),
-          view.discardedCards()).filter(plan -> !owns(view, plan.called()));
+      var support =
+          BidderSupportPlan.forContract(
+                  hand, view.self(), view.auction(), view.contract(), view.discardedCards())
+              .filter(plan -> !owns(view, plan.called()));
       if (support.isPresent()) {
         var plan = support.get();
         return plan.callsNextHonor()
@@ -47,32 +52,37 @@ public final class RuleFriendPolicy implements FriendPolicy {
       return new CardFriend(mighty);
     }
     if (view.contract().trump() == Trump.NO_TRUMP) {
-      var tumble = TumbleNoTrumpPlan.find(hand, view.discardedCards(),
-          view.contract());
+      var tumble = TumbleNoTrumpPlan.find(hand, view.discardedCards(), view.contract());
       if (tumble.isPresent()) {
         return new CardFriend(tumble.get().friend());
       }
-      if (view.contract().points() == 16 || view.contract().points() == 17
+      if (view.contract().points() == 16
+          || view.contract().points() == 17
           || view.contract().points() == 20) {
-        var support = HighNoTrumpPlan.find(hand)
-            .filter(plan -> view.contract().points() != 20 || plan.canRun(hand))
-            .flatMap(plan -> plan.support(view, hand))
-            .filter(card -> !view.discardedCards().contains(card));
+        var support =
+            HighNoTrumpPlan.find(hand)
+                .filter(plan -> view.contract().points() != 20 || plan.canRun(hand))
+                .flatMap(plan -> plan.support(view, hand))
+                .filter(card -> !view.discardedCards().contains(card));
         if (support.isPresent()) {
           return new CardFriend(support.get());
         }
       }
-      if ((hand.hasJoker() || hand.hasGun(Trump.NO_TRUMP)
-          || hand.ordinaryTopRunLength(NoTrumpPlanner.signallingSuit(hand),
-          Trump.NO_TRUMP) >= 5) && view.contract().points() >= 18
-          && NoTrumpDistributionEvaluator.soloCeiling(NoTrumpDistributionEvaluator.evaluateSolo(
-          hand, view.discardedCards())) >= view.contract().points()) {
+      if ((hand.hasJoker()
+              || hand.hasGun(Trump.NO_TRUMP)
+              || hand.ordinaryTopRunLength(NoTrumpPlanner.signallingSuit(hand), Trump.NO_TRUMP)
+                  >= 5)
+          && view.contract().points() >= 18
+          && NoTrumpDistributionEvaluator.soloCeiling(
+                  NoTrumpDistributionEvaluator.evaluateSolo(hand, view.discardedCards()))
+              >= view.contract().points()) {
         return SpecialFriend.NONE;
       }
       var plan = NoTrumpPlanner.analyze(hand, view.discardedCards());
       if (plan.available()) {
-        var support = NoTrumpDistributionEvaluator.bestSupport(hand, view.discardedCards(),
-            view.contract().points(), view.contractHistory());
+        var support =
+            NoTrumpDistributionEvaluator.bestSupport(
+                hand, view.discardedCards(), view.contract().points(), view.contractHistory());
         return support.plan().selection();
       }
     }
@@ -86,11 +96,8 @@ public final class RuleFriendPolicy implements FriendPolicy {
     return SpecialFriend.FIRST_TRICK;
   }
 
-  /**
-   * 자기 손패와 자기 버린 카드만 확인하며 실제 상대 소유자는 조회하지 않습니다.
-   */
+  /** 자기 손패와 자기 버린 카드만 확인하며 실제 상대 소유자는 조회하지 않습니다. */
   private static boolean owns(FriendView view, Card card) {
     return view.hand().contains(card) || view.discardedCards().contains(card);
   }
-
 }

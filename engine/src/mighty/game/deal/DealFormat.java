@@ -21,5 +21,4 @@ public enum DealFormat {
   public int kittySize() {
     return kittySize;
   }
-
 }

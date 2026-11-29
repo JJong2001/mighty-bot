@@ -7,22 +7,15 @@ import java.util.Objects;
 import mighty.model.Rank;
 import mighty.model.Suit;
 
-public record SuitHolding(
-    Suit suit,
-    List<Rank> ranks
-) {
+public record SuitHolding(Suit suit, List<Rank> ranks) {
 
   public SuitHolding {
     Objects.requireNonNull(suit, "문양이 필요합니다.");
     ranks = List.copyOf(ranks);
     if (new HashSet<>(ranks).size() != ranks.size()) {
-      throw new IllegalArgumentException(
-          "같은 문양에 중복된 숫자가 있습니다."
-      );
+      throw new IllegalArgumentException("같은 문양에 중복된 숫자가 있습니다.");
     }
-    ranks = ranks.stream()
-        .sorted(Comparator.comparingInt(Rank::value).reversed())
-        .toList();
+    ranks = ranks.stream().sorted(Comparator.comparingInt(Rank::value).reversed()).toList();
   }
 
   public int size() {
@@ -34,9 +27,7 @@ public record SuitHolding(
     return ranks.contains(rank);
   }
 
-  /**
-   * 지정한 숫자부터 아래로 연속해서 보유한 카드 수를 반환합니다. 시작 숫자의 카드가 없으면 0을 반환합니다.
-   */
+  /** 지정한 숫자부터 아래로 연속해서 보유한 카드 수를 반환합니다. 시작 숫자의 카드가 없으면 0을 반환합니다. */
   public int consecutiveFrom(Rank start) {
     Objects.requireNonNull(start, "연속 보유를 확인할 시작 숫자가 필요합니다.");
     int expected = start.value();
@@ -56,5 +47,4 @@ public record SuitHolding(
     }
     return count;
   }
-
 }

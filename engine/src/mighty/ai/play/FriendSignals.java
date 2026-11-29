@@ -17,17 +17,14 @@ import mighty.game.rule.Rules;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
 
-/**
- * 공개된 기루 반환을 프렌드의 행동 신호로 읽습니다. 공식 공개 상태는 변경하지 않습니다.
- */
+/** 공개된 기루 반환을 프렌드의 행동 신호로 읽습니다. 공식 공개 상태는 변경하지 않습니다. */
 final class FriendSignals {
 
-  private FriendSignals() {
-  }
+  private FriendSignals() {}
 
   static Optional<Seat> returningFriend(View view) {
-    if (view.contract().trump() == Trump.NO_TRUMP || view.context()
-        .friendStatus() instanceof NoFriend
+    if (view.contract().trump() == Trump.NO_TRUMP
+        || view.context().friendStatus() instanceof NoFriend
         || view.friendSelection() == SpecialFriend.FIRST_TRICK) {
       return Optional.empty();
     }
@@ -39,13 +36,15 @@ final class FriendSignals {
     Set<Seat> signals = new HashSet<>();
     for (var trick : view.context().history()) {
       if (!trick.leader().equals(view.context().declarer())
-          && trumpLead(view, trick.cards().get(0).action()) && !completedStrip(view, trick)) {
+          && trumpLead(view, trick.cards().get(0).action())
+          && !completedStrip(view, trick)) {
         signals.add(trick.leader());
       }
     }
     if (!view.trick().isEmpty()) {
       var lead = view.trick().get(0);
-      if (!lead.seat().equals(view.context().declarer()) && trumpLead(view, lead.action())
+      if (!lead.seat().equals(view.context().declarer())
+          && trumpLead(view, lead.action())
           && !currentStrip(view)) {
         signals.add(lead.seat());
       }
@@ -59,9 +58,12 @@ final class FriendSignals {
       return false;
     }
     var lead = view.trick().get(0);
-    var declarer = view.trick().stream()
-        .filter(play -> play.seat().equals(view.context().declarer())).findFirst();
-    if (declarer.isEmpty() || !(declarer.get().action().card() instanceof StandardCard card)
+    var declarer =
+        view.trick().stream()
+            .filter(play -> play.seat().equals(view.context().declarer()))
+            .findFirst();
+    if (declarer.isEmpty()
+        || !(declarer.get().action().card() instanceof StandardCard card)
         || !view.contract().trump().matches(card.suit())) {
       return false;
     }
@@ -73,18 +75,25 @@ final class FriendSignals {
     if (view.privateInfo() instanceof DeclarerInfo info) {
       spent.addAll(info.discardedCards());
     }
-    return DeckFactory.create().stream().filter(c -> c instanceof StandardCard standard
-        && view.contract().trump().matches(standard.suit())).allMatch(spent::contains);
+    return DeckFactory.create().stream()
+        .filter(
+            c ->
+                c instanceof StandardCard standard
+                    && view.contract().trump().matches(standard.suit()))
+        .allMatch(spent::contains);
   }
 
   private static boolean completedStrip(View view, PublicTrick event) {
     if (event.number().value() <= 3 || !event.winner().equals(event.leader())) {
       return false;
     }
-    boolean declarerFollowed = event.cards().stream().anyMatch(play ->
-        play.seat().equals(view.context().declarer()) && play.action()
-            .card() instanceof StandardCard card
-            && view.contract().trump().matches(card.suit()));
+    boolean declarerFollowed =
+        event.cards().stream()
+            .anyMatch(
+                play ->
+                    play.seat().equals(view.context().declarer())
+                        && play.action().card() instanceof StandardCard card
+                        && view.contract().trump().matches(card.suit()));
     if (!declarerFollowed) {
       return false;
     }
@@ -92,13 +101,18 @@ final class FriendSignals {
     if (view.privateInfo() instanceof DeclarerInfo info) {
       spent.addAll(info.discardedCards());
     }
-    return DeckFactory.create().stream().filter(card -> card instanceof StandardCard standard
-        && view.contract().trump().matches(standard.suit())).allMatch(spent::contains);
+    return DeckFactory.create().stream()
+        .filter(
+            card ->
+                card instanceof StandardCard standard
+                    && view.contract().trump().matches(standard.suit()))
+        .allMatch(spent::contains);
   }
 
   private static boolean trumpLead(View view, Action action) {
-    return view.contract().trump().matches(Rules.conditionsFor(view.contract().trump(),
-        view.trickNumber(), action).leadSuit());
+    return view.contract()
+        .trump()
+        .matches(
+            Rules.conditionsFor(view.contract().trump(), view.trickNumber(), action).leadSuit());
   }
-
 }

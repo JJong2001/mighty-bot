@@ -2,13 +2,10 @@ package mighty.data;
 
 import java.util.*;
 
-/**
- * 외부 라이브러리 없이 로컬 기록에 필요한 JSON을 읽고 쓴다.
- */
+/** 외부 라이브러리 없이 로컬 기록에 필요한 JSON을 읽고 쓴다. */
 public final class Json {
 
-  private Json() {
-  }
+  private Json() {}
 
   public static String write(Object value) {
     if (value == null) {
@@ -21,9 +18,14 @@ public final class Json {
       return value.toString();
     }
     if (value instanceof Map<?, ?> m) {
-      return "{" + String.join(",",
-          m.entrySet().stream().sorted(Comparator.comparing(e -> e.getKey().toString()))
-              .map(e -> write(e.getKey().toString()) + ":" + write(e.getValue())).toList()) + "}";
+      return "{"
+          + String.join(
+              ",",
+              m.entrySet().stream()
+                  .sorted(Comparator.comparing(e -> e.getKey().toString()))
+                  .map(e -> write(e.getKey().toString()) + ":" + write(e.getValue()))
+                  .toList())
+          + "}";
     }
     if (value instanceof Collection<?> c) {
       return "[" + String.join(",", c.stream().map(Json::write).toList()) + "]";
@@ -208,5 +210,4 @@ public final class Json {
       }
     }
   }
-
 }

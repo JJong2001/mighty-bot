@@ -5,8 +5,7 @@ import mighty.model.Trump;
 
 public final class BiddingRules {
 
-  private BiddingRules() {
-  }
+  private BiddingRules() {}
 
   public static boolean isHigher(Bid offered, Bid current) {
     Objects.requireNonNull(offered, "제시한 공약이 필요합니다.");
@@ -17,8 +16,6 @@ public final class BiddingRules {
     if (offered.points() != current.points()) {
       return offered.points() > current.points();
     }
-    return offered.trump() == Trump.NO_TRUMP
-        && current.trump() != Trump.NO_TRUMP;
+    return offered.trump() == Trump.NO_TRUMP && current.trump() != Trump.NO_TRUMP;
   }
-
 }

@@ -19,9 +19,7 @@ import mighty.game.deal.DeckFactory;
 import mighty.game.round.RoundState;
 import mighty.model.Card;
 
-/**
- * 후보 공약의 명목 정산 점수를 규칙 봇의 한 판 운영으로 추정합니다. 같은 손패에서 공약 후보에 같은 가상 배분을 사용합니다.
- */
+/** 후보 공약의 명목 정산 점수를 규칙 봇의 한 판 운영으로 추정합니다. 같은 손패에서 공약 후보에 같은 가상 배분을 사용합니다. */
 public final class BidExpectedScoreEvaluator {
 
   private static final int INITIAL_BIDDING_KITTIES = 10;
@@ -34,9 +32,7 @@ public final class BidExpectedScoreEvaluator {
   private static final Seat DECLARER = new Seat(0);
   private static final PreparationPlanner PREPARATION_PLANNER = new PreparationPlanner();
 
-  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty) {
-
-  }
+  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty) {}
 
   record ScoreSamples(List<Integer> kittySettlements, int dealsPerKitty) {
 
@@ -45,13 +41,17 @@ public final class BidExpectedScoreEvaluator {
     }
 
     double mean() {
-      return kittySettlements.stream().mapToInt(Integer::intValue).average().orElse(
-          Double.NEGATIVE_INFINITY) / dealsPerKitty;
+      return kittySettlements.stream()
+              .mapToInt(Integer::intValue)
+              .average()
+              .orElse(Double.NEGATIVE_INFINITY)
+          / dealsPerKitty;
     }
 
     boolean differenceIsUncertain(ScoreSamples other) {
       int count = kittySettlements.size();
-      if (count != INITIAL_BIDDING_KITTIES || other.kittySettlements.size() != count
+      if (count != INITIAL_BIDDING_KITTIES
+          || other.kittySettlements.size() != count
           || dealsPerKitty != other.dealsPerKitty) {
         return false;
       }
@@ -64,8 +64,8 @@ public final class BidExpectedScoreEvaluator {
         squares += difference * difference;
       }
       double meanDifference = sum / count;
-      double standardError = Math.sqrt(Math.max(0, squares - sum * meanDifference)
-          / (count * (count - 1.0)));
+      double standardError =
+          Math.sqrt(Math.max(0, squares - sum * meanDifference) / (count * (count - 1.0)));
       return Math.abs(meanDifference) <= INITIAL_BIDDING_T_CRITICAL * standardError;
     }
   }
@@ -82,9 +82,7 @@ public final class BidExpectedScoreEvaluator {
     return samples(hand, contract, EXPANDED_BIDDING_KITTIES, BIDDING_DEALS_PER_KITTY);
   }
 
-  /**
-   * 실제로 본 13장을 고정하고, 버리기와 프렌드가 정해진 두 공약에 같은 상대 배분을 적용합니다.
-   */
+  /** 실제로 본 13장을 고정하고, 버리기와 프렌드가 정해진 두 공약에 같은 상대 배분을 적용합니다. */
   public double expectedPreparedScore(Bid current, List<Card> seen, PreparationPlan preparation) {
     return PREPARED.evaluate(current, seen, preparation, List.of()).mean();
   }
@@ -93,13 +91,13 @@ public final class BidExpectedScoreEvaluator {
     return PREPARED.confirmedMean(current, seen, preparation);
   }
 
-  public double comparePreparedScores(Bid current, List<Card> seen, PreparationPlan candidate,
-      PreparationPlan baseline) {
+  public double comparePreparedScores(
+      Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline) {
     return PREPARED.compare(current, seen, candidate, baseline);
   }
 
-  private static ScoreSamples samples(BiddingHand hand, Bid contract, int kittyCount,
-      int dealsPerKitty) {
+  private static ScoreSamples samples(
+      BiddingHand hand, Bid contract, int kittyCount, int dealsPerKitty) {
     List<Card> own = DeckFactory.create().stream().filter(hand::contains).toList();
     // 육마 첫 입찰의 8장에는 오마의 10장 배분 대신 기존 패 평가를 사용합니다.
     if (own.size() != 10) {
@@ -110,18 +108,31 @@ public final class BidExpectedScoreEvaluator {
     if (CACHE.size() > 512) {
       CACHE.clear();
     }
-    List<Integer> totals = CACHE.compute(key, (ignored, previous) -> {
-      if (previous != null && previous.size() >= kittyCount) {
-        return previous;
-      }
-      return evaluate(own, contract, handKey.hashCode(), kittyCount, dealsPerKitty,
-          previous == null ? List.of() : previous);
-    });
+    List<Integer> totals =
+        CACHE.compute(
+            key,
+            (ignored, previous) -> {
+              if (previous != null && previous.size() >= kittyCount) {
+                return previous;
+              }
+              return evaluate(
+                  own,
+                  contract,
+                  handKey.hashCode(),
+                  kittyCount,
+                  dealsPerKitty,
+                  previous == null ? List.of() : previous);
+            });
     return new ScoreSamples(totals.subList(0, kittyCount), dealsPerKitty);
   }
 
-  private static List<Integer> evaluate(List<Card> own, Bid contract, long seed, int kittyCount,
-      int dealsPerKitty, List<Integer> previous) {
+  private static List<Integer> evaluate(
+      List<Card> own,
+      Bid contract,
+      long seed,
+      int kittyCount,
+      int dealsPerKitty,
+      List<Integer> previous) {
     Random random = new Random(seed);
     List<Card> unseen = DeckFactory.create().stream().filter(card -> !own.contains(card)).toList();
     List<Integer> totals = new ArrayList<>(previous);
@@ -144,17 +155,15 @@ public final class BidExpectedScoreEvaluator {
     return List.copyOf(totals);
   }
 
-  private static int evaluateKitty(List<Card> own, Bid contract, List<Card> kitty,
-      List<Card> opponentPool, List<List<Card>> opponentDeals) {
+  private static int evaluateKitty(
+      List<Card> own,
+      Bid contract,
+      List<Card> kitty,
+      List<Card> opponentPool,
+      List<List<Card>> opponentDeals) {
     RoundState preparationRound = createRound(own, contract, kitty, opponentPool);
-    Bid before = PreparationPlanner.highBeforeKitty(BiddingHand.from(own), contract, contract)
-        .orElse(contract);
-    if (!before.equals(contract)) {
-      preparationRound.reviseContract(DECLARER, before);
-    }
-    preparationRound.takeKitty(DECLARER);
-    PreparationPlan preparation = PREPARATION_PLANNER.choose(
-        preparationRound.discardView(DECLARER), contract);
+    Bid before = sampledBeforeKitty(own, contract);
+    PreparationPlan preparation = sampledPreparation(preparationRound, contract, before);
     int totalSettlement = 0;
     for (List<Card> opponents : opponentDeals) {
       RoundState round = createRound(own, contract, kitty, opponents);
@@ -167,4 +176,16 @@ public final class BidExpectedScoreEvaluator {
     return totalSettlement;
   }
 
+  static Bid sampledBeforeKitty(List<Card> own, Bid contract) {
+    return PreparationPlanner.highBeforeKitty(BiddingHand.from(own), contract, contract)
+        .orElse(contract);
+  }
+
+  static PreparationPlan sampledPreparation(RoundState round, Bid contract, Bid before) {
+    if (!before.equals(contract)) {
+      round.reviseContract(DECLARER, before);
+    }
+    round.takeKitty(DECLARER);
+    return PREPARATION_PLANNER.choose(round.discardView(DECLARER), contract);
+  }
 }

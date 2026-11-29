@@ -31,36 +31,77 @@ class FriendReturnTransitionTest {
 
   @Test
   void friendStopsReturningSettledPrimaryAndUsesOpeningProbe() {
-    var v = view(1, 0, NT, 15, "D2 C8 S8 H6 H8 H9", "", ACE,
-        new RevealedFriend(new Seat(1)), returnedPrimary("D3"), List.of());
+    var v =
+        view(
+            1,
+            0,
+            NT,
+            15,
+            "D2 C8 S8 H6 H8 H9",
+            "",
+            ACE,
+            new RevealedFriend(new Seat(1)),
+            returnedPrimary("D3"),
+            List.of());
     assertEquals(card("C8"), new RulePlayPolicy().choose(v).card());
   }
 
   @Test
   void threeWinsDoNotProveThatALongQueenHoldingWasCleared() {
-    var history = List.of(
-        row(1, NT, p(0, "C6"), p(1, "CA"), p(2, "C2"), p(3, "C4"), p(4, "C5")),
-        row(2, NT, p(1, "D4"), p(2, "D5"), p(3, "C7"), p(4, "H2"), p(0, "DK")),
-        row(3, NT, p(0, "D6"), p(1, "DA"), p(2, "D7"), p(3, "H3"), p(4, "H4")),
-        row(4, NT, p(1, "DJ"), p(2, "D8"), p(3, "H5"), p(4, "H6"), p(0, "D3")));
-    var v = view(1, 0, NT, 15, "D2 C8 S8 H7 H8 H9", "", ACE,
-        new RevealedFriend(new Seat(1)), history, List.of());
+    var history =
+        List.of(
+            row(1, NT, p(0, "C6"), p(1, "CA"), p(2, "C2"), p(3, "C4"), p(4, "C5")),
+            row(2, NT, p(1, "D4"), p(2, "D5"), p(3, "C7"), p(4, "H2"), p(0, "DK")),
+            row(3, NT, p(0, "D6"), p(1, "DA"), p(2, "D7"), p(3, "H3"), p(4, "H4")),
+            row(4, NT, p(1, "DJ"), p(2, "D8"), p(3, "H5"), p(4, "H6"), p(0, "D3")));
+    var v =
+        view(
+            1,
+            0,
+            NT,
+            15,
+            "D2 C8 S8 H7 H8 H9",
+            "",
+            ACE,
+            new RevealedFriend(new Seat(1)),
+            history,
+            List.of());
     assertEquals(card("D2"), new RulePlayPolicy().choose(v).card());
   }
 
   @Test
   void spadeReturnNeedsBothDiscardEvidenceAndLastPosition() {
-    var favourable = view(1, 0, NT, 15, "D2 C8 S8 H6 H8 H9", "", ACE,
-        new RevealedFriend(new Seat(1)), returnedPrimary("S4"), List.of());
+    var favourable =
+        view(
+            1,
+            0,
+            NT,
+            15,
+            "D2 C8 S8 H6 H8 H9",
+            "",
+            ACE,
+            new RevealedFriend(new Seat(1)),
+            returnedPrimary("S4"),
+            List.of());
     assertEquals(card("S8"), new RulePlayPolicy().choose(favourable).card());
-    var history = List.of(
-        row(1, NT, p(0, "C6"), p(1, "C2"), p(2, "CA"), p(3, "C4"), p(4, "C5")),
-        row(2, NT, p(2, "D4"), p(3, "D5"), p(4, "D7"), p(0, "DK"), p(1, "D8")),
-        row(3, NT, p(0, "D6"), p(1, "D9"), p(2, "DA"), p(3, "D10"), p(4, "H2")),
-        row(4, NT, p(2, "DJ"), p(3, "H3"), p(4, "H4"), p(0, "S4"), p(1, "H5")));
-    var unfavourable = view(2, 0, NT, 15, "D2 C8 S8 H6 H8 H9", "", ACE,
-        new RevealedFriend(new Seat(2)), history, List.of());
+    var history =
+        List.of(
+            row(1, NT, p(0, "C6"), p(1, "C2"), p(2, "CA"), p(3, "C4"), p(4, "C5")),
+            row(2, NT, p(2, "D4"), p(3, "D5"), p(4, "D7"), p(0, "DK"), p(1, "D8")),
+            row(3, NT, p(0, "D6"), p(1, "D9"), p(2, "DA"), p(3, "D10"), p(4, "H2")),
+            row(4, NT, p(2, "DJ"), p(3, "H3"), p(4, "H4"), p(0, "S4"), p(1, "H5")));
+    var unfavourable =
+        view(
+            2,
+            0,
+            NT,
+            15,
+            "D2 C8 S8 H6 H8 H9",
+            "",
+            ACE,
+            new RevealedFriend(new Seat(2)),
+            history,
+            List.of());
     assertNotEquals(card("S8"), new RulePlayPolicy().choose(unfavourable).card());
   }
-
 }

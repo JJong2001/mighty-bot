@@ -48,10 +48,21 @@ class EngineUpdateReplayTest {
         var result = round.result().orElseThrow();
         int nominal = RoundSettlement.nominal(result, false).get(new Seat(0));
         // 잔액 정보가 없는 비교이므로 실제 칩 정산을 명목 정산으로 가장하지 않습니다.
-        System.out.println("PAIR seed=" + seed + " rotation=" + rotation
-            + " friend=" + result.friend().orElseThrow().index()
-            + " points=" + result.teamPoints() + " nominal=" + nominal
-            + " success=" + result.succeeded() + " trace=" + trace.hashCode());
+        System.out.println(
+            "PAIR seed="
+                + seed
+                + " rotation="
+                + rotation
+                + " friend="
+                + result.friend().orElseThrow().index()
+                + " points="
+                + result.teamPoints()
+                + " nominal="
+                + nominal
+                + " success="
+                + result.succeeded()
+                + " trace="
+                + trace.hashCode());
       }
     }
   }

@@ -11,21 +11,20 @@ import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.StandardCard;
 
-/**
- * 야당의 기루 리드는 주공의 마지막 기루를 이겨 빼는 공개 근거가 있을 때만 선택합니다.
- */
+/** 야당의 기루 리드는 주공의 마지막 기루를 이겨 빼는 공개 근거가 있을 때만 선택합니다. */
 final class OppositionLeadStrategy {
 
   private static final int POINT_LOAD_FOR_PRESSURE = 3;
 
-  private OppositionLeadStrategy() {
-  }
+  private OppositionLeadStrategy() {}
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
-    boolean jokerFriend = view.friendSelection() instanceof mighty.game.friend.CardFriend f
-        && f.card() instanceof mighty.model.Joker && view.context()
-        .friendStatus() instanceof mighty.game.friend.UnrevealedFriend;
-    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP || jokerFriend
+    boolean jokerFriend =
+        view.friendSelection() instanceof mighty.game.friend.CardFriend f
+            && f.card() instanceof mighty.model.Joker
+            && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend;
+    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP
+        || jokerFriend
         || OppositionJokerPressure.jokerLikelyOnDeclarerTeam(view, facts)) {
       var call = mighty.ai.play.JokerCallPlan.call(view, facts, legal);
       if (call.isPresent()) {
@@ -33,8 +32,10 @@ final class OppositionLeadStrategy {
       }
     }
     TrumpControl trumps = new TrumpControl(view, facts);
-    var stripping = legal.stream().filter(trumps::canStripDeclarer)
-        .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    var stripping =
+        legal.stream()
+            .filter(trumps::canStripDeclarer)
+            .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
     if (stripping.isPresent()) {
       return new PlayDecision(stripping.get(), "공개 카운팅으로 주공의 마지막 기루를 이겨 탈기시킵니다.");
     }
@@ -42,19 +43,31 @@ final class OppositionLeadStrategy {
     if (trumpCall.isPresent()) {
       return new PlayDecision(trumpCall.get(), "조커 기루컴으로 주공을 탈기시키거나 남은 점수 기루를 끌어냅니다.");
     }
-    List<Action> side = legal.stream().filter(action -> !view.contract().trump().matches(
-            Rules.conditionsFor(view.contract().trump(), view.trickNumber(), action).leadSuit()))
-        .toList();
+    List<Action> side =
+        legal.stream()
+            .filter(
+                action ->
+                    !view.contract()
+                        .trump()
+                        .matches(
+                            Rules.conditionsFor(view.contract().trump(), view.trickNumber(), action)
+                                .leadSuit()))
+            .toList();
     if (side.isEmpty()) {
       return new PlayDecision(PlaySupport.cheapest(legal, view), "다른 문양의 합법 리드가 없어 강제로 기루를 냅니다.");
     }
     if (view.contract().trump() == mighty.model.Trump.NO_TRUMP) {
       var primary = mighty.ai.play.FriendSupportIntent.disclosedPrimary(view);
       if (primary.isPresent()) {
-        var alternatives = PlaySupport.ordinary(side, view).stream()
-            .filter(a -> a.card().equals(Rules.mighty(view.contract().trump()))
-                || Rules.conditionsFor(view.contract().trump(), view.trickNumber(), a).leadSuit()
-                != primary.get()).toList();
+        var alternatives =
+            PlaySupport.ordinary(side, view).stream()
+                .filter(
+                    a ->
+                        a.card().equals(Rules.mighty(view.contract().trump()))
+                            || Rules.conditionsFor(view.contract().trump(), view.trickNumber(), a)
+                                    .leadSuit()
+                                != primary.get())
+                .toList();
         if (!alternatives.isEmpty()) {
           side = alternatives;
         }
@@ -67,53 +80,68 @@ final class OppositionLeadStrategy {
     }
     var pressureLead = leadPointPressure(view, facts, ordinary);
     if (pressureLead.isPresent()) {
-      return new PlayDecision(pressureLead.get(),
-          "수비에 필요 없는 점수가 많이 남아 한 점을 먼저 걸고 주공의 흘리기와 간 선택을 압박합니다.");
+      return new PlayDecision(
+          pressureLead.get(), "수비에 필요 없는 점수가 많이 남아 한 점을 먼저 걸고 주공의 흘리기와 간 선택을 압박합니다.");
     }
     var development = DevelopmentAttack.choose(view, facts, ordinary);
     if (development.isPresent()) {
       return development.get();
     }
     DeclarerPressure pressure = new DeclarerPressure(view, facts);
-    List<Action> masters = ordinary.stream().filter(facts::isMasterLead)
-        .filter(a -> !pressure.defense((StandardCard) a.card())).toList();
+    List<Action> masters =
+        ordinary.stream()
+            .filter(facts::isMasterLead)
+            .filter(a -> !pressure.defense((StandardCard) a.card()))
+            .toList();
     if (!masters.isEmpty()) {
       return new PlayDecision(PlaySupport.highest(masters), "기루를 빼지 않고 사이드 승리 카드로 공격합니다.");
     }
-    var attacking = ordinary.stream()
-        .filter(a -> !pressure.operating(((StandardCard) a.card()).suit())).toList();
+    var attacking =
+        ordinary.stream()
+            .filter(a -> !pressure.operating(((StandardCard) a.card()).suit()))
+            .toList();
     if (attacking.isEmpty()) {
-      attacking = ordinary.stream().filter(a -> !pressure.defense((StandardCard) a.card()))
-          .toList();
+      attacking =
+          ordinary.stream().filter(a -> !pressure.defense((StandardCard) a.card())).toList();
     }
     List<Action> candidates =
         !attacking.isEmpty() ? attacking : ordinary.isEmpty() ? side : ordinary;
-    return new PlayDecision(PlaySupport.cheapest(candidates, view),
-        "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
+    return new PlayDecision(
+        PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
   }
 
-  private static java.util.Optional<Action> leadPointPressure(View view, PlayFacts facts,
-      List<Action> ordinary) {
+  private static java.util.Optional<Action> leadPointPressure(
+      View view, PlayFacts facts, List<Action> ordinary) {
     int pointLoad = view.hand().stream().mapToInt(card -> card.points()).sum();
     if (pointLoad < 2) {
       return java.util.Optional.empty();
     }
     var pressure = new DeclarerPressure(view, facts);
-    return ordinary.stream().filter(action -> action.card().points() > 0)
+    return ordinary.stream()
+        .filter(action -> action.card().points() > 0)
         .map(action -> (mighty.game.action.StandardPlay) action)
         .filter(action -> !action.call() && !pressure.defense(action.card()))
         // AQ처럼 점수가 둘뿐이어도 상위를 남기고 Q로 압박할 수 있습니다.
         // 단독 탑 두 문양을 이 조건으로 먼저 소모하지는 않습니다.
-        .filter(action -> pointLoad >= POINT_LOAD_FOR_PRESSURE || view.hand().stream()
-            .anyMatch(card -> card instanceof StandardCard higher
-                && higher.suit() == action.card().suit() && higher.points() > 0
-                && !higher.equals(Rules.mighty(view.contract().trump()))
-                && higher.rank().value() > action.card().rank().value()))
+        .filter(
+            action ->
+                pointLoad >= POINT_LOAD_FOR_PRESSURE
+                    || view.hand().stream()
+                        .anyMatch(
+                            card ->
+                                card instanceof StandardCard higher
+                                    && higher.suit() == action.card().suit()
+                                    && higher.points() > 0
+                                    && !higher.equals(Rules.mighty(view.contract().trump()))
+                                    && higher.rank().value() > action.card().rank().value()))
         // 동료의 승리를 확정해야만 걸 수 있는 점수가 아닙니다. 수비 가치는 별도로 남깁니다.
-        .min(Comparator.<mighty.game.action.StandardPlay>comparingInt(action ->
-                facts.cards().isVoid(view.context().declarer(), action.card().suit()) ? 0 : 1)
-            .thenComparingInt(action -> action.card().rank().value()))
+        .min(
+            Comparator.<mighty.game.action.StandardPlay>comparingInt(
+                    action ->
+                        facts.cards().isVoid(view.context().declarer(), action.card().suit())
+                            ? 0
+                            : 1)
+                .thenComparingInt(action -> action.card().rank().value()))
         .map(Action.class::cast);
   }
-
 }

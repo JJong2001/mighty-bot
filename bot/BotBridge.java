@@ -15,16 +15,33 @@ import mighty.game.observation.*;
 import mighty.game.trick.*;
 import mighty.model.*;
 
-/**
- * 로컬 테탑의 자기 관측을 현재 엔진 정책에 연결한다. 전체 패나 전체 진행 객체는 받지 않는다.
- */
+/** 로컬 테탑의 자기 관측을 현재 엔진 정책에 연결한다. 전체 패나 전체 진행 객체는 받지 않는다. */
 public final class BotBridge {
 
-  private static final Set<String> FIELDS = Set.of("requestId", "phase", "self", "hand", "score",
-      "order",
-      "active", "auction", "opening", "format", "contract", "declarer", "friend", "publicFriend",
-      "friendResolved",
-      "history", "trick", "discarded", "excluded", "pot", "contractHistory", "roundId");
+  private static final Set<String> FIELDS =
+      Set.of(
+          "requestId",
+          "phase",
+          "self",
+          "hand",
+          "score",
+          "order",
+          "active",
+          "auction",
+          "opening",
+          "format",
+          "contract",
+          "declarer",
+          "friend",
+          "publicFriend",
+          "friendResolved",
+          "history",
+          "trick",
+          "discarded",
+          "excluded",
+          "pot",
+          "contractHistory",
+          "roundId");
   private static final AiPolicies POLICIES = AiPolicies.current();
   private static final RuleBiddingPolicy BID = POLICIES.bidding();
   private static final RulePlayPolicy PLAY = POLICIES.play();
@@ -116,20 +133,24 @@ public final class BotBridge {
     return List.copyOf(out);
   }
 
-  /**
-   * 실제로 공개된 낙찰 공약과 주공의 변경만 전달합니다. 숨은 주력은 만들지 않습니다.
-   */
+  /** 실제로 공개된 낙찰 공약과 주공의 변경만 전달합니다. 숨은 주력은 만들지 않습니다. */
   private static List<Bid> contractHistory(Map<String, Object> req) {
     List<Bid> bids = list(req.get("contractHistory")).stream().map(BotBridge::contract).toList();
     return bids.isEmpty() ? List.of(contract(req.get("contract"))) : bids;
   }
 
   private static List<PublicBid> auction(Map<String, Object> req, List<String> order) {
-    return list(req.get("auction")).stream().map(BotBridge::obj).map(entry -> {
-      BiddingAction action = "pass".equals(str(entry, "type")) ? BidPass.INSTANCE
-          : new BidOffer(contract(entry));
-      return new PublicBid(seat(str(entry, "color"), order), action);
-    }).toList();
+    return list(req.get("auction")).stream()
+        .map(BotBridge::obj)
+        .map(
+            entry -> {
+              BiddingAction action =
+                  "pass".equals(str(entry, "type"))
+                      ? BidPass.INSTANCE
+                      : new BidOffer(contract(entry));
+              return new PublicBid(seat(str(entry, "color"), order), action);
+            })
+        .toList();
   }
 
   public static Map<String, Object> choose(Map<String, Object> req) {
@@ -155,20 +176,31 @@ public final class BotBridge {
       case "bidding" -> {
         var active = strings(req.get("active"));
         var participants = active.stream().map(c -> seat(c, order)).toList();
-        DealFormat format = "six-opening".equals(str(req, "format")) ? DealFormat.SIX_PLAYER_OPENING
-            : DealFormat.FIVE_PLAYER_OPENING;
-        BiddingState b = BiddingState.start(new DealParticipants(format, participants),
-            seat(str(req, "opening"),
-                order));
+        DealFormat format =
+            "six-opening".equals(str(req, "format"))
+                ? DealFormat.SIX_PLAYER_OPENING
+                : DealFormat.FIVE_PLAYER_OPENING;
+        BiddingState b =
+            BiddingState.start(
+                new DealParticipants(format, participants), seat(str(req, "opening"), order));
         for (var entry : auction(req, order)) {
           b = b.submit(entry);
         }
-        out.put("bidCeilings", new mighty.ai.bidding.BiddingHandEvaluator()
-            .assess(mighty.ai.bidding.BiddingHand.from(hand)).stream()
-            .filter(mighty.ai.bidding.BidAssessment::canCompete)
-            .map(a -> Map.of("trump", trump(a.trump()), "points", a.ceilingPoints())).toList());
-        BiddingAction a = BID.choose(new BiddingView(self, hand, num(req, "score"), b,
-            order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER));
+        out.put(
+            "bidCeilings",
+            new mighty.ai.bidding.BiddingHandEvaluator()
+                .assess(mighty.ai.bidding.BiddingHand.from(hand)).stream()
+                    .filter(mighty.ai.bidding.BidAssessment::canCompete)
+                    .map(a -> Map.of("trump", trump(a.trump()), "points", a.ceilingPoints()))
+                    .toList());
+        BiddingAction a =
+            BID.choose(
+                new BiddingView(
+                    self,
+                    hand,
+                    num(req, "score"),
+                    b,
+                    order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER));
         if (a instanceof BidOffer offer) {
           out.put("type", "bid");
           out.put("points", offer.bid().points());
@@ -185,10 +217,16 @@ public final class BotBridge {
         List<Bid> declarations = contractHistory(req);
         Bid award = declarations.get(0);
         Bid fifteenNoTrump = new Bid(15, Trump.NO_TRUMP);
-        Bid selected = award.equals(fifteenNoTrump) && current.equals(fifteenNoTrump)
-            ? POLICIES.preparation().beforeKittyContract(hand, award, current)
-            : PreparationPlanner.beforePublicBid(mighty.ai.bidding.BiddingHand.from(hand),
-                award, current, self, auction(req, order)).orElse(current);
+        Bid selected =
+            award.equals(fifteenNoTrump) && current.equals(fifteenNoTrump)
+                ? POLICIES.preparation().beforeKittyContract(hand, award, current)
+                : PreparationPlanner.beforePublicBid(
+                        mighty.ai.bidding.BiddingHand.from(hand),
+                        award,
+                        current,
+                        self,
+                        auction(req, order))
+                    .orElse(current);
         out.put("type", "contract");
         out.put("points", selected.points());
         out.put("trump", trump(selected.trump()));
@@ -196,66 +234,101 @@ public final class BotBridge {
       case "discard" -> {
         List<Bid> declarations = contractHistory(req);
         out.put("type", "discard");
-        var plan = POLICIES.preparation().choose(
-            new DiscardView(self, contract(req.get("contract")), hand, auction(req, order)),
-            declarations.get(0), declarations);
+        var plan =
+            POLICIES
+                .preparation()
+                .choose(
+                    new DiscardView(self, contract(req.get("contract")), hand, auction(req, order)),
+                    declarations.get(0),
+                    declarations);
         out.put("cards", plan.discarded().stream().map(Card::toCode).toList());
-        out.put("plannedContract", Map.of("points", plan.contract().points(),
-            "trump", trump(plan.contract().trump())));
+        out.put(
+            "plannedContract",
+            Map.of("points", plan.contract().points(), "trump", trump(plan.contract().trump())));
       }
       case "after" -> {
         Bid current = contract(req.get("contract"));
         List<Bid> declarations = contractHistory(req);
-        var resolution = POLICIES.preparation().resolveContract(
-            new FriendView(self, current, hand, cards(req.get("discarded")), declarations,
-                auction(req, order)),
-            declarations.get(0),
-            declarations);
+        var resolution =
+            POLICIES
+                .preparation()
+                .resolveContract(
+                    new FriendView(
+                        self,
+                        current,
+                        hand,
+                        cards(req.get("discarded")),
+                        declarations,
+                        auction(req, order)),
+                    declarations.get(0),
+                    declarations);
         Bid selected = resolution.contract();
-        out.put("declarations", resolution.declarations().stream()
-            .map(b -> Map.of("points", b.points(), "trump", trump(b.trump()))).toList());
+        out.put(
+            "declarations",
+            resolution.declarations().stream()
+                .map(b -> Map.of("points", b.points(), "trump", trump(b.trump())))
+                .toList());
         out.put("type", "contract");
         out.put("points", selected.points());
         out.put("trump", trump(selected.trump()));
       }
       case "friend" -> {
-        FriendSelection f = FRIEND.choose(
-            new FriendView(self, contract(req.get("contract")), hand, cards(req.get("discarded")),
-                contractHistory(req), auction(req, order)));
+        FriendSelection f =
+            FRIEND.choose(
+                new FriendView(
+                    self,
+                    contract(req.get("contract")),
+                    hand,
+                    cards(req.get("discarded")),
+                    contractHistory(req),
+                    auction(req, order)));
         out.put("type", "friend");
-        out.put("friend", f instanceof CardFriend cf ? cf.card().toCode()
-            : f == SpecialFriend.NONE ? "NONE" : "FIRST");
+        out.put(
+            "friend",
+            f instanceof CardFriend cf
+                ? cf.card().toCode()
+                : f == SpecialFriend.NONE ? "NONE" : "FIRST");
       }
       case "play" -> {
         var active = strings(req.get("active"));
-        var table = new TableLayout(order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER,
-            order.stream().map(c -> seat(c,
-                order)).toList());
-        PlayOrder po = PlayOrder.from(table,
-            new HashSet<>(active.stream().map(c -> seat(c, order)).toList()));
+        var table =
+            new TableLayout(
+                order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER,
+                order.stream().map(c -> seat(c, order)).toList());
+        PlayOrder po =
+            PlayOrder.from(table, new HashSet<>(active.stream().map(c -> seat(c, order)).toList()));
         List<PublicTrick> history = new ArrayList<>();
         for (Object raw : list(req.get("history"))) {
           var p = obj(raw);
           history.add(
-              new PublicTrick(new TrickNumber(num(p, "number")), plays(p.get("plays"), order),
-                  seat(str(p,
-                      "winner"), order)));
+              new PublicTrick(
+                  new TrickNumber(num(p, "number")),
+                  plays(p.get("plays"), order),
+                  seat(str(p, "winner"), order)));
         }
         FriendStatus status =
-            !str(req, "publicFriend").isBlank() ? new RevealedFriend(seat(str(req, "publicFriend"),
-                order)) : Boolean.TRUE.equals(req.get("friendResolved")) ? NoFriend.INSTANCE
-                : UnrevealedFriend.INSTANCE;
+            !str(req, "publicFriend").isBlank()
+                ? new RevealedFriend(seat(str(req, "publicFriend"), order))
+                : Boolean.TRUE.equals(req.get("friendResolved"))
+                    ? NoFriend.INSTANCE
+                    : UnrevealedFriend.INSTANCE;
         Seat declarer = seat(str(req, "declarer"), order);
         PrivateInfo info =
-            self.equals(declarer) ? new DeclarerInfo(hand, cards(req.get("discarded")))
+            self.equals(declarer)
+                ? new DeclarerInfo(hand, cards(req.get("discarded")))
                 : new NonDeclarerInfo(hand);
         if (!self.equals(declarer) && !list(req.get("discarded")).isEmpty()) {
           throw new IllegalArgumentException("Discarded cards are private to declarer");
         }
-        View view = ObservationFactory.create(self, info, contract(req.get("contract")),
-            selection(str(req, "friend")),
-            new Context(po, declarer, status, history, contractHistory(req), auction(req, order)),
-            plays(req.get("trick"), order));
+        View view =
+            ObservationFactory.create(
+                self,
+                info,
+                contract(req.get("contract")),
+                selection(str(req, "friend")),
+                new Context(
+                    po, declarer, status, history, contractHistory(req), auction(req, order)),
+                plays(req.get("trick"), order));
         if (mighty.game.setting.SettingProof.canDeclare(view)) {
           out.put("type", "setting");
           break;
@@ -273,8 +346,11 @@ public final class BotBridge {
       case "kill" -> {
         Set<Card> excluded = new HashSet<>(hand);
         excluded.addAll(cards(req.get("excluded")));
-        Card chosen = DeckFactory.create().stream().filter(c -> !excluded.contains(c)).findFirst()
-            .orElseThrow();
+        Card chosen =
+            DeckFactory.create().stream()
+                .filter(c -> !excluded.contains(c))
+                .findFirst()
+                .orElseThrow();
         out.put("type", "kill");
         out.put("card", chosen.toCode());
       }
@@ -290,5 +366,4 @@ public final class BotBridge {
   public static void main(String[] args) throws Exception {
     BridgeHttpServer.start(args.length == 0 ? 18743 : Integer.parseInt(args[0]));
   }
-
 }

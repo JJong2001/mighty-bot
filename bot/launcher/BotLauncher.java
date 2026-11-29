@@ -12,21 +12,20 @@ import java.util.HexFormat;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
-/**
- * 배포 주소에서 엔진만 갱신하고, 새 엔진이 시작되지 않으면 기존 엔진을 실행합니다.
- */
+/** 배포 주소에서 엔진만 갱신하고, 새 엔진이 시작되지 않으면 기존 엔진을 실행합니다. */
 public final class BotLauncher {
 
   private static final long MAX_JAR_BYTES = 16 * 1024 * 1024;
-  private static final HttpClient HTTP = HttpClient.newBuilder()
-      .connectTimeout(Duration.ofSeconds(3))
-      .followRedirects(HttpClient.Redirect.NORMAL)
-      .build();
+  private static final HttpClient HTTP =
+      HttpClient.newBuilder()
+          .connectTimeout(Duration.ofSeconds(3))
+          .followRedirects(HttpClient.Redirect.NORMAL)
+          .build();
 
   public static void main(String[] args) throws Exception {
-    Path app = Path.of(
-            BotLauncher.class.getProtectionDomain().getCodeSource().getLocation().toURI())
-        .getParent();
+    Path app =
+        Path.of(BotLauncher.class.getProtectionDomain().getCodeSource().getLocation().toURI())
+            .getParent();
     int port = args.length == 0 ? 18743 : Integer.parseInt(args[0]);
     if (port < 1 || port > 65535) {
       throw new IllegalArgumentException("포트가 올바르지 않습니다.");
@@ -74,9 +73,8 @@ public final class BotLauncher {
     System.exit(running.waitFor());
   }
 
-  private static Process update(URI manifest, Version installed, Path updates, Path pointer,
-      int port)
-      throws Exception {
+  private static Process update(
+      URI manifest, Version installed, Path updates, Path pointer, int port) throws Exception {
     Properties release = new Properties();
     try (var data = new java.io.ByteArrayInputStream(fetch(manifest, 8192))) {
       release.load(data);
@@ -150,18 +148,27 @@ public final class BotLauncher {
 
   private static void requireUpdateUri(URI uri) {
     // 루프백은 배포 전 검증에 사용할 수 있습니다. 외부 주소는 HTTPS가 필요합니다.
-    if (uri.getHost() == null || uri.getUserInfo() != null
+    if (uri.getHost() == null
+        || uri.getUserInfo() != null
         || (!"https".equalsIgnoreCase(uri.getScheme())
-        && !("http".equalsIgnoreCase(uri.getScheme()) && "127.0.0.1".equals(uri.getHost())))) {
+            && !("http".equalsIgnoreCase(uri.getScheme()) && "127.0.0.1".equals(uri.getHost())))) {
       throw new IllegalArgumentException("업데이트 주소는 HTTPS여야 합니다.");
     }
   }
 
   private static Process start(Engine engine, int port) throws IOException, InterruptedException {
     Path java = Path.of(System.getProperty("java.home"), "bin", "java.exe");
-    Process child = new ProcessBuilder(java.toString(), "-Dfile.encoding=UTF-8",
-        "--add-modules", "jdk.httpserver", "-jar", engine.jar().toString(), Integer.toString(port))
-        .inheritIO().start();
+    Process child =
+        new ProcessBuilder(
+                java.toString(),
+                "-Dfile.encoding=UTF-8",
+                "--add-modules",
+                "jdk.httpserver",
+                "-jar",
+                engine.jar().toString(),
+                Integer.toString(port))
+            .inheritIO()
+            .start();
     for (int check = 0; check < 24 && child.isAlive(); check++) {
       if (healthy(port, engine.version())) {
         return child;
@@ -182,10 +189,10 @@ public final class BotLauncher {
     try {
       var request = HttpRequest.newBuilder(uri).timeout(Duration.ofMillis(500)).GET().build();
       var response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
-      return response.statusCode() == 200 && response.body()
-          .contains("\"service\":\"mighty-bot-bridge\"")
-          && (expected == null || response.body()
-          .contains("\"engineVersion\":\"" + expected + "\""));
+      return response.statusCode() == 200
+          && response.body().contains("\"service\":\"mighty-bot-bridge\"")
+          && (expected == null
+              || response.body().contains("\"engineVersion\":\"" + expected + "\""));
     } catch (IOException ex) {
       return false;
     }
@@ -209,9 +216,7 @@ public final class BotLauncher {
     }
   }
 
-  private record Engine(Version version, Path jar) {
-
-  }
+  private record Engine(Version version, Path jar) {}
 
   private record Version(int major, int minor, int patch) implements Comparable<Version> {
 
@@ -220,8 +225,8 @@ public final class BotLauncher {
         throw new IllegalArgumentException("버전 형식 오류");
       }
       String[] pieces = text.split("\\.");
-      return new Version(Integer.parseInt(pieces[0]), Integer.parseInt(pieces[1]),
-          Integer.parseInt(pieces[2]));
+      return new Version(
+          Integer.parseInt(pieces[0]), Integer.parseInt(pieces[1]), Integer.parseInt(pieces[2]));
     }
 
     public int compareTo(Version other) {
@@ -236,5 +241,4 @@ public final class BotLauncher {
       return major + "." + minor + "." + patch;
     }
   }
-
 }

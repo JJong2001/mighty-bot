@@ -13,9 +13,7 @@ import mighty.model.Suit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 완료 기록 자체의 조건만 검사한다. 실제 순서는 PlayOrder가 검사한다.
- */
+/** 완료 기록 자체의 조건만 검사한다. 실제 순서는 PlayOrder가 검사한다. */
 class PublicTrickTest {
 
   @Test
@@ -34,7 +32,8 @@ class PublicTrickTest {
   void rejectsRepeatedSubmitter() {
     List<PublicPlay> cards = new ArrayList<>(submissions());
     cards.set(4, new PublicPlay(new Seat(4), cards.get(4).action()));
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new PublicTrick(new TrickNumber(2), cards, new Seat(4)));
   }
 
@@ -43,21 +42,24 @@ class PublicTrickTest {
   void rejectsRepeatedCard() {
     List<PublicPlay> cards = new ArrayList<>(submissions());
     cards.set(4, new PublicPlay(new Seat(3), cards.get(0).action()));
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new PublicTrick(new TrickNumber(2), cards, new Seat(3)));
   }
 
   @Test
   @DisplayName("제출하지 않은 사람을 승자로 기록할 수 없다")
   void rejectsWinnerWhoDidNotSubmit() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new PublicTrick(new TrickNumber(2), submissions(), new Seat(2)));
   }
 
   @Test
   @DisplayName("다섯 제출이 모이기 전에는 완료 기록을 만들 수 없다")
   void rejectsIncompleteTrick() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> new PublicTrick(new TrickNumber(2), submissions().subList(0, 4), new Seat(4)));
   }
 
@@ -72,19 +74,18 @@ class PublicTrickTest {
     assertThrows(UnsupportedOperationException.class, () -> trick.cards().clear());
   }
 
-  /**
-   * 휴식자 2번을 제외하고 4번 선에서 시작한 한 바퀴.
-   */
+  /** 휴식자 2번을 제외하고 4번 선에서 시작한 한 바퀴. */
   private static List<PublicPlay> submissions() {
     return List.of(
-        played(4, Rank.TWO), played(5, Rank.THREE), played(0, Rank.FOUR),
-        played(1, Rank.FIVE), played(3, Rank.TEN)
-    );
+        played(4, Rank.TWO),
+        played(5, Rank.THREE),
+        played(0, Rank.FOUR),
+        played(1, Rank.FIVE),
+        played(3, Rank.TEN));
   }
 
   private static PublicPlay played(int seat, Rank rank) {
-    return new PublicPlay(new Seat(seat),
-        new StandardPlay(new StandardCard(Suit.HEART, rank), false));
+    return new PublicPlay(
+        new Seat(seat), new StandardPlay(new StandardCard(Suit.HEART, rank), false));
   }
-
 }

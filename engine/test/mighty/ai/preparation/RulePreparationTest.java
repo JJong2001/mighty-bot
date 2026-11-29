@@ -22,11 +22,12 @@ class RulePreparationTest {
   void preservesRecoveryCards() {
     for (Trump trump : Trump.values()) {
       List<Card> cards = new ArrayList<>(List.of(Rules.mighty(trump), Joker.INSTANCE));
-      DeckFactory.create().stream().filter(card -> !cards.contains(card)).limit(11)
+      DeckFactory.create().stream()
+          .filter(card -> !cards.contains(card))
+          .limit(11)
           .forEach(cards::add);
-      List<Card> discarded = new RuleDiscardPolicy().choose(
-          new DiscardView(new Seat(0), new Bid(15, trump),
-              cards));
+      List<Card> discarded =
+          new RuleDiscardPolicy().choose(new DiscardView(new Seat(0), new Bid(15, trump), cards));
       assertEquals(3, discarded.size());
       assertEquals(3, discarded.stream().distinct().count());
       assertTrue(cards.containsAll(discarded));
@@ -38,17 +39,26 @@ class RulePreparationTest {
   @Test
   @DisplayName("마이티와 총 및 긴 KQJ 문양이 있으면 그 A 프렌드를 검토한다")
   void completesLongSuitInsteadOfFixingJokerFriend() {
-    List<Card> hand = List.of(new StandardCard(Suit.SPADE, Rank.ACE),
-        new StandardCard(Suit.CLUB, Rank.THREE), new StandardCard(Suit.HEART, Rank.KING),
-        new StandardCard(Suit.HEART, Rank.QUEEN), new StandardCard(Suit.HEART, Rank.JACK),
-        new StandardCard(Suit.HEART, Rank.SEVEN), new StandardCard(Suit.DIAMOND, Rank.ACE),
-        new StandardCard(Suit.DIAMOND, Rank.TWO), new StandardCard(Suit.CLUB, Rank.TWO),
-        new StandardCard(Suit.CLUB, Rank.FOUR));
-    List<Card> discards = List.of(new StandardCard(Suit.DIAMOND, Rank.THREE),
-        new StandardCard(Suit.DIAMOND, Rank.FOUR), new StandardCard(Suit.DIAMOND, Rank.FIVE));
+    List<Card> hand =
+        List.of(
+            new StandardCard(Suit.SPADE, Rank.ACE),
+            new StandardCard(Suit.CLUB, Rank.THREE),
+            new StandardCard(Suit.HEART, Rank.KING),
+            new StandardCard(Suit.HEART, Rank.QUEEN),
+            new StandardCard(Suit.HEART, Rank.JACK),
+            new StandardCard(Suit.HEART, Rank.SEVEN),
+            new StandardCard(Suit.DIAMOND, Rank.ACE),
+            new StandardCard(Suit.DIAMOND, Rank.TWO),
+            new StandardCard(Suit.CLUB, Rank.TWO),
+            new StandardCard(Suit.CLUB, Rank.FOUR));
+    List<Card> discards =
+        List.of(
+            new StandardCard(Suit.DIAMOND, Rank.THREE),
+            new StandardCard(Suit.DIAMOND, Rank.FOUR),
+            new StandardCard(Suit.DIAMOND, Rank.FIVE));
     var view = new FriendView(new Seat(0), new Bid(15, Trump.NO_TRUMP), hand, discards);
-    assertEquals(new CardFriend(new StandardCard(Suit.HEART, Rank.ACE)),
+    assertEquals(
+        new CardFriend(new StandardCard(Suit.HEART, Rank.ACE)),
         new RuleFriendPolicy().choose(view));
   }
-
 }

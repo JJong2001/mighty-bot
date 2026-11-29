@@ -5,15 +5,12 @@ import java.nio.file.*;
 import java.security.*;
 import java.util.HexFormat;
 
-/**
- * 버전 번호가 같아도 실행 중인 JAR이 같은 빌드인지 구분합니다.
- */
+/** 버전 번호가 같아도 실행 중인 JAR이 같은 빌드인지 구분합니다. */
 final class BridgeBuildIdentity {
 
   private static final String SHA256 = calculate();
 
-  private BridgeBuildIdentity() {
-  }
+  private BridgeBuildIdentity() {}
 
   static String sha256() {
     return SHA256;
@@ -21,8 +18,13 @@ final class BridgeBuildIdentity {
 
   private static String calculate() {
     try {
-      var location = Path.of(
-          BridgeBuildIdentity.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+      var location =
+          Path.of(
+              BridgeBuildIdentity.class
+                  .getProtectionDomain()
+                  .getCodeSource()
+                  .getLocation()
+                  .toURI());
       if (!Files.isRegularFile(location)) {
         return "unpackaged";
       }

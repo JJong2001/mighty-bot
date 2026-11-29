@@ -46,17 +46,27 @@ class TumbleRetainedAceReplayTest {
       }
       assertEquals(50, actions);
       var result = round.result().orElseThrow();
-      System.out.println("COUNTER trick=" + trick + " seat=" + observation.self().index()
-          + " reply=" + reply + " points=" + result.teamPoints()
-          + " nominal=" + RoundSettlement.nominal(result, false).get(result.declarer()));
+      System.out.println(
+          "COUNTER trick="
+              + trick
+              + " seat="
+              + observation.self().index()
+              + " reply="
+              + reply
+              + " points="
+              + result.teamPoints()
+              + " nominal="
+              + RoundSettlement.nominal(result, false).get(result.declarer()));
       round.history().stream().skip(trick).forEach(t -> System.out.println("REPLY " + t));
     }
   }
 
   private static RoundState afterWaterLead(int trick) {
     var round = beforeLead(trick);
-    round.play(new PublicPlay(round.currentView().self(),
-        new StandardPlay((StandardCard) CardParser.parse("S4"), false)));
+    round.play(
+        new PublicPlay(
+            round.currentView().self(),
+            new StandardPlay((StandardCard) CardParser.parse("S4"), false)));
     var policy = new RulePlayPolicy();
     while (round.history().size() < trick) {
       var view = round.currentView();
@@ -72,8 +82,15 @@ class TumbleRetainedAceReplayTest {
     var observation = reference.currentView();
     var legal = new PlayFacts(observation).legalActions();
     var usual = new RulePlayPolicy().recommend(observation);
-    System.out.println("BEFORE " + trick + " hand=" + observation.hand()
-        + " friend=" + observation.context().friendStatus() + " usual=" + usual);
+    System.out.println(
+        "BEFORE "
+            + trick
+            + " hand="
+            + observation.hand()
+            + " friend="
+            + observation.context().friendStatus()
+            + " usual="
+            + usual);
     reference.history().forEach(t -> System.out.println("PUBLIC " + t));
     for (Action candidate : legal) {
       var round = beforeLead(trick);
@@ -96,11 +113,21 @@ class TumbleRetainedAceReplayTest {
       var balances = new HashMap<Seat, Integer>();
       result.captured().keySet().forEach(s -> balances.put(s, 40));
       var collection = RoundSettlement.collect(result, false, balances);
-      System.out.println("PAIRED trick=" + trick + " candidate=" + candidate
-          + " baseline=" + candidate.equals(usual.action()) + " points=" + result.teamPoints()
-          + " success=" + result.succeeded() + " nominal="
-          + RoundSettlement.nominal(result, false).get(result.declarer())
-          + " collection40=" + collection);
+      System.out.println(
+          "PAIRED trick="
+              + trick
+              + " candidate="
+              + candidate
+              + " baseline="
+              + candidate.equals(usual.action())
+              + " points="
+              + result.teamPoints()
+              + " success="
+              + result.succeeded()
+              + " nominal="
+              + RoundSettlement.nominal(result, false).get(result.declarer())
+              + " collection40="
+              + collection);
       round.history().stream().skip(trick - 1).forEach(t -> System.out.println("AFTER " + t));
     }
   }
@@ -119,12 +146,12 @@ class TumbleRetainedAceReplayTest {
     for (int s = 1; s < 5; s++) {
       hands.put(seats.get(s), List.copyOf(pool.subList((s - 1) * 10, s * 10)));
     }
-    var round = RoundState.start(order,
-        new BiddingResult(seats.get(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
+    var round =
+        RoundState.start(
+            order, new BiddingResult(seats.get(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
     round.takeKitty(seats.get(0));
     round.discard(seats.get(0), new RuleDiscardPolicy().choose(round.discardView(seats.get(0))));
-    round.chooseFriend(seats.get(0),
-        new RuleFriendPolicy().choose(round.friendView(seats.get(0))));
+    round.chooseFriend(seats.get(0), new RuleFriendPolicy().choose(round.friendView(seats.get(0))));
     var policy = new RulePlayPolicy();
     while (round.history().size() < trick - 1) {
       var view = round.currentView();
@@ -151,12 +178,13 @@ class TumbleRetainedAceReplayTest {
       for (int s = 1; s < 5; s++) {
         hands.put(seats.get(s), List.copyOf(pool.subList((s - 1) * 10, s * 10)));
       }
-      var round = RoundState.start(order,
-          new BiddingResult(seats.get(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
+      var round =
+          RoundState.start(
+              order, new BiddingResult(seats.get(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
       round.takeKitty(seats.get(0));
       round.discard(seats.get(0), new RuleDiscardPolicy().choose(round.discardView(seats.get(0))));
-      round.chooseFriend(seats.get(0),
-          new RuleFriendPolicy().choose(round.friendView(seats.get(0))));
+      round.chooseFriend(
+          seats.get(0), new RuleFriendPolicy().choose(round.friendView(seats.get(0))));
       var policy = new RulePlayPolicy();
       boolean compared = false;
       int actions = 0;
@@ -164,14 +192,15 @@ class TumbleRetainedAceReplayTest {
         var view = round.currentView();
         var decision = policy.recommend(view);
         var action = decision.action();
-        if (view.trickNumber().value() == 8 && view.trick().isEmpty()
+        if (view.trickNumber().value() == 8
+            && view.trick().isEmpty()
             && view.self().equals(seats.get(0))) {
           var publicPrefix = round.history().stream().flatMap(t -> t.cards().stream()).toList();
           if (prefix == null) {
             prefix = publicPrefix;
             round.history().forEach(t -> System.out.println("PUBLIC " + t));
-            System.out.println("OBSERVED hand=" + view.hand()
-                + " friend=" + view.context().friendStatus());
+            System.out.println(
+                "OBSERVED hand=" + view.hand() + " friend=" + view.context().friendStatus());
           } else {
             assertEquals(prefix, publicPrefix);
           }
@@ -186,8 +215,14 @@ class TumbleRetainedAceReplayTest {
           compared = true;
         }
         if (view.trickNumber().value() >= 8) {
-          System.out.println(continuation + " " + view.trickNumber().value()
-              + ":" + view.self().index() + " " + action);
+          System.out.println(
+              continuation
+                  + " "
+                  + view.trickNumber().value()
+                  + ":"
+                  + view.self().index()
+                  + " "
+                  + action);
         }
         round.play(new PublicPlay(view.self(), action));
         assertTrue(++actions <= 50);

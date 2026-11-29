@@ -13,8 +13,7 @@ import mighty.model.Suit;
 
 public final class CardParser {
 
-  private CardParser() {
-  }
+  private CardParser() {}
 
   public static Card parse(String value) {
     Objects.requireNonNull(value, "카드 입력이 필요합니다.");
@@ -23,9 +22,7 @@ public final class CardParser {
       return Joker.INSTANCE;
     }
     if (text.length() < 2) {
-      throw new IllegalArgumentException(
-          "카드는 SA, D10, HQ, JK 형식으로 입력하세요."
-      );
+      throw new IllegalArgumentException("카드는 SA, D10, HQ, JK 형식으로 입력하세요.");
     }
     Suit suit = Suit.parse(text.charAt(0));
     Rank rank = Rank.parse(text.substring(1));
@@ -37,13 +34,11 @@ public final class CardParser {
     if (value.isBlank()) {
       return List.of();
     }
-    List<Card> cards = Arrays.stream(value.strip().split("[\\s,;/]+"))
-        .map(CardParser::parse)
-        .toList();
+    List<Card> cards =
+        Arrays.stream(value.strip().split("[\\s,;/]+")).map(CardParser::parse).toList();
     if (new HashSet<>(cards).size() != cards.size()) {
       throw new IllegalArgumentException("중복 카드가 있습니다.");
     }
     return cards;
   }
-
 }

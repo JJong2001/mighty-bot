@@ -12,9 +12,7 @@ import mighty.game.friend.*;
 import mighty.game.observation.*;
 import mighty.model.*;
 
-/**
- * 동일 관측에서 실제 테탑 변환과 로컬 공통 정책의 선택을 비교하는 연결 회귀 검사입니다.
- */
+/** 동일 관측에서 실제 테탑 변환과 로컬 공통 정책의 선택을 비교하는 연결 회귀 검사입니다. */
 public final class PolicyParityCheck {
 
   private static final AiPolicies LOCAL = AiPolicies.current();
@@ -45,17 +43,26 @@ public final class PolicyParityCheck {
   private static void verifyDiscardContractContext() {
     String hand = "SA D2 D6 D9 D10 DA H3 H6 H8 HJ HK C2 C7";
     var bid = new Bid(15, Trump.DIAMOND);
-    var plan = LOCAL.preparation().choose(new DiscardView(new Seat(0), bid, cards(hand)),
-        bid, List.of(bid));
+    var plan =
+        LOCAL
+            .preparation()
+            .choose(new DiscardView(new Seat(0), bid, cards(hand)), bid, List.of(bid));
     var req = request("discard", hand);
     req.put("contract", Map.of("points", 15, "trump", "D"));
     req.put("contractHistory", List.of(req.get("contract")));
     var response = BotBridge.choose(req);
-    require(response.get("plannedContract").equals(Map.of("points", plan.contract().points(),
-        "trump",
-        plan.contract().trump().name().substring(0, 1))));
-    require(new HashSet<>((List<?>) response.get("cards")).equals(
-        new HashSet<>(plan.discarded().stream().map(Card::toCode).toList())));
+    require(
+        response
+            .get("plannedContract")
+            .equals(
+                Map.of(
+                    "points",
+                    plan.contract().points(),
+                    "trump",
+                    plan.contract().trump().name().substring(0, 1))));
+    require(
+        new HashSet<>((List<?>) response.get("cards"))
+            .equals(new HashSet<>(plan.discarded().stream().map(Card::toCode).toList())));
   }
 
   public static void main(String[] args) {
@@ -69,14 +76,16 @@ public final class PolicyParityCheck {
     support.put("contract", Map.of("points", 17, "trump", "N"));
     support.put("discarded", List.of("D10", "D2", "D3"));
     require(BotBridge.choose(support).get("friend").equals("SQ"));
-    support.put("auction",
-        List.of(Map.of("color", "Blue", "type", "bid", "points", 16, "trump", "C")));
+    support.put(
+        "auction", List.of(Map.of("color", "Blue", "type", "bid", "points", 16, "trump", "C")));
     require(BotBridge.choose(support).get("friend").equals("CA"));
     var before = request("before", "SA SJ S8 S3 DJ D5 D4 D2 H10 C4");
     before.put("contract", Map.of("points", 15, "trump", "N"));
     var preKitty = BotBridge.choose(before);
-    require(preKitty.get("type").equals("contract") && preKitty.get("points").equals(16)
-        && preKitty.get("trump").equals("D"));
+    require(
+        preKitty.get("type").equals("contract")
+            && preKitty.get("points").equals(16)
+            && preKitty.get("trump").equals("D"));
     before.put("contract", Map.of("points", 16, "trump", "N"));
     var sixNoTrump = BotBridge.choose(before);
     require(sixNoTrump.get("points").equals(16) && sixNoTrump.get("trump").equals("N"));
@@ -84,16 +93,23 @@ public final class PolicyParityCheck {
     String buried = "H9 H8 H4";
     Bid contract = new Bid(20, Trump.NO_TRUMP);
     var req = request("discard", hand + " " + buried);
-    Set<String> expectedDiscards = new HashSet<>(LOCAL.preparation().choose(
-            new DiscardView(new Seat(0), contract, cards(hand + " " + buried))).discarded()
-        .stream().map(Card::toCode).toList());
+    Set<String> expectedDiscards =
+        new HashSet<>(
+            LOCAL
+                .preparation()
+                .choose(new DiscardView(new Seat(0), contract, cards(hand + " " + buried)))
+                .discarded()
+                .stream()
+                .map(Card::toCode)
+                .toList());
     require(expectedDiscards.equals(new HashSet<>((List<?>) BotBridge.choose(req).get("cards"))));
     req = request("friend", hand);
     req.put("discarded", cards(buried).stream().map(Card::toCode).toList());
-    FriendSelection selected = LOCAL.friend()
-        .choose(new FriendView(new Seat(0), contract, cards(hand), cards(buried)));
-    require(selected instanceof CardFriend cf && cf.card().toCode()
-        .equals(BotBridge.choose(req).get("friend")));
+    FriendSelection selected =
+        LOCAL.friend().choose(new FriendView(new Seat(0), contract, cards(hand), cards(buried)));
+    require(
+        selected instanceof CardFriend cf
+            && cf.card().toCode().equals(BotBridge.choose(req).get("friend")));
     List<Seat> seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
     req = request("play", hand);
@@ -102,11 +118,14 @@ public final class PolicyParityCheck {
     req.put("friend", "SA");
     req.put("history", List.of());
     req.put("trick", List.of());
-    View view = ObservationFactory.create(new Seat(0), new DeclarerInfo(cards(hand), cards(buried)),
-        contract,
-        new CardFriend(CardParser.parse("SA")),
-        new Context(order, new Seat(0), UnrevealedFriend.INSTANCE, List.of()),
-        List.of());
+    View view =
+        ObservationFactory.create(
+            new Seat(0),
+            new DeclarerInfo(cards(hand), cards(buried)),
+            contract,
+            new CardFriend(CardParser.parse("SA")),
+            new Context(order, new Seat(0), UnrevealedFriend.INSTANCE, List.of()),
+            List.of());
     String localCard = LOCAL.play().choose(view).card().toCode();
     require(localCard.equals("C2"));
     require(localCard.equals(BotBridge.choose(req).get("card")));
@@ -115,15 +134,17 @@ public final class PolicyParityCheck {
     req.put("self", "Blue");
     req.put("opening", "Red");
     req.put("auction", List.of(Map.of("color", "Red", "type", "bid", "points", 15, "trump", "H")));
-    var bidding = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats),
-            new Seat(0))
-        .submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
-    var localBid = LOCAL.bidding()
-        .choose(new BiddingView(new Seat(1), cards(bidHand), 40, bidding));
+    var bidding =
+        BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0))
+            .submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
+    var localBid =
+        LOCAL.bidding().choose(new BiddingView(new Seat(1), cards(bidHand), 40, bidding));
     var response = BotBridge.choose(req);
     require(localBid instanceof BidOffer offer && offer.bid().equals(new Bid(15, Trump.NO_TRUMP)));
-    require(response.get("type").equals("bid") && response.get("points").equals(15) && response.get(
-        "trump").equals("N"));
+    require(
+        response.get("type").equals("bid")
+            && response.get("points").equals(15)
+            && response.get("trump").equals("N"));
     // 공개 공약 변경을 보낸 경우와 누락한 경우를 구분합니다.
     req = request("play", "SK SQ HK H5 C10 C6 D2 D3 D4");
     req.put("self", "Blue");
@@ -131,18 +152,15 @@ public final class PolicyParityCheck {
     req.put("friend", "SA");
     req.put("publicFriend", "Blue");
     List<Map<String, Object>> row = new ArrayList<>();
-    String[] colors = {
-        "Red", "Blue", "White", "Green", "Yellow"
-    };
-    String[] codes = {
-        "C2", "SA", "C3", "C4", "C5"
-    };
+    String[] colors = {"Red", "Blue", "White", "Green", "Yellow"};
+    String[] codes = {"C2", "SA", "C3", "C4", "C5"};
     for (int index = 0; index < 5; index++) {
       row.add(Map.of("color", colors[index], "card", codes[index]));
     }
     req.put("history", List.of(Map.of("number", 1, "winner", "Blue", "plays", row)));
     req.put("trick", List.of());
-    req.put("contractHistory",
+    req.put(
+        "contractHistory",
         List.of(Map.of("points", 20, "trump", "H"), Map.of("points", 20, "trump", "N")));
     require(BotBridge.choose(req).get("card").equals("SK"));
     String prepared = "D3 D6 D7 D8 D9 DJ DQ C6 CA JK";
@@ -150,13 +168,19 @@ public final class PolicyParityCheck {
     req.put("contract", Map.of("points", 16, "trump", "D"));
     req.put("contractHistory", List.of(Map.of("points", 16, "trump", "D")));
     req.put("discarded", cards("H2 H4 S2").stream().map(Card::toCode).toList());
-    var finalBid = LOCAL.preparation().finalContract(new FriendView(new Seat(0),
-            new Bid(16, Trump.DIAMOND), cards(prepared), cards("H2 H4 S2")),
-        new Bid(16, Trump.DIAMOND));
+    var finalBid =
+        LOCAL
+            .preparation()
+            .finalContract(
+                new FriendView(
+                    new Seat(0), new Bid(16, Trump.DIAMOND), cards(prepared), cards("H2 H4 S2")),
+                new Bid(16, Trump.DIAMOND));
     var finalResponse = BotBridge.choose(req);
     require(finalBid.equals(new Bid(17, Trump.NO_TRUMP)));
-    require(finalResponse.get("type").equals("contract") && finalResponse.get("points").equals(17)
-        && finalResponse.get("trump").equals("N"));
+    require(
+        finalResponse.get("type").equals("contract")
+            && finalResponse.get("points").equals(17)
+            && finalResponse.get("trump").equals("N"));
     req = request("bidding", "SA S2 D2 D3 D4 H2 H3 H4 C2 C3");
     req.put("opening", "Red");
     req.put("auction", List.of());
@@ -176,12 +200,8 @@ public final class PolicyParityCheck {
     req.put("active", List.of("Red", "Blue", "White", "Green", "Yellow"));
     require(!BotBridge.choose(req).get("type").equals("dealMiss"));
     // 새 운영 평가가 테탑 변환 뒤에도 같은 공약·프렌드를 선택하는지 확인합니다.
-    String[] planHands = {
-        "H2 H3 H4 H6 H7 HJ HK HA D6 SA", "SJ SQ SK SA D8 DJ DQ DK CK CA"
-    };
-    int[] expectedPoints = {
-        20, 17
-    };
+    String[] planHands = {"H2 H3 H4 H6 H7 HJ HK HA D6 SA", "SJ SQ SK SA D8 DJ DQ DK CK CA"};
+    int[] expectedPoints = {20, 17};
     for (int index = 0; index < planHands.length; index++) {
       req = request("after", planHands[index]);
       req.put("contract", Map.of("points", 16, "trump", index == 0 ? "H" : "D"));
@@ -234,13 +254,7 @@ public final class PolicyParityCheck {
     req.put("trick", List.of(Map.of("color", "Red", "card", "HK")));
     require(BotBridge.choose(req).get("card").equals("H2"));
     List<Map<String, Object>> supportHistory = new ArrayList<>();
-    String[][] supportCards = {
-        {
-            "DA", "D2", "D3", "D4", "D5"
-        }, {
-        "H2", "SA", "H5", "H6", "HA"
-    }
-    };
+    String[][] supportCards = {{"DA", "D2", "D3", "D4", "D5"}, {"H2", "SA", "H5", "H6", "HA"}};
     for (int index = 0; index < 2; index++) {
       List<Map<String, Object>> plays = new ArrayList<>();
       for (int seat = 0; seat < 5; seat++) {
@@ -280,7 +294,8 @@ public final class PolicyParityCheck {
     req.put("declarer", "Red");
     req.put("friend", "SA");
     req.put("history", List.of());
-    req.put("trick",
+    req.put(
+        "trick",
         List.of(Map.of("color", "Red", "card", "D2"), Map.of("color", "Blue", "card", "DJ")));
     require(BotBridge.choose(req).get("card").equals("D3"));
     req = request("play", "HA H3 H4 D2 D3 D4 S2 S3 C6");
@@ -289,13 +304,26 @@ public final class PolicyParityCheck {
     req.put("declarer", "White");
     req.put("friend", "SA");
     req.put("publicFriend", "Red");
-    req.put("history", List.of(Map.of("number", 1, "winner", "Red", "plays", List.of(
-        Map.of("color", "White", "card", "C2"), Map.of("color", "Green", "card", "C3"),
-        Map.of("color", "Yellow", "card", "C4"), Map.of("color", "Red", "card", "SA"),
-        Map.of("color", "Blue",
-            "card", "C5")))));
-    req.put("trick",
-        List.of(Map.of("color", "Red", "card", "H10"), Map.of("color", "Blue", "card", "H2"),
+    req.put(
+        "history",
+        List.of(
+            Map.of(
+                "number",
+                1,
+                "winner",
+                "Red",
+                "plays",
+                List.of(
+                    Map.of("color", "White", "card", "C2"),
+                    Map.of("color", "Green", "card", "C3"),
+                    Map.of("color", "Yellow", "card", "C4"),
+                    Map.of("color", "Red", "card", "SA"),
+                    Map.of("color", "Blue", "card", "C5")))));
+    req.put(
+        "trick",
+        List.of(
+            Map.of("color", "Red", "card", "H10"),
+            Map.of("color", "Blue", "card", "H2"),
             Map.of("color", "White", "card", "HK")));
     require(BotBridge.choose(req).get("card").equals("HA"));
     // 새 기루 요청은 여러 상위가 남았다는 이유로 조커를 숨기지 않습니다.
@@ -304,45 +332,67 @@ public final class PolicyParityCheck {
     req.put("self", "Blue");
     req.put("declarer", "Red");
     req.put("friend", "JK");
-    req.put("history", List.of(Map.of("number", 1, "winner", "Red", "plays", List.of(
-        Map.of("color", "Red", "card", "CA"), Map.of("color", "Blue", "card", "C2"),
-        Map.of("color", "White", "card", "C3"), Map.of("color", "Green", "card", "C4"),
-        Map.of("color", "Yellow", "card", "C5")))));
+    req.put(
+        "history",
+        List.of(
+            Map.of(
+                "number",
+                1,
+                "winner",
+                "Red",
+                "plays",
+                List.of(
+                    Map.of("color", "Red", "card", "CA"),
+                    Map.of("color", "Blue", "card", "C2"),
+                    Map.of("color", "White", "card", "C3"),
+                    Map.of("color", "Green", "card", "C4"),
+                    Map.of("color", "Yellow", "card", "C5")))));
     req.put("trick", List.of(Map.of("color", "Red", "card", "DJ")));
     require(BotBridge.choose(req).get("card").equals("JK"));
     // 풀다리 → 풀노의 프렌드는 T부터 주력을 반환합니다.
     req = request("play", "D2 D4 D10 C2 C3 C4 H2 H3 S6");
     req.put("contract", Map.of("points", 20, "trump", "N"));
-    req.put("contractHistory",
+    req.put(
+        "contractHistory",
         List.of(Map.of("points", 20, "trump", "D"), Map.of("points", 20, "trump", "N")));
     req.put("self", "Blue");
     req.put("declarer", "Red");
     req.put("friend", "SK");
     req.put("publicFriend", "Blue");
-    req.put("history", List.of(Map.of("number", 1, "winner", "Blue", "plays", List.of(
-        Map.of("color", "Red", "card", "S2"), Map.of("color", "Blue", "card", "SK"),
-        Map.of("color", "White", "card", "S3"), Map.of("color", "Green", "card", "S4"),
-        Map.of("color", "Yellow", "card", "S5")))));
+    req.put(
+        "history",
+        List.of(
+            Map.of(
+                "number",
+                1,
+                "winner",
+                "Blue",
+                "plays",
+                List.of(
+                    Map.of("color", "Red", "card", "S2"),
+                    Map.of("color", "Blue", "card", "SK"),
+                    Map.of("color", "White", "card", "S3"),
+                    Map.of("color", "Green", "card", "S4"),
+                    Map.of("color", "Yellow", "card", "S5")))));
     req.put("trick", List.of());
     require(BotBridge.choose(req).get("card").equals("D10"));
     System.out.println(
         "PASS: shared bidding/discard/friend/play policies, current declarer opening, public contract history");
   }
 
-  /**
-   * 같은 공개 공약에서 프렌드 지정과 초구가 공통 계획을 따르는지 확인합니다.
-   */
+  /** 같은 공개 공약에서 프렌드 지정과 초구가 공통 계획을 따르는지 확인합니다. */
   private static void verifyNoTrumpConnectionPlan() {
     String hand = "S7 SA D2 DK C3 C4 CQ CK CA JK";
     String buried = "H3 H4 HQ";
-    var wireBids = List.of(Map.of("points", 20, "trump", "C"),
-        Map.of("points", 20, "trump", "N"));
+    var wireBids = List.of(Map.of("points", 20, "trump", "C"), Map.of("points", 20, "trump", "N"));
     var bids = List.of(new Bid(20, Trump.CLUB), new Bid(20, Trump.NO_TRUMP));
     var req = request("friend", hand);
     req.put("discarded", cards(buried).stream().map(Card::toCode).toList());
     req.put("contractHistory", wireBids);
-    var local = LOCAL.friend().choose(new FriendView(new Seat(0), bids.get(1), cards(hand),
-        cards(buried), bids));
+    var local =
+        LOCAL
+            .friend()
+            .choose(new FriendView(new Seat(0), bids.get(1), cards(hand), cards(buried), bids));
     require(local.equals(new CardFriend(CardParser.parse("DA"))));
     require(BotBridge.choose(req).get("friend").equals("DA"));
     req.put("phase", "play");
@@ -352,5 +402,4 @@ public final class PolicyParityCheck {
     req.put("trick", List.of());
     require(BotBridge.choose(req).get("card").equals("D2"));
   }
-
 }

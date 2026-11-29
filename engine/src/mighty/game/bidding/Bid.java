@@ -12,10 +12,7 @@ public record Bid(int points, Trump trump) {
     Objects.requireNonNull(trump, "기루 설정이 필요합니다.");
     if (points < MIN_POINTS || points > MAX_POINTS) {
       throw new IllegalArgumentException(
-          "공약은 " + MIN_POINTS + " ~ " + MAX_POINTS
-              + " 사이여야 합니다: " + points
-      );
+          "공약은 " + MIN_POINTS + " ~ " + MAX_POINTS + " 사이여야 합니다: " + points);
     }
   }
-
 }

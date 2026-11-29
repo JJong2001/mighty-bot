@@ -14,18 +14,29 @@ import org.junit.jupiter.api.io.TempDir;
 
 class JournalTest {
 
-  @TempDir
-  Path temporary;
+  @TempDir Path temporary;
 
   @Test
   void ongoingOpponentOnlyExposesPublicBidding() throws Exception {
     Journal journal = new Journal(temporary);
     journal.gameEvent("game-a", "start", "test");
-    journal.decision("game-a", new Seat(1), "BIDDING",
+    journal.decision(
+        "game-a",
+        new Seat(1),
+        "BIDDING",
         Map.of("hand", "SA JK", "currentBid", "13:HEART", "privateReason", "hidden"),
-        "14:SPADE", List.of("14:SPADE"), "hidden reasoning", "bot");
-    journal.decision("game-a", new Seat(1), "DISCARD", Map.of("hand", "secret"), "secret",
-        List.of(), "secret",
+        "14:SPADE",
+        List.of("14:SPADE"),
+        "hidden reasoning",
+        "bot");
+    journal.decision(
+        "game-a",
+        new Seat(1),
+        "DISCARD",
+        Map.of("hand", "secret"),
+        "secret",
+        List.of(),
+        "secret",
         "bot");
     var publicReview = journal.reviews();
     assertEquals(1, publicReview.size());
@@ -40,15 +51,31 @@ class JournalTest {
 
   @Test
   void readsLegacyEvidenceWithoutOldEngineAndAppendsFeedback() throws Exception {
-    List<Map<String, Object>> legacy = List.of(
-        Map.of("type", "decision", "id", "old-id", "engineVersion", "0.6.0", "selected", "SA",
-            "source", "human",
-            "view", Map.of("hand", "SA H2", "trickNumber", 2), "ranking",
-            List.of(Map.of("action", "SA", "reason",
-                "당시 판단"))),
-        Map.of("type", "game-play", "gameId", "old-game", "detail",
-            "seat=0; decisionId=old-id; action=SA"),
-        Map.of("type", "game-result", "gameId", "old-game", "detail", "finished"));
+    List<Map<String, Object>> legacy =
+        List.of(
+            Map.of(
+                "type",
+                "decision",
+                "id",
+                "old-id",
+                "engineVersion",
+                "0.6.0",
+                "selected",
+                "SA",
+                "source",
+                "human",
+                "view",
+                Map.of("hand", "SA H2", "trickNumber", 2),
+                "ranking",
+                List.of(Map.of("action", "SA", "reason", "당시 판단"))),
+            Map.of(
+                "type",
+                "game-play",
+                "gameId",
+                "old-game",
+                "detail",
+                "seat=0; decisionId=old-id; action=SA"),
+            Map.of("type", "game-result", "gameId", "old-game", "detail", "finished"));
     String original = String.join("\n", legacy.stream().map(Json::write).toList()) + "\n";
     Path file = temporary.resolve("training.jsonl");
     Files.writeString(file, original, StandardCharsets.UTF_8);
@@ -66,5 +93,4 @@ class JournalTest {
     assertEquals("0.6.0", feedback.get("originalEngineVersion"));
     assertEquals(false, feedback.get("applyExact"));
   }
-
 }

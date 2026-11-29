@@ -11,9 +11,7 @@ import java.util.Map;
 import mighty.ApplicationInfo;
 import mighty.data.Json;
 
-/**
- * 로컬 옵션을 켠 경우에만 기록하며, 복기 자료는 정산이 끝난 판에 한해 저장합니다.
- */
+/** 로컬 옵션을 켠 경우에만 기록하며, 복기 자료는 정산이 끝난 판에 한해 저장합니다. */
 final class BridgeRecords {
 
   private final Path directory;
@@ -32,9 +30,12 @@ final class BridgeRecords {
       return;
     }
     var round = observations.computeIfAbsent(roundId, ignored -> new LinkedHashMap<>());
-    String turn = Json.write(
-        List.of(request.get("self"), request.getOrDefault("history", List.of()),
-            request.getOrDefault("trick", List.of())));
+    String turn =
+        Json.write(
+            List.of(
+                request.get("self"),
+                request.getOrDefault("history", List.of()),
+                request.getOrDefault("trick", List.of())));
     if (round.size() < 100 || round.containsKey(turn)) {
       round.put(turn, Map.of("observation", request, "decision", response));
     }
@@ -55,8 +56,17 @@ final class BridgeRecords {
         Files.createDirectories(replays);
         Path target = replays.resolve(roundId + ".json");
         if (!Files.exists(target)) {
-          String data = Json.write(Map.of("schema", 1, "engineVersion", ApplicationInfo.VERSION,
-              "result", result, "decisions", new ArrayList<>(round.values())));
+          String data =
+              Json.write(
+                  Map.of(
+                      "schema",
+                      1,
+                      "engineVersion",
+                      ApplicationInfo.VERSION,
+                      "result",
+                      result,
+                      "decisions",
+                      new ArrayList<>(round.values())));
           Path temp = Files.createTempFile(replays, "round-", ".tmp");
           try {
             Files.writeString(temp, data);
@@ -83,7 +93,9 @@ final class BridgeRecords {
         }
       }
     }
-    if (!(result.get("scores") instanceof List<?> scores) || scores.size() < 5 || scores.size() > 6
+    if (!(result.get("scores") instanceof List<?> scores)
+        || scores.size() < 5
+        || scores.size() > 6
         || !(result.get("contract") instanceof Map<?, ?> contract)) {
       throw new IllegalArgumentException("Invalid score record");
     }
@@ -103,10 +115,24 @@ final class BridgeRecords {
       }
       int before = integer(seat.get("before"));
       int after = integer(seat.get("after"));
-      rows.append(roundId).append(',').append(integer(contract.get("points"))).append(',')
-          .append(trump).append(',').append(result.get("success")).append(',')
-          .append(integer(result.get("teamPoints"))).append(',').append(color).append(',')
-          .append(before).append(',').append(after).append(',').append(after - before).append('\n');
+      rows.append(roundId)
+          .append(',')
+          .append(integer(contract.get("points")))
+          .append(',')
+          .append(trump)
+          .append(',')
+          .append(result.get("success"))
+          .append(',')
+          .append(integer(result.get("teamPoints")))
+          .append(',')
+          .append(color)
+          .append(',')
+          .append(before)
+          .append(',')
+          .append(after)
+          .append(',')
+          .append(after - before)
+          .append('\n');
     }
     Files.writeString(csv, rows, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
   }
@@ -125,5 +151,4 @@ final class BridgeRecords {
   private static String id(Object value) {
     return value instanceof String text && text.matches("[0-9]+-[0-9]+-[0-9]+") ? text : "";
   }
-
 }

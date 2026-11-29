@@ -18,9 +18,7 @@ import mighty.model.Trump;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 전략 점수와 분리해 실제 카드 강약 및 현재 승자 계산을 검사한다.
- */
+/** 전략 점수와 분리해 실제 카드 강약 및 현재 승자 계산을 검사한다. */
 class RulesTest {
 
   @Test
@@ -46,12 +44,12 @@ class RulesTest {
   void mightyBeatsEveryOtherCard() {
     for (Trump trump : Trump.values()) {
       for (Suit lead : Suit.values()) {
-        List<TrickConditions> cases = List.of(
-            conditions(trump, lead, 1, false),
-            conditions(trump, lead, 2, false),
-            conditions(trump, lead, 10, false),
-            conditions(trump, lead, 2, true)
-        );
+        List<TrickConditions> cases =
+            List.of(
+                conditions(trump, lead, 1, false),
+                conditions(trump, lead, 2, false),
+                conditions(trump, lead, 10, false),
+                conditions(trump, lead, 2, true));
         Card mighty = Rules.mighty(trump);
         for (TrickConditions context : cases) {
           assertStronger(mighty, Joker.INSTANCE, context);
@@ -88,11 +86,11 @@ class RulesTest {
   @DisplayName("첫 구·마지막 구·콜에 무력화된 조커는 모든 일반 카드보다 약하다")
   void inactiveJokerIsWeakerThanEveryOrdinaryCard() {
     for (Trump trump : Trump.values()) {
-      List<TrickConditions> cases = List.of(
-          conditions(trump, Suit.CLUB, 1, false),
-          conditions(trump, Suit.CLUB, 10, false),
-          conditions(trump, Suit.CLUB, 2, true)
-      );
+      List<TrickConditions> cases =
+          List.of(
+              conditions(trump, Suit.CLUB, 1, false),
+              conditions(trump, Suit.CLUB, 10, false),
+              conditions(trump, Suit.CLUB, 2, true));
       for (TrickConditions context : cases) {
         for (Suit suit : Suit.values()) {
           for (Rank rank : Rank.values()) {
@@ -109,8 +107,7 @@ class RulesTest {
     assertStronger(
         new StandardCard(Suit.HEART, Rank.TWO),
         new StandardCard(Suit.CLUB, Rank.ACE),
-        conditions(Trump.HEART, Suit.CLUB, 2, false)
-    );
+        conditions(Trump.HEART, Suit.CLUB, 2, false));
   }
 
   @Test
@@ -119,8 +116,7 @@ class RulesTest {
     assertStronger(
         new StandardCard(Suit.CLUB, Rank.TWO),
         new StandardCard(Suit.DIAMOND, Rank.ACE),
-        conditions(Trump.NO_TRUMP, Suit.CLUB, 2, false)
-    );
+        conditions(Trump.NO_TRUMP, Suit.CLUB, 2, false));
   }
 
   @Test
@@ -129,16 +125,14 @@ class RulesTest {
     assertStronger(
         new StandardCard(Suit.HEART, Rank.KING),
         new StandardCard(Suit.HEART, Rank.QUEEN),
-        conditions(Trump.NO_TRUMP, Suit.HEART, 2, false)
-    );
+        conditions(Trump.NO_TRUMP, Suit.HEART, 2, false));
   }
 
   @Test
   @DisplayName("조커 선의 지정 문양이 리드 문양이 된다")
   void jokerLeadSuppliesDeclaredSuit() {
-    TrickConditions context = Rules.conditionsFor(
-        Trump.DIAMOND, new TrickNumber(2), new JokerLead(Suit.HEART)
-    );
+    TrickConditions context =
+        Rules.conditionsFor(Trump.DIAMOND, new TrickNumber(2), new JokerLead(Suit.HEART));
     assertEquals(Suit.HEART, context.leadSuit());
     assertFalse(context.jokerCalled());
   }
@@ -146,33 +140,42 @@ class RulesTest {
   @Test
   @DisplayName("잘못된 콜과 조커 따라내기를 선 행동으로 거부한다")
   void rejectsInvalidOpeningActions() {
-    assertThrows(IllegalArgumentException.class, () -> Rules.conditionsFor(
-        Trump.NO_TRUMP, new TrickNumber(2),
-        new StandardPlay(new StandardCard(Suit.CLUB, Rank.FOUR), true)
-    ));
-    assertThrows(IllegalArgumentException.class, () -> Rules.conditionsFor(
-        Trump.NO_TRUMP, new TrickNumber(1),
-        new StandardPlay(new StandardCard(Suit.CLUB, Rank.THREE), true)
-    ));
-    assertThrows(IllegalArgumentException.class, () -> Rules.conditionsFor(
-        Trump.NO_TRUMP, new TrickNumber(2), new JokerFollow()
-    ));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            Rules.conditionsFor(
+                Trump.NO_TRUMP,
+                new TrickNumber(2),
+                new StandardPlay(new StandardCard(Suit.CLUB, Rank.FOUR), true)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            Rules.conditionsFor(
+                Trump.NO_TRUMP,
+                new TrickNumber(1),
+                new StandardPlay(new StandardCard(Suit.CLUB, Rank.THREE), true)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Rules.conditionsFor(Trump.NO_TRUMP, new TrickNumber(2), new JokerFollow()));
   }
 
   @Test
   @DisplayName("선의 마이티는 한 장일 때부터 선두이며 이후 조커에도 유지된다")
   void identifiesMightyWinnerBeforeFivePlays() {
     PublicPlay mighty = played(0, Suit.SPADE, Rank.ACE);
-    assertEquals(mighty, Rules.currentWinner(
-        Trump.NO_TRUMP, new TrickNumber(2), List.of(mighty)
-    ).orElseThrow());
-    assertEquals(mighty, Rules.currentWinner(
-        Trump.NO_TRUMP, new TrickNumber(2), List.of(
-            mighty,
-            new PublicPlay(new Seat(1), new JokerFollow()),
-            played(2, Suit.SPADE, Rank.TWO)
-        )
-    ).orElseThrow());
+    assertEquals(
+        mighty,
+        Rules.currentWinner(Trump.NO_TRUMP, new TrickNumber(2), List.of(mighty)).orElseThrow());
+    assertEquals(
+        mighty,
+        Rules.currentWinner(
+                Trump.NO_TRUMP,
+                new TrickNumber(2),
+                List.of(
+                    mighty,
+                    new PublicPlay(new Seat(1), new JokerFollow()),
+                    played(2, Suit.SPADE, Rank.TWO)))
+            .orElseThrow());
   }
 
   @Test
@@ -180,20 +183,19 @@ class RulesTest {
   void updatesCurrentWinnerDuringTrick() {
     PublicPlay first = played(0, Suit.HEART, Rank.TWO);
     PublicPlay second = played(1, Suit.HEART, Rank.ACE);
-    assertEquals(first, Rules.currentWinner(
-        Trump.NO_TRUMP, new TrickNumber(2), List.of(first)
-    ).orElseThrow());
-    assertEquals(second, Rules.currentWinner(
-        Trump.NO_TRUMP, new TrickNumber(2), List.of(first, second)
-    ).orElseThrow());
+    assertEquals(
+        first,
+        Rules.currentWinner(Trump.NO_TRUMP, new TrickNumber(2), List.of(first)).orElseThrow());
+    assertEquals(
+        second,
+        Rules.currentWinner(Trump.NO_TRUMP, new TrickNumber(2), List.of(first, second))
+            .orElseThrow());
   }
 
   @Test
   @DisplayName("아무도 내지 않았다면 현재 승자는 없다")
   void emptyTrickHasNoCurrentWinner() {
-    assertTrue(Rules.currentWinner(
-        Trump.NO_TRUMP, new TrickNumber(2), List.of()
-    ).isEmpty());
+    assertTrue(Rules.currentWinner(Trump.NO_TRUMP, new TrickNumber(2), List.of()).isEmpty());
   }
 
   private static TrickConditions conditions(Trump trump, Suit lead, int number, boolean called) {
@@ -204,12 +206,10 @@ class RulesTest {
     return new PublicPlay(new Seat(seat), new StandardPlay(new StandardCard(suit, rank), false));
   }
 
-  /**
-   * 구체적인 내부 점수 대신 게임 규칙이 요구하는 강약 관계를 비교한다.
-   */
+  /** 구체적인 내부 점수 대신 게임 규칙이 요구하는 강약 관계를 비교한다. */
   private static void assertStronger(Card stronger, Card weaker, TrickConditions context) {
-    assertTrue(Rules.strength(stronger, context) > Rules.strength(weaker, context),
+    assertTrue(
+        Rules.strength(stronger, context) > Rules.strength(weaker, context),
         () -> stronger.toCode() + " must beat " + weaker.toCode() + " / " + context);
   }
-
 }

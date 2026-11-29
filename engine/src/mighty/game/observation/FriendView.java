@@ -9,19 +9,24 @@ import mighty.game.bidding.Bid;
 import mighty.game.bidding.PublicBid;
 import mighty.model.Card;
 
-/**
- * 프렌드를 지정할 주공의 손패와 자기 버린 카드만 제공합니다.
- */
+/** 프렌드를 지정할 주공의 손패와 자기 버린 카드만 제공합니다. */
 public record FriendView(
-    Seat self, Bid contract, List<Card> hand, List<Card> discardedCards, List<Bid> contractHistory,
-    List<PublicBid> auction
-) {
+    Seat self,
+    Bid contract,
+    List<Card> hand,
+    List<Card> discardedCards,
+    List<Bid> contractHistory,
+    List<PublicBid> auction) {
 
   public FriendView(Seat self, Bid contract, List<Card> hand, List<Card> discardedCards) {
     this(self, contract, hand, discardedCards, List.of(contract));
   }
 
-  public FriendView(Seat self, Bid contract, List<Card> hand, List<Card> discardedCards,
+  public FriendView(
+      Seat self,
+      Bid contract,
+      List<Card> hand,
+      List<Card> discardedCards,
       List<Bid> contractHistory) {
     this(self, contract, hand, discardedCards, contractHistory, List.of());
   }
@@ -35,10 +40,8 @@ public record FriendView(
     contractHistory = List.copyOf(contractHistory);
     List<Card> combined = new ArrayList<>(hand);
     combined.addAll(discardedCards);
-    if (hand.size() != 10 || discardedCards.size() != 3
-        || new HashSet<>(combined).size() != 13) {
+    if (hand.size() != 10 || discardedCards.size() != 3 || new HashSet<>(combined).size() != 13) {
       throw new IllegalArgumentException("서로 겹치지 않는 손패 10장과 버린 카드 3장이 필요합니다.");
     }
   }
-
 }

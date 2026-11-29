@@ -18,14 +18,19 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class BiddingExamplesTest {
 
-  private record Example(int number, String hand, Trump trump, int opening, int ceiling,
-                         boolean voluntary, Trump selectedTrump) {
+  private record Example(
+      int number,
+      String hand,
+      Trump trump,
+      int opening,
+      int ceiling,
+      boolean voluntary,
+      Trump selectedTrump) {
 
-    private Example(int number, String hand, Trump trump, int opening, int ceiling,
-        boolean voluntary) {
+    private Example(
+        int number, String hand, Trump trump, int opening, int ceiling, boolean voluntary) {
       this(number, hand, trump, opening, ceiling, voluntary, trump);
     }
-
   }
 
   private final RuleBiddingPolicy policy = new RuleBiddingPolicy();
@@ -47,29 +52,34 @@ class BiddingExamplesTest {
 
   private static BiddingState state(Bid previous) {
     List<Seat> seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
-    BiddingState state = BiddingState.start(
-        new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0));
-    return previous == null ? state
+    BiddingState state =
+        BiddingState.start(
+            new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0));
+    return previous == null
+        ? state
         : state.submit(new PublicBid(new Seat(0), new BidOffer(previous)));
   }
 
   private BiddingAction choose(String hand, Bid previous) {
     BiddingState state = state(previous);
     return policy.choose(
-        new BiddingView(state.currentSeat().orElseThrow(), CardParser.parseList(hand), 40,
-            state));
+        new BiddingView(state.currentSeat().orElseThrow(), CardParser.parseList(hand), 40, state));
   }
 
   private static BidAssessment assessment(String hand, Trump trump) {
-    return new BiddingHandEvaluator().assess(BiddingHand.from(CardParser.parseList(hand))).stream()
-        .filter(candidate -> candidate.trump() == trump).findFirst().orElseThrow();
+    return new BiddingHandEvaluator()
+        .assess(BiddingHand.from(CardParser.parseList(hand))).stream()
+            .filter(candidate -> candidate.trump() == trump)
+            .findFirst()
+            .orElseThrow();
   }
 
   @ParameterizedTest
   @MethodSource("examples")
   @DisplayName("제시된 10개 패의 첫 입찰과 후보별 상한을 비교한다")
   void opensAndAssessesExamples(Example example) {
-    assertEquals(new BidOffer(new Bid(example.opening(), example.selectedTrump())),
+    assertEquals(
+        new BidOffer(new Bid(example.opening(), example.selectedTrump())),
         choose(example.hand(), null));
     BidAssessment assessment = assessment(example.hand(), example.trump());
     assertEquals(example.voluntary(), assessment.canCompete());
@@ -82,13 +92,15 @@ class BiddingExamplesTest {
   void competesOnlyWhenSupported(Example example) {
     BiddingAction afterLowBid = choose(example.hand(), new Bid(13, Trump.DIAMOND));
     assertEquals(
-        example.voluntary() ? new BidOffer(new Bid(example.opening(), example.selectedTrump()))
+        example.voluntary()
+            ? new BidOffer(new Bid(example.opening(), example.selectedTrump()))
             : BidPass.INSTANCE,
         afterLowBid);
-    assertEquals(BidPass.INSTANCE,
-        choose(example.hand(), new Bid(example.ceiling(), example.trump())));
+    assertEquals(
+        BidPass.INSTANCE, choose(example.hand(), new Bid(example.ceiling(), example.trump())));
     if (example.voluntary() && example.ceiling() > example.opening()) {
-      assertEquals(new BidOffer(new Bid(example.ceiling(), example.trump())),
+      assertEquals(
+          new BidOffer(new Bid(example.ceiling(), example.trump())),
           choose(example.hand(), new Bid(example.ceiling() - 1, example.trump())));
     }
   }
@@ -102,8 +114,8 @@ class BiddingExamplesTest {
     assertTrue(assessment(changed, Trump.DIAMOND).canCompete());
     assertEquals(16, assessment(original, Trump.DIAMOND).ceilingPoints());
     assertEquals(15, assessment(changed, Trump.DIAMOND).ceilingPoints());
-    assertEquals(new BidOffer(new Bid(15, Trump.DIAMOND)),
-        choose(changed, new Bid(13, Trump.DIAMOND)));
+    assertEquals(
+        new BidOffer(new Bid(15, Trump.DIAMOND)), choose(changed, new Bid(13, Trump.DIAMOND)));
     assertFalse(assessment(changed.replace("SK", "SQ"), Trump.DIAMOND).canCompete());
   }
 
@@ -119,8 +131,8 @@ class BiddingExamplesTest {
   void addingEntryChangesPassDecision() {
     String changed = "SJ S10 S9 S5 D10 D5 HA H5 C10 C4";
     assertTrue(assessment(changed, Trump.SPADE).canCompete());
-    assertEquals(new BidOffer(new Bid(15, Trump.SPADE)),
-        choose(changed, new Bid(13, Trump.DIAMOND)));
+    assertEquals(
+        new BidOffer(new Bid(15, Trump.SPADE)), choose(changed, new Bid(13, Trump.DIAMOND)));
   }
 
   @Test
@@ -158,10 +170,10 @@ class BiddingExamplesTest {
   @Test
   @DisplayName("A26과 A18은 서로 다른 풀노 운영 구조로 평가한다")
   void recognizesDistinctFullNoTrumpResources() {
-    assertEquals(new BidOffer(new Bid(20, Trump.NO_TRUMP)),
-        choose("SK SQ SJ S7 S6 S2 DA CA C2 JK", null));
-    assertEquals(new BidOffer(new Bid(20, Trump.NO_TRUMP)),
-        choose("SA SK SQ HA HK HQ HJ H10 H6 JK", null));
+    assertEquals(
+        new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SK SQ SJ S7 S6 S2 DA CA C2 JK", null));
+    assertEquals(
+        new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SA SK SQ HA HK HQ HJ H10 H6 JK", null));
   }
 
   @Test
@@ -172,5 +184,4 @@ class BiddingExamplesTest {
     assertEquals(17, assessment(original, Trump.SPADE).ceilingPoints());
     assertFalse(assessment(original.replace("H9", "HA"), Trump.NO_TRUMP).canCompete());
   }
-
 }

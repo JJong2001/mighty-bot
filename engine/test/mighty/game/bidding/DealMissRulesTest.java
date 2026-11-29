@@ -16,9 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class DealMissRulesTest {
 
-  /**
-   * 평가 대상 외의 자리는 서로 다른 낮은 카드로 채웁니다.
-   */
+  /** 평가 대상 외의 자리는 서로 다른 낮은 카드로 채웁니다. */
   private static List<Card> hand(DealFormat format, Card... targets) {
     List<Card> cards = new ArrayList<>(Arrays.asList(targets));
     for (Suit suit : Suit.values()) {
@@ -41,37 +39,49 @@ class DealMissRulesTest {
     for (DealFormat format : DealFormat.values()) {
       for (Suit suit : Suit.values()) {
         for (Rank rank : Rank.values()) {
-          double expected = switch (rank) {
-            case TEN -> 0.5;
-            case JACK, QUEEN, KING -> 1.0;
-            case ACE -> suit == Suit.SPADE ? 0.0 : 1.0;
-            default -> 0.0;
-          };
-          assertEquals(expected, DealMissRules.evaluateHand(format,
-              hand(format, new StandardCard(suit, rank))));
+          double expected =
+              switch (rank) {
+                case TEN -> 0.5;
+                case JACK, QUEEN, KING -> 1.0;
+                case ACE -> suit == Suit.SPADE ? 0.0 : 1.0;
+                default -> 0.0;
+              };
+          assertEquals(
+              expected,
+              DealMissRules.evaluateHand(format, hand(format, new StandardCard(suit, rank))));
         }
       }
-      assertEquals(-1.0,
-          DealMissRules.evaluateHand(format, hand(format, Joker.INSTANCE)));
+      assertEquals(-1.0, DealMissRules.evaluateHand(format, hand(format, Joker.INSTANCE)));
     }
   }
 
   @Test
   @DisplayName("조커와 스페이드 A 및 10의 혼합 평가를 합산한다")
   void combinesSpecialCardsAndTens() {
-    assertEquals(-0.5, DealMissRules.evaluateHand(DealFormat.SIX_PLAYER_OPENING,
-        hand(DealFormat.SIX_PLAYER_OPENING, Joker.INSTANCE,
-            new StandardCard(Suit.SPADE, Rank.ACE),
-            new StandardCard(Suit.HEART, Rank.TEN))));
+    assertEquals(
+        -0.5,
+        DealMissRules.evaluateHand(
+            DealFormat.SIX_PLAYER_OPENING,
+            hand(
+                DealFormat.SIX_PLAYER_OPENING,
+                Joker.INSTANCE,
+                new StandardCard(Suit.SPADE, Rank.ACE),
+                new StandardCard(Suit.HEART, Rank.TEN))));
   }
 
   @Test
   @DisplayName("배분 형식과 다른 카드 수를 거절한다")
   void rejectsWrongHandSize() {
-    assertThrows(IllegalArgumentException.class, () -> DealMissRules.evaluateHand(
-        DealFormat.FIVE_PLAYER_OPENING, hand(DealFormat.SIX_PLAYER_OPENING)));
-    assertThrows(IllegalArgumentException.class, () -> DealMissRules.evaluateHand(
-        DealFormat.SIX_PLAYER_OPENING, hand(DealFormat.FIVE_PLAYER_OPENING)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DealMissRules.evaluateHand(
+                DealFormat.FIVE_PLAYER_OPENING, hand(DealFormat.SIX_PLAYER_OPENING)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DealMissRules.evaluateHand(
+                DealFormat.SIX_PLAYER_OPENING, hand(DealFormat.FIVE_PLAYER_OPENING)));
   }
 
   @Test
@@ -79,20 +89,24 @@ class DealMissRulesTest {
   void rejectsDuplicateCards() {
     List<Card> cards = hand(DealFormat.FIVE_PLAYER_OPENING);
     cards.set(9, cards.get(0));
-    assertThrows(IllegalArgumentException.class, () -> DealMissRules.evaluateHand(
-        DealFormat.FIVE_PLAYER_OPENING, cards));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> DealMissRules.evaluateHand(DealFormat.FIVE_PLAYER_OPENING, cards));
   }
 
   @Test
   @DisplayName("손패 목록과 카드 및 배분 형식의 null을 거절한다")
   void rejectsNullInputs() {
-    assertThrows(NullPointerException.class,
+    assertThrows(
+        NullPointerException.class,
         () -> DealMissRules.evaluateHand(null, hand(DealFormat.FIVE_PLAYER_OPENING)));
-    assertThrows(NullPointerException.class,
+    assertThrows(
+        NullPointerException.class,
         () -> DealMissRules.evaluateHand(DealFormat.FIVE_PLAYER_OPENING, null));
     List<Card> cards = hand(DealFormat.FIVE_PLAYER_OPENING);
     cards.set(0, null);
-    assertThrows(NullPointerException.class,
+    assertThrows(
+        NullPointerException.class,
         () -> DealMissRules.evaluateHand(DealFormat.FIVE_PLAYER_OPENING, cards));
   }
 
@@ -100,10 +114,10 @@ class DealMissRulesTest {
   @DisplayName("10장 배분의 딜미스 평가는 1점 미만이어야 한다")
   void fivePlayerEligibilityBoundary() {
     DealFormat format = DealFormat.FIVE_PLAYER_OPENING;
-    assertTrue(DealMissRules.isEligible(format,
-        hand(format, new StandardCard(Suit.HEART, Rank.TEN)), 6));
-    assertFalse(DealMissRules.isEligible(format,
-        hand(format, new StandardCard(Suit.HEART, Rank.JACK)), 6));
+    assertTrue(
+        DealMissRules.isEligible(format, hand(format, new StandardCard(Suit.HEART, Rank.TEN)), 6));
+    assertFalse(
+        DealMissRules.isEligible(format, hand(format, new StandardCard(Suit.HEART, Rank.JACK)), 6));
   }
 
   @Test
@@ -112,8 +126,8 @@ class DealMissRulesTest {
     DealFormat format = DealFormat.SIX_PLAYER_OPENING;
     assertTrue(DealMissRules.isEligible(format, hand(format), 6));
     assertTrue(DealMissRules.isEligible(format, hand(format, Joker.INSTANCE), 6));
-    assertFalse(DealMissRules.isEligible(format,
-        hand(format, new StandardCard(Suit.HEART, Rank.TEN)), 6));
+    assertFalse(
+        DealMissRules.isEligible(format, hand(format, new StandardCard(Suit.HEART, Rank.TEN)), 6));
   }
 
   @Test
@@ -125,5 +139,4 @@ class DealMissRulesTest {
       assertTrue(DealMissRules.isEligible(format, hand(format), 6));
     }
   }
-
 }

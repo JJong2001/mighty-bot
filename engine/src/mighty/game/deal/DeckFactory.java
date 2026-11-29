@@ -10,8 +10,7 @@ import mighty.model.Suit;
 
 public class DeckFactory {
 
-  private DeckFactory() {
-  }
+  private DeckFactory() {}
 
   private static final List<Card> DECK = build();
 
@@ -29,5 +28,4 @@ public class DeckFactory {
     cards.add(Joker.INSTANCE);
     return List.copyOf(cards);
   }
-
 }

@@ -22,9 +22,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/**
- * 실제 규칙으로 50장을 진행하며 역할별 공개 관측만 봇에 전달합니다.
- */
+/** 실제 규칙으로 50장을 진행하며 역할별 공개 관측만 봇에 전달합니다. */
 class OperatingPlanRoundTest {
 
   @Test
@@ -45,9 +43,9 @@ class OperatingPlanRoundTest {
       hands.put(seats.get(seat), List.copyOf(rest.subList((seat - 2) * 10, (seat - 1) * 10)));
     }
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    var round = RoundState.start(order,
-        new BiddingResult(seats.get(0), new Bid(17, Trump.NO_TRUMP)),
-        hands, buried);
+    var round =
+        RoundState.start(
+            order, new BiddingResult(seats.get(0), new Bid(17, Trump.NO_TRUMP)), hands, buried);
     round.takeKitty(seats.get(0));
     round.discard(seats.get(0), buried);
     round.chooseFriend(seats.get(0), new CardFriend(Joker.INSTANCE));
@@ -60,8 +58,9 @@ class OperatingPlanRoundTest {
       if (view.trickNumber().isFirst() && view.self().equals(seats.get(0))) {
         action = new StandardPlay((StandardCard) CardParser.parse("SK"), false);
       }
-      if (view.trickNumber().value() == 3 && view.self().equals(seats.get(0)) && view.trick()
-          .isEmpty()) {
+      if (view.trickNumber().value() == 3
+          && view.self().equals(seats.get(0))
+          && view.trick().isEmpty()) {
         assertEquals(CardParser.parse("SQ"), action.card());
       }
       if (view.self().equals(seats.get(1))) {
@@ -73,8 +72,10 @@ class OperatingPlanRoundTest {
         }
         if (action.card() instanceof Joker) {
           jokerUsed = true;
-          Suit declared = action instanceof mighty.game.action.JokerLead lead
-              ? lead.declaredSuit() : new mighty.ai.play.PlayFacts(view).conditions().leadSuit();
+          Suit declared =
+              action instanceof mighty.game.action.JokerLead lead
+                  ? lead.declaredSuit()
+                  : new mighty.ai.play.PlayFacts(view).conditions().leadSuit();
           assertNotEquals(Suit.SPADE, declared);
           assertEquals(CardParser.parse("C5"), view.trick().get(0).action().card());
         }
@@ -88,17 +89,16 @@ class OperatingPlanRoundTest {
 
   @ParameterizedTest
   @CsvSource({
-      "A,0", "A,1", "A,2", "A,3",
-      "B,0", "B,1", "B,2", "B,3",
-      "C,0", "E,0", "D,0", "D,1", "D,2", "D,3"
+    "A,0", "A,1", "A,2", "A,3", "B,0", "B,1", "B,2", "B,3", "C,0", "E,0", "D,0", "D,1", "D,2", "D,3"
   })
   void followsTheOperatingPlanAcrossFriendSeats(String name, int seed) {
-    String codes = switch (name) {
-      case "A", "E" -> "D4 D6 D7 DJ DQ DK DA S4 SA C3";
-      case "B" -> "H2 H3 H4 H6 H7 HJ HK HA D6 SA";
-      case "C" -> "S3 S5 S7 S8 S10 SQ SK JK DA C5";
-      default -> "SJ SQ SK SA D8 DJ DQ DK CK CA";
-    };
+    String codes =
+        switch (name) {
+          case "A", "E" -> "D4 D6 D7 DJ DQ DK DA S4 SA C3";
+          case "B" -> "H2 H3 H4 H6 H7 HJ HK HA D6 SA";
+          case "C" -> "S3 S5 S7 S8 S10 SQ SK JK DA C5";
+          default -> "SJ SQ SK SA D8 DJ DQ DK CK CA";
+        };
     var own = CardParser.parseList(codes);
     var plan = NoTrumpPlanner.analyze(BiddingHand.from(own));
     assertTrue(plan.available());
@@ -107,17 +107,23 @@ class OperatingPlanRoundTest {
     if (name.equals("A") || name.equals("E")) {
       forced.add(CardParser.parse("SK"));
     }
-    var rest = new ArrayList<>(DeckFactory.create().stream()
-        .filter(c -> !own.contains(c) && !forced.contains(c)).toList());
+    var rest =
+        new ArrayList<>(
+            DeckFactory.create().stream()
+                .filter(c -> !own.contains(c) && !forced.contains(c))
+                .toList());
     Collections.shuffle(rest, new Random(seed));
     var buried = new ArrayList<>(rest.subList(0, 3));
     rest.subList(0, 3).clear();
-    var assessed = new mighty.ai.bidding.BiddingHandEvaluator().assess(BiddingHand.from(own))
-        .stream()
-        .filter(a -> a.trump() == Trump.NO_TRUMP).findFirst().orElseThrow();
+    var assessed =
+        new mighty.ai.bidding.BiddingHandEvaluator()
+            .assess(BiddingHand.from(own)).stream()
+                .filter(a -> a.trump() == Trump.NO_TRUMP)
+                .findFirst()
+                .orElseThrow();
     var contract = new Bid(assessed.ceilingPoints(), Trump.NO_TRUMP);
-    var selection = new RuleFriendPolicy().choose(
-        new FriendView(new Seat(0), contract, own, buried));
+    var selection =
+        new RuleFriendPolicy().choose(new FriendView(new Seat(0), contract, own, buried));
     assertEquals(new CardFriend(plan.friend()), selection);
     Map<Seat, List<Card>> hands = new LinkedHashMap<>();
     hands.put(new Seat(0), own);
@@ -147,12 +153,12 @@ class OperatingPlanRoundTest {
       var action = policy.choose(view);
       if (name.equals("E") && view.self().index() == 0 && view.trick().isEmpty()) {
         if (view.trickNumber().value() == 1) {
-          action = new mighty.game.action.StandardPlay(
-              (StandardCard) CardParser.parse("DJ"), false);
+          action =
+              new mighty.game.action.StandardPlay((StandardCard) CardParser.parse("DJ"), false);
         }
         if (view.trickNumber().value() == 2) {
-          action = new mighty.game.action.StandardPlay(
-              (StandardCard) CardParser.parse("S4"), false);
+          action =
+              new mighty.game.action.StandardPlay((StandardCard) CardParser.parse("S4"), false);
         }
       }
       if ((name.equals("A") || name.equals("E")) && action.card() instanceof Joker) {
@@ -169,5 +175,4 @@ class OperatingPlanRoundTest {
       assertEquals(10, jokerAt, "일반 탑카로 이미 도움을 줬다면 조커가 선을 빼앗을 필요가 없습니다.");
     }
   }
-
 }

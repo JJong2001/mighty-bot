@@ -15,9 +15,18 @@ import org.junit.jupiter.api.Test;
 class ConditionalDealTest {
 
   private static int lossWithoutOpening(ConditionalDeal deal, Card called) {
-    var plan = new NoTrumpOpeningPlan(new CardFriend(called), Optional.empty(), Optional.empty(),
-        true, false, NoTrumpOpeningPlan.Purpose.DEFER);
-    return ControlRoute.pointsLost(deal, called, plan,
+    var plan =
+        new NoTrumpOpeningPlan(
+            new CardFriend(called),
+            Optional.empty(),
+            Optional.empty(),
+            true,
+            false,
+            NoTrumpOpeningPlan.Purpose.DEFER);
+    return ControlRoute.pointsLost(
+        deal,
+        called,
+        plan,
         NoTrumpControlPlan.analyze(deal.hands().get(new Seat(0)), deal.buried()));
   }
 
@@ -27,13 +36,12 @@ class ConditionalDealTest {
     var buried = CardParser.parseList("S2 S3 S4");
     var mighty = CardParser.parse("SA");
     for (int seed = 0; seed < 32; seed++) {
-      var before = ConditionalDeal.sampleKnownBuried(own, buried, new CardFriend(mighty),
-          new Random(seed));
+      var before =
+          ConditionalDeal.sampleKnownBuried(own, buried, new CardFriend(mighty), new Random(seed));
       var after = before.afterOpening((StandardCard) CardParser.parse("HA"));
       assertTrue(after.hands().get(new Seat(after.friendIndex())).contains(mighty));
     }
   }
-
 
   @Test
   void consumedMightyIsNotAvailableForAnotherSupportRound() {
@@ -41,12 +49,12 @@ class ConditionalDealTest {
     var buried = CardParser.parseList("S4 S8 C10");
     var mighty = CardParser.parse("SA");
     for (int seed = 0; seed < 32; seed++) {
-      var before = ConditionalDeal.sampleKnownBuried(own, buried, new CardFriend(mighty),
-          new Random(seed));
+      var before =
+          ConditionalDeal.sampleKnownBuried(own, buried, new CardFriend(mighty), new Random(seed));
       var after = before.afterOpening((StandardCard) CardParser.parse("D3"));
       assertFalse(after.hands().get(new Seat(after.friendIndex())).contains(mighty));
-      assertEquals(lossWithoutOpening(after, CardParser.parse("DA")),
-          lossWithoutOpening(after, mighty));
+      assertEquals(
+          lossWithoutOpening(after, CardParser.parse("DA")), lossWithoutOpening(after, mighty));
     }
   }
 
@@ -56,10 +64,12 @@ class ConditionalDealTest {
     var buried = CardParser.parseList("H3 H4 HQ");
     int checked = 0;
     for (int seed = 0; seed < 32; seed++) {
-      var deal = ConditionalDeal.sampleKnownBuried(own, buried,
-          new CardFriend(CardParser.parse("DA")), new Random(seed));
+      var deal =
+          ConditionalDeal.sampleKnownBuried(
+              own, buried, new CardFriend(CardParser.parse("DA")), new Random(seed));
       if (!deal.hands().get(new Seat(deal.friendIndex())).contains(CardParser.parse("SA"))) {
-        assertEquals(deal.friendIndex(),
+        assertEquals(
+            deal.friendIndex(),
             deal.afterOpening((StandardCard) CardParser.parse("D2")).friendIndex());
         checked++;
       }
@@ -72,14 +82,19 @@ class ConditionalDealTest {
     var own = CardParser.parseList("S7 SA D2 DK C3 C4 CQ CK CA JK");
     var buried = CardParser.parseList("H3 H4 HQ");
     for (int seed = 0; seed < 32; seed++) {
-      var first = ConditionalDeal.sampleKnownBuried(own, buried,
-          mighty.game.friend.SpecialFriend.FIRST_TRICK, new Random(seed));
-      var specified = ConditionalDeal.sampleKnownBuried(own, buried,
-          new CardFriend(CardParser.parse("DA")), new Random(seed));
+      var first =
+          ConditionalDeal.sampleKnownBuried(
+              own, buried, mighty.game.friend.SpecialFriend.FIRST_TRICK, new Random(seed));
+      var specified =
+          ConditionalDeal.sampleKnownBuried(
+              own, buried, new CardFriend(CardParser.parse("DA")), new Random(seed));
       assertEquals(first.hands(), specified.hands());
       assertEquals(first.buried(), specified.buried());
-      assertTrue(specified.hands().get(new Seat(specified.friendIndex()))
-          .contains(CardParser.parse("DA")));
+      assertTrue(
+          specified
+              .hands()
+              .get(new Seat(specified.friendIndex()))
+              .contains(CardParser.parse("DA")));
       var after = specified.afterOpening((mighty.model.StandardCard) CardParser.parse("D2"));
       assertFalse(after.hands().get(new Seat(0)).contains(CardParser.parse("D2")));
       assertFalse(
@@ -92,8 +107,9 @@ class ConditionalDealTest {
     var own = CardParser.parseList("S4 SJ SQ SK C3 C4 C8 C9 CK CA");
     var buried = CardParser.parseList("D2 D3 D4");
     for (int index = 0; index < 20; index++) {
-      var deal = ConditionalDeal.sample(own, buried, new CardFriend(CardParser.parse("SA")), index,
-          new Random(index));
+      var deal =
+          ConditionalDeal.sample(
+              own, buried, new CardFriend(CardParser.parse("SA")), index, new Random(index));
       assertEquals(10, deal.hands().get(new Seat(deal.friendIndex())).size());
       assertTrue(deal.hands().get(new Seat(deal.friendIndex())).contains(CardParser.parse("SA")));
       List<Card> all = new ArrayList<>(deal.buried());
@@ -121,8 +137,8 @@ class ConditionalDealTest {
         hands.get(new Seat(seat)).add(pool.next());
       }
     }
-    int cooperative = lossWithoutOpening(new ConditionalDeal(hands, buried, 1),
-        CardParser.parse("SA"));
+    int cooperative =
+        lossWithoutOpening(new ConditionalDeal(hands, buried, 1), CardParser.parse("SA"));
     var friend = hands.get(new Seat(1));
     var enemy = hands.get(new Seat(2));
     for (int index = 0; index < 7; index++) {
@@ -130,10 +146,8 @@ class ConditionalDealTest {
       friend.set(1 + index, enemy.get(3 + index));
       enemy.set(3 + index, guard);
     }
-    int hostile = lossWithoutOpening(new ConditionalDeal(hands, buried, 1),
-        CardParser.parse("SA"));
+    int hostile = lossWithoutOpening(new ConditionalDeal(hands, buried, 1), CardParser.parse("SA"));
     assertEquals(0, cooperative);
     assertTrue(hostile > cooperative);
   }
-
 }

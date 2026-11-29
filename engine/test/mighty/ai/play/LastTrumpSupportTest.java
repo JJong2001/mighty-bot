@@ -36,12 +36,28 @@ class LastTrumpSupportTest {
     var trump = Trump.HEART;
     var friend = new Seat(2);
     // 남은 H7의 위치는 공개되지 않았고 프렌드가 클로버를 가지고 있는지도 아직 모릅니다.
-    var history = List.of(
-        row(1, trump, p(0, "C2"), p(1, "C10"), p(2, "SA"), p(3, "C6"), p(4, "C4")),
-        row(2, trump, new PublicPlay(friend, new JokerLead(Suit.HEART)), p(3, "H3"), p(4, "H5"),
-            p(0, "H9"), p(1, "H8")),
-        row(3, trump, p(2, "H4"), p(3, "D4"), p(4, "H6"), p(0, "HA"), p(1, "S5")));
-    return view(0, 0, trump, points, "HK HQ HJ H10 DQ D3 C8", "H2 S2 S3",
-        new CardFriend(card("SA")), new RevealedFriend(friend), history, List.of());
+    var history =
+        List.of(
+            row(1, trump, p(0, "C2"), p(1, "C10"), p(2, "SA"), p(3, "C6"), p(4, "C4")),
+            row(
+                2,
+                trump,
+                new PublicPlay(friend, new JokerLead(Suit.HEART)),
+                p(3, "H3"),
+                p(4, "H5"),
+                p(0, "H9"),
+                p(1, "H8")),
+            row(3, trump, p(2, "H4"), p(3, "D4"), p(4, "H6"), p(0, "HA"), p(1, "S5")));
+    return view(
+        0,
+        0,
+        trump,
+        points,
+        "HK HQ HJ H10 DQ D3 C8",
+        "H2 S2 S3",
+        new CardFriend(card("SA")),
+        new RevealedFriend(friend),
+        history,
+        List.of());
   }
 }

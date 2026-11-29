@@ -20,9 +20,7 @@ import mighty.model.Trump;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * 선과 따라내기의 합법 행동을 검사한다. 후보의 전략적 우선순위는 검사하지 않는다.
- */
+/** 선과 따라내기의 합법 행동을 검사한다. 후보의 전략적 우선순위는 검사하지 않는다. */
 class LegalActionsTest {
 
   @Test
@@ -30,12 +28,9 @@ class LegalActionsTest {
   void firstTrickCannotLeadTrumpWhenOtherSuitExists() {
     StandardCard heartTwo = new StandardCard(Suit.HEART, Rank.TWO);
     StandardCard clubAce = new StandardCard(Suit.CLUB, Rank.ACE);
-    LegalActionContext context = new LegalActionContext(
-        List.of(heartTwo, clubAce),
-        Trump.HEART,
-        new TrickNumber(1),
-        List.of()
-    );
+    LegalActionContext context =
+        new LegalActionContext(
+            List.of(heartTwo, clubAce), Trump.HEART, new TrickNumber(1), List.of());
     List<Action> actions = LegalActions.legalActions(context);
     assertEquals(List.of(new StandardPlay(clubAce, false)), actions);
   }
@@ -45,21 +40,21 @@ class LegalActionsTest {
   void firstTrickCanLeadTrumpWhenHandContainsOnlyTrumpAndJoker() {
     StandardCard heartTwo = new StandardCard(Suit.HEART, Rank.TWO);
     StandardCard heartThree = new StandardCard(Suit.HEART, Rank.THREE);
-    LegalActionContext context = new LegalActionContext(
-        List.of(heartTwo, heartThree, Joker.INSTANCE),
-        Trump.HEART,
-        new TrickNumber(1),
-        List.of()
-    );
+    LegalActionContext context =
+        new LegalActionContext(
+            List.of(heartTwo, heartThree, Joker.INSTANCE),
+            Trump.HEART,
+            new TrickNumber(1),
+            List.of());
     List<Action> actions = LegalActions.legalActions(context);
-    Set<Action> expected = Set.of(
-        new StandardPlay(heartTwo, false),
-        new StandardPlay(heartThree, false),
-        new JokerLead(Suit.SPADE),
-        new JokerLead(Suit.DIAMOND),
-        new JokerLead(Suit.HEART),
-        new JokerLead(Suit.CLUB)
-    );
+    Set<Action> expected =
+        Set.of(
+            new StandardPlay(heartTwo, false),
+            new StandardPlay(heartThree, false),
+            new JokerLead(Suit.SPADE),
+            new JokerLead(Suit.DIAMOND),
+            new JokerLead(Suit.HEART),
+            new JokerLead(Suit.CLUB));
     // 후보 순서는 강제하지 않되, 같은 행동을 중복 생성하지 않는지도 확인한다.
     assertEquals(expected, Set.copyOf(actions));
     assertEquals(expected.size(), actions.size());
@@ -69,17 +64,11 @@ class LegalActionsTest {
   @DisplayName("2구 이후 총 리드는 콜 선언 여부를 선택할 수 있다")
   void gunLeadAllowsChoosingWhetherToCall() {
     StandardCard clubThree = new StandardCard(Suit.CLUB, Rank.THREE);
-    LegalActionContext context = new LegalActionContext(
-        List.of(clubThree),
-        Trump.NO_TRUMP,
-        new TrickNumber(2),
-        List.of()
-    );
+    LegalActionContext context =
+        new LegalActionContext(List.of(clubThree), Trump.NO_TRUMP, new TrickNumber(2), List.of());
     List<Action> actions = LegalActions.legalActions(context);
-    Set<Action> expected = Set.of(
-        new StandardPlay(clubThree, false),
-        new StandardPlay(clubThree, true)
-    );
+    Set<Action> expected =
+        Set.of(new StandardPlay(clubThree, false), new StandardPlay(clubThree, true));
     assertEquals(expected, Set.copyOf(actions));
     assertEquals(expected.size(), actions.size());
   }
@@ -95,11 +84,7 @@ class LegalActionsTest {
         Trump.DIAMOND,
         new StandardPlay(new StandardCard(Suit.HEART, Rank.NINE), false),
         Set.of(
-            new StandardPlay(heartTwo, false),
-            new StandardPlay(mighty, false),
-            new JokerFollow()
-        )
-    );
+            new StandardPlay(heartTwo, false), new StandardPlay(mighty, false), new JokerFollow()));
   }
 
   @Test
@@ -114,9 +99,7 @@ class LegalActionsTest {
         Set.of(
             new StandardPlay(diamondTwo, false),
             new StandardPlay(clubTwo, false),
-            new JokerFollow()
-        )
-    );
+            new JokerFollow()));
   }
 
   @Test
@@ -128,8 +111,7 @@ class LegalActionsTest {
         List.of(clubTwo, mighty, Joker.INSTANCE),
         Trump.DIAMOND,
         new StandardPlay(new StandardCard(Suit.CLUB, Rank.THREE), true),
-        Set.of(new JokerFollow(), new StandardPlay(mighty, false))
-    );
+        Set.of(new JokerFollow(), new StandardPlay(mighty, false)));
   }
 
   @Test
@@ -142,31 +124,17 @@ class LegalActionsTest {
         List.of(clubTwo, heartTwo, mighty),
         Trump.DIAMOND,
         new StandardPlay(new StandardCard(Suit.CLUB, Rank.THREE), true),
-        Set.of(
-            new StandardPlay(clubTwo, false),
-            new StandardPlay(mighty, false)
-        )
-    );
+        Set.of(new StandardPlay(clubTwo, false), new StandardPlay(mighty, false)));
   }
 
-  /**
-   * 공통 준비만 묶고, 각 검사의 기대 행동은 호출부에서 명시한다.
-   */
+  /** 공통 준비만 묶고, 각 검사의 기대 행동은 호출부에서 명시한다. */
   private static void assertFollowingActions(
-      List<Card> hand,
-      Trump trump,
-      Action opening,
-      Set<Action> expected
-  ) {
-    LegalActionContext context = new LegalActionContext(
-        hand,
-        trump,
-        new TrickNumber(2),
-        List.of(new PublicPlay(new Seat(0), opening))
-    );
+      List<Card> hand, Trump trump, Action opening, Set<Action> expected) {
+    LegalActionContext context =
+        new LegalActionContext(
+            hand, trump, new TrickNumber(2), List.of(new PublicPlay(new Seat(0), opening)));
     List<Action> actual = LegalActions.legalActions(context);
     assertEquals(expected, Set.copyOf(actual));
     assertEquals(expected.size(), actual.size());
   }
-
 }

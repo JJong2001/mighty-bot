@@ -19,9 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.*;
 
-/**
- * 카드 이름 하나가 아니라 지정·공개 문양·초구가 연결되는 경로를 검사합니다.
- */
+/** 카드 이름 하나가 아니라 지정·공개 문양·초구가 연결되는 경로를 검사합니다. */
 class NoTrumpOpeningPlanTest {
 
   static Stream<Arguments> recoveryHands() {
@@ -34,8 +32,8 @@ class NoTrumpOpeningPlanTest {
 
   @ParameterizedTest
   @MethodSource("recoveryHands")
-  void distinguishesRecoveryEntryFromOpeningAnExtraPartnerWin(String owned, String removed,
-      Trump main, String request, String entry) {
+  void distinguishesRecoveryEntryFromOpeningAnExtraPartnerWin(
+      String owned, String removed, Trump main, String request, String entry) {
     var hand = CardParser.parseList(owned);
     var buried = CardParser.parseList(removed);
     var friend = new CardFriend(CardParser.parse("SA"));
@@ -44,10 +42,14 @@ class NoTrumpOpeningPlanTest {
       var bids = List.of(new Bid(16, main), contract);
       var plan = NoTrumpOpeningPlanner.plan(BiddingHand.from(hand), buried, friend, points, bids);
       assertEquals(CardParser.parse(points == 17 ? request : entry), plan.opening().orElseThrow());
-      assertEquals(points == 17 ? NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND
-          : NoTrumpOpeningPlan.Purpose.PROMOTE_PARTNER, plan.purpose());
-      assertEquals(plan.opening().orElseThrow(), new RulePlayPolicy().choose(
-          view(hand, buried, contract, bids, friend)).card());
+      assertEquals(
+          points == 17
+              ? NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND
+              : NoTrumpOpeningPlan.Purpose.PROMOTE_PARTNER,
+          plan.purpose());
+      assertEquals(
+          plan.opening().orElseThrow(),
+          new RulePlayPolicy().choose(view(hand, buried, contract, bids, friend)).card());
     }
   }
 
@@ -57,12 +59,15 @@ class NoTrumpOpeningPlanTest {
     var buried = CardParser.parseList("S4 S8 C10");
     var contract = new Bid(17, Trump.NO_TRUMP);
     var friend = new CardFriend(Joker.INSTANCE);
-    var plan = NoTrumpOpeningPlanner.plan(BiddingHand.from(hand), buried, friend, 17,
-        List.of(contract));
+    var plan =
+        NoTrumpOpeningPlanner.plan(BiddingHand.from(hand), buried, friend, 17, List.of(contract));
     assertEquals(CardParser.parse("CA"), plan.opening().orElseThrow());
     assertEquals(NoTrumpOpeningPlan.Purpose.SECURE_FIRST_TRICK, plan.purpose());
-    assertEquals(CardParser.parse("CA"), new RulePlayPolicy().choose(
-        view(hand, buried, contract, List.of(contract), friend)).card());
+    assertEquals(
+        CardParser.parse("CA"),
+        new RulePlayPolicy()
+            .choose(view(hand, buried, contract, List.of(contract), friend))
+            .card());
   }
 
   static Stream<Arguments> connectionHands() {
@@ -76,23 +81,26 @@ class NoTrumpOpeningPlanTest {
 
   @ParameterizedTest
   @MethodSource("connectionHands")
-  void evaluationSelectionAndOpeningUseOneConnectionPlan(String owned, String buried,
-      Trump shown, String friend, String lead) {
+  void evaluationSelectionAndOpeningUseOneConnectionPlan(
+      String owned, String buried, Trump shown, String friend, String lead) {
     var hand = CardParser.parseList(owned);
     var discards = CardParser.parseList(buried);
     var contract = new Bid(20, Trump.NO_TRUMP);
     var history = List.of(new Bid(20, shown), contract);
-    var selected = new RuleFriendPolicy().choose(new FriendView(new Seat(0), contract, hand,
-        discards, history));
+    var selected =
+        new RuleFriendPolicy()
+            .choose(new FriendView(new Seat(0), contract, hand, discards, history));
     assertEquals(new CardFriend(CardParser.parse(friend)), selected);
-    var evaluated = NoTrumpDistributionEvaluator.bestSupport(BiddingHand.from(hand), discards,
-        20, history).plan();
+    var evaluated =
+        NoTrumpDistributionEvaluator.bestSupport(BiddingHand.from(hand), discards, 20, history)
+            .plan();
     assertTrue(evaluated.connectionBeforeRun());
     assertTrue(evaluated.finalHand());
     assertEquals(CardParser.parse(lead), evaluated.opening().orElseThrow());
     assertEquals(evaluated.selection(), selected);
-    assertEquals(evaluated.opening().orElseThrow(), new RulePlayPolicy().choose(
-        view(hand, discards, contract, history, selected)).card());
+    assertEquals(
+        evaluated.opening().orElseThrow(),
+        new RulePlayPolicy().choose(view(hand, discards, contract, history, selected)).card());
   }
 
   @Test
@@ -101,20 +109,28 @@ class NoTrumpOpeningPlanTest {
     var buried = CardParser.parseList("H3 H4 HQ");
     var contract = new Bid(20, Trump.NO_TRUMP);
     for (var history : List.of(List.of(contract), List.of(new Bid(20, Trump.CLUB), contract))) {
-      var plan = NoTrumpOpeningPlanner.plan(BiddingHand.from(hand), buried,
-          SpecialFriend.FIRST_TRICK,
-          20, history);
+      var plan =
+          NoTrumpOpeningPlanner.plan(
+              BiddingHand.from(hand), buried, SpecialFriend.FIRST_TRICK, 20, history);
       assertEquals(CardParser.parse("C3"), plan.opening().orElseThrow());
-      assertEquals(plan.opening().orElseThrow(), new RulePlayPolicy().choose(
-          view(hand, buried, contract, history, SpecialFriend.FIRST_TRICK)).card());
+      assertEquals(
+          plan.opening().orElseThrow(),
+          new RulePlayPolicy()
+              .choose(view(hand, buried, contract, history, SpecialFriend.FIRST_TRICK))
+              .card());
     }
   }
 
-  private static View view(List<Card> hand, List<Card> buried, Bid contract, List<Bid> bids,
-      FriendSelection friend) {
+  private static View view(
+      List<Card> hand, List<Card> buried, Bid contract, List<Bid> bids, FriendSelection friend) {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    return ObservationFactory.create(new Seat(0), new DeclarerInfo(hand, buried), contract, friend,
-        new Context(order, new Seat(0), UnrevealedFriend.INSTANCE, List.of(), bids), List.of());
+    return ObservationFactory.create(
+        new Seat(0),
+        new DeclarerInfo(hand, buried),
+        contract,
+        friend,
+        new Context(order, new Seat(0), UnrevealedFriend.INSTANCE, List.of(), bids),
+        List.of());
   }
 }

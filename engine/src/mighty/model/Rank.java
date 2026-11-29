@@ -44,9 +44,6 @@ public enum Rank {
         return rank;
       }
     }
-    throw new IllegalArgumentException(
-        "잘못된 카드 숫자: " + input
-    );
+    throw new IllegalArgumentException("잘못된 카드 숫자: " + input);
   }
-
 }

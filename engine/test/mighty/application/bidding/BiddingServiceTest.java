@@ -22,18 +22,22 @@ import org.junit.jupiter.api.Test;
 class BiddingServiceTest {
 
   private static BiddingState start() {
-    return BiddingState.start(new DealParticipants(
-        DealFormat.FIVE_PLAYER_OPENING,
-        IntStream.range(0, 5).mapToObj(Seat::new).toList()
-    ), new Seat(0));
+    return BiddingState.start(
+        new DealParticipants(
+            DealFormat.FIVE_PLAYER_OPENING, IntStream.range(0, 5).mapToObj(Seat::new).toList()),
+        new Seat(0));
   }
 
   private static BiddingView view(BiddingState state, int score) {
-    List<Card> hand = Arrays.stream(Suit.values())
-        .flatMap(suit -> Arrays.stream(Rank.values())
-            .filter(rank -> rank.value() < 10)
-            .map(rank -> (Card) new StandardCard(suit, rank)))
-        .limit(10).toList();
+    List<Card> hand =
+        Arrays.stream(Suit.values())
+            .flatMap(
+                suit ->
+                    Arrays.stream(Rank.values())
+                        .filter(rank -> rank.value() < 10)
+                        .map(rank -> (Card) new StandardCard(suit, rank)))
+            .limit(10)
+            .toList();
     return new BiddingView(state.currentSeat().orElseThrow(), hand, score, state);
   }
 
@@ -44,11 +48,13 @@ class BiddingServiceTest {
     BiddingView observation = view(before, 40);
     AtomicInteger calls = new AtomicInteger();
     BidOffer offer = new BidOffer(new Bid(15, Trump.SPADE));
-    BiddingService service = new BiddingService(received -> {
-      assertSame(observation, received);
-      calls.incrementAndGet();
-      return offer;
-    });
+    BiddingService service =
+        new BiddingService(
+            received -> {
+              assertSame(observation, received);
+              calls.incrementAndGet();
+              return offer;
+            });
     BiddingState after = service.playTurn(observation);
     assertEquals(1, calls.get());
     assertEquals(List.of(new PublicBid(new Seat(0), offer)), after.history());
@@ -59,10 +65,10 @@ class BiddingServiceTest {
   @Test
   @DisplayName("정책이 고른 불법 공약은 제출 검증에서 거절된다")
   void rejectsIllegalPolicyChoice() {
-    BiddingState state = start().submit(new PublicBid(
-        new Seat(0), new BidOffer(new Bid(15, Trump.SPADE))));
-    BiddingService service = new BiddingService(
-        observation -> new BidOffer(new Bid(15, Trump.HEART)));
+    BiddingState state =
+        start().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.SPADE))));
+    BiddingService service =
+        new BiddingService(observation -> new BidOffer(new Bid(15, Trump.HEART)));
     assertThrows(IllegalArgumentException.class, () -> service.playTurn(view(state, 40)));
     assertEquals(1, state.history().size());
   }
@@ -87,9 +93,8 @@ class BiddingServiceTest {
   @DisplayName("정책이 행동을 반환하지 않으면 명확한 오류로 중단한다")
   void rejectsMissingPolicyAction() {
     BiddingService service = new BiddingService(observation -> null);
-    NullPointerException error = assertThrows(NullPointerException.class,
-        () -> service.playTurn(view(start(), 40)));
+    NullPointerException error =
+        assertThrows(NullPointerException.class, () -> service.playTurn(view(start(), 40)));
     assertEquals("비딩 판단 정책이 행동을 반환하지 않았습니다.", error.getMessage());
   }
-
 }
