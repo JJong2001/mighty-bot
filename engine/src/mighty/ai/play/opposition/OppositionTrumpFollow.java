@@ -3,7 +3,9 @@ package mighty.ai.play.opposition;
 import java.util.*;
 import mighty.ai.play.*;
 import mighty.game.action.*;
+import mighty.game.Seat;
 import mighty.game.friend.NoFriend;
+import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.*;
@@ -94,7 +96,12 @@ final class OppositionTrumpFollow {
             .filter(a -> facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), a)))
             .toList();
     if (!facts.allyWinning() && !secured.isEmpty()) {
-      return new PlayDecision(PlaySupport.cheapest(secured, view), "확보 가능한 승리를 보존 규칙으로 포기하지 않습니다.");
+      Action certain = PlaySupport.cheapest(secured, view);
+      Action selected = compareWinningTrumps(view, facts, winners, certain);
+      if (!selected.equals(certain)) {
+        return new PlayDecision(selected, "뒤자리 역전 위험과 다음 수비 가치를 비교해 높은 기루를 남깁니다.", true);
+      }
+      return new PlayDecision(certain, "확보 가능한 승리를 보존 규칙으로 포기하지 않습니다.");
     }
     if (!low.isEmpty() && facts.allyWinning() && pressureAlready) {
       return new PlayDecision(
@@ -124,6 +131,53 @@ final class OppositionTrumpFollow {
       }
     }
     return new PlayDecision(PlaySupport.cheapest(trumps, view), "따라야 하는 기루 중 손실이 작은 카드부터 냅니다.");
+  }
+
+  private static Action compareWinningTrumps(
+      View view, PlayFacts facts, List<Action> winners, Action certain) {
+    if (winners.size() < 2 || view.context().friendStatus() instanceof UnrevealedFriend) {
+      return certain;
+    }
+    var opponents = view.context().playOrder().seats().stream()
+        .filter(seat -> !facts.teams().isAlly(seat)).toList();
+    var behind = facts.remainingSeats().stream().filter(opponents::contains).toList();
+    var resources = new CardResources(view, facts);
+    int certainCost = resources.preservationCost(certain.card());
+    double certainFutureRisk = overtakeExposure(view, facts, certain, opponents);
+    return winners.stream()
+        .filter(candidate -> candidate.equals(certain)
+            || resources.preservationCost(candidate.card()) < certainCost)
+        .min(Comparator.<Action>comparingDouble(candidate -> {
+          if (candidate.equals(certain)) return 0;
+          double now = overtakeExposure(view, facts, candidate, behind);
+          double later = overtakeExposure(view, facts, candidate, opponents);
+          double pointsAtRisk = now * (facts.trickPoints() + candidate.card().points());
+          // 선을 지켰을 때 남긴 높은 기루가 막아 주는 자기 점수의 위험만 반영합니다.
+          double preservation = (1 - now) * (later - certainFutureRisk) * certain.card().points();
+          return pointsAtRisk - preservation;
+        }).thenComparingInt(candidate -> resources.preservationCost(candidate.card())))
+        .orElseThrow();
+  }
+
+  private static double overtakeExposure(
+      View view, PlayFacts facts, Action candidate, List<Seat> seats) {
+    int strength = Rules.strength(candidate.card(), facts.conditions());
+    double exposure = 0;
+    for (Card card : facts.cards().outsideCards()) {
+      if (Rules.strength(card, facts.conditions()) <= strength) continue;
+      var holders = facts.locations().possibleHolders(card).stream()
+          .sorted(Comparator.comparingInt(Seat::index)).toList();
+      double all = 0;
+      double exposed = 0;
+      for (Seat holder : holders) {
+        double weight = facts.locations().behavioralWeight(holder, card);
+        all += weight;
+        if (seats.contains(holder)) exposed += weight;
+      }
+      if (all > 0) exposure += exposed / all;
+    }
+    // 여러 상위의 동시 보유를 독립 사건으로 가정하지 않고 노출 합의 상한만 사용합니다.
+    return Math.min(1, exposure);
   }
 
   private static boolean specialCanBeHeldBehind(View view, PlayFacts facts) {

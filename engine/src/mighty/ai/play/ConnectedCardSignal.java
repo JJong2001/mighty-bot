@@ -15,7 +15,7 @@ final class ConnectedCardSignal {
   private ConnectedCardSignal() {}
 
   static PlayDecision apply(PlayDecision decision, View view, PlayFacts facts, List<Action> legal) {
-    if (!(decision.action() instanceof StandardPlay selected)
+    if (decision.keepSelectedRank() || !(decision.action() instanceof StandardPlay selected)
         || selected.call()
         || selected.card().equals(Rules.mighty(view.contract().trump()))) {
       return decision;
