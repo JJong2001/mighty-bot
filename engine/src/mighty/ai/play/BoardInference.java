@@ -114,11 +114,6 @@ public final class BoardInference {
             .sum();
     var trump = view.contract().trump();
     var external = cards.outsideCards();
-    Card mighty = Rules.mighty(trump);
-    boolean specialsGone = !external.contains(mighty) && !external.contains(Joker.INSTANCE);
-    // 현재 구에서 빠질 특수카드를 미래 카드로 다시 세지 않는다. 다음 구가 마지막이면
-    // 외부 조커의 승리 효력도 사라진다. 마이티는 마지막까지 유효하다.
-    boolean safe = specialsGone || (!external.contains(mighty) && view.trickNumber().value() == 9);
     var remaining =
         view.hand().stream()
             .filter(c -> !c.equals(action.card()))
@@ -128,14 +123,9 @@ public final class BoardInference {
             .toList();
     int later = 0;
     var opportunities = new ArrayList<Card>();
-    if (safe && closed) {
+    if (closed) {
       for (var guard : remaining) {
-        boolean higherOutside =
-            external.stream()
-                .filter(StandardCard.class::isInstance)
-                .map(StandardCard.class::cast)
-                .anyMatch(c -> c.suit() == guard.suit() && c.rank().value() > guard.rank().value());
-        if (!higherOutside) {
+        if (guaranteedPointTrump(view, guard)) {
           later++;
           external.stream()
               .filter(StandardCard.class::isInstance)
@@ -154,7 +144,18 @@ public final class BoardInference {
         List.copyOf(opportunities));
   }
 
-  private boolean knownAlly(View view, Seat seat) {
+  /** 남겨 둔 자기 카드 한 장의 점수만 증명한다. 상대 점수의 획득 가능성은 더하지 않는다. */
+  boolean guaranteedPointTrump(View view, StandardCard guard) {
+    var trump = view.contract().trump();
+    if (guard.points() == 0 || !trump.matches(guard.suit())) return false;
+    var outside = cards.outsideCards();
+    if (outside.contains(Rules.mighty(trump))
+        || (view.trickNumber().value() < 9 && outside.contains(Joker.INSTANCE))) return false;
+    return cards.outsideCards(guard.suit()).stream()
+        .noneMatch(other -> other.rank().value() > guard.rank().value());
+  }
+
+  boolean knownAlly(View view, Seat seat) {
     if (seat.equals(view.self())) return true;
     if (view.role() == Role.FRIEND) return seat.equals(view.context().declarer());
     var status = view.context().friendStatus();

@@ -3,6 +3,7 @@ package mighty.ai.play;
 import java.util.*;
 import mighty.game.observation.View;
 import mighty.game.action.Action;
+import mighty.model.StandardCard;
 
 /** 현재 점수 지원의 필요성을 계산합니다. 미공개 프렌드의 실제 소유자는 조회하지 않습니다. */
 public final class ScoreSupport {
@@ -42,9 +43,30 @@ public final class ScoreSupport {
       return Optional.empty();
     }
     var resources = new CardResources(view, facts);
-    return PlaySupport.ordinary(legal, view).stream()
+    var ordinary = PlaySupport.ordinary(legal, view);
+    var feed = ordinary.stream()
         .filter(a -> a.card().points() == 1)
         .min(Comparator.comparingInt(a -> resources.preservationCost(a.card())));
+    if (!opposition || feed.isEmpty() || captured + current + 1 != target
+        || !facts.winningActions().contains(feed.get())
+        || view.contract().trump().matches(facts.conditions().leadSuit())
+        || !facts.board().guaranteedPointTrump(view, (StandardCard) feed.get().card())
+        || !facts.board().knownAlly(view, facts.currentWinner().orElseThrow().seat())) {
+      return feed;
+    }
+    // 동료로 추정할 뿐인 자리의 과거 점수는 공약 실패 보장에 사용할 수 없다.
+    int confirmed = view.context().history().stream()
+        .filter(trick -> facts.board().knownAlly(view, trick.winner()))
+        .mapToInt(trick -> trick.points()).sum();
+    if (confirmed + current + 1 < target) return feed;
+    // 동료의 확보된 구에 0점을 내고, 남겨 둔 절대 탑의 자기 1점만 미래에 센다.
+    return facts.passingActions(ordinary).stream()
+        .filter(action -> action.card().points() == 0)
+        .min(Comparator.<Action>comparingLong(action -> view.hand().stream()
+                .filter(c -> c instanceof StandardCard held
+                    && held.suit() == ((StandardCard) action.card()).suit()).count())
+            .thenComparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .or(() -> feed);
   }
 
   /** 이번 한 점으로 끝나지 않아도 마지막 공격 기회를 놓치면 실패 점수가 부족해질 수 있습니다. */
