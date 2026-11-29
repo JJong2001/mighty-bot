@@ -25,6 +25,12 @@ public final class RuleFriendPolicy implements FriendPolicy {
   public FriendSelection choose(FriendView view) {
     Objects.requireNonNull(view);
     var hand = BiddingHand.from(view.hand());
+    var retained = chooseExisting(view, hand);
+    return NoTrumpDistributionEvaluator.bestSupport(
+        hand, view.discardedCards(), view.contract(), view.contractHistory(), retained);
+  }
+
+  private FriendSelection chooseExisting(FriendView view, BiddingHand hand) {
     if (hand.hasMighty(Trump.NO_TRUMP)) {
       var support =
           BidderSupportPlan.forContract(

@@ -9,6 +9,7 @@ import mighty.ai.bidding.*;
 import mighty.ai.planning.HighNoTrumpPlan;
 import mighty.ai.planning.SpreadNoTrumpPlan;
 import mighty.ai.planning.BidderSupportPlan;
+import mighty.ai.planning.NoTrumpPlanner;
 import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.observation.*;
@@ -70,6 +71,11 @@ public final class PreparationPlanner {
   }
 
   public PreparationPlan choose(DiscardView view, Bid awarded, List<Bid> history) {
+    var selected = chooseWithJokerControl(view, awarded, history);
+    return keepClubCallPromotion(view, awarded, history, selected);
+  }
+
+  private PreparationPlan chooseWithJokerControl(DiscardView view, Bid awarded, List<Bid> history) {
     var selected = chooseUnrestricted(view, awarded, history);
     var buried = selected.discarded();
     if (Arrays.stream(Trump.values()).noneMatch(trump -> buried.contains(Rules.gun(trump)))
@@ -95,6 +101,53 @@ public final class PreparationPlanner {
       }
     }
     return selected;
+  }
+
+  private PreparationPlan keepClubCallPromotion(
+      DiscardView view, Bid awarded, List<Bid> history, PreparationPlan selected) {
+    if (selected.contract().trump() != Trump.NO_TRUMP
+        || NoTrumpPlanner.clubCallPromotions(BiddingHand.from(view.hand()), List.of()).isEmpty()) {
+      return selected;
+    }
+    var finalView = afterDeclarations(view, awarded, history, selected);
+    if (finalView.contract().trump() != Trump.NO_TRUMP) {
+      return selected;
+    }
+    var selection = friend.choose(finalView);
+    var original = plan(selected.contract(), selected.discarded(), selection);
+    if (usesClubCallPromotion(finalView, selection)) {
+      return original;
+    }
+
+    var draft = new DiscardView(view.self(), selected.contract(), view.hand(), view.auction());
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    for (var alternative : discard.ranked(draft, Integer.MAX_VALUE)) {
+      // 같은 최종 공약과 마이티 자원을 가진 기존 버림 순서에서 실행 가능한 연결을 찾습니다.
+      if (alternative.contains(mighty) != selected.discarded().contains(mighty)
+          || NoTrumpPlanner.clubCallPromotions(
+                  BiddingHand.from(retained(view.hand(), alternative)), alternative)
+              .isEmpty()) {
+        continue;
+      }
+      var candidate = plan(selected.contract(), alternative, selection);
+      var candidateView = afterDeclarations(view, awarded, history, candidate);
+      if (!candidateView.contract().equals(finalView.contract())) {
+        continue;
+      }
+      var candidateFriend = friend.choose(candidateView);
+      if (usesClubCallPromotion(candidateView, candidateFriend)) {
+        return plan(selected.contract(), alternative, candidateFriend);
+      }
+    }
+    return original;
+  }
+
+  private static boolean usesClubCallPromotion(
+      FriendView view, mighty.game.friend.FriendSelection selection) {
+    return selection instanceof mighty.game.friend.CardFriend called
+        && NoTrumpPlanner.clubCallPromotions(BiddingHand.from(view.hand()), view.discardedCards())
+            .stream()
+            .anyMatch(promotion -> promotion.friend().equals(called.card()));
   }
 
   private FriendView afterDeclarations(

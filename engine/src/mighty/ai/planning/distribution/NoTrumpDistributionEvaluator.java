@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
+import mighty.ai.planning.NoTrumpPlanner;
 import mighty.game.bidding.Bid;
 import mighty.game.deal.DeckFactory;
 import mighty.game.friend.*;
@@ -167,6 +168,85 @@ public final class NoTrumpDistributionEvaluator {
                 .thenComparingInt(s -> hand.contains(s.friend()) ? 1 : 0))
         .orElseThrow();
   }
+
+  /** 최종 노기루 준비에서 기존 프렌드와 콜 승격 후보를 같은 열 장으로 비교합니다. */
+  public static FriendSelection bestSupport(
+      BiddingHand hand,
+      Collection<? extends Card> excluded,
+      Bid contract,
+      List<Bid> history,
+      FriendSelection retained) {
+    if (contract.trump() != Trump.NO_TRUMP) {
+      return retained;
+    }
+    var promotions = NoTrumpPlanner.clubCallPromotions(hand, excluded);
+    if (promotions.isEmpty()) {
+      return retained;
+    }
+    var matching = new HashMap<Card, NoTrumpPlanner.ClubCallPromotion>();
+    promotions.forEach(promotion -> matching.put(promotion.friend(), promotion));
+    Set<FriendSelection> candidates = new LinkedHashSet<>();
+    candidates.add(retained);
+    NoTrumpPlanner.supportCandidates(hand, excluded, promotions).stream()
+        .filter(matching::containsKey)
+        .map(CardFriend::new)
+        .forEach(candidates::add);
+    if (candidates.size() == 1) {
+      return retained;
+    }
+    return candidates.stream()
+        .map(selection -> prepareSupport(hand, excluded, contract, history, matching, selection))
+        // 공약 충족 판정이 같은 후보끼리 승격을 별도 지표로 비교합니다.
+        // 가상 대국에서 얻은 점수에는 승격 점수를 더하지 않습니다.
+        .max(
+            Comparator.comparing(PreparedSupport::qualifies)
+                .thenComparingInt(PreparedSupport::promotedPoints)
+                .thenComparingInt(PreparedSupport::promotedCards)
+                .thenComparingInt(PreparedSupport::topCards)
+                .thenComparingInt(PreparedSupport::wins)
+                .thenComparingDouble(PreparedSupport::mean))
+        .orElseThrow()
+        .selection();
+  }
+
+  private static PreparedSupport prepareSupport(
+      BiddingHand hand,
+      Collection<? extends Card> excluded,
+      Bid contract,
+      List<Bid> history,
+      Map<Card, NoTrumpPlanner.ClubCallPromotion> promotions,
+      FriendSelection selection) {
+    int points = contract.points();
+    if (selection == SpecialFriend.NONE) {
+      var solo = evaluateSolo(hand, excluded);
+      return new PreparedSupport(
+          selection, soloCeiling(solo) >= points, 0, 0, 0, winsAt(solo, points), solo.meanPoints());
+    }
+    var called =
+        selection instanceof CardFriend friend
+            ? friend.card()
+            : mighty.game.rule.Rules.mighty(Trump.NO_TRUMP);
+    var plan = NoTrumpOpeningPlanner.plan(hand, excluded, selection, points, history);
+    var distribution = evaluate(hand, excluded, called, plan);
+    var promotion = promotions.get(called);
+    return new PreparedSupport(
+        selection,
+        qualifyingContract(hand, new Support(called, distribution, plan)) >= points,
+        promotion == null ? 0 : promotion.promotedPoints(),
+        promotion == null ? 0 : promotion.promoted().size(),
+        promotion == null ? 0 : promotion.topCards(),
+        winsAt(distribution, points),
+        distribution.meanPoints());
+  }
+
+  private record PreparedSupport(
+      FriendSelection selection,
+      boolean qualifies,
+      int promotedPoints,
+      int promotedCards,
+      int topCards,
+      int wins,
+      double mean) {}
 
   public static int qualifyingContract(BiddingHand hand, Support support) {
     var distribution = support.distribution();

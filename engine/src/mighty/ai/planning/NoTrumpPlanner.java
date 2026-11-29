@@ -133,6 +133,56 @@ public final class NoTrumpPlanner {
     return List.copyOf(candidates);
   }
 
+  public record ClubCallPromotion(StandardCard friend, List<StandardCard> promoted, int topCards) {
+    public ClubCallPromotion {
+      promoted = List.copyOf(promoted);
+    }
+
+    public int promotedPoints() {
+      return promoted.stream().mapToInt(StandardCard::points).sum();
+    }
+  }
+
+  /** 지정 카드가 콜 구에서 소모됐을 때 새로 탑이 되는 자기 카드만 셉니다. */
+  public static List<ClubCallPromotion> clubCallPromotions(
+      BiddingHand hand, Collection<? extends Card> excluded) {
+    var gun = Rules.gun(Trump.NO_TRUMP);
+    if (!hand.contains(gun) || hand.hasJoker() || excluded.contains(Joker.INSTANCE)) {
+      return List.of();
+    }
+    var suit = gun.suit();
+    var ranks =
+        Arrays.stream(Rank.values())
+            .sorted(Comparator.comparingInt(Rank::value).reversed())
+            .map(rank -> new StandardCard(suit, rank))
+            .filter(card -> !card.equals(gun) && !excluded.contains(card))
+            .toList();
+    var before = ranks.stream().takeWhile(hand::contains).toList();
+    var promotions = new ArrayList<ClubCallPromotion>();
+    for (var called : ranks) {
+      if (hand.contains(called) || called.rank().value() <= gun.rank().value()) {
+        continue;
+      }
+      var after =
+          ranks.stream().filter(card -> !card.equals(called)).takeWhile(hand::contains).toList();
+      if (after.size() > before.size()) {
+        promotions.add(
+            new ClubCallPromotion(called, after.subList(before.size(), after.size()), after.size()));
+      }
+    }
+    return List.copyOf(promotions);
+  }
+
+  /** 확정된 준비 단계에서는 기존 지원 후보에 콜로 승격하는 지정 카드를 더합니다. */
+  public static List<Card> supportCandidates(
+      BiddingHand hand,
+      Collection<? extends Card> excluded,
+      List<ClubCallPromotion> promotions) {
+    Set<Card> candidates = new LinkedHashSet<>(supportCandidates(hand, excluded));
+    promotions.forEach(promotion -> candidates.add(promotion.friend()));
+    return List.copyOf(candidates);
+  }
+
   public static Optional<StandardCard> missingTop(
       BiddingHand hand, Collection<? extends Card> excluded, Suit suit) {
     return Arrays.stream(Rank.values())
