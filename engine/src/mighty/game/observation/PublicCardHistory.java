@@ -10,9 +10,7 @@ import mighty.game.trick.PublicPlay;
 import mighty.game.trick.PublicTrick;
 import mighty.model.Card;
 
-/**
- * 완료된 구와 현재 구의 공개 제출을 조회합니다. 손패와 비공개 버림패는 포함하지 않습니다.
- */
+/** 완료된 구와 현재 구의 공개 제출을 조회합니다. 손패와 비공개 버림패는 포함하지 않습니다. */
 public final class PublicCardHistory {
 
   private final List<PublicTrick> completedTricks;
@@ -26,34 +24,26 @@ public final class PublicCardHistory {
     this.currentPlays = List.copyOf(currentPlays);
     completedPlays = this.completedTricks.stream().flatMap(t -> t.cards().stream()).toList();
     submittedPlays = Stream.concat(completedPlays.stream(), this.currentPlays.stream()).toList();
-    cards = submittedPlays.stream().map(p -> p.action().card())
-        .collect(Collectors.toUnmodifiableSet());
+    cards =
+        submittedPlays.stream().map(p -> p.action().card()).collect(Collectors.toUnmodifiableSet());
   }
 
-  /**
-   * 완료된 구의 제출만 순서대로 반환합니다.
-   */
+  /** 완료된 구의 제출만 순서대로 반환합니다. */
   public List<PublicPlay> completedPlays() {
     return completedPlays;
   }
 
-  /**
-   * 아직 끝나지 않은 현재 구의 제출만 반환합니다.
-   */
+  /** 아직 끝나지 않은 현재 구의 제출만 반환합니다. */
   public List<PublicPlay> currentPlays() {
     return currentPlays;
   }
 
-  /**
-   * 완료된 구 다음에 현재 구를 붙인 공개 제출 순서입니다.
-   */
+  /** 완료된 구 다음에 현재 구를 붙인 공개 제출 순서입니다. */
   public List<PublicPlay> submittedPlays() {
     return submittedPlays;
   }
 
-  /**
-   * 현재까지 공개된 모든 카드입니다. 자기 손패나 주공의 버림패는 들어가지 않습니다.
-   */
+  /** 현재까지 공개된 모든 카드입니다. 자기 손패나 주공의 버림패는 들어가지 않습니다. */
   public Set<Card> cards() {
     return cards;
   }
@@ -67,13 +57,12 @@ public final class PublicCardHistory {
         .anyMatch(p -> p.seat().equals(seat) && p.action().card().equals(card));
   }
 
-  /**
-   * 과거 판단에 이후 구와 현재 구의 카드를 소급 적용하지 않도록 완료 구의 범위를 제한합니다.
-   */
+  /** 과거 판단에 이후 구와 현재 구의 카드를 소급 적용하지 않도록 완료 구의 범위를 제한합니다. */
   public Set<Card> completedCardsThrough(TrickNumber number) {
-    return completedTricks.stream().filter(t -> t.number().value() <= number.value())
-        .flatMap(t -> t.cards().stream()).map(p -> p.action().card())
+    return completedTricks.stream()
+        .filter(t -> t.number().value() <= number.value())
+        .flatMap(t -> t.cards().stream())
+        .map(p -> p.action().card())
         .collect(Collectors.toUnmodifiableSet());
   }
-
 }

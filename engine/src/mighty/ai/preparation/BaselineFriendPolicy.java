@@ -9,9 +9,7 @@ import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
 
-/**
- * 자기 손에 없는 마이티, 조커, 초구 프렌드 순서로 선택하는 기준 정책입니다.
- */
+/** 자기 손에 없는 마이티, 조커, 초구 프렌드 순서로 선택하는 기준 정책입니다. */
 public final class BaselineFriendPolicy implements FriendPolicy {
 
   @Override
@@ -27,11 +25,8 @@ public final class BaselineFriendPolicy implements FriendPolicy {
     return SpecialFriend.FIRST_TRICK;
   }
 
-  /**
-   * 다른 참가자의 실제 패를 확인하지 않고 자기 정보만 조회합니다.
-   */
+  /** 다른 참가자의 실제 패를 확인하지 않고 자기 정보만 조회합니다. */
   private static boolean ownsOrDiscarded(FriendView view, Card card) {
     return view.hand().contains(card) || view.discardedCards().contains(card);
   }
-
 }

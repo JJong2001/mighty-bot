@@ -20,13 +20,32 @@ import org.junit.jupiter.api.Test;
 class HonorGambleTest {
 
   private View opening(String honors, List<PublicBid> auction) {
-    var base = view(3, 0, Trump.CLUB, 18, honors + " SA D3 D4 C4 C5 H7 H8 S6", "",
-        new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, List.of(),
-        List.of(p(0, "H2"), p(1, "H3"), p(2, "HJ")));
+    var base =
+        view(
+            3,
+            0,
+            Trump.CLUB,
+            18,
+            honors + " SA D3 D4 C4 C5 H7 H8 S6",
+            "",
+            new CardFriend(card("SA")),
+            UnrevealedFriend.INSTANCE,
+            List.of(),
+            List.of(p(0, "H2"), p(1, "H3"), p(2, "HJ")));
     var ctx = base.context();
-    return new View(base.self(), base.privateInfo(), base.role(), base.contract(),
-        base.friendSelection(), new Context(ctx.playOrder(), ctx.declarer(), ctx.friendStatus(),
-        ctx.history(), List.of(new Bid(16, Trump.NO_TRUMP), base.contract()), auction),
+    return new View(
+        base.self(),
+        base.privateInfo(),
+        base.role(),
+        base.contract(),
+        base.friendSelection(),
+        new Context(
+            ctx.playOrder(),
+            ctx.declarer(),
+            ctx.friendStatus(),
+            ctx.history(),
+            List.of(new Bid(16, Trump.NO_TRUMP), base.contract()),
+            auction),
         base.trick());
   }
 
@@ -56,9 +75,15 @@ class HonorGambleTest {
   private void assertChosenHonor(String hand, String expected) {
     var bid = new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART)));
     var template = opening("HK SQ", List.of(bid));
-    var v = new View(template.self(), new mighty.game.observation.NonDeclarerInfo(
-        mighty.data.CardParser.parseList(hand)), template.role(), template.contract(),
-        template.friendSelection(), template.context(), template.trick());
+    var v =
+        new View(
+            template.self(),
+            new mighty.game.observation.NonDeclarerInfo(mighty.data.CardParser.parseList(hand)),
+            template.role(),
+            template.contract(),
+            template.friendSelection(),
+            template.context(),
+            template.trick());
     assertEquals(card(expected), new RulePlayPolicy().choose(v).card());
   }
 
@@ -68,10 +93,30 @@ class HonorGambleTest {
     var trick = List.of(p(2, "C3"), p(3, "C5"), p(4, "CJ"));
     var friend = new CardFriend(card("SA"));
     var revealed = new RevealedFriend(new Seat(2));
-    var king = view(0, 0, Trump.CLUB, 16, "CK C7 JK C6 C10 HA D10 H6 SQ", "S4 S5 H2",
-        friend, revealed, List.of(first), trick);
-    var queen = view(0, 0, Trump.CLUB, 18, "CQ C7 JK C6 C10 HA DJ DQ S9", "S4 S5 H2",
-        friend, revealed, List.of(first), trick);
+    var king =
+        view(
+            0,
+            0,
+            Trump.CLUB,
+            16,
+            "CK C7 JK C6 C10 HA D10 H6 SQ",
+            "S4 S5 H2",
+            friend,
+            revealed,
+            List.of(first),
+            trick);
+    var queen =
+        view(
+            0,
+            0,
+            Trump.CLUB,
+            18,
+            "CQ C7 JK C6 C10 HA DJ DQ S9",
+            "S4 S5 H2",
+            friend,
+            revealed,
+            List.of(first),
+            trick);
     assertEquals(card("CK"), candidate(king).orElseThrow().card());
     assertEquals(card("JK"), new RulePlayPolicy().choose(king).card());
     assertEquals(card("CQ"), candidate(queen).orElseThrow().card());
@@ -81,9 +126,18 @@ class HonorGambleTest {
   @Test
   void keepsLowTrumpWhenKingScreeningEvidenceIsInsufficient() {
     var first = row(1, Trump.CLUB, p(1, "D7"), p(2, "DJ"), p(3, "DA"), p(4, "D5"), p(0, "D4"));
-    var position = view(1, 1, Trump.CLUB, 15, "JK CQ CK S4 C4 C9 S10 S9 S2", "H3 D6 H8",
-        new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, List.of(first),
-        List.of(p(3, "CJ"), p(4, "C3"), p(0, "C7")));
+    var position =
+        view(
+            1,
+            1,
+            Trump.CLUB,
+            15,
+            "JK CQ CK S4 C4 C9 S10 S9 S2",
+            "H3 D6 H8",
+            new CardFriend(card("SA")),
+            UnrevealedFriend.INSTANCE,
+            List.of(first),
+            List.of(p(3, "CJ"), p(4, "C3"), p(0, "C7")));
     var policy = new RulePlayPolicy();
     assertEquals(card("C4"), policy.usualDecision(position).action().card());
     // 후속 운영 수정 후 24개 배분은 물패 6승, K 7승으로 시도 채택 기준에 못 미칩니다.

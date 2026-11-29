@@ -7,9 +7,7 @@ import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.*;
 
-/**
- * 공개 행동의 잔여 장수 추론입니다. 확정 무문양과 카드 제거에는 사용하지 않습니다.
- */
+/** 공개 행동의 잔여 장수 추론입니다. 확정 무문양과 카드 제거에는 사용하지 않습니다. */
 public final class TrumpOwnership {
 
   private final Set<Seat> likelyShort;
@@ -37,17 +35,17 @@ public final class TrumpOwnership {
     return likelyShort;
   }
 
-  /**
-   * 강제로 나온 점수와 잔여 낮은 기루의 불확실성을 비교하는 운영 신호입니다. 확정 무기루가 아닙니다.
-   */
+  /** 강제로 나온 점수와 잔여 낮은 기루의 불확실성을 비교하는 운영 신호입니다. 확정 무기루가 아닙니다. */
   public boolean avoidExchange(PlayFacts facts) {
     var suit = Arrays.stream(Suit.values()).filter(view.contract().trump()::matches).findFirst();
     if (suit.isEmpty()) {
       return false;
     }
-    var live = view.context().playOrder().seats().stream()
-        .filter(s -> !facts.teams().isAlly(s))
-        .filter(s -> !facts.cards().isVoid(s, suit.get())).toList();
+    var live =
+        view.context().playOrder().seats().stream()
+            .filter(s -> !facts.teams().isAlly(s))
+            .filter(s -> !facts.cards().isVoid(s, suit.get()))
+            .toList();
     if (live.isEmpty()) {
       return false;
     }
@@ -58,15 +56,24 @@ public final class TrumpOwnership {
       boolean mightyPlayed = trick.cards().stream().anyMatch(p -> p.action().card().equals(mighty));
       for (int index = 0; index < trick.cards().size(); index++) {
         var play = trick.cards().get(index);
-        if (live.contains(play.seat()) && play.action().card() instanceof StandardCard card
+        if (live.contains(play.seat())
+            && play.action().card() instanceof StandardCard card
             && card.suit() == suit.get()) {
-          long higher = Arrays.stream(Rank.values())
-              .filter(rank -> rank.value() > card.rank().value())
-              .map(rank -> new StandardCard(card.suit(), rank))
-              .filter(c -> !c.equals(mighty) && !spent.contains(c)).count();
-          boolean ruffed = !view.contract().trump()
-              .matches(Rules.conditionsFor(view.contract().trump(),
-                  trick.number(), trick.cards().get(0).action()).leadSuit());
+          long higher =
+              Arrays.stream(Rank.values())
+                  .filter(rank -> rank.value() > card.rank().value())
+                  .map(rank -> new StandardCard(card.suit(), rank))
+                  .filter(c -> !c.equals(mighty) && !spent.contains(c))
+                  .count();
+          boolean ruffed =
+              !view.contract()
+                  .trump()
+                  .matches(
+                      Rules.conditionsFor(
+                              view.contract().trump(),
+                              trick.number(),
+                              trick.cards().get(0).action())
+                          .leadSuit());
           if (ruffed && card.points() > 0 && higher == 0 && remainingCount() <= 1) {
             possibleRemainder.put(play.seat(), 0);
           } else if (card.points() == 0) {
@@ -75,10 +82,12 @@ public final class TrumpOwnership {
             possibleRemainder.put(play.seat(), (int) higher);
           } else if (possibleRemainder.containsKey(play.seat()) && higher <= 1) {
             possibleRemainder.put(play.seat(), (int) higher);
-          } else if (index > 0 && play.seat() != trick.leader()
+          } else if (index > 0
+              && play.seat() != trick.leader()
               && trick.cards().get(0).action().card() instanceof StandardCard lead
               && view.contract().trump().matches(lead.suit())
-              && lead.rank().value() > card.rank().value() && higher <= 2) {
+              && lead.rank().value() > card.rank().value()
+              && higher <= 2) {
             possibleRemainder.put(play.seat(), Math.max(0, (int) higher - 1));
           } else {
             possibleRemainder.remove(play.seat());
@@ -92,17 +101,19 @@ public final class TrumpOwnership {
         && live.stream().mapToInt(possibleRemainder::get).sum() <= 1;
   }
 
-  /**
-   * 자기 기루와 미확인 기루는 관측자의 개인 정보 범위를 유지합니다.
-   */
+  /** 자기 기루와 미확인 기루는 관측자의 개인 정보 범위를 유지합니다. */
   public List<StandardCard> own() {
-    return view.hand().stream().filter(c -> c instanceof StandardCard card
-        && view.contract().trump().matches(card.suit())).map(StandardCard.class::cast).toList();
+    return view.hand().stream()
+        .filter(c -> c instanceof StandardCard card && view.contract().trump().matches(card.suit()))
+        .map(StandardCard.class::cast)
+        .toList();
   }
 
   public List<StandardCard> outside() {
-    return cards.outsideCards().stream().filter(c -> c instanceof StandardCard card
-        && view.contract().trump().matches(card.suit())).map(StandardCard.class::cast).toList();
+    return cards.outsideCards().stream()
+        .filter(c -> c instanceof StandardCard card && view.contract().trump().matches(card.suit()))
+        .map(StandardCard.class::cast)
+        .toList();
   }
 
   public int remainingCount() {
@@ -110,13 +121,12 @@ public final class TrumpOwnership {
   }
 
   public int remainingHand(Seat seat) {
-    return 10 - view.context().history().size() - (
-        view.trick().stream().anyMatch(p -> p.seat().equals(seat)) ? 1 : 0);
+    return 10
+        - view.context().history().size()
+        - (view.trick().stream().anyMatch(p -> p.seat().equals(seat)) ? 1 : 0);
   }
 
-  /**
-   * 소유 추정은 확정 제거에 쓰지 않고 가능한 자리의 가중치로만 사용합니다.
-   */
+  /** 소유 추정은 확정 제거에 쓰지 않고 가능한 자리의 가중치로만 사용합니다. */
   public Map<Seat, Double> ownerProbabilities(StandardCard card, PlayFacts facts) {
     if (own().contains(card)) {
       return Map.of(view.self(), 1.0);
@@ -132,16 +142,37 @@ public final class TrumpOwnership {
       double weight = likelyShort(seat) ? 0.08 : seat.equals(view.context().declarer()) ? 2.0 : 1.0;
       weights.put(seat, weight * facts.locations().behavioralWeight(seat, card));
     }
-    long rounds = view.context().history().stream().filter(t -> view.contract().trump().matches(
-        Rules.conditionsFor(view.contract().trump(), t.number(), t.cards().get(0).action())
-            .leadSuit())).count();
-    boolean seekingLoss = view.context().history().stream().anyMatch(t ->
-        t.leader().equals(view.context().declarer()) && !view.contract().trump().matches(
-            Rules.conditionsFor(view.contract().trump(), t.number(), t.cards().get(0).action())
-                .leadSuit()))
-        || view.trick().stream().anyMatch(p -> p.seat().equals(view.context().declarer())
-        && p.action().card() instanceof StandardCard c && !view.contract().trump().matches(c.suit())
-        && !c.equals(Rules.mighty(view.contract().trump())));
+    long rounds =
+        view.context().history().stream()
+            .filter(
+                t ->
+                    view.contract()
+                        .trump()
+                        .matches(
+                            Rules.conditionsFor(
+                                    view.contract().trump(), t.number(), t.cards().get(0).action())
+                                .leadSuit()))
+            .count();
+    boolean seekingLoss =
+        view.context().history().stream()
+                .anyMatch(
+                    t ->
+                        t.leader().equals(view.context().declarer())
+                            && !view.contract()
+                                .trump()
+                                .matches(
+                                    Rules.conditionsFor(
+                                            view.contract().trump(),
+                                            t.number(),
+                                            t.cards().get(0).action())
+                                        .leadSuit()))
+            || view.trick().stream()
+                .anyMatch(
+                    p ->
+                        p.seat().equals(view.context().declarer())
+                            && p.action().card() instanceof StandardCard c
+                            && !view.contract().trump().matches(c.suit())
+                            && !c.equals(Rules.mighty(view.contract().trump())));
     if (rounds >= 2 && seekingLoss) {
       // 순회 뒤 사이드를 냈다는 이유만으로 여러 자리에 남은 상위까지 주공에게 몰지 않습니다.
       boolean onlyDeclarer = weights.keySet().stream().allMatch(view.context().declarer()::equals);
@@ -150,15 +181,19 @@ public final class TrumpOwnership {
     // 주공의 낮은 기루를 비탑으로 잡은 자리에는 미소모 상위도 있을 가능성을 높입니다.
     for (var trick : view.context().history()) {
       var lead = trick.cards().get(0);
-      if (!lead.seat().equals(view.context().declarer()) || !(lead.action()
-          .card() instanceof StandardCard low)
-          || !view.contract().trump().matches(low.suit()) || trick.winner()
-          .equals(view.context().declarer())) {
+      if (!lead.seat().equals(view.context().declarer())
+          || !(lead.action().card() instanceof StandardCard low)
+          || !view.contract().trump().matches(low.suit())
+          || trick.winner().equals(view.context().declarer())) {
         continue;
       }
-      var winning = trick.cards().stream().filter(p -> p.seat().equals(trick.winner())).findFirst()
-          .orElseThrow();
-      if (winning.action().card() instanceof StandardCard winner && winner.suit() == card.suit()
+      var winning =
+          trick.cards().stream()
+              .filter(p -> p.seat().equals(trick.winner()))
+              .findFirst()
+              .orElseThrow();
+      if (winning.action().card() instanceof StandardCard winner
+          && winner.suit() == card.suit()
           && winner.rank().value() < card.rank().value()) {
         weights.computeIfPresent(trick.winner(), (seat, w) -> w * 12);
         weights.computeIfPresent(view.context().declarer(), (seat, w) -> w * 0.2);
@@ -181,14 +216,14 @@ public final class TrumpOwnership {
     var suit = Arrays.stream(Suit.values()).filter(view.contract().trump()::matches).findFirst();
     if (suit.isEmpty()) return 0;
     var range = facts.locations().countRange(seat, suit.get());
-    double estimate = outside().stream().mapToDouble(c ->
-        ownerProbabilities(c, facts).getOrDefault(seat, 0.0)).sum();
+    double estimate =
+        outside().stream()
+            .mapToDouble(c -> ownerProbabilities(c, facts).getOrDefault(seat, 0.0))
+            .sum();
     return Math.max(range.minimum(), Math.min(range.maximum(), estimate));
   }
 
-  /**
-   * 이번 사이드를 놓치면 공격 기회가 사라질 수 있다는 소프트 추정입니다.
-   */
+  /** 이번 사이드를 놓치면 공격 기회가 사라질 수 있다는 소프트 추정입니다. */
   public boolean likelyLastSide(Seat seat, PlayFacts facts) {
     if (view.contract().trump() == Trump.NO_TRUMP || outside().isEmpty()) {
       return false;
@@ -198,36 +233,41 @@ public final class TrumpOwnership {
     var suit = outside().get(0).suit();
     var range = facts.locations().countRange(seat, suit);
     if (range.minimum() >= hand - 1 && range.minimum() > 0) return true;
-    boolean concentrated = outside().stream().allMatch(c -> facts.locations().possibleHolders(c)
-        .stream().allMatch(seat::equals));
+    boolean concentrated =
+        outside().stream()
+            .allMatch(c -> facts.locations().possibleHolders(c).stream().allMatch(seat::equals));
     if (hand > 4 && !concentrated) return false;
     double trumps = expectedCount(seat, facts);
     return trumps >= Math.max(1, hand - 0.75);
   }
 
-  /**
-   * 모든 역할이 같은 공개 무문양과 짧은 기루 신호를 참조합니다.
-   */
+  /** 모든 역할이 같은 공개 무문양과 짧은 기루 신호를 참조합니다. */
   public boolean enemiesMayHold(PlayFacts facts) {
     if (avoidExchange(facts)) {
       return false;
     }
-    return outside().stream().anyMatch(card -> view.context().playOrder().seats().stream()
-        .filter(seat -> !facts.teams().isAlly(seat))
-        .anyMatch(seat -> !cards.isVoid(seat, card.suit())));
+    return outside().stream()
+        .anyMatch(
+            card ->
+                view.context().playOrder().seats().stream()
+                    .filter(seat -> !facts.teams().isAlly(seat))
+                    .anyMatch(seat -> !cards.isVoid(seat, card.suit())));
   }
 
   private static void observe(List<PublicPlay> plays, View view, Set<Seat> seats, Set<Card> spent) {
-    if (plays.isEmpty() || !(plays.get(0).action().card() instanceof StandardCard lead)
+    if (plays.isEmpty()
+        || !(plays.get(0).action().card() instanceof StandardCard lead)
         || !view.contract().trump().matches(lead.suit())) {
       return;
     }
-    boolean topLead = Arrays.stream(Rank.values())
-        .filter(rank -> rank.value() > lead.rank().value())
-        .map(rank -> new StandardCard(lead.suit(), rank))
-        .noneMatch(c -> !c.equals(Rules.mighty(view.contract().trump())) && !spent.contains(c));
+    boolean topLead =
+        Arrays.stream(Rank.values())
+            .filter(rank -> rank.value() > lead.rank().value())
+            .map(rank -> new StandardCard(lead.suit(), rank))
+            .noneMatch(c -> !c.equals(Rules.mighty(view.contract().trump())) && !spent.contains(c));
     for (PublicPlay play : plays.subList(1, plays.size())) {
-      if (!(play.action().card() instanceof StandardCard card) || card.suit() != lead.suit()
+      if (!(play.action().card() instanceof StandardCard card)
+          || card.suit() != lead.suit()
           || card.equals(Rules.mighty(view.contract().trump()))) {
         continue;
       }
@@ -238,5 +278,4 @@ public final class TrumpOwnership {
       }
     }
   }
-
 }

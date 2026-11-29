@@ -12,8 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class MatchSessionTest {
 
-  @TempDir
-  Path temporary;
+  @TempDir Path temporary;
 
   @Test
   void currentUiSessionCompletesTwentyRoundsAndRecordsCurrentEngine() throws Exception {
@@ -31,7 +30,8 @@ class MatchSessionTest {
       var result = match.result().orElseThrow();
       assertEquals(20, result.teamPoints() + result.oppositionPoints());
       var reviews = journal.reviews();
-      assertEquals(match.history().size() * 5L,
+      assertEquals(
+          match.history().size() * 5L,
           reviews.stream().filter(review -> review.stage().startsWith("PLAY")).count());
       assertTrue(
           reviews.stream().allMatch(review -> review.version().equals(ApplicationInfo.VERSION)));
@@ -46,13 +46,15 @@ class MatchSessionTest {
     while (match.currentSeat().orElseThrow().index() != 0) {
       match.advanceAi();
     }
-    var offer = match.humanBids().stream().filter(action -> action instanceof BidOffer).findFirst()
-        .orElseThrow();
+    var offer =
+        match.humanBids().stream()
+            .filter(action -> action instanceof BidOffer)
+            .findFirst()
+            .orElseThrow();
     match.bid(offer);
-    var human = journal.reviews().stream().filter(review -> review.seat() == 0).findFirst()
-        .orElseThrow();
+    var human =
+        journal.reviews().stream().filter(review -> review.seat() == 0).findFirst().orElseThrow();
     assertTrue(human.reason().contains("human"));
     assertTrue(human.snapshot().containsKey("hand"));
   }
-
 }

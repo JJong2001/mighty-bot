@@ -12,18 +12,19 @@ import java.util.concurrent.Executors;
 import mighty.ApplicationInfo;
 import mighty.data.Json;
 
-/**
- * 로컬 HTTP 요청을 읽어 정책 또는 기록 처리로 전달합니다.
- */
+/** 로컬 HTTP 요청을 읽어 정책 또는 기록 처리로 전달합니다. */
 final class BridgeHttpServer {
 
-  private BridgeHttpServer() {
-  }
+  private BridgeHttpServer() {}
 
   static void start(int port) throws IOException {
     String localData = System.getenv("LOCALAPPDATA");
-    var records = new BridgeRecords(Path.of(
-        localData == null ? System.getProperty("user.home") : localData, "MightyBot", "records"));
+    var records =
+        new BridgeRecords(
+            Path.of(
+                localData == null ? System.getProperty("user.home") : localData,
+                "MightyBot",
+                "records"));
     var server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
     server.setExecutor(Executors.newFixedThreadPool(2));
     server.createContext("/", exchange -> handle(exchange, records));
@@ -39,9 +40,20 @@ final class BridgeHttpServer {
       int status = 200;
       try {
         if (path.equals("/health") && method.equals("GET")) {
-          response = Map.of("ok", true, "service", "mighty-bot-bridge", "version", 1,
-              "engineVersion", ApplicationInfo.VERSION, "policy", "rule",
-              "buildSha256", BridgeBuildIdentity.sha256());
+          response =
+              Map.of(
+                  "ok",
+                  true,
+                  "service",
+                  "mighty-bot-bridge",
+                  "version",
+                  1,
+                  "engineVersion",
+                  ApplicationInfo.VERSION,
+                  "policy",
+                  "rule",
+                  "buildSha256",
+                  BridgeBuildIdentity.sha256());
         } else if (method.equals("POST") && (path.equals("/act") || path.equals("/record"))) {
           response = post(exchange, records, path);
         } else {
@@ -50,8 +62,8 @@ final class BridgeHttpServer {
         }
       } catch (Exception error) {
         status = 400;
-        response = Map.of("error",
-            Objects.toString(error.getMessage(), error.getClass().getSimpleName()));
+        response =
+            Map.of("error", Objects.toString(error.getMessage(), error.getClass().getSimpleName()));
       }
       byte[] body = Json.write(response).getBytes(StandardCharsets.UTF_8);
       exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
@@ -84,5 +96,4 @@ final class BridgeHttpServer {
     }
     return response;
   }
-
 }

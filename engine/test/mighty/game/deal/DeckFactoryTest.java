@@ -12,9 +12,7 @@ import mighty.model.Suit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 덱의 구성과 불변성을 검사한다. 셔플·배분은 별도 책임이다.
- */
+/** 덱의 구성과 불변성을 검사한다. 셔플·배분은 별도 책임이다. */
 class DeckFactoryTest {
 
   @Test
@@ -32,7 +30,8 @@ class DeckFactoryTest {
     assertEquals(52, deck.stream().filter(StandardCard.class::isInstance).count());
     for (Suit suit : Suit.values()) {
       for (Rank rank : Rank.values()) {
-        assertTrue(deck.contains(new StandardCard(suit, rank)),
+        assertTrue(
+            deck.contains(new StandardCard(suit, rank)),
             () -> "Missing card: " + suit + " " + rank);
       }
     }
@@ -41,8 +40,7 @@ class DeckFactoryTest {
   @Test
   @DisplayName("조커는 정확히 한 장 포함된다")
   void containsExactlyOneJoker() {
-    assertEquals(1, DeckFactory.create().stream()
-        .filter(card -> card == Joker.INSTANCE).count());
+    assertEquals(1, DeckFactory.create().stream().filter(card -> card == Joker.INSTANCE).count());
   }
 
   @Test
@@ -52,5 +50,4 @@ class DeckFactoryTest {
     assertThrows(UnsupportedOperationException.class, deck::clear);
     assertThrows(UnsupportedOperationException.class, () -> deck.add(Joker.INSTANCE));
   }
-
 }

@@ -9,27 +9,31 @@ import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.*;
 
-/**
- * 자기 패·버림패·역할을 읽지 않고 모든 관측자가 공유할 공개 행동 증거만 구성합니다.
- */
+/** 자기 패·버림패·역할을 읽지 않고 모든 관측자가 공유할 공개 행동 증거만 구성합니다. */
 public final class PublicBehaviorInference {
 
   public enum SupportEvidence {
-    ANSWERED_REQUEST, RETURNED_TRUMP, CONTINUED_WITH_TOP
+    ANSWERED_REQUEST,
+    RETURNED_TRUMP,
+    CONTINUED_WITH_TOP
   }
 
   public enum HoldingEvidence {
-    INDEPENDENT_FRIEND_OPENING_HONOR, DECLARER_GUN_LEAD
+    INDEPENDENT_FRIEND_OPENING_HONOR,
+    DECLARER_GUN_LEAD
   }
 
-  public record HoldingHint(Seat seat, Card card, HoldingEvidence evidence, BoardInference.HoldingAssessment strength) {}
+  public record HoldingHint(
+      Seat seat, Card card, HoldingEvidence evidence, BoardInference.HoldingAssessment strength) {}
 
   private final List<HoldingHint> holdingHints;
 
   private final Set<Seat> likelyFriends;
   private final Map<Seat, Set<SupportEvidence>> support;
   private final Map<Seat, Integer> missedJokerCaptures;
+
   public record MissedHonor(Seat seat, StandardCard card) {}
+
   private final Map<MissedHonor, Integer> missedHonors;
 
   public PublicBehaviorInference(View view) {
@@ -46,8 +50,10 @@ public final class PublicBehaviorInference {
     Set<Card> spent = new HashSet<>();
     for (var trick : view.context().history()) {
       var lead = trick.cards().get(0).action().card();
-      if (trick.leader().equals(declarer) && lead instanceof StandardCard card
-          && !card.equals(mighty) && !trick.winner().equals(declarer)
+      if (trick.leader().equals(declarer)
+          && lead instanceof StandardCard card
+          && !card.equals(mighty)
+          && !trick.winner().equals(declarer)
           && (card.points() == 0 || !publicTop(card, view, spent))) {
         add(observed, trick.winner(), SupportEvidence.ANSWERED_REQUEST);
       }
@@ -62,9 +68,10 @@ public final class PublicBehaviorInference {
     if (!(view.context().friendStatus() instanceof NoFriend)) {
       int best = 0;
       for (var entry : observed.entrySet()) {
-        int score = entry.getValue().size()
-            + (entry.getValue().contains(SupportEvidence.RETURNED_TRUMP) ? 2 : 0)
-            - (attacks.contains(entry.getKey()) ? 3 : 0);
+        int score =
+            entry.getValue().size()
+                + (entry.getValue().contains(SupportEvidence.RETURNED_TRUMP) ? 2 : 0)
+                - (attacks.contains(entry.getKey()) ? 3 : 0);
         if (score > best) {
           candidates.clear();
           best = score;
@@ -81,11 +88,12 @@ public final class PublicBehaviorInference {
     if (view.publicCardHistory().hasBeenPlayed(mighty)
         && !view.publicCardHistory().hasBeenPlayed(Joker.INSTANCE)) {
       for (var trick : view.context().history()) {
-        mightySpent = observeJokerOpportunities(view, trick.cards(), trick.number(), mightySpent,
-            knownFriend, attacks, missed);
+        mightySpent =
+            observeJokerOpportunities(
+                view, trick.cards(), trick.number(), mightySpent, knownFriend, attacks, missed);
       }
-      observeJokerOpportunities(view, view.trick(), view.trickNumber(), mightySpent,
-          knownFriend, attacks, missed);
+      observeJokerOpportunities(
+          view, view.trick(), view.trickNumber(), mightySpent, knownFriend, attacks, missed);
     }
     missedJokerCaptures = Map.copyOf(missed);
     Map<MissedHonor, Integer> honors = new HashMap<>();
@@ -94,18 +102,23 @@ public final class PublicBehaviorInference {
       if (plays.size() != view.context().playOrder().seats().size()) continue;
       var actor = plays.get(plays.size() - 1);
       var prefix = plays.subList(0, plays.size() - 1);
-      var winner = Rules.currentWinner(view.contract().trump(), trick.number(), prefix).orElseThrow();
-      var conditions = Rules.conditionsFor(view.contract().trump(), trick.number(), plays.get(0).action());
+      var winner =
+          Rules.currentWinner(view.contract().trump(), trick.number(), prefix).orElseThrow();
+      var conditions =
+          Rules.conditionsFor(view.contract().trump(), trick.number(), plays.get(0).action());
       if (prefix.stream().mapToInt(p -> p.action().card().points()).sum() < 2
           || !opposed(view, actor.seat(), winner.seat(), knownFriend, attacks)
           || !(actor.action().card() instanceof StandardCard played)
           || played.suit() != conditions.leadSuit()
-          || Rules.strength(played, conditions) > Rules.strength(winner.action().card(), conditions)) continue;
+          || Rules.strength(played, conditions)
+              > Rules.strength(winner.action().card(), conditions)) continue;
       // 마지막 자리에서 점수 구를 잡지 않은 행동만 사용합니다. 보유 불가능이 아닌 약한 반증입니다.
       for (Rank rank : Rank.values()) {
         var candidate = new StandardCard(played.suit(), rank);
-        if (!candidate.equals(mighty) && candidate.points() > 0
-            && Rules.strength(candidate, conditions) > Rules.strength(winner.action().card(), conditions)) {
+        if (!candidate.equals(mighty)
+            && candidate.points() > 0
+            && Rules.strength(candidate, conditions)
+                > Rules.strength(winner.action().card(), conditions)) {
           honors.merge(new MissedHonor(actor.seat(), candidate), 1, Integer::sum);
         }
       }
@@ -139,16 +152,26 @@ public final class PublicBehaviorInference {
       return Optional.of(friend.seat());
     }
     if (view.friendSelection() instanceof CardFriend friend) {
-      return java.util.stream.Stream.concat(view.context().history().stream()
-              .flatMap(t -> t.cards().stream()), view.trick().stream())
-          .filter(p -> !p.seat().equals(view.context().declarer())
-              && p.action().card().equals(friend.card())).map(PublicPlay::seat).findFirst();
+      return java.util.stream.Stream.concat(
+              view.context().history().stream().flatMap(t -> t.cards().stream()),
+              view.trick().stream())
+          .filter(
+              p ->
+                  !p.seat().equals(view.context().declarer())
+                      && p.action().card().equals(friend.card()))
+          .map(PublicPlay::seat)
+          .findFirst();
     }
     return Optional.empty();
   }
 
-  private boolean observeJokerOpportunities(View view, List<PublicPlay> plays, TrickNumber number,
-      boolean mightySpent, Optional<Seat> knownFriend, Set<Seat> attackers,
+  private boolean observeJokerOpportunities(
+      View view,
+      List<PublicPlay> plays,
+      TrickNumber number,
+      boolean mightySpent,
+      Optional<Seat> knownFriend,
+      Set<Seat> attackers,
       Map<Seat, Integer> missed) {
     if (plays.isEmpty()) {
       return mightySpent;
@@ -159,12 +182,17 @@ public final class PublicBehaviorInference {
     int points = 0;
     for (var play : plays) {
       var winner = Rules.currentWinner(view.contract().trump(), number, prefix);
-      if (mightySpent && number.value() > 1 && number.value() < 10 && !conditions.jokerCalled()
-          && points >= 2 && winner.isPresent() && !(play.action().card() instanceof Joker)
+      if (mightySpent
+          && number.value() > 1
+          && number.value() < 10
+          && !conditions.jokerCalled()
+          && points >= 2
+          && winner.isPresent()
+          && !(play.action().card() instanceof Joker)
           && Rules.strength(Joker.INSTANCE, conditions)
-          > Rules.strength(winner.get().action().card(), conditions)
+              > Rules.strength(winner.get().action().card(), conditions)
           && Rules.strength(play.action().card(), conditions)
-          <= Rules.strength(winner.get().action().card(), conditions)
+              <= Rules.strength(winner.get().action().card(), conditions)
           && opposed(view, play.seat(), winner.get().seat(), knownFriend, attackers)) {
         missed.merge(play.seat(), 1, Integer::sum);
       }
@@ -175,8 +203,8 @@ public final class PublicBehaviorInference {
     return mightySpent;
   }
 
-  private boolean opposed(View view, Seat actor, Seat winner, Optional<Seat> knownFriend,
-      Set<Seat> attackers) {
+  private boolean opposed(
+      View view, Seat actor, Seat winner, Optional<Seat> knownFriend, Set<Seat> attackers) {
     var declarer = view.context().declarer();
     if (view.context().friendStatus() instanceof NoFriend) {
       return actor.equals(declarer) != winner.equals(declarer);
@@ -190,8 +218,12 @@ public final class PublicBehaviorInference {
         || winner.equals(declarer) && attackers.contains(actor);
   }
 
-  private static void observeLead(View view, List<PublicPlay> plays, TrickNumber number,
-      Set<Card> spent, Map<Seat, EnumSet<SupportEvidence>> observed) {
+  private static void observeLead(
+      View view,
+      List<PublicPlay> plays,
+      TrickNumber number,
+      Set<Card> spent,
+      Map<Seat, EnumSet<SupportEvidence>> observed) {
     if (plays.isEmpty()) {
       return;
     }
@@ -199,13 +231,17 @@ public final class PublicBehaviorInference {
     if (lead.seat().equals(view.context().declarer())) {
       return;
     }
-    if (number.value() <= 3 && view.contract().trump().matches(
-        Rules.conditionsFor(view.contract().trump(), number, lead.action()).leadSuit())) {
+    if (number.value() <= 3
+        && view.contract()
+            .trump()
+            .matches(
+                Rules.conditionsFor(view.contract().trump(), number, lead.action()).leadSuit())) {
       add(observed, lead.seat(), SupportEvidence.RETURNED_TRUMP);
     }
     if (lead.action().card() instanceof StandardCard card
-        && observed.getOrDefault(lead.seat(), EnumSet.noneOf(SupportEvidence.class))
-        .contains(SupportEvidence.ANSWERED_REQUEST)
+        && observed
+            .getOrDefault(lead.seat(), EnumSet.noneOf(SupportEvidence.class))
+            .contains(SupportEvidence.ANSWERED_REQUEST)
         && !card.equals(Rules.mighty(view.contract().trump()))
         && publicTop(card, view, spent)) {
       add(observed, lead.seat(), SupportEvidence.CONTINUED_WITH_TOP);
@@ -213,14 +249,16 @@ public final class PublicBehaviorInference {
   }
 
   private static boolean publicTop(StandardCard card, View view, Set<Card> spent) {
-    return Arrays.stream(Rank.values()).filter(rank -> rank.value() > card.rank().value())
+    return Arrays.stream(Rank.values())
+        .filter(rank -> rank.value() > card.rank().value())
         .map(rank -> new StandardCard(card.suit(), rank))
-        .allMatch(higher -> higher.equals(Rules.mighty(view.contract().trump())) || spent.contains(
-            higher));
+        .allMatch(
+            higher ->
+                higher.equals(Rules.mighty(view.contract().trump())) || spent.contains(higher));
   }
 
-  private static void add(Map<Seat, EnumSet<SupportEvidence>> observed, Seat seat,
-      SupportEvidence evidence) {
+  private static void add(
+      Map<Seat, EnumSet<SupportEvidence>> observed, Seat seat, SupportEvidence evidence) {
     observed.computeIfAbsent(seat, ignored -> EnumSet.noneOf(SupportEvidence.class)).add(evidence);
   }
 }

@@ -23,10 +23,13 @@ class BaselinePreparationTest {
   void discardsOnlyOwnedCardsAndPreservesSpecials() {
     for (Trump trump : Trump.values()) {
       List<Card> cards = new ArrayList<>(List.of(Rules.mighty(trump), Joker.INSTANCE));
-      DeckFactory.create().stream().filter(card -> !cards.contains(card)).limit(11)
+      DeckFactory.create().stream()
+          .filter(card -> !cards.contains(card))
+          .limit(11)
           .forEach(cards::add);
-      List<Card> discarded = new BaselineDiscardPolicy().choose(
-          new DiscardView(new Seat(0), new Bid(13, trump), cards));
+      List<Card> discarded =
+          new BaselineDiscardPolicy()
+              .choose(new DiscardView(new Seat(0), new Bid(13, trump), cards));
       assertEquals(3, discarded.size());
       assertTrue(cards.containsAll(discarded));
       assertFalse(discarded.contains(Rules.mighty(trump)));
@@ -36,11 +39,19 @@ class BaselinePreparationTest {
 
   private static FriendView friendView(List<Card> owned) {
     List<Card> combined = new ArrayList<>(owned);
-    DeckFactory.create().stream().filter(card -> !combined.contains(card)
-            && !card.equals(Rules.mighty(Trump.NO_TRUMP)) && !(card instanceof Joker))
-        .limit(13 - owned.size()).forEach(combined::add);
-    return new FriendView(new Seat(0), new Bid(13, Trump.NO_TRUMP),
-        combined.subList(0, 10), combined.subList(10, 13));
+    DeckFactory.create().stream()
+        .filter(
+            card ->
+                !combined.contains(card)
+                    && !card.equals(Rules.mighty(Trump.NO_TRUMP))
+                    && !(card instanceof Joker))
+        .limit(13 - owned.size())
+        .forEach(combined::add);
+    return new FriendView(
+        new Seat(0),
+        new Bid(13, Trump.NO_TRUMP),
+        combined.subList(0, 10),
+        combined.subList(10, 13));
   }
 
   @Test
@@ -50,8 +61,7 @@ class BaselinePreparationTest {
     Card mighty = Rules.mighty(Trump.NO_TRUMP);
     assertEquals(new CardFriend(mighty), policy.choose(friendView(List.of())));
     assertEquals(new CardFriend(Joker.INSTANCE), policy.choose(friendView(List.of(mighty))));
-    assertEquals(SpecialFriend.FIRST_TRICK,
-        policy.choose(friendView(List.of(mighty, Joker.INSTANCE))));
+    assertEquals(
+        SpecialFriend.FIRST_TRICK, policy.choose(friendView(List.of(mighty, Joker.INSTANCE))));
   }
-
 }

@@ -20,16 +20,14 @@ import org.junit.jupiter.api.Test;
 class LegalBiddingActionsTest {
 
   private static BiddingState start() {
-    return BiddingState.start(new DealParticipants(
-        DealFormat.FIVE_PLAYER_OPENING,
-        IntStream.range(0, 5).mapToObj(Seat::new).toList()
-    ), new Seat(0));
+    return BiddingState.start(
+        new DealParticipants(
+            DealFormat.FIVE_PLAYER_OPENING, IntStream.range(0, 5).mapToObj(Seat::new).toList()),
+        new Seat(0));
   }
 
   private static BiddingState afterOffer(int points, Trump trump) {
-    return start().submit(new PublicBid(
-        new Seat(0), new BidOffer(new Bid(points, trump))
-    ));
+    return start().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(points, trump))));
   }
 
   @Test
@@ -47,17 +45,17 @@ class LegalBiddingActionsTest {
   @Test
   @DisplayName("홉노 다음에는 패스와 모든 풀 공약만 가능하다")
   void nineteenNoTrumpAllowsOnlyTwentyAndPass() {
-    Set<BiddingAction> actions = new HashSet<>(
-        LegalBiddingActions.bidAndPassActions(afterOffer(19, Trump.NO_TRUMP))
-    );
-    assertEquals(Set.of(
-        BidPass.INSTANCE,
-        new BidOffer(new Bid(20, Trump.SPADE)),
-        new BidOffer(new Bid(20, Trump.DIAMOND)),
-        new BidOffer(new Bid(20, Trump.HEART)),
-        new BidOffer(new Bid(20, Trump.CLUB)),
-        new BidOffer(new Bid(20, Trump.NO_TRUMP))
-    ), actions);
+    Set<BiddingAction> actions =
+        new HashSet<>(LegalBiddingActions.bidAndPassActions(afterOffer(19, Trump.NO_TRUMP)));
+    assertEquals(
+        Set.of(
+            BidPass.INSTANCE,
+            new BidOffer(new Bid(20, Trump.SPADE)),
+            new BidOffer(new Bid(20, Trump.DIAMOND)),
+            new BidOffer(new Bid(20, Trump.HEART)),
+            new BidOffer(new Bid(20, Trump.CLUB)),
+            new BidOffer(new Bid(20, Trump.NO_TRUMP))),
+        actions);
   }
 
   @Test
@@ -95,7 +93,8 @@ class LegalBiddingActionsTest {
         assertTrue(available.isEmpty());
         assertThrows(IllegalStateException.class, () -> state.submit(pass));
         for (BiddingAction candidate : allOffers) {
-          assertThrows(IllegalStateException.class,
+          assertThrows(
+              IllegalStateException.class,
               () -> state.submit(new PublicBid(new Seat(1), candidate)));
         }
         continue;
@@ -124,10 +123,13 @@ class LegalBiddingActionsTest {
 
   private static List<Card> lowHand() {
     return java.util.Arrays.stream(Suit.values())
-        .flatMap(suit -> java.util.Arrays.stream(Rank.values())
-            .filter(rank -> rank.value() < 10)
-            .map(rank -> (Card) new StandardCard(suit, rank)))
-        .limit(10).toList();
+        .flatMap(
+            suit ->
+                java.util.Arrays.stream(Rank.values())
+                    .filter(rank -> rank.value() < 10)
+                    .map(rank -> (Card) new StandardCard(suit, rank)))
+        .limit(10)
+        .toList();
   }
 
   @Test
@@ -138,30 +140,27 @@ class LegalBiddingActionsTest {
     assertFalse(actions.contains(BidPass.INSTANCE));
     assertEquals(41, actions.size());
     assertThrows(UnsupportedOperationException.class, actions::clear);
-    assertFalse(LegalBiddingActions.legalActions(start(), lowHand(), 5)
-        .contains(DealMiss.INSTANCE));
+    assertFalse(
+        LegalBiddingActions.legalActions(start(), lowHand(), 5).contains(DealMiss.INSTANCE));
   }
 
   @Test
   @DisplayName("타인의 입찰은 딜미스를 막지 않지만 본인의 이전 입찰은 막는다")
   void distinguishesOwnOfferFromOthers() {
     BiddingState state = afterOffer(13, Trump.SPADE);
-    assertTrue(LegalBiddingActions.legalActions(state, lowHand(), 6)
-        .contains(DealMiss.INSTANCE));
+    assertTrue(LegalBiddingActions.legalActions(state, lowHand(), 6).contains(DealMiss.INSTANCE));
     state = state.submit(new PublicBid(new Seat(1), new BidOffer(new Bid(14, Trump.HEART))));
     for (int index = 2; index < 5; index++) {
       state = state.submit(new PublicBid(new Seat(index), BidPass.INSTANCE));
     }
     assertEquals(new Seat(0), state.currentSeat().orElseThrow());
-    assertFalse(LegalBiddingActions.legalActions(state, lowHand(), 6)
-        .contains(DealMiss.INSTANCE));
+    assertFalse(LegalBiddingActions.legalActions(state, lowHand(), 6).contains(DealMiss.INSTANCE));
   }
 
   @Test
   @DisplayName("풀 즉시 낙찰 뒤에는 딜미스 자격이 있어도 선택지가 없다")
   void fullContractBlocksDealMiss() {
-    assertTrue(LegalBiddingActions.legalActions(
-        afterOffer(20, Trump.SPADE), lowHand(), 6).isEmpty());
+    assertTrue(
+        LegalBiddingActions.legalActions(afterOffer(20, Trump.SPADE), lowHand(), 6).isEmpty());
   }
-
 }

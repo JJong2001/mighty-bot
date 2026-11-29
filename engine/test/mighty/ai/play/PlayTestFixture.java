@@ -15,32 +15,39 @@ import mighty.game.rule.Rules;
 import mighty.game.trick.*;
 import mighty.model.*;
 
-/**
- * 공개 이력과 자기 패만으로 전략 검사 입력을 만듭니다.
- */
+/** 공개 이력과 자기 패만으로 전략 검사 입력을 만듭니다. */
 final class PlayTestFixture {
 
-  private PlayTestFixture() {
-  }
+  private PlayTestFixture() {}
 
   static Card card(String code) {
     return CardParser.parse(code);
   }
 
   static PublicPlay p(int seat, String code) {
-    return new PublicPlay(new Seat(seat), code.equals("JK") ? new JokerFollow()
-        : new StandardPlay((StandardCard) card(code), false));
+    return new PublicPlay(
+        new Seat(seat),
+        code.equals("JK") ? new JokerFollow() : new StandardPlay((StandardCard) card(code), false));
   }
 
   static PublicTrick row(int number, Trump trump, PublicPlay... plays) {
     var cards = List.of(plays);
-    return new PublicTrick(new TrickNumber(number), cards,
+    return new PublicTrick(
+        new TrickNumber(number),
+        cards,
         Rules.currentWinner(trump, new TrickNumber(number), cards).orElseThrow().seat());
   }
 
-  static View view(int self, int declarer, Trump trump, int points, String owned,
+  static View view(
+      int self,
+      int declarer,
+      Trump trump,
+      int points,
+      String owned,
       String buried,
-      FriendSelection selection, FriendStatus friend, List<PublicTrick> history,
+      FriendSelection selection,
+      FriendStatus friend,
+      List<PublicTrick> history,
       List<PublicPlay> trick) {
     var hand = CardParser.parseList(owned);
     var discards = CardParser.parseList(buried);
@@ -58,29 +65,54 @@ final class PlayTestFixture {
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
     PrivateInfo info =
         self == declarer ? new DeclarerInfo(hand, discards) : new NonDeclarerInfo(hand);
-    return ObservationFactory.create(new Seat(self), info, new Bid(points, trump), selection,
-        new Context(order, new Seat(declarer), friend, history), trick);
+    return ObservationFactory.create(
+        new Seat(self),
+        info,
+        new Bid(points, trump),
+        selection,
+        new Context(order, new Seat(declarer), friend, history),
+        trick);
   }
 
-  /**
-   * 카운팅 검사 전용 공개 이력. 실제 승자·차례·중복은 검사하며 상대의 손패는 만들지 않습니다.
-   */
-  static List<PublicTrick> countedHistory(String owned, String buried, String known, String unseen,
-      List<PublicPlay> current, PublicTrick last) {
+  /** 카운팅 검사 전용 공개 이력. 실제 승자·차례·중복은 검사하며 상대의 손패는 만들지 않습니다. */
+  static List<PublicTrick> countedHistory(
+      String owned,
+      String buried,
+      String known,
+      String unseen,
+      List<PublicPlay> current,
+      PublicTrick last) {
     return countedHistory(Trump.SPADE, owned, buried, known, unseen, current, last);
   }
 
   static View withPriorContract(View view, Bid prior) {
     var c = view.context();
-    var context = new Context(c.playOrder(), c.declarer(), c.friendStatus(), c.history(),
-        List.of(prior, view.contract()), c.auction());
-    return new View(view.self(), view.privateInfo(), view.role(), view.contract(),
-        view.friendSelection(), context, view.trick());
+    var context =
+        new Context(
+            c.playOrder(),
+            c.declarer(),
+            c.friendStatus(),
+            c.history(),
+            List.of(prior, view.contract()),
+            c.auction());
+    return new View(
+        view.self(),
+        view.privateInfo(),
+        view.role(),
+        view.contract(),
+        view.friendSelection(),
+        context,
+        view.trick());
   }
 
-  static List<PublicTrick> countedHistory(Trump trump, String owned, String buried, String known,
+  static List<PublicTrick> countedHistory(
+      Trump trump,
+      String owned,
+      String buried,
+      String known,
       String unseen,
-      List<PublicPlay> current, PublicTrick last) {
+      List<PublicPlay> current,
+      PublicTrick last) {
     int count = 10 - CardParser.parseList(owned).size();
     Set<Card> excluded = new HashSet<>(CardParser.parseList(owned + " " + buried + " " + unseen));
     current.forEach(play -> excluded.add(play.action().card()));
@@ -98,12 +130,14 @@ final class PlayTestFixture {
       List<PublicPlay> plays = new ArrayList<>();
       for (int seat = 0; seat < 5; seat++) {
         Card c = available.get((number - 1) * 5 + seat);
-        Action a = c instanceof Joker ? (seat == 0 ? new JokerLead(Suit.SPADE) : new JokerFollow())
-            : new StandardPlay((StandardCard) c, false);
+        Action a =
+            c instanceof Joker
+                ? (seat == 0 ? new JokerLead(Suit.SPADE) : new JokerFollow())
+                : new StandardPlay((StandardCard) c, false);
         plays.add(new PublicPlay(new Seat(seat), a));
       }
-      int winner = Rules.currentWinner(trump, new TrickNumber(number), plays).orElseThrow()
-          .seat().index();
+      int winner =
+          Rules.currentWinner(trump, new TrickNumber(number), plays).orElseThrow().seat().index();
       if (winner != 0) {
         Action strongest = plays.get(winner).action();
         if (strongest instanceof JokerFollow) {
@@ -116,8 +150,7 @@ final class PlayTestFixture {
         plays.set(winner, new PublicPlay(new Seat(winner), old));
         plays.set(0, new PublicPlay(new Seat(0), strongest));
       }
-      Seat actual = Rules.currentWinner(trump, new TrickNumber(number), plays).orElseThrow()
-          .seat();
+      Seat actual = Rules.currentWinner(trump, new TrickNumber(number), plays).orElseThrow().seat();
       assertEquals(new Seat(0), actual);
       history.add(new PublicTrick(new TrickNumber(number), plays, actual));
     }
@@ -126,5 +159,4 @@ final class PlayTestFixture {
     }
     return history;
   }
-
 }

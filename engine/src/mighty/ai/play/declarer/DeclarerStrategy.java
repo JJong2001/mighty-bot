@@ -9,13 +9,12 @@ import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.observation.View;
 
-/**
- * 주공 전용 진입점. 관측마다 공개된 진행을 다시 읽어 운영을 조정합니다.
- */
+/** 주공 전용 진입점. 관측마다 공개된 진행을 다시 읽어 운영을 조정합니다. */
 public final class DeclarerStrategy implements RoleStrategy {
 
   public Optional<PlayDecision> spreadTopLead(View view, PlayFacts facts, List<Action> legal) {
-    if (view.role() != Role.DECLARER || !view.trick().isEmpty()
+    if (view.role() != Role.DECLARER
+        || !view.trick().isEmpty()
         || view.contract().points() < 16
         || view.contract().trump() != mighty.model.Trump.NO_TRUMP) {
       return Optional.empty();
@@ -42,5 +41,4 @@ public final class DeclarerStrategy implements RoleStrategy {
     }
     return DeclarerFollowStrategy.choose(position);
   }
-
 }

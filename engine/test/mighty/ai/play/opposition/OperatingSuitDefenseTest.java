@@ -21,15 +21,18 @@ import org.junit.jupiter.api.Test;
 class OperatingSuitDefenseTest {
 
   private static PublicPlay play(int seat, String code) {
-    return new PublicPlay(new Seat(seat),
-        new StandardPlay((StandardCard) CardParser.parse(code), false));
+    return new PublicPlay(
+        new Seat(seat), new StandardPlay((StandardCard) CardParser.parse(code), false));
   }
 
   private static View view(String hand, List<PublicTrick> history, String lead) {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    return ObservationFactory.create(new Seat(1), new NonDeclarerInfo(CardParser.parseList(hand)),
-        new Bid(17, Trump.NO_TRUMP), new CardFriend(Joker.INSTANCE),
+    return ObservationFactory.create(
+        new Seat(1),
+        new NonDeclarerInfo(CardParser.parseList(hand)),
+        new Bid(17, Trump.NO_TRUMP),
+        new CardFriend(Joker.INSTANCE),
         new Context(order, new Seat(0), UnrevealedFriend.INSTANCE, history),
         List.of(play(0, lead)));
   }
@@ -42,11 +45,12 @@ class OperatingSuitDefenseTest {
   @Test
   void weakPointsAreSupportedInsteadOfProtectedAsDefense() {
     for (String suit : List.of("H", "D", "C")) {
-      String filler = switch (suit) {
-        case "H" -> "S2 S3 S4 D2 D3 D4 C2 C4";
-        case "D" -> "S2 S3 S4 H2 H3 H4 C2 C4";
-        default -> "S2 S3 S4 H2 H3 H4 D2 D4";
-      };
+      String filler =
+          switch (suit) {
+            case "H" -> "S2 S3 S4 D2 D3 D4 C2 C4";
+            case "D" -> "S2 S3 S4 H2 H3 H4 C2 C4";
+            default -> "S2 S3 S4 H2 H3 H4 D2 D4";
+          };
       var view = view(suit + "J " + suit + "5 " + filler, List.of(), suit + "K");
       assertTrue(preserve(view).isEmpty(), "상위와 특수카드를 버틸 수 없는 J5는 수비가 아닙니다.");
       assertEquals(CardParser.parse(suit + "J"), new RulePlayPolicy().choose(view).card());
@@ -79,9 +83,14 @@ class OperatingSuitDefenseTest {
   void immediateTwoPointCaptureIsNotBlocked() {
     var view = view("HA HQ H8 H5 S2 S3 D2 D3 C2 C4", List.of(), "HK");
     var context = view.context();
-    var next = ObservationFactory.create(new Seat(2), view.privateInfo(), view.contract(),
-        view.friendSelection(),
-        context, List.of(play(0, "HK"), play(1, "HJ")));
+    var next =
+        ObservationFactory.create(
+            new Seat(2),
+            view.privateInfo(),
+            view.contract(),
+            view.friendSelection(),
+            context,
+            List.of(play(0, "HK"), play(1, "HJ")));
     assertTrue(preserve(next).isEmpty());
     assertEquals(CardParser.parse("HA"), new RulePlayPolicy().choose(next).card());
   }
@@ -92,7 +101,8 @@ class OperatingSuitDefenseTest {
     var friend = view("HQ HJ H8 H5 S2 S3 D2 D3 C2 JK", List.of(), "HK");
     assertEquals(Role.FRIEND, friend.role());
     var facts = new PlayFacts(friend);
-    assertEquals(new PlayFacts(opposition).declarerSuits().assess(Suit.HEART),
+    assertEquals(
+        new PlayFacts(opposition).declarerSuits().assess(Suit.HEART),
         facts.declarerSuits().assess(Suit.HEART));
     assertTrue(DeclarerOperations.contains(friend, facts, Suit.HEART));
     assertFalse(facts.declarerSuits().assess(Suit.HEART).reinforced());
@@ -118,19 +128,23 @@ class OperatingSuitDefenseTest {
 
   @Test
   void shownVoidOverridesOldOpeningSignal() {
-    var firstPlays = List.of(play(0, "HK"), play(1, "H2"), play(2, "HA"), play(3, "H3"),
-        play(4, "H4"));
+    var firstPlays =
+        List.of(play(0, "HK"), play(1, "H2"), play(2, "HA"), play(3, "H3"), play(4, "H4"));
     var first = new PublicTrick(new TrickNumber(1), firstPlays, new Seat(2));
-    var secondPlays = List.of(play(2, "H6"), play(3, "H7"), play(4, "H9"), play(0, "C3"),
-        play(1, "H10"));
+    var secondPlays =
+        List.of(play(2, "H6"), play(3, "H7"), play(4, "H9"), play(0, "C3"), play(1, "H10"));
     var second = new PublicTrick(new TrickNumber(2), secondPlays, new Seat(1));
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    var view = ObservationFactory.create(new Seat(1),
-        new NonDeclarerInfo(CardParser.parseList("HQ HJ H8 H5 S2 S3 D2 JK")),
-        new Bid(17, Trump.NO_TRUMP), new CardFriend(Joker.INSTANCE),
-        new Context(order, new Seat(0), new RevealedFriend(new Seat(1)), List.of(first, second)),
-        List.of());
+    var view =
+        ObservationFactory.create(
+            new Seat(1),
+            new NonDeclarerInfo(CardParser.parseList("HQ HJ H8 H5 S2 S3 D2 JK")),
+            new Bid(17, Trump.NO_TRUMP),
+            new CardFriend(Joker.INSTANCE),
+            new Context(
+                order, new Seat(0), new RevealedFriend(new Seat(1)), List.of(first, second)),
+            List.of());
     var assessment = new PlayFacts(view).declarerSuits().assess(Suit.HEART);
     assertTrue(assessment.shownVoid());
     assertFalse(assessment.operating());
@@ -139,18 +153,31 @@ class OperatingSuitDefenseTest {
 
   @Test
   void promotedNineIsDefenseButItsLowerPaddingIsNotTheWinner() {
-    var firstPlays = List.of(play(0, "SA"), play(1, "HA"), play(2, "HK"), play(3, "HQ"),
-        play(4, "HJ"));
-    var secondPlays = List.of(play(0, "H10"), new PublicPlay(new Seat(1), new JokerFollow()),
-        play(2, "H2"), play(3, "H3"), play(4, "H4"));
+    var firstPlays =
+        List.of(play(0, "SA"), play(1, "HA"), play(2, "HK"), play(3, "HQ"), play(4, "HJ"));
+    var secondPlays =
+        List.of(
+            play(0, "H10"),
+            new PublicPlay(new Seat(1), new JokerFollow()),
+            play(2, "H2"),
+            play(3, "H3"),
+            play(4, "H4"));
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    var view = ObservationFactory.create(new Seat(1),
-        new NonDeclarerInfo(CardParser.parseList("H9 H8 S2 S3 D2 D3 C2 C4")),
-        new Bid(17, Trump.NO_TRUMP), SpecialFriend.NONE,
-        new Context(order, new Seat(0), NoFriend.INSTANCE, List.of(
-            new PublicTrick(new TrickNumber(1), firstPlays, new Seat(0)),
-            new PublicTrick(new TrickNumber(2), secondPlays, new Seat(1)))), List.of());
+    var view =
+        ObservationFactory.create(
+            new Seat(1),
+            new NonDeclarerInfo(CardParser.parseList("H9 H8 S2 S3 D2 D3 C2 C4")),
+            new Bid(17, Trump.NO_TRUMP),
+            SpecialFriend.NONE,
+            new Context(
+                order,
+                new Seat(0),
+                NoFriend.INSTANCE,
+                List.of(
+                    new PublicTrick(new TrickNumber(1), firstPlays, new Seat(0)),
+                    new PublicTrick(new TrickNumber(2), secondPlays, new Seat(1)))),
+            List.of());
     var pressure = new DeclarerPressure(view, new PlayFacts(view));
     assertTrue(pressure.defense((StandardCard) CardParser.parse("H9")));
     assertFalse(pressure.defense((StandardCard) CardParser.parse("H8")));
@@ -161,23 +188,38 @@ class OperatingSuitDefenseTest {
     var plays = List.of(play(0, "HQ"), play(1, "H2"), play(2, "H3"), play(3, "H4"), play(4, "H6"));
     var first = new PublicTrick(new TrickNumber(1), plays, new Seat(0));
     var base = view("HK H10 H8 H5 S2 S3 D2 D3 JK", List.of(first), "HJ");
-    var view = ObservationFactory.create(base.self(), base.privateInfo(), base.contract(),
-        SpecialFriend.NONE,
-        new Context(base.context().playOrder(), new Seat(0), NoFriend.INSTANCE, List.of(first)),
-        base.trick());
+    var view =
+        ObservationFactory.create(
+            base.self(),
+            base.privateInfo(),
+            base.contract(),
+            SpecialFriend.NONE,
+            new Context(base.context().playOrder(), new Seat(0), NoFriend.INSTANCE, List.of(first)),
+            base.trick());
     assertTrue(preserve(view).isEmpty());
   }
 
   @Test
   void keepsPrimaryDefenseWhenOnlyWorstCaseSpecialAllocationWouldStripIt() {
-    for (String holding : List.of("HK H8 H5 S2 S3 D2 D3 C2 C4 C6",
-        "HQ HJ H8 H5 S2 S3 D2 D3 C2 C4")) {
+    for (String holding :
+        List.of("HK H8 H5 S2 S3 D2 D3 C2 C4 C6", "HQ HJ H8 H5 S2 S3 D2 D3 C2 C4")) {
       var base = view(holding, List.of(), "H10");
       var c = base.context();
-      var observation = new View(base.self(), base.privateInfo(), base.role(), base.contract(),
-          base.friendSelection(),
-          new Context(c.playOrder(), c.declarer(), c.friendStatus(), c.history(),
-              List.of(new Bid(17, Trump.HEART), base.contract()), c.auction()), base.trick());
+      var observation =
+          new View(
+              base.self(),
+              base.privateInfo(),
+              base.role(),
+              base.contract(),
+              base.friendSelection(),
+              new Context(
+                  c.playOrder(),
+                  c.declarer(),
+                  c.friendStatus(),
+                  c.history(),
+                  List.of(new Bid(17, Trump.HEART), base.contract()),
+                  c.auction()),
+              base.trick());
       assertEquals(CardParser.parse("H5"), preserve(observation).orElseThrow().action().card());
     }
   }
@@ -186,27 +228,49 @@ class OperatingSuitDefenseTest {
   void keepsPrimaryPaddingWhileFriendsReturnSuitIsUnknown() {
     var base = view("HK H8 H5 C2 C3 C4 C5 S2 S3 S4", List.of(), "DA");
     var c = base.context();
-    var observation = new View(base.self(), base.privateInfo(), base.role(), base.contract(),
-        base.friendSelection(),
-        new Context(c.playOrder(), c.declarer(), c.friendStatus(), c.history(),
-            List.of(new Bid(17, Trump.HEART), base.contract()), c.auction()), base.trick());
-    assertNotEquals(Suit.HEART,
-        ((StandardCard) new RulePlayPolicy().choose(observation).card()).suit());
+    var observation =
+        new View(
+            base.self(),
+            base.privateInfo(),
+            base.role(),
+            base.contract(),
+            base.friendSelection(),
+            new Context(
+                c.playOrder(),
+                c.declarer(),
+                c.friendStatus(),
+                c.history(),
+                List.of(new Bid(17, Trump.HEART), base.contract()),
+                c.auction()),
+            base.trick());
+    assertNotEquals(
+        Suit.HEART, ((StandardCard) new RulePlayPolicy().choose(observation).card()).suit());
   }
 
   @Test
   void weakShortPrimaryDoesNotBecomeDefenseJustBecauseItWasDeclared() {
-    for (String holding : List.of("HJ H2 S2 S3 S4 D2 D3 C2 C4 C6",
-        "H10 H2 S2 S3 S4 D2 D3 C2 C4 C6")) {
+    for (String holding :
+        List.of("HJ H2 S2 S3 S4 D2 D3 C2 C4 C6", "H10 H2 S2 S3 S4 D2 D3 C2 C4 C6")) {
       var base = view(holding, List.of(), "H5");
       var c = base.context();
-      var observation = new View(base.self(), base.privateInfo(), base.role(), base.contract(),
-          base.friendSelection(),
-          new Context(c.playOrder(), c.declarer(), c.friendStatus(), c.history(),
-              List.of(new Bid(17, Trump.HEART), base.contract()), c.auction()), base.trick());
-      assertFalse(OppositionGuards.protectsDevelopment(observation, new PlayFacts(observation),
-          Suit.HEART));
+      var observation =
+          new View(
+              base.self(),
+              base.privateInfo(),
+              base.role(),
+              base.contract(),
+              base.friendSelection(),
+              new Context(
+                  c.playOrder(),
+                  c.declarer(),
+                  c.friendStatus(),
+                  c.history(),
+                  List.of(new Bid(17, Trump.HEART), base.contract()),
+                  c.auction()),
+              base.trick());
+      assertFalse(
+          OppositionGuards.protectsDevelopment(
+              observation, new PlayFacts(observation), Suit.HEART));
     }
   }
-
 }

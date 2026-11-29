@@ -72,15 +72,19 @@ class BiddingHandTest {
   @Test
   @DisplayName("문양별 카드는 내림차순이며 원본 손패 변경에 영향받지 않는다")
   void retainsImmutableSuitHoldings() {
-    List<Card> cards = new ArrayList<>(List.of(
-        card(Suit.HEART, Rank.TWO), card(Suit.HEART, Rank.KING),
-        card(Suit.HEART, Rank.QUEEN), Joker.INSTANCE));
+    List<Card> cards =
+        new ArrayList<>(
+            List.of(
+                card(Suit.HEART, Rank.TWO),
+                card(Suit.HEART, Rank.KING),
+                card(Suit.HEART, Rank.QUEEN),
+                Joker.INSTANCE));
     BiddingHand hand = BiddingHand.from(cards);
     cards.clear();
     assertEquals(List.of(Rank.KING, Rank.QUEEN, Rank.TWO), hand.holding(Suit.HEART).ranks());
     assertTrue(hand.hasJoker());
-    assertThrows(UnsupportedOperationException.class,
-        () -> hand.holding(Suit.HEART).ranks().clear());
+    assertThrows(
+        UnsupportedOperationException.class, () -> hand.holding(Suit.HEART).ranks().clear());
     assertTrue(hand.holding(Suit.CLUB).ranks().isEmpty());
   }
 
@@ -89,7 +93,8 @@ class BiddingHandTest {
   void rejectsInvalidInputs() {
     Card ace = card(Suit.SPADE, Rank.ACE);
     assertThrows(IllegalArgumentException.class, () -> BiddingHand.from(List.of(ace, ace)));
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> BiddingHand.from(List.of(Joker.INSTANCE, Joker.INSTANCE)));
     BiddingHand hand = BiddingHand.from(List.of());
     assertThrows(NullPointerException.class, () -> hand.contains(null));
@@ -100,11 +105,13 @@ class BiddingHandTest {
   @Test
   @DisplayName("후보 기루별 장수를 구하고 노기루는 0으로 반환한다")
   void countsTrumpByCandidate() {
-    BiddingHand hand = BiddingHand.from(List.of(
-        card(Suit.SPADE, Rank.ACE), card(Suit.SPADE, Rank.KING),
-        card(Suit.SPADE, Rank.QUEEN), card(Suit.SPADE, Rank.SEVEN),
-        card(Suit.DIAMOND, Rank.ACE), card(Suit.DIAMOND, Rank.TWO),
-        card(Suit.HEART, Rank.THREE), Joker.INSTANCE));
+    BiddingHand hand =
+        BiddingHand.from(
+            List.of(
+                card(Suit.SPADE, Rank.ACE), card(Suit.SPADE, Rank.KING),
+                card(Suit.SPADE, Rank.QUEEN), card(Suit.SPADE, Rank.SEVEN),
+                card(Suit.DIAMOND, Rank.ACE), card(Suit.DIAMOND, Rank.TWO),
+                card(Suit.HEART, Rank.THREE), Joker.INSTANCE));
     assertEquals(4, hand.trumpCount(Trump.SPADE));
     assertEquals(2, hand.trumpCount(Trump.DIAMOND));
     assertEquals(1, hand.trumpCount(Trump.HEART));
@@ -145,10 +152,12 @@ class BiddingHandTest {
   @Test
   @DisplayName("마이티가 바뀌면 일반 최상위 연속 구간의 시작 숫자도 바뀐다")
   void topRunDependsOnCandidateTrump() {
-    BiddingHand hand = BiddingHand.from(List.of(
-        card(Suit.SPADE, Rank.KING), card(Suit.SPADE, Rank.QUEEN),
-        card(Suit.SPADE, Rank.JACK), card(Suit.SPADE, Rank.SEVEN),
-        card(Suit.DIAMOND, Rank.KING), card(Suit.DIAMOND, Rank.QUEEN)));
+    BiddingHand hand =
+        BiddingHand.from(
+            List.of(
+                card(Suit.SPADE, Rank.KING), card(Suit.SPADE, Rank.QUEEN),
+                card(Suit.SPADE, Rank.JACK), card(Suit.SPADE, Rank.SEVEN),
+                card(Suit.DIAMOND, Rank.KING), card(Suit.DIAMOND, Rank.QUEEN)));
     assertEquals(3, hand.ordinaryTopRunLength(Suit.SPADE, Trump.NO_TRUMP));
     assertEquals(0, hand.ordinaryTopRunLength(Suit.SPADE, Trump.SPADE));
     assertEquals(2, hand.ordinaryTopRunLength(Suit.DIAMOND, Trump.SPADE));
@@ -158,18 +167,17 @@ class BiddingHandTest {
   @Test
   @DisplayName("일반 A부터 연속 구간을 세며 마이티나 조커를 추가 장수로 세지 않는다")
   void topRunExcludesSpecialCards() {
-    BiddingHand hand = BiddingHand.from(List.of(
-        card(Suit.SPADE, Rank.ACE), card(Suit.SPADE, Rank.KING),
-        card(Suit.SPADE, Rank.QUEEN), Joker.INSTANCE,
-        card(Suit.HEART, Rank.ACE), card(Suit.HEART, Rank.QUEEN)));
+    BiddingHand hand =
+        BiddingHand.from(
+            List.of(
+                card(Suit.SPADE, Rank.ACE), card(Suit.SPADE, Rank.KING),
+                card(Suit.SPADE, Rank.QUEEN), Joker.INSTANCE,
+                card(Suit.HEART, Rank.ACE), card(Suit.HEART, Rank.QUEEN)));
     assertEquals(3, hand.ordinaryTopRunLength(Suit.SPADE, Trump.SPADE));
     assertEquals(2, hand.ordinaryTopRunLength(Suit.SPADE, Trump.NO_TRUMP));
     assertEquals(1, hand.ordinaryTopRunLength(Suit.HEART, Trump.NO_TRUMP));
     assertEquals(0, hand.ordinaryTopRunLength(Suit.CLUB, Trump.NO_TRUMP));
-    assertThrows(NullPointerException.class,
-        () -> hand.ordinaryTopRunLength(null, Trump.NO_TRUMP));
-    assertThrows(NullPointerException.class,
-        () -> hand.ordinaryTopRunLength(Suit.SPADE, null));
+    assertThrows(NullPointerException.class, () -> hand.ordinaryTopRunLength(null, Trump.NO_TRUMP));
+    assertThrows(NullPointerException.class, () -> hand.ordinaryTopRunLength(Suit.SPADE, null));
   }
-
 }

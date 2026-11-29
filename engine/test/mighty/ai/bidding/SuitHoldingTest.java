@@ -13,8 +13,9 @@ class SuitHoldingTest {
   @Test
   @DisplayName("연속 구간은 지정한 숫자부터 첫 빈 숫자 직전까지 센다")
   void countsRequestedRun() {
-    SuitHolding holding = new SuitHolding(Suit.SPADE,
-        List.of(Rank.EIGHT, Rank.ACE, Rank.NINE, Rank.QUEEN, Rank.KING));
+    SuitHolding holding =
+        new SuitHolding(
+            Suit.SPADE, List.of(Rank.EIGHT, Rank.ACE, Rank.NINE, Rank.QUEEN, Rank.KING));
     assertEquals(3, holding.consecutiveFrom(Rank.ACE));
     assertEquals(2, holding.consecutiveFrom(Rank.KING));
     assertEquals(0, holding.consecutiveFrom(Rank.JACK));
@@ -31,5 +32,4 @@ class SuitHoldingTest {
     assertEquals(1, full.consecutiveFrom(Rank.TWO));
     assertThrows(NullPointerException.class, () -> full.consecutiveFrom(null));
   }
-
 }

@@ -32,10 +32,8 @@ import org.junit.jupiter.api.Test;
 
 class RoundStateTest {
 
-  private record Fixture(RoundState round, Map<Seat, List<Card>> hands, List<Card> kitty,
-                         PlayOrder order) {
-
-  }
+  private record Fixture(
+      RoundState round, Map<Seat, List<Card>> hands, List<Card> kitty, PlayOrder order) {}
 
   private static Fixture fixture(long seed, Trump trump, boolean sixSeatTable) {
     List<Seat> tableSeats = IntStream.range(0, sixSeatTable ? 6 : 5).mapToObj(Seat::new).toList();
@@ -43,26 +41,33 @@ class RoundStateTest {
     if (sixSeatTable) {
       active.remove(new Seat(2));
     }
-    PlayOrder order = PlayOrder.from(new TableLayout(
-        sixSeatTable ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER, tableSeats), active);
+    PlayOrder order =
+        PlayOrder.from(
+            new TableLayout(sixSeatTable ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER, tableSeats),
+            active);
     List<Card> deck = new ArrayList<>(DeckFactory.create());
     Collections.shuffle(deck, new Random(seed));
     Map<Seat, List<Card>> hands = new HashMap<>();
     for (int index = 0; index < order.seats().size(); index++) {
-      hands.put(order.seats().get(index),
-          new ArrayList<>(deck.subList(index * 10, index * 10 + 10)));
+      hands.put(
+          order.seats().get(index), new ArrayList<>(deck.subList(index * 10, index * 10 + 10)));
     }
     List<Card> kitty = new ArrayList<>(deck.subList(50, 53));
-    return new Fixture(RoundState.start(order,
-        new BiddingResult(order.seats().get(0), new Bid(13, trump)), hands, kitty), hands, kitty,
+    return new Fixture(
+        RoundState.start(
+            order, new BiddingResult(order.seats().get(0), new Bid(13, trump)), hands, kitty),
+        hands,
+        kitty,
         order);
   }
 
   private static FriendView prepare(Fixture fixture) {
     Seat declarer = fixture.order().seats().get(0);
     fixture.round().takeKitty(declarer);
-    fixture.round().discard(declarer,
-        new BaselineDiscardPolicy().choose(fixture.round().discardView(declarer)));
+    fixture
+        .round()
+        .discard(
+            declarer, new BaselineDiscardPolicy().choose(fixture.round().discardView(declarer)));
     return fixture.round().friendView(declarer);
   }
 
@@ -74,8 +79,14 @@ class RoundStateTest {
     List<Card> replaced = new ArrayList<>(duplicate.get(new Seat(1)));
     replaced.set(0, duplicate.get(new Seat(0)).get(0));
     duplicate.put(new Seat(1), replaced);
-    assertThrows(IllegalArgumentException.class, () -> RoundState.start(fixture.order(),
-        new BiddingResult(new Seat(0), new Bid(13, Trump.SPADE)), duplicate, fixture.kitty()));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            RoundState.start(
+                fixture.order(),
+                new BiddingResult(new Seat(0), new Bid(13, Trump.SPADE)),
+                duplicate,
+                fixture.kitty()));
     fixture.hands().get(new Seat(0)).clear();
     fixture.kitty().clear();
     fixture.round().takeKitty(new Seat(0));
@@ -117,22 +128,26 @@ class RoundStateTest {
     RoundState round = fixture.round();
     round.takeKitty(new Seat(0));
     List<Card> hand = round.discardView(new Seat(0)).hand();
-    assertThrows(IllegalArgumentException.class,
-        () -> round.discard(new Seat(0), hand.subList(0, 2)));
-    assertThrows(IllegalArgumentException.class, () -> round.discard(new Seat(0),
-        List.of(hand.get(0), hand.get(0), hand.get(1))));
+    assertThrows(
+        IllegalArgumentException.class, () -> round.discard(new Seat(0), hand.subList(0, 2)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> round.discard(new Seat(0), List.of(hand.get(0), hand.get(0), hand.get(1))));
     Card outsider = fixture.hands().get(new Seat(1)).get(0);
-    assertThrows(IllegalArgumentException.class, () -> round.discard(new Seat(0),
-        List.of(hand.get(0), hand.get(1), outsider)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> round.discard(new Seat(0), List.of(hand.get(0), hand.get(1), outsider)));
     assertEquals(13, round.discardView(new Seat(0)).hand().size());
     round.discard(new Seat(0), hand.subList(0, 3));
-    assertThrows(IllegalArgumentException.class,
-        () -> round.chooseFriend(new Seat(1), SpecialFriend.NONE));
+    assertThrows(
+        IllegalArgumentException.class, () -> round.chooseFriend(new Seat(1), SpecialFriend.NONE));
     round.chooseFriend(new Seat(0), SpecialFriend.NONE);
     View before = round.currentView();
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> round.play(new PublicPlay(new Seat(1), new BaselinePlayPolicy().choose(before))));
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> round.play(new PublicPlay(new Seat(0), new JokerFollow())));
     assertTrue(round.currentTrick().isEmpty());
     assertEquals(before.hand(), round.currentView().hand());
@@ -171,15 +186,13 @@ class RoundStateTest {
   @Test
   @DisplayName("버린 카드와 자기 카드 프렌드는 실제 혼자이며 버린 카드 위치는 미리 공개하지 않는다")
   void handlesDiscardedAndOwnCardFriends() {
-    for (boolean discardedFriend : new boolean[]{
-        false, true
-    }) {
+    for (boolean discardedFriend : new boolean[] {false, true}) {
       Fixture fixture = fixture(5, Trump.CLUB, false);
       FriendView view = prepare(fixture);
       Card card = discardedFriend ? view.discardedCards().get(0) : view.hand().get(0);
       fixture.round().chooseFriend(new Seat(0), new CardFriend(card));
-      assertInstanceOf(UnrevealedFriend.class,
-          fixture.round().currentView().context().friendStatus());
+      assertInstanceOf(
+          UnrevealedFriend.class, fixture.round().currentView().context().friendStatus());
       RoundResult result = RoundService.baseline().playToEnd(fixture.round());
       assertTrue(result.friend().isEmpty());
     }
@@ -202,8 +215,8 @@ class RoundStateTest {
         fixture.round().play(new PublicPlay(view.self(), policy.choose(view)));
       }
       Seat winner = fixture.round().history().get(0).winner();
-      FriendStatus expected = winner.equals(new Seat(0))
-          ? NoFriend.INSTANCE : new RevealedFriend(winner);
+      FriendStatus expected =
+          winner.equals(new Seat(0)) ? NoFriend.INSTANCE : new RevealedFriend(winner);
       assertEquals(expected, fixture.round().currentView().context().friendStatus());
     }
   }
@@ -217,12 +230,14 @@ class RoundStateTest {
           Fixture fixture = fixture(seed, trump, seed % 2 == 0);
           FriendView preparation = prepare(fixture);
           List<Card> discarded = preparation.discardedCards();
-          FriendSelection selection = switch (friendMode) {
-            case 0 -> SpecialFriend.NONE;
-            case 1 -> SpecialFriend.FIRST_TRICK;
-            case 2 -> new CardFriend(fixture.hands().get(fixture.order().seats().get(1)).get(0));
-            default -> new CardFriend(discarded.get(0));
-          };
+          FriendSelection selection =
+              switch (friendMode) {
+                case 0 -> SpecialFriend.NONE;
+                case 1 -> SpecialFriend.FIRST_TRICK;
+                case 2 ->
+                    new CardFriend(fixture.hands().get(fixture.order().seats().get(1)).get(0));
+                default -> new CardFriend(discarded.get(0));
+              };
           fixture.round().chooseFriend(fixture.order().seats().get(0), selection);
           assertTrue(fixture.round().result().isEmpty());
           int actions = 0;
@@ -236,26 +251,37 @@ class RoundStateTest {
               assertInstanceOf(NonDeclarerInfo.class, view.privateInfo());
             }
             var chosen = policy.choose(view);
-            assertTrue(LegalActions.legalActions(new LegalActionContext(
-                view.hand(), trump, view.trickNumber(), view.trick())).contains(chosen));
+            assertTrue(
+                LegalActions.legalActions(
+                        new LegalActionContext(
+                            view.hand(), trump, view.trickNumber(), view.trick()))
+                    .contains(chosen));
             fixture.round().play(new PublicPlay(view.self(), chosen));
             actions++;
             assertTrue(actions <= 50);
           }
           assertEquals(50, actions);
           assertEquals(10, fixture.round().history().size());
-          List<Card> played = fixture.round().history().stream()
-              .flatMap(trick -> trick.cards().stream()).map(play -> play.action().card()).toList();
+          List<Card> played =
+              fixture.round().history().stream()
+                  .flatMap(trick -> trick.cards().stream())
+                  .map(play -> play.action().card())
+                  .toList();
           assertEquals(50, new HashSet<>(played).size());
           assertTrue(Collections.disjoint(played, discarded));
           Set<Card> all = new HashSet<>(played);
           all.addAll(discarded);
           assertEquals(new HashSet<>(DeckFactory.create()), all);
           for (var completed : fixture.round().history()) {
-            assertEquals(completed.winner(), Rules.currentWinner(trump,
-                completed.number(), completed.cards()).orElseThrow().seat());
-            fixture.order().requireSequence(completed.leader(),
-                completed.cards().stream().map(PublicPlay::seat).toList());
+            assertEquals(
+                completed.winner(),
+                Rules.currentWinner(trump, completed.number(), completed.cards())
+                    .orElseThrow()
+                    .seat());
+            fixture
+                .order()
+                .requireSequence(
+                    completed.leader(), completed.cards().stream().map(PublicPlay::seat).toList());
           }
           RoundResult result = fixture.round().result().orElseThrow();
           int expectedTeam = discarded.stream().mapToInt(Card::points).sum();
@@ -270,8 +296,8 @@ class RoundStateTest {
           assertEquals(expectedTeam >= 13, result.succeeded());
           assertTrue(fixture.round().currentSeat().isEmpty());
           assertThrows(IllegalStateException.class, () -> fixture.round().currentView());
-          assertThrows(IllegalStateException.class,
-              () -> RoundService.baseline().advance(fixture.round()));
+          assertThrows(
+              IllegalStateException.class, () -> RoundService.baseline().advance(fixture.round()));
         }
       }
     }
@@ -288,24 +314,44 @@ class RoundStateTest {
       fixture.round().chooseFriend(new Seat(0), SpecialFriend.NONE);
       while (fixture.round().phase() != GamePhase.FINISHED && !checked) {
         View view = fixture.round().currentView();
-        List<mighty.game.action.Action> legal = LegalActions.legalActions(new LegalActionContext(
-            view.hand(), view.contract().trump(), view.trickNumber(), view.trick()));
-        var call = legal.stream()
-            .filter(action -> action instanceof StandardPlay play && play.call()).findFirst();
-        fixture.round().play(new PublicPlay(view.self(),
-            call.orElseGet(() -> new BaselinePlayPolicy().choose(view))));
+        List<mighty.game.action.Action> legal =
+            LegalActions.legalActions(
+                new LegalActionContext(
+                    view.hand(), view.contract().trump(), view.trickNumber(), view.trick()));
+        var call =
+            legal.stream()
+                .filter(action -> action instanceof StandardPlay play && play.call())
+                .findFirst();
+        fixture
+            .round()
+            .play(
+                new PublicPlay(
+                    view.self(), call.orElseGet(() -> new BaselinePlayPolicy().choose(view))));
         if (fixture.round().phase() != GamePhase.PLAY) {
           continue;
         }
         View next = fixture.round().currentView();
-        if (next.hand().contains(Joker.INSTANCE) && !next.trick().isEmpty()
-            && next.trick().get(0).action() instanceof StandardPlay opening && opening.call()) {
-          var forbidden = next.hand().stream().filter(card -> card instanceof StandardCard
-              && !card.equals(Rules.mighty(next.contract().trump()))).findFirst();
+        if (next.hand().contains(Joker.INSTANCE)
+            && !next.trick().isEmpty()
+            && next.trick().get(0).action() instanceof StandardPlay opening
+            && opening.call()) {
+          var forbidden =
+              next.hand().stream()
+                  .filter(
+                      card ->
+                          card instanceof StandardCard
+                              && !card.equals(Rules.mighty(next.contract().trump())))
+                  .findFirst();
           if (forbidden.isPresent()) {
-            assertThrows(IllegalArgumentException.class, () -> fixture.round().play(
-                new PublicPlay(next.self(),
-                    new StandardPlay((StandardCard) forbidden.get(), false))));
+            assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                    fixture
+                        .round()
+                        .play(
+                            new PublicPlay(
+                                next.self(),
+                                new StandardPlay((StandardCard) forbidden.get(), false))));
             checked = true;
           }
         }
@@ -350,9 +396,14 @@ class RoundStateTest {
     second.round().chooseFriend(declarer, SpecialFriend.NONE);
     var policy = new BaselinePlayPolicy();
     var view = first.round().currentView();
-    var alternative = LegalActions.legalActions(new LegalActionContext(
-            view.hand(), view.contract().trump(), view.trickNumber(), view.trick())).stream()
-        .filter(action -> !action.equals(policy.choose(view))).findFirst().orElseThrow();
+    var alternative =
+        LegalActions.legalActions(
+                new LegalActionContext(
+                    view.hand(), view.contract().trump(), view.trickNumber(), view.trick()))
+            .stream()
+            .filter(action -> !action.equals(policy.choose(view)))
+            .findFirst()
+            .orElseThrow();
     var replay = mighty.simulation.RoundReplay.run(first.round(), policy, Map.of(1, alternative));
     second.round().play(new PublicPlay(declarer, alternative));
     var continuation = mighty.simulation.RoundReplay.run(second.round(), policy, Map.of());
@@ -361,5 +412,4 @@ class RoundStateTest {
     assertEquals(replay.plays().subList(1, 50), continuation.plays());
     assertEquals(replay.result(), continuation.result());
   }
-
 }

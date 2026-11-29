@@ -27,5 +27,4 @@ class CardTest {
     assertEquals(Joker.INSTANCE, CardParser.parse("JK"));
     assertThrows(IllegalArgumentException.class, () -> CardParser.parseList("SA SA"));
   }
-
 }

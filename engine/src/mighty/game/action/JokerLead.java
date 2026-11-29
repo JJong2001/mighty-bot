@@ -15,5 +15,4 @@ public record JokerLead(Suit declaredSuit) implements Action {
   public Card card() {
     return Joker.INSTANCE;
   }
-
 }

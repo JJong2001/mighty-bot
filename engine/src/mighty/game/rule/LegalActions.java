@@ -15,22 +15,18 @@ import mighty.model.Trump;
 
 public final class LegalActions {
 
-  private LegalActions() {
-  }
+  private LegalActions() {}
 
   public static List<Action> legalActions(LegalActionContext context) {
     Objects.requireNonNull(context, "관측 정보가 필요합니다.");
-    return context.trick().isEmpty()
-        ? leading(context)
-        : following(context);
+    return context.trick().isEmpty() ? leading(context) : following(context);
   }
 
   private static List<Action> leading(LegalActionContext context) {
     Trump trump = context.trump();
     boolean firstTrick = context.trickNumber().isFirst();
-    boolean onlyTrumpAndJoker = context.hand().stream()
-        .allMatch(card -> card instanceof Joker
-            || isTrump(card, trump));
+    boolean onlyTrumpAndJoker =
+        context.hand().stream().allMatch(card -> card instanceof Joker || isTrump(card, trump));
     List<Action> actions = new ArrayList<>();
     for (Card card : context.hand()) {
       if (card instanceof Joker) {
@@ -41,9 +37,7 @@ public final class LegalActions {
       }
       // 손 패 전체가 기루거나, 조커와 기루로만 이루어져 있으면 초구에 기루를 낼 수 있다.
       if (card instanceof StandardCard ordinary) {
-        if (firstTrick
-            && trump.matches(ordinary.suit())
-            && !onlyTrumpAndJoker) {
+        if (firstTrick && trump.matches(ordinary.suit()) && !onlyTrumpAndJoker) {
           continue;
         }
         actions.add(new StandardPlay(ordinary, false));
@@ -57,20 +51,16 @@ public final class LegalActions {
 
   private static List<Action> following(LegalActionContext context) {
     Trump trump = context.trump();
-    TrickConditions conditions = Rules.conditionsFor(
-        trump,
-        context.trickNumber(),
-        context.trick().get(0).action()
-    );
+    TrickConditions conditions =
+        Rules.conditionsFor(trump, context.trickNumber(), context.trick().get(0).action());
     Suit leadSuit = conditions.leadSuit();
     StandardCard mighty = Rules.mighty(trump);
     // 리드 문양을 보유하고 있다면, 일반 카드는 리드 슈트를 따라야 함.
-    boolean mustFollowSuit = context.hand().stream()
-        .anyMatch(card -> card instanceof StandardCard ordinary
-            && ordinary.suit() == leadSuit);
+    boolean mustFollowSuit =
+        context.hand().stream()
+            .anyMatch(card -> card instanceof StandardCard ordinary && ordinary.suit() == leadSuit);
     // 콜을 받았고 조커가 있다면, 조커 or 마이티만 낼 수 있음.
-    boolean forcedJoker = conditions.jokerCalled()
-        && context.hand().contains(Joker.INSTANCE);
+    boolean forcedJoker = conditions.jokerCalled() && context.hand().contains(Joker.INSTANCE);
     List<Action> actions = new ArrayList<>();
     for (Card card : context.hand()) {
       if (card instanceof Joker) {
@@ -82,9 +72,7 @@ public final class LegalActions {
         if (forcedJoker && !isMighty) {
           continue;
         }
-        if (mustFollowSuit
-            && !isMighty
-            && ordinary.suit() != leadSuit) {
+        if (mustFollowSuit && !isMighty && ordinary.suit() != leadSuit) {
           continue;
         }
         actions.add(new StandardPlay(ordinary, false));
@@ -94,8 +82,6 @@ public final class LegalActions {
   }
 
   private static boolean isTrump(Card card, Trump trump) {
-    return card instanceof StandardCard ordinary
-        && trump.matches(ordinary.suit());
+    return card instanceof StandardCard ordinary && trump.matches(ordinary.suit());
   }
-
 }

@@ -15,11 +15,12 @@ class ContractChangeRulesTest {
     assertTrue(ContractChangeRules.canChange(award, award, raised, GamePhase.DISCARD));
     assertTrue(ContractChangeRules.canChange(award, award, raised, GamePhase.FRIEND));
     assertFalse(ContractChangeRules.canChange(award, award, raised, GamePhase.PLAY));
-    assertFalse(ContractChangeRules.canChange(award, award,
-        new Bid(16, Trump.NO_TRUMP), GamePhase.DISCARD));
+    assertFalse(
+        ContractChangeRules.canChange(
+            award, award, new Bid(16, Trump.NO_TRUMP), GamePhase.DISCARD));
     var suited = new Bid(15, Trump.CLUB);
-    assertFalse(ContractChangeRules.canChange(suited, suited,
-        new Bid(17, Trump.CLUB), GamePhase.DISCARD));
+    assertFalse(
+        ContractChangeRules.canChange(suited, suited, new Bid(17, Trump.CLUB), GamePhase.DISCARD));
   }
 
   @Test
@@ -28,9 +29,9 @@ class ContractChangeRulesTest {
     Bid award = new Bid(20, Trump.SPADE);
     assertTrue(
         ContractChangeRules.canChange(award, award, new Bid(20, Trump.DIAMOND), GamePhase.DISCARD));
-    assertTrue(ContractChangeRules.canChange(award, new Bid(20, Trump.DIAMOND),
-        new Bid(20, Trump.NO_TRUMP),
-        GamePhase.FRIEND));
+    assertTrue(
+        ContractChangeRules.canChange(
+            award, new Bid(20, Trump.DIAMOND), new Bid(20, Trump.NO_TRUMP), GamePhase.FRIEND));
     assertFalse(
         ContractChangeRules.canChange(award, award, new Bid(19, Trump.HEART), GamePhase.FRIEND));
     assertFalse(
@@ -41,21 +42,26 @@ class ContractChangeRulesTest {
   @DisplayName("바닥 전후 문양 변경에 필요한 공약 인상 폭을 구분한다")
   void respectsStageAndChangeDirection() {
     Bid award = new Bid(16, Trump.SPADE);
-    assertTrue(ContractChangeRules.canChange(award, award, new Bid(16, Trump.NO_TRUMP),
-        GamePhase.BEFORE_KITTY));
-    assertFalse(ContractChangeRules.canChange(award, award, new Bid(16, Trump.NO_TRUMP),
-        GamePhase.DISCARD));
-    assertTrue(ContractChangeRules.canChange(award, award, new Bid(17, Trump.HEART),
-        GamePhase.BEFORE_KITTY));
+    assertTrue(
+        ContractChangeRules.canChange(
+            award, award, new Bid(16, Trump.NO_TRUMP), GamePhase.BEFORE_KITTY));
+    assertFalse(
+        ContractChangeRules.canChange(
+            award, award, new Bid(16, Trump.NO_TRUMP), GamePhase.DISCARD));
+    assertTrue(
+        ContractChangeRules.canChange(
+            award, award, new Bid(17, Trump.HEART), GamePhase.BEFORE_KITTY));
     assertFalse(
         ContractChangeRules.canChange(award, award, new Bid(17, Trump.HEART), GamePhase.DISCARD));
-    assertTrue(ContractChangeRules.canChange(award, award, new Bid(17, Trump.NO_TRUMP),
-        GamePhase.DISCARD));
+    assertTrue(
+        ContractChangeRules.canChange(
+            award, award, new Bid(17, Trump.NO_TRUMP), GamePhase.DISCARD));
     Bid noTrump = new Bid(16, Trump.NO_TRUMP);
-    assertFalse(ContractChangeRules.canChange(noTrump, noTrump, new Bid(17, Trump.SPADE),
-        GamePhase.DISCARD));
-    assertTrue(ContractChangeRules.canChange(noTrump, noTrump, new Bid(18, Trump.SPADE),
-        GamePhase.DISCARD));
+    assertFalse(
+        ContractChangeRules.canChange(
+            noTrump, noTrump, new Bid(17, Trump.SPADE), GamePhase.DISCARD));
+    assertTrue(
+        ContractChangeRules.canChange(
+            noTrump, noTrump, new Bid(18, Trump.SPADE), GamePhase.DISCARD));
   }
-
 }

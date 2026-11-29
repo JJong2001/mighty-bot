@@ -12,9 +12,7 @@ import mighty.game.action.StandardPlay;
 import mighty.game.observation.View;
 import mighty.model.Trump;
 
-/**
- * 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다.
- */
+/** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
 public final class RulePlayPolicy implements PlayPolicy {
 
   private final DeclarerStrategy declarerStrategy = new DeclarerStrategy();
@@ -26,9 +24,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     return recommend(view).action();
   }
 
-  /**
-   * 선택 이유도 함께 반환해 당시 판단과 이후 교정을 구분할 수 있게 합니다.
-   */
+  /** 선택 이유도 함께 반환해 당시 판단과 이후 교정을 구분할 수 있게 합니다. */
   public PlayDecision recommend(View view) {
     return recommend(view, null);
   }
@@ -39,8 +35,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     PlayFacts facts = new PlayFacts(view);
     List<Action> legal = policyCandidates(view, facts);
     if (observer == null) return compareDecisions(view, facts, legal);
-    return TurnTrace.collect(facts.legalActions(), legal, () -> compareDecisions(view, facts, legal),
-        observer);
+    return TurnTrace.collect(
+        facts.legalActions(), legal, () -> compareDecisions(view, facts, legal), observer);
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
@@ -69,7 +65,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private Optional<PlayDecision> spreadTopLead(View view, PlayFacts facts, List<Action> legal) {
-    return declarerStrategy.spreadTopLead(view, facts, legal)
+    return declarerStrategy
+        .spreadTopLead(view, facts, legal)
         .map(decision -> finishDecision(decision, view, facts, legal));
   }
 
@@ -91,14 +88,14 @@ public final class RulePlayPolicy implements PlayPolicy {
     return finishDecision(decision, view, facts, legal);
   }
 
-  /**
-   * 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다.
-   */
+  /** 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다. */
   private List<Action> policyCandidates(View view, PlayFacts facts) {
     List<Action> legal = facts.legalActions();
     if (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP) {
-      List<Action> withoutCall = legal.stream()
-          .filter(action -> !(action instanceof StandardPlay play) || !play.call()).toList();
+      List<Action> withoutCall =
+          legal.stream()
+              .filter(action -> !(action instanceof StandardPlay play) || !play.call())
+              .toList();
       if (!withoutCall.isEmpty()) {
         legal = withoutCall;
       }
@@ -113,27 +110,24 @@ public final class RulePlayPolicy implements PlayPolicy {
     return legal;
   }
 
-  /**
-   * 역할은 판단 책임만 선택합니다. 역할 내부의 우선순위는 각 전략이 소유합니다.
-   */
+  /** 역할은 판단 책임만 선택합니다. 역할 내부의 우선순위는 각 전략이 소유합니다. */
   private PlayDecision chooseRole(View view, PlayFacts facts, List<Action> legal) {
     return switch (view.role()) {
       case DECLARER -> declarerStrategy.choose(view, facts, legal);
       case FRIEND -> friendStrategy.choose(view, facts, legal);
       case OPPOSITION -> oppositionStrategy.choose(view, facts, legal);
-      default -> view.trick().isEmpty()
-          ? LeadStrategy.choose(view, facts, legal) : FollowStrategy.choose(view, facts, legal);
+      default ->
+          view.trick().isEmpty()
+              ? LeadStrategy.choose(view, facts, legal)
+              : FollowStrategy.choose(view, facts, legal);
     };
   }
 
-  /**
-   * 선택 후 안전 보정 → 연결 신호 → 후보 검증 → 추론 설명 순서를 유지합니다.
-   */
-  private PlayDecision finishDecision(PlayDecision decision, View view, PlayFacts facts,
-      List<Action> legal) {
+  /** 선택 후 안전 보정 → 연결 신호 → 후보 검증 → 추론 설명 순서를 유지합니다. */
+  private PlayDecision finishDecision(
+      PlayDecision decision, View view, PlayFacts facts, List<Action> legal) {
     if (view.role() == Role.DECLARER) {
-      decision = mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision,
-          view, facts, legal);
+      decision = mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal);
     }
     decision = ConnectedCardSignal.apply(decision, view, facts, legal);
     if (!legal.contains(decision.action())) {
@@ -142,12 +136,15 @@ public final class RulePlayPolicy implements PlayPolicy {
     var shortSeats = facts.cards().trumps().likelyShortSeats();
     if (!shortSeats.isEmpty()) {
       var original = decision;
-      decision = new PlayDecision(decision.action(), decision.reason()
-          + " 공개 추론: 기루 A에 점수를 따른 자리 " + shortSeats.stream().map(s -> s.index()).sorted().toList()
-          + "는 잔여 기루가 적을 가능성이 있습니다. 확정 무기루와는 구분합니다.");
+      decision =
+          new PlayDecision(
+              decision.action(),
+              decision.reason()
+                  + " 공개 추론: 기루 A에 점수를 따른 자리 "
+                  + shortSeats.stream().map(s -> s.index()).sorted().toList()
+                  + "는 잔여 기루가 적을 가능성이 있습니다. 확정 무기루와는 구분합니다.");
       TurnTrace.inherit(original, decision);
     }
     return decision;
   }
-
 }

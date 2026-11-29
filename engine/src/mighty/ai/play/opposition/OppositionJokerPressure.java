@@ -13,47 +13,50 @@ import mighty.game.rule.Rules;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
 
-/**
- * 공개된 기루 서열로 조커 공격에 실을 점수와 남길 수비를 판단합니다.
- */
+/** 공개된 기루 서열로 조커 공격에 실을 점수와 남길 수비를 판단합니다. */
 final class OppositionJokerPressure {
 
-  private OppositionJokerPressure() {
-  }
+  private OppositionJokerPressure() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
     var winner = facts.currentWinner().orElseThrow();
     boolean trumpLead = view.contract().trump().matches(facts.conditions().leadSuit());
-    var alliedBehind = new java.util.HashSet<>(facts.remainingSeats().stream()
-        .filter(facts.teams()::isLikelyAlly).toList());
+    var alliedBehind =
+        new java.util.HashSet<>(
+            facts.remainingSeats().stream().filter(facts.teams()::isLikelyAlly).toList());
     boolean inferredJokerBehind = facts.joker().likelyAt(alliedBehind);
     if ((!trumpLead && !inferredJokerBehind)
-        || !(winner.action().card() instanceof StandardCard top) || !facts.isSuitTop(top)) {
+        || !(winner.action().card() instanceof StandardCard top)
+        || !facts.isSuitTop(top)) {
       return Optional.empty();
     }
     var mighty = Rules.mighty(view.contract().trump());
     boolean mightyOutside = facts.cards().outsideCards().contains(mighty);
     boolean allyBehind = facts.remainingSeats().stream().anyMatch(facts.teams()::isAlly);
     if (!facts.allyWinning() && !mightyOutside) {
-      var joker = facts.winningActions().stream().filter(a -> a.card() instanceof Joker)
-          .findFirst();
+      var joker =
+          facts.winningActions().stream().filter(a -> a.card() instanceof Joker).findFirst();
       int points = facts.trickPoints();
-      if (joker.isPresent() && (points >= 2 || (points == 1 && allyBehind))
+      if (joker.isPresent()
+          && (points >= 2 || (points == 1 && allyBehind))
           && PlaySupport.ordinary(facts.winningActions(), view).isEmpty()) {
-        return Optional.of(new PlayDecision(joker.get(),
-            "조커로 여당의 최고 기루를 잡아 앞의 점수를 확보하고 뒤 야당의 지원을 받습니다."));
+        return Optional.of(
+            new PlayDecision(joker.get(), "조커로 여당의 최고 기루를 잡아 앞의 점수를 확보하고 뒤 야당의 지원을 받습니다."));
       }
     }
     // 프렌드가 잡은 점수 구에는 조커 후보가 아직 낼 차례가 남았다는 근거가 있을 때만 얹습니다.
-    boolean friendWinningWithJokerBehind = inferredJokerBehind && facts.trickPoints() > 0
-        && facts.teams().friendSeat().filter(winner.seat()::equals).isPresent();
+    boolean friendWinningWithJokerBehind =
+        inferredJokerBehind
+            && facts.trickPoints() > 0
+            && facts.teams().friendSeat().filter(winner.seat()::equals).isPresent();
     if ((!winner.seat().equals(view.context().declarer()) && !friendWinningWithJokerBehind)
         || mightyOutside
-        || !allyBehind || !PlaySupport.ordinary(facts.winningActions(), view).isEmpty()
+        || !allyBehind
+        || !PlaySupport.ordinary(facts.winningActions(), view).isEmpty()
         || facts.cards().isDesignatedFriendCard(Joker.INSTANCE)
         || !facts.cards().outsideCards().contains(Joker.INSTANCE)
-        || Rules.strength(Joker.INSTANCE, facts.conditions()) <= Rules.strength(top,
-        facts.conditions())
+        || Rules.strength(Joker.INSTANCE, facts.conditions())
+            <= Rules.strength(top, facts.conditions())
         || (!inferredJokerBehind && jokerLikelyOnDeclarerTeam(view, facts))) {
       return Optional.empty();
     }
@@ -61,14 +64,16 @@ final class OppositionJokerPressure {
     var survival = new TrumpSurvival(view, facts);
     var pressure = new DeclarerPressure(view, facts);
     long pointsInHand = view.hand().stream().mapToInt(card -> card.points()).sum();
-    return PlaySupport.ordinary(legal, view).stream().filter(a -> a.card().points() > 0)
-        .filter(a -> {
-          var card = (StandardCard) a.card();
-          if (view.contract().trump().matches(card.suit())) {
-            return ownTrump.size() <= 2 && !facts.isSuitTop(card) && !survival.survives(card);
-          }
-          return ownTrump.isEmpty() && pointsInHand >= 3 && !pressure.defense(card);
-        })
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> a.card().points() > 0)
+        .filter(
+            a -> {
+              var card = (StandardCard) a.card();
+              if (view.contract().trump().matches(card.suit())) {
+                return ownTrump.size() <= 2 && !facts.isSuitTop(card) && !survival.survives(card);
+              }
+              return ownTrump.isEmpty() && pointsInHand >= 3 && !pressure.defense(card);
+            })
         .filter(a -> !facts.winningActions().contains(a))
         .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
         .map(a -> new PlayDecision(a, "뒤 야당이 조커로 받을 수 있어 보존 가치가 낮은 점수 한 장을 지원합니다."));

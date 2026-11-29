@@ -7,9 +7,7 @@ import mighty.ai.play.RoleStrategy;
 import mighty.game.action.Action;
 import mighty.game.observation.View;
 
-/**
- * 프렌드의 선은 반환, 후수는 주공 요청과 승리 지원을 책임집니다.
- */
+/** 프렌드의 선은 반환, 후수는 주공 요청과 승리 지원을 책임집니다. */
 public final class FriendStrategy implements RoleStrategy {
 
   @Override

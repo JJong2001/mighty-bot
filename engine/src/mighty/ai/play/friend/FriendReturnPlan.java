@@ -15,13 +15,10 @@ import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
-/**
- * 반환 문양과 카드 순서를 함께 결정합니다. 구 번호와 지정 카드의 숫자는 사용하지 않습니다.
- */
+/** 반환 문양과 카드 순서를 함께 결정합니다. 구 번호와 지정 카드의 숫자는 사용하지 않습니다. */
 final class FriendReturnPlan {
 
-  private FriendReturnPlan() {
-  }
+  private FriendReturnPlan() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> ordinary) {
     var suits = new LinkedHashSet<Suit>();
@@ -40,12 +37,14 @@ final class FriendReturnPlan {
       if (view.contract().trump().matches(suit) && !canReturnTrump(view, facts)) {
         continue;
       }
-      var returning = ordinary.stream()
-          .filter(action -> ((StandardCard) action.card()).suit() == suit)
-          .toList();
+      var returning =
+          ordinary.stream()
+              .filter(action -> ((StandardCard) action.card()).suit() == suit)
+              .toList();
       if (!returning.isEmpty()) {
-        return Optional.of(new PlayDecision(PlaySupport.highest(returning),
-            "공개된 운영·요청 문양을 높은 카드부터 반환해 주공에게 서열을 알립니다."));
+        return Optional.of(
+            new PlayDecision(
+                PlaySupport.highest(returning), "공개된 운영·요청 문양을 높은 카드부터 반환해 주공에게 서열을 알립니다."));
       }
     }
     return Optional.empty();
@@ -60,9 +59,19 @@ final class FriendReturnPlan {
         .anyMatch(card -> facts.cards().isVoid(view.context().declarer(), card.suit()))) {
       return false;
     }
-    long rounds = view.context().history().stream().filter(trick -> view.contract().trump().matches(
-        mighty.game.rule.Rules.conditionsFor(view.contract().trump(), trick.number(),
-            trick.cards().get(0).action()).leadSuit())).count();
+    long rounds =
+        view.context().history().stream()
+            .filter(
+                trick ->
+                    view.contract()
+                        .trump()
+                        .matches(
+                            mighty.game.rule.Rules.conditionsFor(
+                                    view.contract().trump(),
+                                    trick.number(),
+                                    trick.cards().get(0).action())
+                                .leadSuit()))
+            .count();
     return rounds < 2 || !control.shouldPreserveLastTrump();
   }
 }

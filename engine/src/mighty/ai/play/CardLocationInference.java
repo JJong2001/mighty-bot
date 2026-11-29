@@ -27,8 +27,10 @@ public final class CardLocationInference {
   public Set<Seat> suggestedHolders(Card card) {
     Set<Seat> possible = possibleHolders(card);
     Set<Seat> suggested = new HashSet<>();
-    behavior.holdingHints().stream().filter(h -> h.card().equals(card))
-        .map(PublicBehaviorInference.HoldingHint::seat).filter(possible::contains)
+    behavior.holdingHints().stream()
+        .filter(h -> h.card().equals(card))
+        .map(PublicBehaviorInference.HoldingHint::seat)
+        .filter(possible::contains)
         .forEach(suggested::add);
     return Set.copyOf(suggested);
   }
@@ -37,13 +39,15 @@ public final class CardLocationInference {
   public double behavioralWeight(Seat seat, Card card) {
     if (!possibleHolders(card).contains(seat)) return 0;
     double support = suggestedHolders(card).contains(seat) ? 4.0 : 1.0;
-    int missed = card instanceof StandardCard ordinary ? behavior.missedCaptures(seat, ordinary) : 0;
+    int missed =
+        card instanceof StandardCard ordinary ? behavior.missedCaptures(seat, ordinary) : 0;
     return support * Math.pow(0.25, Math.min(3, missed));
   }
 
   /** 가능한 위치 중 행동 반증이 상대적으로 적은 자리입니다. 확정 제거와 분리합니다. */
   public boolean supportedHolder(Seat seat, Card card) {
-    double best = possibleHolders(card).stream().mapToDouble(s -> behavioralWeight(s, card)).max().orElse(0);
+    double best =
+        possibleHolders(card).stream().mapToDouble(s -> behavioralWeight(s, card)).max().orElse(0);
     return best > 0 && behavioralWeight(seat, card) >= best * 0.5;
   }
 
@@ -53,25 +57,35 @@ public final class CardLocationInference {
   public CountRange countRange(Seat seat, Suit suit) {
     var mighty = Rules.mighty(view.contract().trump());
     if (seat.equals(view.self())) {
-      int count = (int)view.hand().stream().filter(c -> c instanceof StandardCard s
-          && s.suit() == suit && !c.equals(mighty)).count();
+      int count =
+          (int)
+              view.hand().stream()
+                  .filter(c -> c instanceof StandardCard s && s.suit() == suit && !c.equals(mighty))
+                  .count();
       return new CountRange(count, count);
     }
     var unseen = cards.outsideCards(suit).stream().filter(c -> !c.equals(mighty)).toList();
-    int maximum = Math.min(remaining(seat), (int)unseen.stream()
-        .filter(c -> possibleHolders(c).contains(seat)).count());
+    int maximum =
+        Math.min(
+            remaining(seat),
+            (int) unseen.stream().filter(c -> possibleHolders(c).contains(seat)).count());
     int elsewhere = view.privateInfo() instanceof mighty.game.observation.DeclarerInfo ? 0 : 3;
     for (Seat other : view.context().playOrder().seats()) {
       if (other.equals(seat) || other.equals(view.self())) continue;
-      elsewhere += Math.min(remaining(other), (int)unseen.stream()
-          .filter(c -> possibleHolders(c).contains(other)).count());
+      elsewhere +=
+          Math.min(
+              remaining(other),
+              (int) unseen.stream().filter(c -> possibleHolders(c).contains(other)).count());
     }
     return new CountRange(Math.min(maximum, Math.max(0, unseen.size() - elsewhere)), maximum);
   }
 
   private int remaining(Seat seat) {
-    return Math.max(0, 10 - view.context().history().size()
-        - (int)view.trick().stream().filter(p -> p.seat().equals(seat)).count());
+    return Math.max(
+        0,
+        10
+            - view.context().history().size()
+            - (int) view.trick().stream().filter(p -> p.seat().equals(seat)).count());
   }
 
   public Set<Seat> possibleHolders(Card card) {
@@ -83,7 +97,8 @@ public final class CardLocationInference {
       long submitted = view.trick().stream().filter(p -> p.seat().equals(seat)).count();
       if (10 - view.context().history().size() - submitted <= 0) continue;
       // 마이티는 문양을 따르지 않아도 되므로 일반 무문양 증거로 배제하지 않습니다.
-      if (card instanceof StandardCard ordinary && !card.equals(Rules.mighty(view.contract().trump()))
+      if (card instanceof StandardCard ordinary
+          && !card.equals(Rules.mighty(view.contract().trump()))
           && cards.isVoid(seat, ordinary.suit())) continue;
       if (view.friendSelection() instanceof CardFriend called && called.card().equals(card)) {
         if (seat.equals(view.context().declarer())) continue;
@@ -94,7 +109,8 @@ public final class CardLocationInference {
     }
     // 자기 손패와 공개 제약에 모순되지 않는 운영 신호만 적용한다.
     for (var hint : behavior.holdingHints()) {
-      if (hint.card().equals(card) && hint.strength() == BoardInference.HoldingAssessment.CONFIRMED
+      if (hint.card().equals(card)
+          && hint.strength() == BoardInference.HoldingAssessment.CONFIRMED
           && result.contains(hint.seat())) {
         return Set.of(hint.seat());
       }
@@ -106,6 +122,7 @@ public final class CardLocationInference {
   public List<StandardCard> possiblePointCards(Seat seat, Suit suit) {
     return cards.outsideCards(suit).stream()
         .filter(c -> c.points() > 0 && !c.equals(Rules.mighty(view.contract().trump())))
-        .filter(c -> possibleHolders(c).contains(seat)).toList();
+        .filter(c -> possibleHolders(c).contains(seat))
+        .toList();
   }
 }

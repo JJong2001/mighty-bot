@@ -36,36 +36,35 @@ import mighty.model.Rank;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
-/**
- * 공개 입찰을 설명하는 가상 패에서 패스·맞기루·다른 공약의 내 명목 정산점을 짝지어 비교합니다.
- */
+/** 공개 입찰을 설명하는 가상 패에서 패스·맞기루·다른 공약의 내 명목 정산점을 짝지어 비교합니다. */
 public final class ContestedSuitAuction {
 
   private static final int DEALS = 32;
   private static final int DRAW_LIMIT = 64;
   private static final int FRIEND_DEALS = 8;
 
-  private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual) {
-
-  }
+  private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual) {}
 
   // 준비 단계와 실제 지정 단계가 동일한 관측을 사용하면 짝지은 대국을 다시 열지 않습니다.
   private static final Map<FriendComparison, FriendSelection> FRIEND_CACHE =
       new java.util.concurrent.ConcurrentHashMap<>();
 
-  private ContestedSuitAuction() {
-  }
+  private ContestedSuitAuction() {}
 
-  static Optional<Comparison> specialCompetition(BiddingView view, BiddingHand own,
-      List<BidOffer> legal, List<BidOffer> ordinary) {
+  static Optional<Comparison> specialCompetition(
+      BiddingView view, BiddingHand own, List<BidOffer> legal, List<BidOffer> ordinary) {
     if (view.hand().size() != 10 || view.bidding().highestBid().isEmpty()) {
       return Optional.empty();
     }
     var standing = view.bidding().highestBid().orElseThrow();
     var bid = ((BidOffer) standing.action()).bid();
     var suit = PublicContractHistory.suitOf(bid.trump());
-    boolean defense = bid.points() >= 16 && !standing.seat().equals(view.self()) && suit.isPresent()
-        && own.holding(suit.get()).size() == 1 && own.holding(suit.get()).contains(Rank.ACE);
+    boolean defense =
+        bid.points() >= 16
+            && !standing.seat().equals(view.self())
+            && suit.isPresent()
+            && own.holding(suit.get()).size() == 1
+            && own.holding(suit.get()).contains(Rank.ACE);
     var support = BidderSupportPlan.find(own, view.self(), view.bidding().history());
     if (!defense && support.isEmpty()) {
       return Optional.empty();
@@ -75,17 +74,25 @@ public final class ContestedSuitAuction {
       // 방어비딩은 성공 상한을 넘더라도 실패 폭이 작은 다른 기루를 찾습니다.
       for (var other : Suit.values()) {
         if (other != suit.orElseThrow() && own.holding(other).size() >= 3) {
-          legal.stream().filter(o -> o.bid().trump().matches(other))
-              .min(Comparator.comparingInt(o -> o.bid().points())).ifPresent(offers::add);
+          legal.stream()
+              .filter(o -> o.bid().trump().matches(other))
+              .min(Comparator.comparingInt(o -> o.bid().points()))
+              .ifPresent(offers::add);
         }
       }
     }
     if (support.isPresent()) {
-      legal.stream().filter(o -> o.bid().trump() == Trump.NO_TRUMP && o.bid().points() >= 17
-              && o.bid().points() < 20).min(Comparator.comparingInt(o -> o.bid().points()))
+      legal.stream()
+          .filter(
+              o ->
+                  o.bid().trump() == Trump.NO_TRUMP
+                      && o.bid().points() >= 17
+                      && o.bid().points() < 20)
+          .min(Comparator.comparingInt(o -> o.bid().points()))
           .ifPresent(offers::add);
       var eighteen = new BidOffer(new Bid(18, Trump.NO_TRUMP));
-      if (own.hasMighty(Trump.NO_TRUMP) && legal.contains(eighteen)
+      if (own.hasMighty(Trump.NO_TRUMP)
+          && legal.contains(eighteen)
           && (!support.get().callsNextHonor() || bid.points() >= 18)) {
         offers.add(eighteen);
       }
@@ -94,8 +101,13 @@ public final class ContestedSuitAuction {
       return Optional.empty();
     }
     var signal = defense ? standing : support.orElseThrow().signal();
-    return Optional.of(evaluate(view, signal, List.copyOf(offers), true,
-        support.filter(p -> p.signal().equals(signal) && p.callsNextHonor())));
+    return Optional.of(
+        evaluate(
+            view,
+            signal,
+            List.copyOf(offers),
+            true,
+            support.filter(p -> p.signal().equals(signal) && p.callsNextHonor())));
   }
 
   static Optional<PublicBid> signal(BiddingView view, BiddingHand own, List<BidOffer> candidates) {
@@ -103,13 +115,18 @@ public final class ContestedSuitAuction {
       return Optional.empty();
     }
     // 손패 평가와 현재 입찰 상한을 통과한 노기루에 대해서만 운영 문양을 확인합니다.
-    var primary = candidates.stream().filter(c -> c.bid().trump() == Trump.NO_TRUMP)
-        .findFirst().flatMap(c -> runningSuit(own, c.bid()));
+    var primary =
+        candidates.stream()
+            .filter(c -> c.bid().trump() == Trump.NO_TRUMP)
+            .findFirst()
+            .flatMap(c -> runningSuit(own, c.bid()));
     var history = view.bidding().history();
     for (int i = history.size() - 1; i >= 0; i--) {
       var entry = history.get(i);
-      if (entry.seat().equals(view.self()) || !(entry.action() instanceof BidOffer offer)
-          || offer.bid().points() < 16 || offer.bid().trump() == Trump.NO_TRUMP) {
+      if (entry.seat().equals(view.self())
+          || !(entry.action() instanceof BidOffer offer)
+          || offer.bid().points() < 16
+          || offer.bid().trump() == Trump.NO_TRUMP) {
         continue;
       }
       var trump = offer.bid().trump();
@@ -132,9 +149,10 @@ public final class ContestedSuitAuction {
     }
     var primary = NoTrumpPlanner.analyze(hand).primary();
     var holding = hand.ordinaryHolding(primary, Trump.NO_TRUMP);
-    return
-        holding.size() >= 4 && holding.size() > hand.ordinaryTopRunLength(primary, Trump.NO_TRUMP)
-            ? Optional.of(primary) : Optional.empty();
+    return holding.size() >= 4
+            && holding.size() > hand.ordinaryTopRunLength(primary, Trump.NO_TRUMP)
+        ? Optional.of(primary)
+        : Optional.empty();
   }
 
   static final class Outcomes {
@@ -152,9 +170,7 @@ public final class ContestedSuitAuction {
     }
   }
 
-  /**
-   * 같은 배분의 후보별 정산을 모아 합계와 추가 인상의 근거를 함께 계산합니다.
-   */
+  /** 같은 배분의 후보별 정산을 모아 합계와 추가 인상의 근거를 함께 계산합니다. */
   static final class Estimate {
 
     private final Outcomes bidderIsAlly = new Outcomes();
@@ -183,17 +199,18 @@ public final class ContestedSuitAuction {
     }
   }
 
-  record Comparison(BiddingAction choice, Map<BiddingAction, Estimate> estimates) {
-
-  }
+  record Comparison(BiddingAction choice, Map<BiddingAction, Estimate> estimates) {}
 
   static Comparison evaluate(BiddingView view, PublicBid signal, List<BidOffer> alternatives) {
     return evaluate(view, signal, alternatives, false, Optional.empty());
   }
 
-  private static Comparison evaluate(BiddingView view, PublicBid signal,
+  private static Comparison evaluate(
+      BiddingView view,
+      PublicBid signal,
       List<BidOffer> alternatives,
-      boolean inferControls, Optional<BidderSupportPlan> nextHonor) {
+      boolean inferControls,
+      Optional<BidderSupportPlan> nextHonor) {
     var seats = view.bidding().participants().seats();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
     var unseen = DeckFactory.create().stream().filter(c -> !view.hand().contains(c)).toList();
@@ -212,18 +229,22 @@ public final class ContestedSuitAuction {
         var bid = ((BidOffer) award.action()).bid();
         var history = new ArrayList<>(view.bidding().history());
         history.add(new PublicBid(view.self(), action));
-        var round = RoundState.start(order, new BiddingResult(award.seat(), bid), hands,
-            pool.subList(40, 43), history);
+        var round =
+            RoundState.start(
+                order, new BiddingResult(award.seat(), bid), hands, pool.subList(40, 43), history);
         // 테이블탑에서 사용하는 엿노·곱노 바닥 전 변경 후 실제 버리기·프렌드·플레이 정책을 적용합니다.
-        var before = PreparationPlanner.beforePublicBid(BiddingHand.from(hands.get(award.seat())),
-            bid, bid, award.seat(), history).orElse(bid);
+        var before =
+            PreparationPlanner.beforePublicBid(
+                    BiddingHand.from(hands.get(award.seat())), bid, bid, award.seat(), history)
+                .orElse(bid);
         if (!before.equals(bid)) {
           round.reviseContract(award.seat(), before);
         }
         round.takeKitty(award.seat());
         var result = service.playToEnd(round);
-        var settlement = RoundSettlement.nominal(result,
-            round.friendSelection().orElseThrow() == SpecialFriend.NONE);
+        var settlement =
+            RoundSettlement.nominal(
+                result, round.friendSelection().orElseThrow() == SpecialFriend.NONE);
         boolean allied =
             onDeclarerTeam(result, view.self()) == onDeclarerTeam(result, signal.seat());
         entry.getValue().add(result, settlement.get(view.self()), allied);
@@ -236,11 +257,14 @@ public final class ContestedSuitAuction {
   static BiddingAction bestChoice(Map<BiddingAction, Estimate> results) {
     BiddingAction best = BidPass.INSTANCE;
     for (var entry : results.entrySet()) {
-      if (entry.getKey() instanceof BidOffer proposed && results.entrySet().stream()
-          .anyMatch(lower -> lower.getKey() instanceof BidOffer available
-              && available.bid().trump() == proposed.bid().trump()
-              && available.bid().points() < proposed.bid().points()
-              && !entry.getValue().confirmsRaiseOver(lower.getValue()))) {
+      if (entry.getKey() instanceof BidOffer proposed
+          && results.entrySet().stream()
+              .anyMatch(
+                  lower ->
+                      lower.getKey() instanceof BidOffer available
+                          && available.bid().trump() == proposed.bid().trump()
+                          && available.bid().points() < proposed.bid().points()
+                          && !entry.getValue().confirmsRaiseOver(lower.getValue()))) {
         continue;
       }
       if (entry.getValue().total() > results.get(best).total()) {
@@ -250,11 +274,9 @@ public final class ContestedSuitAuction {
     return best;
   }
 
-  /**
-   * 버리기 뒤 동일한 공개 입찰 조건에서 차상위 납치와 기존 프렌드의 내 정산을 비교합니다.
-   */
-  public static FriendSelection preferredFriend(FriendView view, BidderSupportPlan plan,
-      FriendSelection usual) {
+  /** 버리기 뒤 동일한 공개 입찰 조건에서 차상위 납치와 기존 프렌드의 내 정산을 비교합니다. */
+  public static FriendSelection preferredFriend(
+      FriendView view, BidderSupportPlan plan, FriendSelection usual) {
     var called = new CardFriend(plan.called());
     if (usual.equals(called)) {
       return usual;
@@ -262,12 +284,12 @@ public final class ContestedSuitAuction {
     if (FRIEND_CACHE.size() >= 256) {
       FRIEND_CACHE.clear();
     }
-    return FRIEND_CACHE.computeIfAbsent(new FriendComparison(view, plan, usual),
-        key -> compareFriends(view, plan, usual, called));
+    return FRIEND_CACHE.computeIfAbsent(
+        new FriendComparison(view, plan, usual), key -> compareFriends(view, plan, usual, called));
   }
 
-  private static FriendSelection compareFriends(FriendView view, BidderSupportPlan plan,
-      FriendSelection usual, CardFriend called) {
+  private static FriendSelection compareFriends(
+      FriendView view, BidderSupportPlan plan, FriendSelection usual, CardFriend called) {
     var seen = new ArrayList<>(view.hand());
     seen.addAll(view.discardedCards());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
@@ -290,27 +312,34 @@ public final class ContestedSuitAuction {
     var usualSettlements = new ArrayList<Integer>();
     var calledSettlements = new ArrayList<Integer>();
     for (int sample = 0; sample < FRIEND_DEALS; sample++) {
-      var pool = draw(unseen, ((BidOffer) plan.signal().action()).bid(), random, true,
-          Optional.of(plan));
+      var pool =
+          draw(unseen, ((BidOffer) plan.signal().action()).bid(), random, true, Optional.of(plan));
       var hands = dealHands(table, view.self(), view.hand(), plan.signal().seat(), pool);
       for (var friend : List.of(called, usual)) {
         // 버리기·프렌드를 고정하고 플레이부터 실행해야 평가 중 준비 결정을 재호출하지 않습니다.
-        var round = RoundState.start(order, new BiddingResult(view.self(), view.contract()),
-            hands, view.discardedCards(), view.auction());
+        var round =
+            RoundState.start(
+                order,
+                new BiddingResult(view.self(), view.contract()),
+                hands,
+                view.discardedCards(),
+                view.auction());
         round.takeKitty(view.self());
         round.discard(view.self(), view.discardedCards());
         round.chooseFriend(view.self(), friend);
-        int net = RoundSettlement.nominal(service.playToEnd(round), friend == SpecialFriend.NONE)
-            .get(view.self());
+        int net =
+            RoundSettlement.nominal(service.playToEnd(round), friend == SpecialFriend.NONE)
+                .get(view.self());
         (friend.equals(called) ? calledSettlements : usualSettlements).add(net);
       }
     }
     return PairedSettlementComparison.hasClearGain(usualSettlements, calledSettlements)
-        ? called : usual;
+        ? called
+        : usual;
   }
 
-  private static Map<Seat, List<Card>> dealHands(List<Seat> seats, Seat self, List<Card> own,
-      Seat bidder, List<Card> pool) {
+  private static Map<Seat, List<Card>> dealHands(
+      List<Seat> seats, Seat self, List<Card> own, Seat bidder, List<Card> pool) {
     var hands = new HashMap<Seat, List<Card>>();
     hands.put(self, own);
     hands.put(bidder, pool.subList(0, 10));
@@ -328,7 +357,10 @@ public final class ContestedSuitAuction {
     return result.declarer().equals(seat) || result.friend().filter(seat::equals).isPresent();
   }
 
-  private static List<Card> draw(List<Card> unseen, Bid signal, Random random,
+  private static List<Card> draw(
+      List<Card> unseen,
+      Bid signal,
+      Random random,
       boolean inferControls,
       Optional<BidderSupportPlan> nextHonor) {
     var pool = new ArrayList<>(unseen);

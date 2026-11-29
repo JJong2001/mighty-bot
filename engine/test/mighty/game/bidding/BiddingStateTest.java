@@ -19,23 +19,18 @@ class BiddingStateTest {
   }
 
   private static BiddingState start(int count, int opening) {
-    List<Seat> seats = IntStream.range(0, count)
-        .mapToObj(BiddingStateTest::seat).toList();
-    DealFormat format = count == 6
-        ? DealFormat.SIX_PLAYER_OPENING : DealFormat.FIVE_PLAYER_OPENING;
+    List<Seat> seats = IntStream.range(0, count).mapToObj(BiddingStateTest::seat).toList();
+    DealFormat format = count == 6 ? DealFormat.SIX_PLAYER_OPENING : DealFormat.FIVE_PLAYER_OPENING;
     return BiddingState.start(new DealParticipants(format, seats), seat(opening));
   }
 
   private static BiddingState offer(BiddingState state, int points, Trump trump) {
-    return state.submit(new PublicBid(
-        state.currentSeat().orElseThrow(), new BidOffer(new Bid(points, trump))
-    ));
+    return state.submit(
+        new PublicBid(state.currentSeat().orElseThrow(), new BidOffer(new Bid(points, trump))));
   }
 
   private static BiddingState pass(BiddingState state) {
-    return state.submit(new PublicBid(
-        state.currentSeat().orElseThrow(), BidPass.INSTANCE
-    ));
+    return state.submit(new PublicBid(state.currentSeat().orElseThrow(), BidPass.INSTANCE));
   }
 
   @Test
@@ -63,9 +58,9 @@ class BiddingStateTest {
   @Test
   @DisplayName("차례가 아닌 자리의 행동은 거절된다")
   void rejectsWrongTurn() {
-    assertThrows(IllegalArgumentException.class, () -> start(5, 0).submit(
-        new PublicBid(seat(1), new BidOffer(new Bid(13, Trump.SPADE)))
-    ));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> start(5, 0).submit(new PublicBid(seat(1), new BidOffer(new Bid(13, Trump.SPADE)))));
   }
 
   @Test
@@ -82,9 +77,9 @@ class BiddingStateTest {
     assertEquals(seat(2), state.currentSeat().orElseThrow());
     assertEquals(Set.of(seat(1), seat(3), seat(4)), state.passedSeats());
     BiddingState active = state;
-    assertThrows(IllegalArgumentException.class, () -> active.submit(
-        new PublicBid(seat(1), new BidOffer(new Bid(20, Trump.NO_TRUMP)))
-    ));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> active.submit(new PublicBid(seat(1), new BidOffer(new Bid(20, Trump.NO_TRUMP)))));
   }
 
   @Test
@@ -97,12 +92,13 @@ class BiddingStateTest {
     }
     assertTrue(state.isFinished());
     assertTrue(state.currentSeat().isEmpty());
-    assertEquals(new PublicBid(seat(1), new BidOffer(new Bid(14, Trump.HEART))),
+    assertEquals(
+        new PublicBid(seat(1), new BidOffer(new Bid(14, Trump.HEART))),
         state.highestBid().orElseThrow());
     BiddingState finished = state;
-    assertThrows(IllegalStateException.class, () -> finished.submit(
-        new PublicBid(seat(1), BidPass.INSTANCE)
-    ));
+    assertThrows(
+        IllegalStateException.class,
+        () -> finished.submit(new PublicBid(seat(1), BidPass.INSTANCE)));
   }
 
   @Test
@@ -145,8 +141,8 @@ class BiddingStateTest {
   void acceptsHigherNoTrump() {
     BiddingState state = offer(start(5, 0), 15, Trump.NO_TRUMP);
     state = offer(state, 16, Trump.NO_TRUMP);
-    assertEquals(new BidOffer(new Bid(16, Trump.NO_TRUMP)),
-        state.highestBid().orElseThrow().action());
+    assertEquals(
+        new BidOffer(new Bid(16, Trump.NO_TRUMP)), state.highestBid().orElseThrow().action());
   }
 
   @Test
@@ -156,15 +152,16 @@ class BiddingStateTest {
       for (int offeredPoints = 13; offeredPoints <= 20; offeredPoints++) {
         for (Trump currentTrump : Trump.values()) {
           for (Trump offeredTrump : Trump.values()) {
-            boolean expected = currentPoints < 20
-                && (offeredPoints > currentPoints
-                || (offeredPoints == currentPoints
-                && offeredTrump == Trump.NO_TRUMP
-                && currentTrump != Trump.NO_TRUMP));
-            assertEquals(expected, BiddingRules.isHigher(
-                new Bid(offeredPoints, offeredTrump),
-                new Bid(currentPoints, currentTrump)
-            ));
+            boolean expected =
+                currentPoints < 20
+                    && (offeredPoints > currentPoints
+                        || (offeredPoints == currentPoints
+                            && offeredTrump == Trump.NO_TRUMP
+                            && currentTrump != Trump.NO_TRUMP));
+            assertEquals(
+                expected,
+                BiddingRules.isHigher(
+                    new Bid(offeredPoints, offeredTrump), new Bid(currentPoints, currentTrump)));
           }
         }
       }
@@ -174,29 +171,28 @@ class BiddingStateTest {
   @Test
   @DisplayName("현재 공약이 없으면 명시한 오류 메시지로 거절된다")
   void rejectsMissingCurrentContract() {
-    NullPointerException error = assertThrows(NullPointerException.class,
-        () -> BiddingRules.isHigher(new Bid(15, Trump.SPADE), null));
+    NullPointerException error =
+        assertThrows(
+            NullPointerException.class,
+            () -> BiddingRules.isHigher(new Bid(15, Trump.SPADE), null));
     assertEquals("현재 공약이 필요합니다.", error.getMessage());
   }
 
   @Test
   @DisplayName("오마와 육마에서 모든 문양의 풀은 즉시 낙찰된다")
   void fullContractImmediatelyWins() {
-    for (int count : new int[]{
-        5, 6
-    }) {
+    for (int count : new int[] {5, 6}) {
       for (Trump trump : Trump.values()) {
         BiddingState state = offer(start(count, 0), 20, trump);
         assertTrue(state.isFinished());
         assertTrue(state.currentSeat().isEmpty());
-        assertEquals(new BiddingResult(seat(0), new Bid(20, trump)),
-            state.result().orElseThrow());
-        assertThrows(IllegalStateException.class, () -> state.submit(
-            new PublicBid(seat(1), BidPass.INSTANCE)
-        ));
-        assertThrows(IllegalStateException.class, () -> state.submit(
-            new PublicBid(seat(1), new BidOffer(new Bid(20, Trump.NO_TRUMP)))
-        ));
+        assertEquals(new BiddingResult(seat(0), new Bid(20, trump)), state.result().orElseThrow());
+        assertThrows(
+            IllegalStateException.class,
+            () -> state.submit(new PublicBid(seat(1), BidPass.INSTANCE)));
+        assertThrows(
+            IllegalStateException.class,
+            () -> state.submit(new PublicBid(seat(1), new BidOffer(new Bid(20, Trump.NO_TRUMP)))));
       }
     }
   }
@@ -207,8 +203,7 @@ class BiddingStateTest {
     BiddingState state = offer(start(5, 0), 19, Trump.NO_TRUMP);
     state = offer(state, 20, Trump.DIAMOND);
     assertTrue(state.isFinished());
-    assertEquals(new BiddingResult(seat(1), new Bid(20, Trump.DIAMOND)),
-        state.result().orElseThrow());
+    assertEquals(
+        new BiddingResult(seat(1), new Bid(20, Trump.DIAMOND)), state.result().orElseThrow());
   }
-
 }

@@ -8,12 +8,8 @@ import mighty.game.bidding.Bid;
 import mighty.game.bidding.PublicBid;
 import mighty.model.Card;
 
-/**
- * 바닥을 받은 주공에게만 전달하는 버리기 관측입니다.
- */
-public record DiscardView(
-    Seat self, Bid contract, List<Card> hand, List<PublicBid> auction
-) {
+/** 바닥을 받은 주공에게만 전달하는 버리기 관측입니다. */
+public record DiscardView(Seat self, Bid contract, List<Card> hand, List<PublicBid> auction) {
 
   public DiscardView(Seat self, Bid contract, List<Card> hand) {
     this(self, contract, hand, List.of());
@@ -28,5 +24,4 @@ public record DiscardView(
       throw new IllegalArgumentException("주공의 서로 다른 카드 13장이 필요합니다.");
     }
   }
-
 }

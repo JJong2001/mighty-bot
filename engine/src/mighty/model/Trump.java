@@ -19,5 +19,4 @@ public enum Trump {
       case NO_TRUMP -> false;
     };
   }
-
 }

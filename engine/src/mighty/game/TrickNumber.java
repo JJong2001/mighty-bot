@@ -7,9 +7,7 @@ public record TrickNumber(int value) {
 
   public TrickNumber {
     if (value < FIRST || value > LAST) {
-      throw new IllegalArgumentException(
-          "구 번호는 1 ~ 10이어야 합니다: " + value
-      );
+      throw new IllegalArgumentException("구 번호는 1 ~ 10이어야 합니다: " + value);
     }
   }
 
@@ -20,5 +18,4 @@ public record TrickNumber(int value) {
   public boolean isLast() {
     return value == LAST;
   }
-
 }

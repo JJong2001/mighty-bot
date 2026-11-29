@@ -21,19 +21,23 @@ class SettingProofTest {
   private static RoundState round(boolean joker, FriendSelection friend) {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    var own = CardParser.parseList(
-        joker ? "S6 S7 S8 S9 S10 SJ SQ SK SA JK" : "S5 S6 S7 S8 S9 S10 SJ SQ SK SA");
+    var own =
+        CardParser.parseList(
+            joker ? "S6 S7 S8 S9 S10 SJ SQ SK SA JK" : "S5 S6 S7 S8 S9 S10 SJ SQ SK SA");
     var buried = CardParser.parseList(joker ? "DA S4 S5" : "DA JK S4");
-    var other = DeckFactory.create().stream().filter(c -> !own.contains(c) && !buried.contains(c))
-        .toList();
+    var other =
+        DeckFactory.create().stream().filter(c -> !own.contains(c) && !buried.contains(c)).toList();
     Map<Seat, List<mighty.model.Card>> hands = new HashMap<>();
     hands.put(new Seat(0), own);
     for (int i = 1; i < 5; i++) {
       hands.put(new Seat(i), other.subList((i - 1) * 10, i * 10));
     }
-    var round = RoundState.start(order,
-        new BiddingResult(new Seat(0), new Bid(20, mighty.model.Trump.SPADE)),
-        hands, buried);
+    var round =
+        RoundState.start(
+            order,
+            new BiddingResult(new Seat(0), new Bid(20, mighty.model.Trump.SPADE)),
+            hands,
+            buried);
     round.takeKitty(new Seat(0));
     round.discard(new Seat(0), buried);
     round.chooseFriend(new Seat(0), friend);
@@ -80,12 +84,12 @@ class SettingProofTest {
     for (int i = 0; i < 5; i++) {
       var view = round.currentView();
       var legal = new mighty.ai.play.PlayFacts(view).legalActions();
-      var action = legal.stream().filter(a -> a.card().equals(called)).findFirst().orElse(legal.get(0));
+      var action =
+          legal.stream().filter(a -> a.card().equals(called)).findFirst().orElse(legal.get(0));
       round.play(new mighty.game.trick.PublicPlay(view.self(), action));
     }
     var friend = assertInstanceOf(RevealedFriend.class, round.publicFriendStatus());
     round.declareSetting(new Seat(0));
     assertEquals(Optional.of(friend.seat()), round.result().orElseThrow().friend());
   }
-
 }

@@ -14,23 +14,21 @@ import mighty.game.friend.CardFriend;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
-/**
- * 남길 패의 기루 장수, 사이드 회수와 상위 연결을 평가합니다. 묻는 점수는 부차적입니다.
- */
+/** 남길 패의 기루 장수, 사이드 회수와 상위 연결을 평가합니다. 묻는 점수는 부차적입니다. */
 public final class RetainedHandEvaluator {
 
   static final int TOP_RUN_VALUE = 12;
 
-  /**
-   * 동점에서는 프렌드가 버림패를 몰라도 알아볼 수 있는 일반 탑을 남깁니다.
-   */
+  /** 동점에서는 프렌드가 버림패를 몰라도 알아볼 수 있는 일반 탑을 남깁니다. */
   public int visibleTopCount(List<Card> kept, Trump trump) {
     int count = 0;
     for (Suit suit : Suit.values()) {
-      var top = java.util.Arrays.stream(Rank.values())
-          .map(rank -> new StandardCard(suit, rank))
-          .filter(card -> !card.equals(mighty.game.rule.Rules.mighty(trump)))
-          .max(java.util.Comparator.comparingInt(card -> card.rank().value())).orElseThrow();
+      var top =
+          java.util.Arrays.stream(Rank.values())
+              .map(rank -> new StandardCard(suit, rank))
+              .filter(card -> !card.equals(mighty.game.rule.Rules.mighty(trump)))
+              .max(java.util.Comparator.comparingInt(card -> card.rank().value()))
+              .orElseThrow();
       if (kept.contains(top)) {
         count++;
       }
@@ -42,19 +40,29 @@ public final class RetainedHandEvaluator {
     return assess(kept, discarded, trump).score();
   }
 
-  record Assessment(double score, int topCards, int development, int trumps, boolean mighty,
-                    boolean joker, boolean hasNoTrumpPlan) {
+  record Assessment(
+      double score,
+      int topCards,
+      int development,
+      int trumps,
+      boolean mighty,
+      boolean joker,
+      boolean hasNoTrumpPlan) {
 
     boolean sameControls(Assessment other) {
-      return trumps == other.trumps && mighty == other.mighty && joker == other.joker
+      return trumps == other.trumps
+          && mighty == other.mighty
+          && joker == other.joker
           && hasNoTrumpPlan == other.hasNoTrumpPlan;
     }
   }
 
   Assessment assess(List<Card> kept, List<Card> discarded, Trump trump) {
     BiddingHand hand = BiddingHand.from(kept);
-    Optional<NoTrumpPlan> noTrump = trump == Trump.NO_TRUMP
-        ? Optional.of(NoTrumpPlanner.analyze(hand, discarded)) : Optional.empty();
+    Optional<NoTrumpPlan> noTrump =
+        trump == Trump.NO_TRUMP
+            ? Optional.of(NoTrumpPlanner.analyze(hand, discarded))
+            : Optional.empty();
     Map<Suit, HoldingControl> controls = new EnumMap<>(Suit.class);
     for (Suit suit : Suit.values()) {
       controls.put(suit, HoldingControl.analyze(kept, discarded, trump, suit));
@@ -102,20 +110,22 @@ public final class RetainedHandEvaluator {
         score += supportedPoints(holding.ranks(), discarded, trump, suit, run) * 2;
       }
       if (run == 0 && control.blockers() > 0) {
-        long points = holding.ranks().stream().filter(rank -> rank.value() >= Rank.TEN.value())
-            .count();
+        long points =
+            holding.ranks().stream().filter(rank -> rank.value() >= Rank.TEN.value()).count();
         long cover = holding.size() - points;
         // 막힌 점수만 남기면 상대 상위에 강제로 따라내게 됩니다.
         score -= Math.min(points, Math.max(0, control.blockers() - cover)) * 10;
-        if (trump != Trump.NO_TRUMP && points > 0 && cover >= control.blockers()
+        if (trump != Trump.NO_TRUMP
+            && points > 0
+            && cover >= control.blockers()
             && control.blockers() <= 2) {
           // 상대 상위를 따를 물패가 있으면 사이드 점수 보호를 평가합니다. 승리 장수로 세지는 않습니다.
           score += 6;
         }
       }
       int water = holding.size() - run;
-      boolean primaryRun = noTrump.filter(plan -> plan.available() && plan.primary() == suit)
-          .isPresent();
+      boolean primaryRun =
+          noTrump.filter(plan -> plan.available() && plan.primary() == suit).isPresent();
       if (!primaryRun) {
         score -= water * 3;
       }
@@ -123,15 +133,26 @@ public final class RetainedHandEvaluator {
         score += 15;
       }
       if (run == 0 && control.blockers() > 0 && control.connected() >= 2) {
-        boolean sideEntry = mighty || Arrays.stream(Suit.values())
-            .anyMatch(other -> other != suit && controls.get(other).topRun() > 0);
-        boolean friendRemovesBlocker = noTrump.filter(NoTrumpPlan::available)
-            .map(NoTrumpPlan::friend)
-            .filter(card -> card instanceof StandardCard target && target.suit() == suit
-                && !target.equals(Rules.mighty(trump))
-                && target.rank().value() > holding.ranks().get(0).value())
-            .isPresent() || sideFriend.filter(plan -> plan.openingSuit() == suit
-                && plan.selection() instanceof CardFriend).isPresent();
+        boolean sideEntry =
+            mighty
+                || Arrays.stream(Suit.values())
+                    .anyMatch(other -> other != suit && controls.get(other).topRun() > 0);
+        boolean friendRemovesBlocker =
+            noTrump
+                    .filter(NoTrumpPlan::available)
+                    .map(NoTrumpPlan::friend)
+                    .filter(
+                        card ->
+                            card instanceof StandardCard target
+                                && target.suit() == suit
+                                && !target.equals(Rules.mighty(trump))
+                                && target.rank().value() > holding.ranks().get(0).value())
+                    .isPresent()
+                || sideFriend
+                    .filter(
+                        plan ->
+                            plan.openingSuit() == suit && plan.selection() instanceof CardFriend)
+                    .isPresent();
         // 장벽을 뺄 수단, 남은 연결, 별도의 회수 수단이 모두 있는 경우에만 조건부 가치를 줍니다.
         int removalOptions = (joker ? 1 : 0) + (friendRemovesBlocker ? 1 : 0);
         if (sideEntry && control.blockers() <= removalOptions) {
@@ -144,29 +165,39 @@ public final class RetainedHandEvaluator {
     if (hand.hasGun(trump)) {
       score += trump == Trump.NO_TRUMP ? 16 : 1;
     }
-    return new Assessment(score + discarded.stream().mapToInt(Card::points).sum(),
-        topCards, development, trumps, mighty, joker, hasNoTrumpPlan);
+    return new Assessment(
+        score + discarded.stream().mapToInt(Card::points).sum(),
+        topCards,
+        development,
+        trumps,
+        mighty,
+        joker,
+        hasNoTrumpPlan);
   }
 
-  /**
-   * 탑카 뒤의 점수는 실제 연결이나 받침이 있을 때만 지원 가치를 더합니다.
-   */
-  private static long supportedPoints(List<Rank> held, List<Card> removed, Trump trump,
-      Suit suit, int topRun) {
+  /** 탑카 뒤의 점수는 실제 연결이나 받침이 있을 때만 지원 가치를 더합니다. */
+  private static long supportedPoints(
+      List<Rank> held, List<Card> removed, Trump trump, Suit suit, int topRun) {
     var tail = new java.util.HashSet<>(held.subList(topRun, held.size()));
-    var available = java.util.Arrays.stream(Rank.values())
-        .filter(rank -> !new StandardCard(suit, rank).equals(mighty.game.rule.Rules.mighty(trump)))
-        .filter(rank -> !removed.contains(new StandardCard(suit, rank)))
-        .sorted(java.util.Comparator.comparingInt(Rank::value)).toList();
-    long topPoints = held.stream().limit(topRun).filter(rank -> rank.value() >= Rank.TEN.value())
-        .count();
-    long connectedPoints = tail.stream().filter(rank -> rank.value() >= Rank.TEN.value())
-        .filter(rank -> {
-          int index = available.indexOf(rank);
-          return index > 0 && tail.contains(available.get(index - 1))
-              || index + 1 < available.size() && tail.contains(available.get(index + 1));
-        }).count();
+    var available =
+        java.util.Arrays.stream(Rank.values())
+            .filter(
+                rank -> !new StandardCard(suit, rank).equals(mighty.game.rule.Rules.mighty(trump)))
+            .filter(rank -> !removed.contains(new StandardCard(suit, rank)))
+            .sorted(java.util.Comparator.comparingInt(Rank::value))
+            .toList();
+    long topPoints =
+        held.stream().limit(topRun).filter(rank -> rank.value() >= Rank.TEN.value()).count();
+    long connectedPoints =
+        tail.stream()
+            .filter(rank -> rank.value() >= Rank.TEN.value())
+            .filter(
+                rank -> {
+                  int index = available.indexOf(rank);
+                  return index > 0 && tail.contains(available.get(index - 1))
+                      || index + 1 < available.size() && tail.contains(available.get(index + 1));
+                })
+            .count();
     return topPoints + connectedPoints;
   }
-
 }

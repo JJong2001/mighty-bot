@@ -30,27 +30,32 @@ class RuleBiddingPolicyTest {
 
   @ParameterizedTest
   @CsvSource({
-      "SA S2 SJ DJ DQ DK DA CA CQ H10, NO_TRUMP, 17, HEART, 17",
-      "SA H2 H4 H6 HQ HK DA D5 C9 S3, HEART, 17, DIAMOND, 18"
+    "SA S2 SJ DJ DQ DK DA CA CQ H10, NO_TRUMP, 17, HEART, 17",
+    "SA H2 H4 H6 HQ HK DA D5 C9 S3, HEART, 17, DIAMOND, 18"
   })
   void testsOneLegalLevelAboveAnOperationalCeiling(
       String cards, Trump strain, int ceiling, Trump opponentSuit, int selected) {
     var hand = BiddingHand.from(CardParser.parseList(cards));
     var assessments = new BiddingHandEvaluator().assess(hand);
-    assertTrue(assessments.stream().anyMatch(
-        a -> a.trump() == strain && a.ceilingPoints() == ceiling));
+    assertTrue(
+        assessments.stream().anyMatch(a -> a.trump() == strain && a.ceilingPoints() == ceiling));
     var opponent = new PublicBid(new Seat(0), new BidOffer(new Bid(ceiling, opponentSuit)));
     var auction = state().submit(opponent);
-    var legal = LegalBiddingActions.bidAndPassActions(auction).stream()
-        .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
-    var trial = RuleBiddingPolicy.exploreAboveCeiling(hand, assessments, legal,
-        java.util.Optional.of(opponent));
+    var legal =
+        LegalBiddingActions.bidAndPassActions(auction).stream()
+            .filter(BidOffer.class::isInstance)
+            .map(BidOffer.class::cast)
+            .toList();
+    var trial =
+        RuleBiddingPolicy.exploreAboveCeiling(
+            hand, assessments, legal, java.util.Optional.of(opponent));
     assertTrue(trial.contains(new BidOffer(new Bid(ceiling + 1, strain))));
     assertTrue(trial.size() <= 2);
     assertTrue(trial.stream().allMatch(legal::contains));
-    assertEquals(new BidOffer(new Bid(selected, strain)),
-        new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), CardParser.parseList(cards),
-            40, auction)));
+    assertEquals(
+        new BidOffer(new Bid(selected, strain)),
+        new RuleBiddingPolicy()
+            .choose(new BiddingView(new Seat(1), CardParser.parseList(cards), 40, auction)));
   }
 
   @Test
@@ -66,99 +71,96 @@ class RuleBiddingPolicyTest {
     var expected = new BidOffer(new Bid(16, Trump.NO_TRUMP));
     var policy = new RuleBiddingPolicy();
     assertEquals(expected, policy.choose(new BiddingView(new Seat(0), own, 40, state())));
-    var previous = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
+    var previous =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
     assertEquals(expected, policy.choose(new BiddingView(new Seat(1), own, 40, previous)));
     var higher = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(17, Trump.HEART))));
-    assertEquals(new BidOffer(new Bid(17, Trump.NO_TRUMP)),
+    assertEquals(
+        new BidOffer(new Bid(17, Trump.NO_TRUMP)),
         policy.choose(new BiddingView(new Seat(1), own, 40, higher)));
   }
 
   @ParameterizedTest
   @CsvSource({
-      "S8 SQ SA D3 D10 DA C8 CK CA JK, 15, true",
-      "S2 SQ SK SA CA C7 H4 H10 HQ JK, 16, true",
-      "S8 SJ SA D3 D10 DA C8 CK CA JK, 13, false"
+    "S8 SQ SA D3 D10 DA C8 CK CA JK, 15, true",
+    "S2 SQ SK SA CA C7 H4 H10 HQ JK, 16, true",
+    "S8 SJ SA D3 D10 DA C8 CK CA JK, 13, false"
   })
-  void pricesSixteenNoTrumpWithTwoSourcesAndOneDevelopableSuit(String cards, int opening,
-      boolean competes) {
+  void pricesSixteenNoTrumpWithTwoSourcesAndOneDevelopableSuit(
+      String cards, int opening, boolean competes) {
     var own = CardParser.parseList(cards);
     var policy = new RuleBiddingPolicy();
     var openingTrump = competes ? Trump.NO_TRUMP : Trump.SPADE;
-    assertEquals(new BidOffer(new Bid(opening, openingTrump)),
+    assertEquals(
+        new BidOffer(new Bid(opening, openingTrump)),
         policy.choose(new BiddingView(new Seat(0), own, 40, state())));
-    var previous = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART))));
+    var previous =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART))));
     var expected = competes ? new BidOffer(new Bid(16, Trump.NO_TRUMP)) : BidPass.INSTANCE;
     assertEquals(expected, policy.choose(new BiddingView(new Seat(1), own, 40, previous)));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {
-      "SK S3 HJ H10 H9 CA CK CJ C2 JK"
-  })
+  @ValueSource(strings = {"SK S3 HJ H10 H9 CA CK CJ C2 JK"})
   @DisplayName("조커와 클로버 주력이 있는 패는 닷노로 열고 닷기루에도 닷노를 부른다")
   void opensAndCompetesOnlyToFifteenNoTrumpWithDevelopableSuits(String cards) {
     var owned = mighty.data.CardParser.parseList(cards);
     var policy = new RuleBiddingPolicy();
     var opening = state();
-    var contested = opening.submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.CLUB))));
+    var contested =
+        opening.submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.CLUB))));
     var expected = new BidOffer(new Bid(15, Trump.NO_TRUMP));
     assertEquals(expected, policy.choose(new BiddingView(new Seat(0), owned, 40, opening)));
     assertEquals(expected, policy.choose(new BiddingView(new Seat(1), owned, 40, contested)));
     var hand = BiddingHand.from(owned);
-    var assessment = NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP),
-        List.of());
+    var assessment =
+        NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP), List.of());
     assertEquals(15, assessment.ceilingPoints());
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {
-      "SK S3 HJ H10 H9 CA CK C10 C2 JK",
-      "SA SQ S5 S3 D10 HA HK H3 H2 CK"
-  })
+  @ValueSource(strings = {"SK S3 HJ H10 H9 CA CK C10 C2 JK", "SA SQ S5 S3 D10 HA HK H3 H2 CK"})
   @DisplayName("별도 회수 탑이 없거나 조커 한 번으로 주력 점수 카드가 살아나지 않으면 이 경로로 입찰하지 않는다")
   void requiresBothDevelopmentAndReentry(String cards) {
     var hand = BiddingHand.from(mighty.data.CardParser.parseList(cards));
-    var assessment = NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP),
-        List.of());
+    var assessment =
+        NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP), List.of());
     assertFalse(assessment.canCompete());
   }
 
   @ParameterizedTest
-  @CsvSource({
-      "SQ S3 HJ H10 H9 CA CK CJ C2 JK, NO_TRUMP",
-      "S4 S3 H4 H8 H9 CA CK CJ C2 JK, CLUB"
-  })
+  @CsvSource({"SQ S3 HJ H10 H9 CA CK CJ C2 JK, NO_TRUMP", "S4 S3 H4 H8 H9 CA CK CJ C2 JK, CLUB"})
   @DisplayName("별도 회수 탑이 없는 주력 패는 닷노와 기루의 정산점을 비교해 입찰한다")
   void comparesJokerSweepAgainstSuitedBid(String cards, Trump selected) {
     var owned = mighty.data.CardParser.parseList(cards);
     var hand = BiddingHand.from(owned);
-    var assessment = NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP),
-        List.of());
+    var assessment =
+        NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP), List.of());
     assertTrue(assessment.compareWithSuitedBids());
     assertEquals(15, assessment.ceilingPoints());
-    assertEquals(new BidOffer(new Bid(15, selected)),
+    assertEquals(
+        new BidOffer(new Bid(15, selected)),
         new RuleBiddingPolicy().choose(new BiddingView(new Seat(0), owned, 40, state())));
   }
 
   @ParameterizedTest
   @CsvSource({
-      "SA SK S5 S3 D10 HA HK H3 H2 CK, 15, 16, NO_TRUMP",
-      "SA SK S5 S3 D10 HA HK HQ H2 CK, 16, 0, NO_TRUMP",
-      "JK SK S5 S3 D10 HA HK HQ H2 CK, 16, 16, NO_TRUMP",
-      "JK SK S5 S3 D10 HA HK HQ H2 CK, 17, 18, NO_TRUMP",
-      "JK SK S5 S3 D10 HA HK HQ H2 CK, 18, 0, NO_TRUMP",
-      "SA SK S5 S3 D10 HA HK HQ H2 JK, 15, 16, HEART",
-      "SA SK S5 S3 D10 HA HK HQ H2 JK, 17, 17, NO_TRUMP"
+    "SA SK S5 S3 D10 HA HK H3 H2 CK, 15, 16, NO_TRUMP",
+    "SA SK S5 S3 D10 HA HK HQ H2 CK, 16, 0, NO_TRUMP",
+    "JK SK S5 S3 D10 HA HK HQ H2 CK, 16, 16, NO_TRUMP",
+    "JK SK S5 S3 D10 HA HK HQ H2 CK, 17, 18, NO_TRUMP",
+    "JK SK S5 S3 D10 HA HK HQ H2 CK, 18, 0, NO_TRUMP",
+    "SA SK S5 S3 D10 HA HK HQ H2 JK, 15, 16, HEART",
+    "SA SK S5 S3 D10 HA HK HQ H2 JK, 17, 17, NO_TRUMP"
   })
-  void comparesFriendProspectWithTakingContract(String cards, int standing, int points,
-      Trump trump) {
-    var auction = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(standing, Trump.CLUB))));
-    var action = new RuleBiddingPolicy().choose(new BiddingView(new Seat(1),
-        mighty.data.CardParser.parseList(cards), 40, auction));
+  void comparesFriendProspectWithTakingContract(
+      String cards, int standing, int points, Trump trump) {
+    var auction =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(standing, Trump.CLUB))));
+    var action =
+        new RuleBiddingPolicy()
+            .choose(
+                new BiddingView(new Seat(1), mighty.data.CardParser.parseList(cards), 40, auction));
     assertEquals(points == 0 ? BidPass.INSTANCE : new BidOffer(new Bid(points, trump)), action);
   }
 
@@ -170,23 +172,26 @@ class RuleBiddingPolicyTest {
     assertTrue(resources.hasSideOpening());
     assertEquals(0, resources.sideAces());
     var policy = new RuleBiddingPolicy();
-    assertEquals(new BidOffer(new Bid(16, Trump.HEART)),
+    assertEquals(
+        new BidOffer(new Bid(16, Trump.HEART)),
         policy.choose(new BiddingView(new Seat(0), owned, 40, state())));
-    var previous = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART))));
-    assertEquals(BidPass.INSTANCE,
-        policy.choose(new BiddingView(new Seat(1), owned, 40, previous)));
+    var previous =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART))));
+    assertEquals(
+        BidPass.INSTANCE, policy.choose(new BiddingView(new Seat(1), owned, 40, previous)));
     var withoutOpening = mighty.data.CardParser.parseList("S4 SQ D10 C5 H2 H3 H5 H7 H9 HK");
-    assertFalse(SuitBidEvaluator.assess(CandidateResources.from(BiddingHand.from(withoutOpening),
-        Trump.HEART)).canCompete());
+    assertFalse(
+        SuitBidEvaluator.assess(
+                CandidateResources.from(BiddingHand.from(withoutOpening), Trump.HEART))
+            .canCompete());
   }
 
   @Test
   @DisplayName("삽 기루에서는 다리 K도 같은 초구 자원으로 읽는다")
   void openingFollowsMightySuitWhenTrumpChanges() {
     var owned = mighty.data.CardParser.parseList("D4 DK H10 C5 S2 S3 S5 S7 S9 SK");
-    var assessment = SuitBidEvaluator.assess(
-        CandidateResources.from(BiddingHand.from(owned), Trump.SPADE));
+    var assessment =
+        SuitBidEvaluator.assess(CandidateResources.from(BiddingHand.from(owned), Trump.SPADE));
     assertTrue(assessment.canCompete());
     assertEquals(16, assessment.ceilingPoints());
   }
@@ -200,16 +205,22 @@ class RuleBiddingPolicyTest {
     assertEquals(2, hand.ordinaryTopRunLength(Suit.CLUB, Trump.NO_TRUMP));
     assertTrue(FlexibleNoTrumpOpening.supportedBySpreadTops(hand, 16));
     var policy = new RuleBiddingPolicy();
-    assertEquals(new BidOffer(new Bid(15, Trump.NO_TRUMP)),
+    assertEquals(
+        new BidOffer(new Bid(15, Trump.NO_TRUMP)),
         policy.choose(new BiddingView(new Seat(0), owned, 40, state())));
-    var previous = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
-    assertTrue(ContestedSuitAuction.signal(new BiddingView(new Seat(1), owned, 40, previous),
-        hand, List.of(new BidOffer(new Bid(16, Trump.NO_TRUMP)))).isEmpty());
-    assertEquals(new BidOffer(new Bid(17, Trump.NO_TRUMP)),
+    var previous =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
+    assertTrue(
+        ContestedSuitAuction.signal(
+                new BiddingView(new Seat(1), owned, 40, previous),
+                hand,
+                List.of(new BidOffer(new Bid(16, Trump.NO_TRUMP))))
+            .isEmpty());
+    assertEquals(
+        new BidOffer(new Bid(17, Trump.NO_TRUMP)),
         policy.choose(new BiddingView(new Seat(1), owned, 40, previous)));
-    var ceiling = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.NO_TRUMP))));
+    var ceiling =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.NO_TRUMP))));
     assertEquals(BidPass.INSTANCE, policy.choose(new BiddingView(new Seat(1), owned, 40, ceiling)));
   }
 
@@ -217,8 +228,8 @@ class RuleBiddingPolicyTest {
   void measuresSameSuitCompetitionUsingPublicBidAndActualFriendInEachDeal() {
     var owned = mighty.data.CardParser.parseList("SA SK CK CQ CJ C7 C2 D5 H4 H2");
     var hand = BiddingHand.from(owned);
-    for (var bid : List.of(new Bid(15, Trump.CLUB), new Bid(16, Trump.NO_TRUMP),
-        new Bid(16, Trump.DIAMOND))) {
+    for (var bid :
+        List.of(new Bid(15, Trump.CLUB), new Bid(16, Trump.NO_TRUMP), new Bid(16, Trump.DIAMOND))) {
       var bidding = state().submit(new PublicBid(new Seat(0), new BidOffer(bid)));
       var view = new BiddingView(new Seat(1), owned, 40, bidding);
       var counter = new BidOffer(new Bid(17, Trump.CLUB));
@@ -246,57 +257,74 @@ class RuleBiddingPolicyTest {
 
   @ParameterizedTest
   @CsvSource({"16, H3, 0", "17, HQ, 18"})
-  void pricesNoTrumpWhenOpponentBidTheRunningSuitWithoutALegalSuitedCandidate(int points,
-      String thirdHeart, int expectedPoints) {
+  void pricesNoTrumpWhenOpponentBidTheRunningSuitWithoutALegalSuitedCandidate(
+      int points, String thirdHeart, int expectedPoints) {
     var owned = mighty.data.CardParser.parseList("SK S5 S3 D10 HA HK H2 CK JK " + thirdHeart);
     var hand = BiddingHand.from(owned);
     var noTrump = new BidOffer(new Bid(points, Trump.NO_TRUMP));
-    assertEquals(16, SuitBidEvaluator.assess(CandidateResources.from(hand, Trump.HEART))
-        .ceilingPoints());
+    assertEquals(
+        16, SuitBidEvaluator.assess(CandidateResources.from(hand, Trump.HEART)).ceilingPoints());
     var signal = new PublicBid(new Seat(0), new BidOffer(new Bid(points, Trump.HEART)));
     var view = new BiddingView(new Seat(1), owned, 40, state().submit(signal));
     assertEquals(signal, ContestedSuitAuction.signal(view, hand, List.of(noTrump)).orElseThrow());
     assertTrue(ContestedSuitAuction.signal(view, hand, List.of()).isEmpty());
-    var legal = LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
-        .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
+    var legal =
+        LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
+            .filter(BidOffer.class::isInstance)
+            .map(BidOffer.class::cast)
+            .toList();
     var assessments = new BiddingHandEvaluator().assess(hand);
     var alternatives = new ArrayList<>(List.of(noTrump));
-    alternatives.addAll(RuleBiddingPolicy.exploreAboveCeiling(hand, assessments, legal,
-        java.util.Optional.of(signal)));
+    alternatives.addAll(
+        RuleBiddingPolicy.exploreAboveCeiling(
+            hand, assessments, legal, java.util.Optional.of(signal)));
     var comparison = ContestedSuitAuction.evaluate(view, signal, alternatives);
     var outcome = comparison.estimates().get(noTrump);
     assertEquals(32, outcome.bidderIsAlly().deals + outcome.bidderIsOpponent().deals);
-    var expected = expectedPoints == 0
-        ? BidPass.INSTANCE : new BidOffer(new Bid(expectedPoints, Trump.NO_TRUMP));
+    var expected =
+        expectedPoints == 0
+            ? BidPass.INSTANCE
+            : new BidOffer(new Bid(expectedPoints, Trump.NO_TRUMP));
     assertEquals(expected, comparison.choice());
-    System.out.printf("%dNT 32판 정산 합계 %d, 패스 %d, 선택 %s%n", points, outcome.total(),
-        comparison.estimates().get(BidPass.INSTANCE).total(), comparison.choice());
+    System.out.printf(
+        "%dNT 32판 정산 합계 %d, 패스 %d, 선택 %s%n",
+        points,
+        outcome.total(),
+        comparison.estimates().get(BidPass.INSTANCE).total(),
+        comparison.choice());
     assertEquals(comparison.choice(), new RuleBiddingPolicy().choose(view));
     for (var other : List.of(new Bid(15, Trump.HEART), new Bid(points, Trump.CLUB))) {
-      var different = new BiddingView(new Seat(1), owned, 40,
-          state().submit(new PublicBid(new Seat(0), new BidOffer(other))));
+      var different =
+          new BiddingView(
+              new Seat(1),
+              owned,
+              40,
+              state().submit(new PublicBid(new Seat(0), new BidOffer(other))));
       assertTrue(ContestedSuitAuction.signal(different, hand, List.of(noTrump)).isEmpty());
     }
   }
 
   @ParameterizedTest
   @CsvSource({
-      "SK SQ CA CK C4 C2 JK H2 H3 D5, DIAMOND, 17, NO_TRUMP",
-      "SA JK DA DK D4 D2 H2 H3 C2 S5, CLUB, 18, NO_TRUMP",
-      "DA HA HK H10 H7 H4 H2 C4 S5 S2, DIAMOND, 18, HEART"
+    "SK SQ CA CK C4 C2 JK H2 H3 D5, DIAMOND, 17, NO_TRUMP",
+    "SA JK DA DK D4 D2 H2 H3 C2 S5, CLUB, 18, NO_TRUMP",
+    "DA HA HK H10 H7 H4 H2 C4 S5 S2, DIAMOND, 18, HEART"
   })
-  void comparesSupportOrLimitedLossWithLettingBidderPlay(String cards, Trump standing,
-      int points, Trump candidateTrump) {
+  void comparesSupportOrLimitedLossWithLettingBidderPlay(
+      String cards, Trump standing, int points, Trump candidateTrump) {
     var owned = mighty.data.CardParser.parseList(cards);
     int rival = points == 18 && candidateTrump == Trump.NO_TRUMP ? 18 : 17;
     var bid = new Bid(rival, standing);
     var auction = state().submit(new PublicBid(new Seat(0), new BidOffer(bid)));
     var view = new BiddingView(new Seat(1), owned, 40, auction);
     var hand = BiddingHand.from(owned);
-    var legal = LegalBiddingActions.bidAndPassActions(auction).stream()
-        .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
-    var comparison = ContestedSuitAuction.specialCompetition(view, hand, legal, List.of())
-        .orElseThrow();
+    var legal =
+        LegalBiddingActions.bidAndPassActions(auction).stream()
+            .filter(BidOffer.class::isInstance)
+            .map(BidOffer.class::cast)
+            .toList();
+    var comparison =
+        ContestedSuitAuction.specialCompetition(view, hand, legal, List.of()).orElseThrow();
     var candidate = new BidOffer(new Bid(points, candidateTrump));
     var route = comparison.estimates().get(candidate);
     assertNotNull(route);
@@ -304,13 +332,18 @@ class RuleBiddingPolicyTest {
     var pass = comparison.estimates().get(BidPass.INSTANCE);
     assertTrue(comparison.estimates().get(comparison.choice()).total() >= pass.total());
     var actual = new RuleBiddingPolicy().choose(view);
-    System.out.printf("%s vs %s: offer=%d pass=%d allies=%d/%d action=%s%n", cards, bid,
-        route.total(), pass.total(), route.bidderIsAlly().deals, 32, actual);
+    System.out.printf(
+        "%s vs %s: offer=%d pass=%d allies=%d/%d action=%s%n",
+        cards, bid, route.total(), pass.total(), route.bidderIsAlly().deals, 32, actual);
     assertEquals(comparison.choice(), actual);
     if (candidateTrump == Trump.NO_TRUMP) {
       assertTrue(route.bidderIsAlly().deals > 0 && route.bidderIsOpponent().deals > 0);
-      assertTrue(mighty.ai.planning.BidderSupportPlan.find(hand, view.self(), List.of(
-          new PublicBid(new Seat(0), new BidOffer(new Bid(16, standing))))).isEmpty());
+      assertTrue(
+          mighty.ai.planning.BidderSupportPlan.find(
+                  hand,
+                  view.self(),
+                  List.of(new PublicBid(new Seat(0), new BidOffer(new Bid(16, standing)))))
+              .isEmpty());
     }
   }
 
@@ -322,51 +355,70 @@ class RuleBiddingPolicyTest {
     // 17♦를 주고 야당으로 10칩을 잃거나, 18♥ 주공으로 두 점 미달해 4칩을 잃는 예시입니다.
     pass.bidderIsOpponent().settlement = -10;
     defend.bidderIsOpponent().settlement = -4;
-    var choices = java.util.Map.<BiddingAction, ContestedSuitAuction.Estimate>of(
-        BidPass.INSTANCE, pass, counter, defend);
+    var choices =
+        java.util.Map.<BiddingAction, ContestedSuitAuction.Estimate>of(
+            BidPass.INSTANCE, pass, counter, defend);
     assertEquals(counter, ContestedSuitAuction.bestChoice(choices));
     defend.bidderIsOpponent().settlement = -12;
     assertEquals(BidPass.INSTANCE, ContestedSuitAuction.bestChoice(choices));
   }
 
   private static List<Card> hand() {
-    return List.of(new StandardCard(Suit.SPADE, Rank.ACE), new StandardCard(Suit.SPADE, Rank.KING),
-        new StandardCard(Suit.SPADE, Rank.JACK), new StandardCard(Suit.SPADE, Rank.SEVEN),
-        new StandardCard(Suit.SPADE, Rank.TWO), new StandardCard(Suit.DIAMOND, Rank.QUEEN),
-        new StandardCard(Suit.DIAMOND, Rank.TEN), new StandardCard(Suit.HEART, Rank.FIVE),
-        new StandardCard(Suit.CLUB, Rank.TEN), new StandardCard(Suit.CLUB, Rank.FIVE));
+    return List.of(
+        new StandardCard(Suit.SPADE, Rank.ACE),
+        new StandardCard(Suit.SPADE, Rank.KING),
+        new StandardCard(Suit.SPADE, Rank.JACK),
+        new StandardCard(Suit.SPADE, Rank.SEVEN),
+        new StandardCard(Suit.SPADE, Rank.TWO),
+        new StandardCard(Suit.DIAMOND, Rank.QUEEN),
+        new StandardCard(Suit.DIAMOND, Rank.TEN),
+        new StandardCard(Suit.HEART, Rank.FIVE),
+        new StandardCard(Suit.CLUB, Rank.TEN),
+        new StandardCard(Suit.CLUB, Rank.FIVE));
   }
 
   private static BiddingState state() {
-    return BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING,
-        IntStream.range(0, 5).mapToObj(Seat::new).toList()), new Seat(0));
+    return BiddingState.start(
+        new DealParticipants(
+            DealFormat.FIVE_PLAYER_OPENING, IntStream.range(0, 5).mapToObj(Seat::new).toList()),
+        new Seat(0));
   }
 
   @Test
   @DisplayName("A29의 닷노와 엿삽 경쟁 상한을 엿노로 혼동하지 않는다")
   void keepsNoTrumpAndSuitCeilingsSeparate() {
     var assessment = new BiddingHandEvaluator().assess(BiddingHand.from(hand()));
-    assertEquals(15,
-        assessment.stream().filter(a -> a.trump() == Trump.NO_TRUMP).findFirst().orElseThrow()
+    assertEquals(
+        15,
+        assessment.stream()
+            .filter(a -> a.trump() == Trump.NO_TRUMP)
+            .findFirst()
+            .orElseThrow()
             .ceilingPoints());
-    assertEquals(16,
-        assessment.stream().filter(a -> a.trump() == Trump.SPADE).findFirst().orElseThrow()
+    assertEquals(
+        16,
+        assessment.stream()
+            .filter(a -> a.trump() == Trump.SPADE)
+            .findFirst()
+            .orElseThrow()
             .ceilingPoints());
-    var fifteenHeart = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
-    assertEquals(new BidOffer(new Bid(15, Trump.NO_TRUMP)),
+    var fifteenHeart =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
+    assertEquals(
+        new BidOffer(new Bid(15, Trump.NO_TRUMP)),
         new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), hand(), 40, fifteenHeart)));
-    var sixteenClub = state().submit(
-        new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
-    assertEquals(BidPass.INSTANCE,
+    var sixteenClub =
+        state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
+    assertEquals(
+        BidPass.INSTANCE,
         new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), hand(), 40, sixteenClub)));
   }
 
   @Test
   @DisplayName("노기루 성공각이 보이면 기루 평균보다 먼저 닷노 운영을 연다")
   void doesNotOpenAtCeiling() {
-    BiddingAction action = new RuleBiddingPolicy().choose(
-        new BiddingView(new Seat(0), hand(), 40, state()));
+    BiddingAction action =
+        new RuleBiddingPolicy().choose(new BiddingView(new Seat(0), hand(), 40, state()));
     assertInstanceOf(BidOffer.class, action);
     assertEquals(new BidOffer(new Bid(15, Trump.NO_TRUMP)), action);
     assertNotEquals(16, ((BidOffer) action).bid().points());
@@ -388,7 +440,8 @@ class RuleBiddingPolicyTest {
     var owned = mighty.data.CardParser.parseList("SA SJ S8 S3 DJ D5 D4 D2 H10 C4");
     var policy = new RuleBiddingPolicy();
 
-    assertEquals(new BidOffer(new Bid(15, Trump.DIAMOND)),
+    assertEquals(
+        new BidOffer(new Bid(15, Trump.DIAMOND)),
         policy.choose(new BiddingView(new Seat(0), owned, 40, state())));
   }
 
@@ -419,10 +472,12 @@ class RuleBiddingPolicyTest {
   @Test
   @DisplayName("바닥별 정산점의 차이가 일정하면 첫 표본으로 비교를 마친다")
   void confidentlySeparatesConsistentPairedScores() {
-    var leader = new BidExpectedScoreEvaluator.ScoreSamples(
-        List.of(25, 40, -30, 10, 5, 0, 30, 20, -10, 0), 10);
-    var other = new BidExpectedScoreEvaluator.ScoreSamples(
-        leader.kittySettlements().stream().map(total -> total - 10).toList(), 10);
+    var leader =
+        new BidExpectedScoreEvaluator.ScoreSamples(
+            List.of(25, 40, -30, 10, 5, 0, 30, 20, -10, 0), 10);
+    var other =
+        new BidExpectedScoreEvaluator.ScoreSamples(
+            leader.kittySettlements().stream().map(total -> total - 10).toList(), 10);
 
     assertFalse(leader.differenceIsUncertain(other));
     assertTrue(leader.differenceIsUncertain(leader));
@@ -433,14 +488,14 @@ class RuleBiddingPolicyTest {
   void flexibleSpecialsEnterNoTrumpWithoutLongSuit() {
     var owned = mighty.data.CardParser.parseList("S6 SA DK H3 HQ HA C5 C6 C10 JK");
     var policy = new RuleBiddingPolicy();
-    assertEquals(new BidOffer(new Bid(15, Trump.NO_TRUMP)),
-        policy.choose(new BiddingView(new Seat(0), owned,
-            40, state())));
+    assertEquals(
+        new BidOffer(new Bid(15, Trump.NO_TRUMP)),
+        policy.choose(new BiddingView(new Seat(0), owned, 40, state())));
     var over16 = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
     assertEquals(BidPass.INSTANCE, policy.choose(new BiddingView(new Seat(1), owned, 40, over16)));
     var noJoker = mighty.data.CardParser.parseList("S6 SA DK H3 HQ HA C5 C6 C10 C2");
-    assertEquals(BidPass.INSTANCE,
-        policy.choose(new BiddingView(new Seat(1), noJoker, 40, over16)));
+    assertEquals(
+        BidPass.INSTANCE, policy.choose(new BiddingView(new Seat(1), noJoker, 40, over16)));
   }
 
   @ParameterizedTest
@@ -470,15 +525,16 @@ class RuleBiddingPolicyTest {
       bid = bid.submit(new PublicBid(self, offer));
     }
     bid = bid.submit(new PublicBid(opponent, new BidOffer(new Bid(18, Trump.HEART))));
-    assertEquals(new BidOffer(new Bid(18, Trump.NO_TRUMP)),
+    assertEquals(
+        new BidOffer(new Bid(18, Trump.NO_TRUMP)),
         policy.choose(new BiddingView(self, cards, 40, bid)));
   }
 
   @ParameterizedTest
   @CsvSource({
-      "SA SK SJ S3 CA CK C7 HA H3 JK, HEART, HK",
-      "SA SK SJ S3 HA HK H7 DA D3 JK, DIAMOND, DK",
-      "SA SK SJ S3 CA CK HA HK H3 JK, HEART, HQ"
+    "SA SK SJ S3 CA CK C7 HA H3 JK, HEART, HK",
+    "SA SK SJ S3 HA HK H7 DA D3 JK, DIAMOND, DK",
+    "SA SK SJ S3 CA CK HA HK H3 JK, HEART, HQ"
   })
   void infersOutsideHonorFromPublicBidAndOwnControls(String held, Trump trump, String expected) {
     var self = new Seat(0);
@@ -487,16 +543,17 @@ class RuleBiddingPolicyTest {
     var signal = new PublicBid(bidder, new BidOffer(new Bid(18, trump)));
     var target = CardParser.parse(expected);
     var award = new Bid(18, Trump.NO_TRUMP);
-    var plan = BidderSupportPlan.forContract(hand, self, List.of(signal), award)
-        .orElseThrow();
+    var plan = BidderSupportPlan.forContract(hand, self, List.of(signal), award).orElseThrow();
     assertEquals(target, plan.called());
-    var afterBurial = BidderSupportPlan.forContract(hand, self, List.of(signal),
-        award, List.of(target));
+    var afterBurial =
+        BidderSupportPlan.forContract(hand, self, List.of(signal), award, List.of(target));
     assertTrue(afterBurial.isPresent());
     assertNotEquals(target, afterBurial.get().called());
     assertTrue(BidderSupportPlan.find(hand, bidder, List.of(signal)).isEmpty());
-    assertTrue(BidderSupportPlan.find(hand, self, List.of(new PublicBid(bidder,
-        new BidOffer(new Bid(16, trump))))).isEmpty());
+    assertTrue(
+        BidderSupportPlan.find(
+                hand, self, List.of(new PublicBid(bidder, new BidOffer(new Bid(16, trump)))))
+            .isEmpty());
   }
 
   @ParameterizedTest
@@ -518,12 +575,13 @@ class RuleBiddingPolicyTest {
     auction.add(new PublicBid(self, new BidOffer(contract)));
     auction.add(new PublicBid(opponent, BidPass.INSTANCE));
     var seen = CardParser.parseList("SA SK SJ S3 HA H3 CA CK C7 JK " + kitty);
-    var plan = new PreparationPlanner().choose(new DiscardView(self, contract, seen, auction),
-        contract, List.of(contract));
+    var plan =
+        new PreparationPlanner()
+            .choose(new DiscardView(self, contract, seen, auction), contract, List.of(contract));
     var kept = new ArrayList<>(seen);
     kept.removeAll(plan.discarded());
-    var view = new FriendView(self, plan.contract(), kept, plan.discarded(),
-        List.of(contract), auction);
+    var view =
+        new FriendView(self, plan.contract(), kept, plan.discarded(), List.of(contract), auction);
     assertEquals(new CardFriend(CardParser.parse(expected)), plan.friend());
     assertEquals(plan.friend(), new RuleFriendPolicy().choose(view));
   }

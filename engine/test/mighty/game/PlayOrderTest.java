@@ -9,9 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 테이블 전체 자리와 실제 다섯 명의 플레이 순서를 구분해 검사한다.
- */
+/** 테이블 전체 자리와 실제 다섯 명의 플레이 순서를 구분해 검사한다. */
 class PlayOrderTest {
 
   @Test
@@ -46,21 +44,19 @@ class PlayOrderTest {
   @Test
   @DisplayName("테이블 밖의 자리를 참가자로 지정할 수 없다")
   void rejectsParticipantOutsideTable() {
-    assertThrows(IllegalArgumentException.class, () -> PlayOrder.from(
-        table(GameMode.SIX_PLAYER), Set.copyOf(seats(0, 1, 2, 3, 9))
-    ));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> PlayOrder.from(table(GameMode.SIX_PLAYER), Set.copyOf(seats(0, 1, 2, 3, 9))));
   }
 
   @Test
   @DisplayName("실제 참가자가 다섯 명이 아니면 거부한다")
   void rejectsWrongParticipantCount() {
     TableLayout table = table(GameMode.SIX_PLAYER);
-    assertThrows(IllegalArgumentException.class, () -> PlayOrder.from(
-        table, Set.copyOf(seats(0, 1, 2, 3))
-    ));
-    assertThrows(IllegalArgumentException.class, () -> PlayOrder.from(
-        table, Set.copyOf(table.seats())
-    ));
+    assertThrows(
+        IllegalArgumentException.class, () -> PlayOrder.from(table, Set.copyOf(seats(0, 1, 2, 3))));
+    assertThrows(
+        IllegalArgumentException.class, () -> PlayOrder.from(table, Set.copyOf(table.seats())));
   }
 
   @Test
@@ -111,35 +107,40 @@ class PlayOrderTest {
   @Test
   @DisplayName("참가자를 건너뛰고 제출한 순서는 거부한다")
   void rejectsSkippedActiveParticipant() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> sixPlayerOrder().requireSequence(new Seat(0), seats(0, 3)));
   }
 
   @Test
   @DisplayName("휴식자가 제출 목록에 섞이면 거부한다")
   void rejectsRestingSeatInsideSequence() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> sixPlayerOrder().requireSequence(new Seat(0), seats(0, 1, 2)));
   }
 
   @Test
   @DisplayName("첫 제출자가 지정된 선과 다르면 거부한다")
   void rejectsSequenceStartingFromWrongSeat() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> sixPlayerOrder().requireSequence(new Seat(0), seats(1, 3)));
   }
 
   @Test
   @DisplayName("제출이 없어도 휴식자를 선으로 지정할 수 없다")
   void rejectsRestingLeaderEvenWithoutSubmissions() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> sixPlayerOrder().requireSequence(new Seat(2), List.of()));
   }
 
   @Test
   @DisplayName("한 구에서 여섯 번째 제출은 허용하지 않는다")
   void rejectsMoreThanFiveSubmissions() {
-    assertThrows(IllegalArgumentException.class,
+    assertThrows(
+        IllegalArgumentException.class,
         () -> sixPlayerOrder().requireSequence(new Seat(0), seats(0, 1, 3, 4, 5, 0)));
   }
 
@@ -148,12 +149,11 @@ class PlayOrderTest {
   }
 
   private static TableLayout table(GameMode mode) {
-    return new TableLayout(mode, IntStream.range(0, mode.tablePlayerCount())
-        .mapToObj(Seat::new).toList());
+    return new TableLayout(
+        mode, IntStream.range(0, mode.tablePlayerCount()).mapToObj(Seat::new).toList());
   }
 
   private static List<Seat> seats(int... indexes) {
     return IntStream.of(indexes).mapToObj(Seat::new).toList();
   }
-
 }

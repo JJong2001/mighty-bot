@@ -27,10 +27,7 @@ public enum Suit {
       case 'D', '♦' -> DIAMOND;
       case 'H', '♥' -> HEART;
       case 'C', '♣' -> CLUB;
-      default -> throw new IllegalArgumentException(
-          "잘못된 문양: " + value
-      );
+      default -> throw new IllegalArgumentException("잘못된 문양: " + value);
     };
   }
-
 }

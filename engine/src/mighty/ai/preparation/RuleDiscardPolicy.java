@@ -4,9 +4,7 @@ import java.util.*;
 import mighty.game.observation.DiscardView;
 import mighty.model.Card;
 
-/**
- * 버리기 후보 생성과 제한 탐색의 비교를 연결합니다. 공약 비교는 PreparationPlanner가 담당합니다.
- */
+/** 버리기 후보 생성과 제한 탐색의 비교를 연결합니다. 공약 비교는 PreparationPlanner가 담당합니다. */
 public final class RuleDiscardPolicy implements DiscardPolicy {
 
   private final DiscardCandidates candidates = new DiscardCandidates();
@@ -21,14 +19,22 @@ public final class RuleDiscardPolicy implements DiscardPolicy {
     Objects.requireNonNull(view);
     var ranked = candidates.ranked(view);
     // 같은 저공약의 별도 운영이 가능한 경우에만 받침과 개발패를 보존합니다.
-    if (mighty.ai.planning.TumbleNoTrumpPlan.find(mighty.ai.bidding.BiddingHand.from(view.hand()),
-        List.of(), view.contract()).isPresent()) {
-      var preserving = ranked.stream().filter(candidate -> {
-        var kept = new ArrayList<>(view.hand());
-        kept.removeAll(candidate.cards());
-        return mighty.ai.planning.TumbleNoTrumpPlan.find(mighty.ai.bidding.BiddingHand.from(kept),
-            candidate.cards(), view.contract()).isPresent();
-      }).toList();
+    if (mighty.ai.planning.TumbleNoTrumpPlan.find(
+            mighty.ai.bidding.BiddingHand.from(view.hand()), List.of(), view.contract())
+        .isPresent()) {
+      var preserving =
+          ranked.stream()
+              .filter(
+                  candidate -> {
+                    var kept = new ArrayList<>(view.hand());
+                    kept.removeAll(candidate.cards());
+                    return mighty.ai.planning.TumbleNoTrumpPlan.find(
+                            mighty.ai.bidding.BiddingHand.from(kept),
+                            candidate.cards(),
+                            view.contract())
+                        .isPresent();
+                  })
+              .toList();
       if (!preserving.isEmpty()) {
         return preserving.stream().limit(limit).map(DiscardCandidate::cards).toList();
       }

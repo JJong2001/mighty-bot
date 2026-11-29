@@ -22,10 +22,12 @@ class PublicCardHistoryTest {
 
   private static List<PublicTrick> completed() {
     return List.of(
-        new PublicTrick(new TrickNumber(1),
+        new PublicTrick(
+            new TrickNumber(1),
             List.of(p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
             new Seat(1)),
-        new PublicTrick(new TrickNumber(2),
+        new PublicTrick(
+            new TrickNumber(2),
             List.of(p(1, "H2"), p(2, "HA"), p(3, "H3"), p(4, "H4"), p(0, "H5")),
             new Seat(2)));
   }
@@ -67,7 +69,8 @@ class PublicCardHistoryTest {
     var h = history();
     assertThrows(UnsupportedOperationException.class, () -> h.cards().add(c("SK")));
     assertThrows(UnsupportedOperationException.class, () -> h.submittedPlays().clear());
-    assertThrows(UnsupportedOperationException.class,
+    assertThrows(
+        UnsupportedOperationException.class,
         () -> h.completedCardsThrough(new TrickNumber(1)).clear());
   }
 
@@ -82,5 +85,4 @@ class PublicCardHistoryTest {
     assertEquals(10, h.completedPlays().size());
     assertEquals(1, h.currentPlays().size());
   }
-
 }

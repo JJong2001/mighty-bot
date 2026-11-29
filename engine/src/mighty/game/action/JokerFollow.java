@@ -9,5 +9,4 @@ public record JokerFollow() implements Action {
   public Card card() {
     return Joker.INSTANCE;
   }
-
 }
