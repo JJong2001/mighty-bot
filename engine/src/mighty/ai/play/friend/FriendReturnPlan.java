@@ -11,12 +11,15 @@ import mighty.ai.play.PlaySupport;
 import mighty.ai.play.TrumpControl;
 import mighty.game.action.Action;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
 /** 반환 문양과 카드 순서를 함께 결정합니다. 구 번호와 지정 카드의 숫자는 사용하지 않습니다. */
 final class FriendReturnPlan {
+
+  private static final int DEFAULT_TRUMP_ROUNDS = 3;
 
   private FriendReturnPlan() {}
 
@@ -52,7 +55,9 @@ final class FriendReturnPlan {
 
   private static boolean canReturnTrump(View view, PlayFacts facts) {
     var control = new TrumpControl(view, facts);
-    if (control.outside().isEmpty() || !JokerSuitPlan.enemiesMayHoldTrump(view, facts)) {
+    if (control.outside().isEmpty()
+        || !JokerSuitPlan.enemiesMayHoldTrump(view, facts)
+        || FriendSupportIntent.sideRequest(view).isPresent()) {
       return false;
     }
     if (control.own().stream()
@@ -66,12 +71,13 @@ final class FriendReturnPlan {
                     view.contract()
                         .trump()
                         .matches(
-                            mighty.game.rule.Rules.conditionsFor(
+                            Rules.conditionsFor(
                                     view.contract().trump(),
                                     trick.number(),
                                     trick.cards().get(0).action())
                                 .leadSuit()))
             .count();
-    return rounds < 2 || !control.shouldPreserveLastTrump();
+    // 선출자와 무관하게 센다. 세 바퀴 이후에도 보존할 필요가 없으면 반환한다.
+    return rounds < DEFAULT_TRUMP_ROUNDS || !control.shouldPreserveLastTrump();
   }
 }
