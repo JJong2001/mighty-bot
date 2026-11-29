@@ -111,7 +111,8 @@ public final class BoardInference {
       OptionalInt pointsNeededToSet,
       Set<StandardCard> sideGuards,
       Set<StandardCard> unsupportedPromotions,
-      Optional<DeclarerRuffOutlook> declarerRuffOutlook) {
+      Optional<DeclarerRuffOutlook> declarerRuffOutlook,
+      Optional<MainSuitMightyOutlook> mainSuitMightyOutlook) {
 
     public int floor() {
       return captured + securedNow + securedLater;
@@ -125,7 +126,32 @@ public final class BoardInference {
   public record DeclarerRuffOutlook(
       OptionalInt pointExposure, int trumpReserve, Set<StandardCard> promotableSidePoints) {}
 
+  public record MainSuitMightyOutlook(
+      StandardCard recovery,
+      double opposingBlockerShare,
+      double clearsOnExtraRound,
+      double survivesExtraRound,
+      List<StandardCard> promotable) {
+
+    public double expectedPromotionTricks() {
+      return (clearsOnExtraRound - survivesExtraRound) * promotable.size();
+    }
+
+    public double expectedPromotionPoints() {
+      return (clearsOnExtraRound - survivesExtraRound)
+          * promotable.stream().mapToInt(StandardCard::points).sum();
+    }
+  }
+
   public PlanAfter planAfter(View view, Action action) {
+    return planAfter(view, action, Optional.empty());
+  }
+
+  public PlanAfter planAfter(View view, Action action, Suit primary) {
+    return planAfter(view, action, Optional.of(primary));
+  }
+
+  private PlanAfter planAfter(View view, Action action, Optional<Suit> primary) {
     var table = new ArrayList<>(view.trick());
     table.add(new PublicPlay(view.self(), action));
     var winner =
@@ -188,7 +214,10 @@ public final class BoardInference {
         needed,
         Set.copyOf(guards),
         Set.copyOf(unsupported),
-        declarerRuffOutlook(view, action, table, winner, lead));
+        declarerRuffOutlook(view, action, table, winner, lead),
+        primary
+            .filter(suit -> lead == LeadProspect.OWN_SIDE && winner.seat().equals(view.self()))
+            .flatMap(suit -> MainSuitMightyProjection.assess(this, view, action, suit)));
   }
 
   private Optional<DeclarerRuffOutlook> declarerRuffOutlook(

@@ -2,6 +2,7 @@ package mighty.ai.play.friend;
 
 import java.util.*;
 import mighty.ai.play.*;
+import mighty.game.TrickNumber;
 import mighty.game.action.*;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
@@ -202,13 +203,75 @@ final class FriendLeadStrategy {
           PlaySupport.cheapest(ordinary, view), "마이티를 제거한 뒤 반환할 주력이 없으므로 조커를 남기고 다른 문양으로 연결합니다.");
     }
     if (!jokers.isEmpty()) {
-      return decision(
-          PlaySupport.jokerLead(jokers, view, facts), "일반 반환 경로가 없어 조커의 문양 선택권으로 연결합니다.");
+      var joker = PlaySupport.jokerLead(jokers, view, facts);
+      var handoff = returnBeforeJoker(view, facts, ordinary, joker, sideRequest);
+      if (handoff.isPresent()) {
+        return decision(
+            handoff.get(), "주공이 선을 회수할 수 있어 일반 카드로 넘기고 조커는 사이드 요청에 남깁니다.");
+      }
+      return decision(joker, "일반 반환 경로가 없어 조커의 문양 선택권으로 연결합니다.");
     }
     List<Action> low = ordinary.stream().filter(a -> a.card().points() == 0).toList();
     return decision(
         PlaySupport.cheapest(!low.isEmpty() ? low : !ordinary.isEmpty() ? ordinary : legal, view),
         "확인되지 않은 사이드 점수카드의 도박성 선취를 피합니다.");
+  }
+
+  /** 기존 선출 후보가 모두 소진된 뒤에만 일반 카드로 선을 넘길 경로를 한 번 더 확인합니다. */
+  private static Optional<Action> returnBeforeJoker(
+      View view, PlayFacts facts, List<Action> ordinary, Action joker, Optional<Suit> sideRequest) {
+    if (view.contract().trump() == Trump.NO_TRUMP
+        || leadsTrump(joker, view)
+        || view.trickNumber().value() + 1 >= TrickNumber.LAST
+        || sideRequest.isEmpty()
+        || ordinary.isEmpty()
+        || facts.cards().outsideCards().contains(Rules.mighty(view.contract().trump()))) {
+      return Optional.empty();
+    }
+    var history = view.context().history();
+    var last = history.get(history.size() - 1);
+    var declarer = view.context().declarer();
+    var lastLead = Rules.conditionsFor(view.contract().trump(), last.number(), last.cards().get(0).action());
+    // 직전 주공이 직접 요청한 문양에는 현재 조커 반환 의도를 유지합니다.
+    if (last.leader().equals(declarer) && lastLead.leadSuit() == sideRequest.get()) {
+      return Optional.empty();
+    }
+    if (facts.cards().trumps().outside().stream()
+        .anyMatch(card -> facts.locations().possibleHolders(card).stream()
+            .anyMatch(seat -> !facts.teams().isAlly(seat)))) {
+      return Optional.empty();
+    }
+    var choices = ordinary.stream()
+        .filter(action -> {
+          var card = (StandardCard) action.card();
+          return !view.contract().trump().matches(card.suit())
+              && card.suit() != sideRequest.get()
+              && FriendReturnSafety.allows(card.suit(), view, facts)
+              && FriendSideCash.preservesSpecialCards(card.suit(), view, facts)
+              && declarerCanTakeReturn(card, view, facts);
+        })
+        .toList();
+    return choices.isEmpty() ? Optional.empty() : Optional.of(PlaySupport.cheapest(choices, view));
+  }
+
+  private static boolean declarerCanTakeReturn(StandardCard lead, View view, PlayFacts facts) {
+    var declarer = view.context().declarer();
+    if (facts.cards().isVoid(declarer, lead.suit())) {
+      return mighty.game.bidding.PublicContractHistory.suitOf(view.contract().trump())
+          .filter(suit -> facts.locations().countRange(declarer, suit).minimum() > 0)
+          .isPresent();
+    }
+    var outside = facts.cards().outsideCards(lead.suit());
+    int rank = lead.rank().value();
+    long possibleLower = outside.stream()
+        .filter(card -> card.rank().value() < rank)
+        .filter(card -> facts.locations().possibleHolders(card).contains(declarer))
+        .count();
+    // 바닥에 묻혔을 가능성까지 감안해 주공에게 더 높은 카드가 최소 한 장은 남아야 합니다.
+    return facts.locations().countRange(declarer, lead.suit()).minimum() > possibleLower
+        && outside.stream().filter(card -> card.rank().value() > rank)
+            .noneMatch(card -> facts.locations().possibleHolders(card).stream()
+                .anyMatch(seat -> !facts.teams().isAlly(seat)));
   }
 
   private static boolean leadsTrump(Action action, View view) {

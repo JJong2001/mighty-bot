@@ -4,6 +4,7 @@ import java.util.*;
 import mighty.ai.play.*;
 import mighty.game.action.*;
 import mighty.game.Seat;
+import mighty.game.friend.CardFriend;
 import mighty.game.friend.NoFriend;
 import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
@@ -39,6 +40,10 @@ final class OppositionTrumpFollow {
             .max(Comparator.comparingInt(c -> c.rank().value()))
             .orElseThrow();
     int points = facts.trickPoints();
+    var jokerRequestDefense = defendJokerRequest(view, facts, trumps, low, highest);
+    if (jokerRequestDefense.isPresent()) {
+      return jokerRequestDefense.get();
+    }
     // 여분의 점수 기루로 현재 승리를 요구하고 가장 높은 공격 수단은 남깁니다.
     var cheaperPoint =
         winners.stream()
@@ -131,6 +136,80 @@ final class OppositionTrumpFollow {
       }
     }
     return new PlayDecision(PlaySupport.cheapest(trumps, view), "따라야 하는 기루 중 손실이 작은 카드부터 냅니다.");
+  }
+
+  /** 조커를 요구하는 낮은 기루에는 뒤 야당과 압박을 분담하고 자기 상위를 남깁니다. */
+  private static Optional<PlayDecision> defendJokerRequest(
+      View view, PlayFacts facts, List<Action> trumps, List<Action> low, StandardCard highest) {
+    var declarer = view.context().declarer();
+    var lead = view.trick().get(0);
+    var remaining = facts.remainingSeats();
+    var winner = facts.currentWinner().orElseThrow();
+    int jokerStrength = Rules.strength(Joker.INSTANCE, facts.conditions());
+    if (low.isEmpty()
+        || highest.points() == 0
+        || !lead.seat().equals(declarer)
+        || lead.action().card().points() != 0
+        || !(view.friendSelection() instanceof CardFriend friend && friend.card() instanceof Joker)
+        || jokerStrength <= Rules.strength(highest, facts.conditions())
+        || jokerStrength <= Rules.strength(winner.action().card(), facts.conditions())
+        || facts.cards().outsideCards().contains(Rules.mighty(view.contract().trump()))
+        || !facts.cards().outsideCards().contains(Joker.INSTANCE)) {
+      return Optional.empty();
+    }
+    var holders = facts.locations().possibleHolders(Joker.INSTANCE);
+    if (remaining.stream().noneMatch(holders::contains)) {
+      return Optional.empty();
+    }
+    var history = view.context().history();
+    boolean clearedMightyToAsk =
+        !history.isEmpty()
+            && history.get(history.size() - 1).cards().get(0).action().card()
+                .equals(Rules.mighty(view.contract().trump()))
+            && history.get(history.size() - 1).leader().equals(declarer)
+            && history.get(history.size() - 1).winner().equals(declarer);
+    if (!clearedMightyToAsk && !facts.joker().likelyAt(Set.copyOf(remaining))) {
+      return Optional.empty();
+    }
+
+    var cheapest = PlaySupport.cheapest(low, view);
+    if (!winner.seat().equals(declarer) && winner.action().card().points() > 0) {
+      return Optional.of(
+          new PlayDecision(cheapest, "앞자리에서 이미 점수 기루로 조커를 압박해 상위를 겹치지 않습니다."));
+    }
+    // 뒤 한 자리가 일반 기루로도 받을 수 있으면, 그 카드까지 넘는 최소 기루로 조커를 요구합니다.
+    if (remaining.size() == 1) {
+      var last = remaining.get(0);
+      int lowWinner = Math.max(
+          Rules.strength(winner.action().card(), facts.conditions()),
+          Rules.strength(cheapest.card(), facts.conditions()));
+      int ordinaryReply =
+          facts.cards().trumps().outside().stream()
+              .filter(card -> facts.locations().possibleHolders(card).contains(last))
+              .mapToInt(card -> Rules.strength(card, facts.conditions()))
+              .max()
+              .orElse(lowWinner);
+      if (ordinaryReply > lowWinner) {
+        var pressure = trumps.stream()
+            .filter(action -> Rules.strength(action.card(), facts.conditions()) > ordinaryReply)
+            .min(Comparator.comparingInt(action -> PlaySupport.cost(action, view)));
+        if (pressure.isPresent()) {
+          return Optional.of(new PlayDecision(
+              pressure.get(), "뒤 프렌드가 일반 기루로 받아 갈 수 있어 이를 넘는 최소 기루로 조커를 압박합니다.", true));
+        }
+      }
+      return Optional.empty();
+    }
+
+    // 조커 압박을 뒤에 맡길 수 있으면 자기 받침으로 감당할 수 있는 일반 상위만 따집니다.
+    long higherOrdinary = facts.cards().trumps().outside().stream()
+        .filter(other -> other.rank().value() > highest.rank().value())
+        .count();
+    if (higherOrdinary > 0 && low.size() >= higherOrdinary) {
+      return Optional.of(
+          new PlayDecision(cheapest, "낮은 기루로 외부 일반 상위를 따라갈 수 있어 점수 기루를 다음 공격에 남깁니다."));
+    }
+    return Optional.empty();
   }
 
   private static Action compareWinningTrumps(

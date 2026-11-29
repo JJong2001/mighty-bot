@@ -216,9 +216,10 @@ final class OppositionSupport {
     }
     long pointLoad = view.hand().stream().filter(c -> c.points() > 0).count();
     if (facts.allyWinning()
-        && (pointLoad >= 4 || shortPoints(view))
         && !view.contract().trump().matches(facts.conditions().leadSuit())
-        && winner.action().card() instanceof StandardCard) {
+        && winner.action().card() instanceof StandardCard
+        && (pointLoad >= 4
+            || (shortPoints(view) && !solePointExposedToDeclarerRuff(view, facts, pointLoad)))) {
       return true;
     }
     var lead = view.trick().get(0);
@@ -259,6 +260,25 @@ final class OppositionSupport {
                 !s.equals(view.context().declarer())
                     && !facts.teams().friendSeat().filter(s::equals).isPresent()
                     && !facts.cards().isVoid(s, card.suit()));
+  }
+
+  /** 짧은 문양이라는 이유만으로 이미 점수가 실린 구에 마지막 점수를 보태지 않습니다. */
+  private static boolean solePointExposedToDeclarerRuff(View view, PlayFacts facts, long pointLoad) {
+    var declarer = view.context().declarer();
+    var leadSuit = facts.conditions().leadSuit();
+    if (pointLoad != 1
+        || facts.trickPoints() <= pointLoad
+        || leadSuit == null
+        || !facts.remainingSeats().contains(declarer)
+        || facts.locations().countRange(declarer, leadSuit).minimum() > 0) {
+      return false;
+    }
+    int strength =
+        Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
+    return facts.cards().trumps().outside().stream()
+        .anyMatch(
+            card -> Rules.strength(card, facts.conditions()) > strength
+                && facts.locations().possibleHolders(card).contains(declarer));
   }
 
   /** 주공이 상위 기루를 돌린 뒤 낮춰 내면 뒤 야당의 미소모 탑 기루에 점수를 지원합니다. */

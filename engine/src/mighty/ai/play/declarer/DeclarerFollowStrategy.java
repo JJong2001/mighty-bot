@@ -73,6 +73,10 @@ final class DeclarerFollowStrategy {
     if (control.isPresent()) {
       return control.get();
     }
+    var mainSuitRecovery = recoverMainSuitWithMighty(position);
+    if (mainSuitRecovery.isPresent()) {
+      return mainSuitRecovery.get();
+    }
     var regain = NoTrumpOperations.regain(position);
     if (regain.isPresent()) {
       return regain.get();
@@ -92,6 +96,49 @@ final class DeclarerFollowStrategy {
       return shedding.get();
     }
     return recoverTrumpReturn(position).orElseGet(() -> FollowStrategy.choose(view, facts, legal));
+  }
+
+  /** 주력 탑이 마이티의 다음 회수 1구를 대신할 때, 상위가 먼저 빠지는 기대 이득을 봅니다. */
+  private static Optional<PlayDecision> recoverMainSuitWithMighty(DeclarerPosition position) {
+    var view = position.view();
+    var facts = position.facts();
+    var mighty = Rules.mighty(view.contract().trump());
+    if (facts.trickPoints() == 0
+        || !view.hand().contains(mighty)
+        || facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow())) {
+      return Optional.empty();
+    }
+    Suit primary = position.primarySuit();
+    if (facts.conditions().leadSuit() != primary || !facts.declarerSuits().assess(primary).operating()) {
+      return Optional.empty();
+    }
+    var mightyAction = facts.winningActions().stream()
+        .filter(action -> action.card().equals(mighty))
+        .findFirst();
+    var ordinary = position.inSuit(primary).stream()
+        .filter(facts.winningActions()::contains)
+        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+        .max(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
+    if (mightyAction.isEmpty() || ordinary.isEmpty()) {
+      return Optional.empty();
+    }
+    var preserveMighty = facts.board().planAfter(view, ordinary.get(), primary).mainSuitMightyOutlook();
+    var spendMighty = facts.board().planAfter(view, mightyAction.get(), primary).mainSuitMightyOutlook();
+    // 두 후보가 확보하는 지금 구와 이후 확정 회수 카드는 같다.
+    // 상위가 계속 남을 때의 회수 위험까지 뺀 승격 기대가 양수일 때만 마이티를 먼저 씁니다.
+    if (preserveMighty.isEmpty() || spendMighty.isEmpty()) {
+      return Optional.empty();
+    }
+    var withoutMighty = spendMighty.get();
+    var withMighty = preserveMighty.get();
+    double pointGain = withoutMighty.expectedPromotionPoints() - withMighty.expectedPromotionPoints();
+    if (pointGain < 0
+        || (pointGain == 0
+            && withoutMighty.expectedPromotionTricks() <= withMighty.expectedPromotionTricks())) {
+      return Optional.empty();
+    }
+    return Optional.of(new PlayDecision(
+        mightyAction.get(), "마이티로 주력의 선을 받고 일반 탑으로 외부 상위를 한 번 더 뺄 기대가 높습니다."));
   }
 
   /** 프렌드의 물패 반환은 안전한 사이드 탑카로 받아 주공이 선을 가져옵니다. */
