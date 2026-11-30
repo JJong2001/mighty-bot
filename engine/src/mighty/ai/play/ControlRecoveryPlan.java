@@ -77,8 +77,7 @@ public final class ControlRecoveryPlan {
         || !view.trick().isEmpty()
         || view.trickNumber().isFirst()
         || !(view.context().friendStatus() instanceof mighty.game.friend.RevealedFriend)
-        || !(selected.action().card() instanceof StandardCard)
-        || facts.cards().trumps().enemiesMayHold(facts)) return Optional.empty();
+        || !(selected.action().card() instanceof StandardCard)) return Optional.empty();
     var continuation = new TrickContinuation(view, facts);
     return PlaySupport.ordinary(legal, view).stream()
         .filter(a -> a.card().points() > 0 && !facts.isSuitTop(a.card()))
@@ -113,7 +112,25 @@ public final class ControlRecoveryPlan {
       var before =
           development(view, facts, plan, plan.held().isEmpty() ? null : plan.probingCard());
       var after = development(view, facts, plan, top);
-      boolean sole = before.hasUsableRoute() && !after.hasUsableRoute();
+      var reliability =
+          Comparator.comparing(RecoveryRoute::callVulnerable)
+              .thenComparing(RecoveryRoute::canBeOvertaken)
+              .thenComparing(RecoveryRoute::needsReturn);
+      var beforeBest = before.routes().stream().min(reliability);
+      var afterBest = after.routes().stream().min(reliability);
+      long otherOperatingCards =
+          view.hand().stream()
+              .filter(
+                  c ->
+                      c instanceof StandardCard ordinary
+                          && ordinary.suit() == top.suit()
+                          && !c.equals(top))
+              .count();
+      boolean sole =
+          beforeBest.isPresent()
+              && (afterBest.isEmpty()
+                  || reliability.compare(beforeBest.get(), afterBest.get()) < 0
+                      && (!after.hasUsableRoute() || before.cardsToUse() > otherOperatingCards));
       if (!sole || before.cardsToUse() == 0) continue;
       var probe =
           legal.stream()
