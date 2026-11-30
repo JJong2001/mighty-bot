@@ -36,9 +36,9 @@ public final class DeclarerStrategy implements RoleStrategy {
       throw new IllegalArgumentException("주공 전략에는 주공 관측이 필요합니다.");
     }
     DeclarerPosition position = new DeclarerPosition(view, facts, legal);
-    if (view.trick().isEmpty()) {
-      return DeclarerLeadStrategy.choose(position);
-    }
-    return DeclarerFollowStrategy.choose(position);
+    PlayDecision planned = view.trick().isEmpty()
+        ? DeclarerLeadStrategy.choose(position)
+        : DeclarerFollowStrategy.choose(position);
+    return NoTrumpJokerExposure.avoidCall(position, planned);
   }
 }
