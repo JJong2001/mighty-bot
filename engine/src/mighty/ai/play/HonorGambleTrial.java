@@ -13,8 +13,8 @@ import mighty.game.Seat;
 import mighty.game.action.Action;
 import mighty.game.bidding.BidOffer;
 import mighty.game.bidding.BiddingResult;
-import mighty.game.friend.SpecialFriend;
 import mighty.game.friend.RevealedFriend;
+import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.DeclarerInfo;
 import mighty.game.observation.View;
 import mighty.game.round.RoundSettlement;
@@ -50,7 +50,7 @@ final class HonorGambleTrial {
     }
 
     boolean confirms() {
-      if (samples != CONFIRMATION_DEALS || 2 * usualWins >= samples || gambleWins <= usualWins) {
+      if (samples != CONFIRMATION_DEALS || gambleWins <= usualWins) {
         return false;
       }
       // 같은 배분에서 얻은 정산점 차이의 단측 95% 근사 하한이 양수일 때만 확정 수를 포기합니다.
@@ -83,9 +83,7 @@ final class HonorGambleTrial {
       }
       boolean drawn = finish(control.get(), view, usual.action(), policy::usualDecision).success();
       samples++;
-      if (drawn && ++usualWins * 2 >= RUFF_DEALS) {
-        return usual;
-      }
+      if (drawn) usualWins++;
       for (int index = 0; index < sideLeads.size(); index++) {
         var round = position(view, deal, past).orElseThrow();
         if (finish(round, view, sideLeads.get(index), policy::usualDecision).success()) {
@@ -223,9 +221,6 @@ final class HonorGambleTrial {
       var second =
           finish(position(view, deal, past).orElseThrow(), view, gamble, policy::usualDecision);
       results.add(first.success(), second.success(), second.settlement() - first.settlement());
-      if (2 * results.usualWins >= target) {
-        break;
-      }
     }
     return results;
   }
@@ -347,7 +342,7 @@ final class HonorGambleTrial {
     }
     var result = round.result().orElseThrow();
     return new Outcome(
-        result.succeeded(),
+        view.role() == mighty.game.Role.OPPOSITION ? !result.succeeded() : result.succeeded(),
         RoundSettlement.nominal(result, view.friendSelection() == SpecialFriend.NONE)
             .get(view.self()));
   }
