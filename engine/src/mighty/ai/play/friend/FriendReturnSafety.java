@@ -53,6 +53,8 @@ public final class FriendReturnSafety {
     if (!JokerSuitPlan.enemiesMayHoldTrump(view, facts) || view.contract().trump().matches(suit)) {
       return true;
     }
+    var continuation = new TrickContinuation(view, facts);
+    if (!continuation.enemyRuffPossible(suit)) return true;
     boolean requested =
         view.context().history().stream()
             .anyMatch(
@@ -112,7 +114,7 @@ public final class FriendReturnSafety {
       }
     }
     // 같은 구의 요청 뒤 간이 확인됐다면 그 요청은 재반환의 근거가 아닙니다.
-    return (!ruffed && rounds < 2)
+    return (!continuation.enemyRuffRisk(suit) && !ruffed && rounds < 2)
         || (requested
             && lastRequest > lastRuff
             && lastRequest == view.context().history().size() - 1);

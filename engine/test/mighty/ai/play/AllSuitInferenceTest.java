@@ -242,11 +242,78 @@ class AllSuitInferenceTest {
     assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(4), Suit.CLUB).isEmpty());
   }
 
+  @Test
+  void friendCanCashLongAceWhenOpponentsCannotRuff() {
+    var h =
+        List.of(
+            row(1, Trump.SPADE, p(0, "HA"), p(1, "SA"), p(2, "H2"), p(3, "H3"), p(4, "H4")),
+            row(2, Trump.SPADE, p(1, "S2"), p(2, "D2"), p(3, "D3"), p(4, "D4"), p(0, "SJ")),
+            row(3, Trump.SPADE, p(0, "D5"), p(1, "DA"), p(2, "D6"), p(3, "D7"), p(4, "D8")));
+    var v =
+        view(
+            1,
+            0,
+            Trump.SPADE,
+            16,
+            "CA C2 C3 C4 C5 H5 H6",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(1)),
+            h,
+            List.of());
+    assertFalse(new TrickContinuation(v, new PlayFacts(v)).enemyRuffPossible(Suit.CLUB));
+    assertEquals(card("CA"), new RulePlayPolicy().choose(v).card());
+  }
 
+  @Test
+  void friendAvoidsShortAceWhenAnOpponentIsKnownVoidAndMayHaveTrump() {
+    var h =
+        List.of(
+            row(1, Trump.SPADE, p(0, "HA"), p(1, "SA"), p(2, "H2"), p(3, "H3"), p(4, "H4")),
+            row(2, Trump.SPADE, p(1, "S2"), p(2, "S3"), p(3, "D3"), p(4, "D4"), p(0, "SJ")),
+            row(3, Trump.SPADE, p(0, "C6"), p(1, "DA"), p(2, "S4"), p(3, "C7"), p(4, "C8")));
+    var v =
+        view(
+            1,
+            0,
+            Trump.SPADE,
+            16,
+            "CA D5 D6 D7 D8 H5 H6",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(1)),
+            h,
+            List.of());
+    assertTrue(new TrickContinuation(v, new PlayFacts(v)).enemyRuffRisk(Suit.CLUB));
+    assertNotEquals(card("CA"), new RulePlayPolicy().choose(v).card());
+  }
 
-
-
-
+  @Test
+  void freshDeclarerRequestCanDeliberatelyAcceptKnownRuffRisk() {
+    var h =
+        List.of(
+            row(1, Trump.SPADE, p(0, "HA"), p(1, "SA"), p(2, "JK"), p(3, "H3"), p(4, "H4")),
+            row(2, Trump.SPADE, p(1, "S2"), p(2, "S3"), p(3, "D3"), p(4, "D4"), p(0, "SJ")),
+            row(3, Trump.SPADE, p(0, "C6"), p(1, "DA"), p(2, "S4"), p(3, "C7"), p(4, "C8")),
+            row(4, Trump.SPADE, p(1, "D9"), p(2, "D10"), p(3, "DJ"), p(4, "DQ"), p(0, "SK")),
+            row(5, Trump.SPADE, p(0, "C9"), p(1, "CK"), p(2, "D2"), p(3, "C10"), p(4, "CJ")));
+    var v =
+        view(
+            1,
+            0,
+            Trump.SPADE,
+            16,
+            "CA H5 H6 D5 D6",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(1)),
+            h,
+            List.of());
+    var f = new PlayFacts(v);
+    assertTrue(new TrickContinuation(v, f).enemyRuffRisk(Suit.CLUB));
+    assertTrue(mighty.ai.play.friend.FriendReturnSafety.allows(Suit.CLUB, v, f));
+    assertEquals(card("CA"), new RulePlayPolicy().choose(v).card());
+  }
 
   private static View capacityView() {
     return view(
