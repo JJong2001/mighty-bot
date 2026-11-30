@@ -468,8 +468,8 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("기루에 마이티를 쓴 프렌드는 7보다 조커 기루 순회를 우선한다")
-  void friendUsesJokerAfterMightyOnTrump() {
+  @DisplayName("기루에 마이티를 쓴 프렌드는 일반 기루를 반환하고 조커를 남긴다")
+  void friendReturnsOrdinaryTrumpAfterMightyOnTrump() {
     var first = row(Trump.SPADE, p(0, "CA"), p(1, "C4"), p(2, "C5"), p(3, "C6"), p(4, "C7"));
     var second =
         new PublicTrick(
@@ -485,12 +485,12 @@ class RoleFeedbackTest {
             mighty(),
             new RevealedFriend(new Seat(1)),
             List.of(first, second));
-    assertEquals(new JokerLead(Suit.SPADE), policy.choose(view));
+    assertEquals(card("S7"), policy.choose(view).card());
   }
 
   @Test
-  @DisplayName("초반 기루 지원에서 조커가 있으면 불확실한 반환보다 먼저 쓰고 없으면 마지막 기루를 반환한다")
-  void earlyTrumpSupportUsesJokerBeforeUncertainReturn() {
+  @DisplayName("마이티 프렌드는 초반 기루 지원에서 조커 보유와 관계없이 일반 기루를 반환한다")
+  void earlyMightyFriendReturnsOrdinaryTrumpWithOrWithoutJoker() {
     var first = row(Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     var second =
         new PublicTrick(
@@ -511,7 +511,7 @@ class RoleFeedbackTest {
             mighty(),
             new RevealedFriend(new Seat(1)),
             List.of(first, second, third));
-    assertEquals(new JokerLead(Suit.SPADE), policy.choose(view));
+    assertEquals(card("S7"), policy.choose(view).card());
     View withoutJoker =
         v(
             1,
