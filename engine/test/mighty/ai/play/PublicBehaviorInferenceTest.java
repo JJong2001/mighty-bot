@@ -115,8 +115,8 @@ class PublicBehaviorInferenceTest {
     assertEquals(
         facts.behavior().missedJokerCaptures(), privateFacts.behavior().missedJokerCaptures());
     assertTrue(
-        facts.joker().relativeWeights().get(new Seat(0))
-            < facts.joker().relativeWeights().get(new Seat(3)));
+        facts.joker().relativeWeights().getOrDefault(new Seat(0), 0.0)
+            < facts.joker().relativeWeights().getOrDefault(new Seat(3), 0.0));
     assertEquals(Map.of(new Seat(2), 1.0), privateFacts.joker().relativeWeights());
     assertTrue(facts.joker().likelyHeldByOpposition());
   }
