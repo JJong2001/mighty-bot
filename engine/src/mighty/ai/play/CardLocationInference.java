@@ -2,9 +2,13 @@ package mighty.ai.play;
 
 import java.util.*;
 import mighty.game.Seat;
+import mighty.game.TrickNumber;
 import mighty.game.friend.*;
 import mighty.game.observation.View;
+import mighty.game.rule.LegalActionContext;
+import mighty.game.rule.LegalActions;
 import mighty.game.rule.Rules;
+import mighty.game.trick.PublicPlay;
 import mighty.model.*;
 
 /** 자기 패와 공개 제약으로 가능한 보유자를 구합니다. 미확인 묻은 패도 있으므로 존재를 확정하지 않습니다. */
@@ -12,6 +16,7 @@ public final class CardLocationInference {
   private final View view;
   private final CardKnowledge cards;
   private final PublicBehaviorInference behavior;
+  private final Set<Seat> jokerCallNonHolders;
 
   public CardLocationInference(View view, CardKnowledge cards) {
     this(view, cards, new PublicBehaviorInference(view));
@@ -21,6 +26,46 @@ public final class CardLocationInference {
     this.view = view;
     this.cards = cards;
     this.behavior = behavior;
+    Set<Seat> excluded = new HashSet<>();
+    for (var completed : view.context().history()) {
+      observeJokerCallResponses(completed.cards(), completed.number(), excluded);
+    }
+    observeJokerCallResponses(view.trick(), view.trickNumber(), excluded);
+    jokerCallNonHolders = Set.copyOf(excluded);
+  }
+
+  /** 실제 콜에 조커·마이티 이외의 카드로 응답한 자리만 조커 보유에서 제외합니다. */
+  public Set<Seat> jokerCallNonHolders() {
+    return jokerCallNonHolders;
+  }
+
+  private void observeJokerCallResponses(
+      List<PublicPlay> plays, TrickNumber number, Set<Seat> excluded) {
+    if (plays.size() < 2
+        || !Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action())
+            .jokerCalled()) {
+      return;
+    }
+    for (int i = 1; i < plays.size(); i++) {
+      var response = plays.get(i);
+      if (response.action().card() instanceof Joker) {
+        continue;
+      }
+      // 상대의 실제 패를 만들지 않습니다. 조커와 관측 카드가 공존했을 때
+      // 그 응답이 합법인지 기존 게임 규칙에 물어, 강제 응답 예외도 함께 재사용합니다.
+      var hypothetical =
+          new LegalActionContext(
+              List.of(Joker.INSTANCE, response.action().card()),
+              view.contract().trump(),
+              number,
+              plays.subList(0, i));
+      boolean couldAnswerWithJoker =
+          LegalActions.legalActions(hypothetical).stream()
+              .anyMatch(action -> action.card().equals(response.action().card()));
+      if (!couldAnswerWithJoker) {
+        excluded.add(response.seat());
+      }
+    }
   }
 
   /** 공개 행동이 지지하는 자리만 반환합니다. 비어 있으면 위치에 대한 행동 근거가 없습니다. */
@@ -94,6 +139,7 @@ public final class CardLocationInference {
     Set<Seat> result = new HashSet<>();
     for (Seat seat : view.context().playOrder().seats()) {
       if (seat.equals(view.self())) continue;
+      if (card instanceof Joker && jokerCallNonHolders.contains(seat)) continue;
       long submitted = view.trick().stream().filter(p -> p.seat().equals(seat)).count();
       if (10 - view.context().history().size() - submitted <= 0) continue;
       // 마이티는 문양을 따르지 않아도 되므로 일반 무문양 증거로 배제하지 않습니다.

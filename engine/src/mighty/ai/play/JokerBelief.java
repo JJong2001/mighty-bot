@@ -14,6 +14,7 @@ public final class JokerBelief {
   private final TeamKnowledge teams;
   private final PublicBehaviorInference behavior;
   private final Map<Seat, Double> weights;
+  private final boolean forcedResponseEvidence;
 
   public JokerBelief(View view, TeamKnowledge teams, PublicBehaviorInference behavior) {
     this(view, teams, behavior, new CardLocationInference(view, new CardKnowledge(view), behavior));
@@ -27,6 +28,7 @@ public final class JokerBelief {
     this.view = view;
     this.teams = teams;
     this.behavior = behavior;
+    forcedResponseEvidence = !locations.jokerCallNonHolders().isEmpty();
     Map<Seat, Double> values = new HashMap<>();
     boolean buried =
         view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info
@@ -66,7 +68,8 @@ public final class JokerBelief {
       return seats.contains(view.self());
     }
     if (weights.isEmpty()
-        || behavior.missedJokerCaptures().isEmpty()
+        || !forcedResponseEvidence
+            && behavior.missedJokerCaptures().isEmpty()
             && behavior.holdingHints().stream().noneMatch(h -> h.card() instanceof Joker)) {
       return false;
     }
