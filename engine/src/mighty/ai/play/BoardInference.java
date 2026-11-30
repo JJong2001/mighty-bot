@@ -97,10 +97,7 @@ public final class BoardInference {
     UNRESOLVED
   }
 
-  /**
-   * 기존 확정 점수 하한과 다음 구에 쓸 공개 증거입니다.
-   * 실패선까지 필요한 점수와 부기루 수비 평가는 야당 관측에서만 채웁니다.
-   */
+  /** 기존 확정 점수 하한과 다음 구에 쓸 공개 증거입니다. 실패선까지 필요한 점수와 부기루 수비 평가는 야당 관측에서만 채웁니다. */
   public record PlanAfter(
       int captured,
       int securedNow,
@@ -119,10 +116,7 @@ public final class BoardInference {
     }
   }
 
-  /**
-   * 흘림과 간을 비교할 때 쓰는 공개 근거입니다. 실점은 여당 카드가 추가로 실리는 경우를
-   * 제외한 추정이며, 역전 경로를 좁힐 수 없으면 비워 둡니다.
-   */
+  /** 흘림과 간을 비교할 때 쓰는 공개 근거입니다. 실점은 여당 카드가 추가로 실리는 경우를 제외한 추정이며, 역전 경로를 좁힐 수 없으면 비워 둡니다. */
   public record DeclarerRuffOutlook(
       OptionalInt pointExposure, int trumpReserve, Set<StandardCard> promotableSidePoints) {}
 
@@ -155,8 +149,7 @@ public final class BoardInference {
     var table = new ArrayList<>(view.trick());
     table.add(new PublicPlay(view.self(), action));
     var winner =
-        Rules.currentWinner(view.contract().trump(), view.trickNumber(), table)
-            .orElseThrow();
+        Rules.currentWinner(view.contract().trump(), view.trickNumber(), table).orElseThrow();
     // 이 단계에서는 닫힌 구만 확정한다. 추정 보유자는 확정 점수에 포함하지 않는다.
     boolean closed = table.size() == GameMode.PLAYING_PLAYER_COUNT;
     int current =
@@ -193,12 +186,15 @@ public final class BoardInference {
       }
     }
     var lead = leadProspect(view, table, winner, closed);
-    int assuredNow = lead == LeadProspect.OWN_SIDE
-        ? table.stream().mapToInt(p -> p.action().card().points()).sum()
-        : 0;
-    var needed = view.role() == Role.OPPOSITION
-        ? OptionalInt.of(Math.max(0, 21 - view.contract().points() - captured - assuredNow - later))
-        : OptionalInt.empty();
+    int assuredNow =
+        lead == LeadProspect.OWN_SIDE
+            ? table.stream().mapToInt(p -> p.action().card().points()).sum()
+            : 0;
+    var needed =
+        view.role() == Role.OPPOSITION
+            ? OptionalInt.of(
+                Math.max(0, 21 - view.contract().points() - captured - assuredNow - later))
+            : OptionalInt.empty();
     Set<StandardCard> guards = new HashSet<>();
     Set<StandardCard> unsupported = new HashSet<>();
     if (view.role() == Role.OPPOSITION && !view.trickNumber().isLast()) {
@@ -254,12 +250,16 @@ public final class BoardInference {
       long supportedPoints =
           cards.outsideCards().stream()
               .filter(other -> other.points() > 0)
-              .filter(other -> opponentsBehind.stream().anyMatch(
-                  seat -> locations.possibleHolders(other).contains(seat)
-                      && (other.equals(mighty)
-                          || other instanceof StandardCard point
-                              && point.suit() == conditions.leadSuit()
-                          || cards.isVoid(seat, conditions.leadSuit()))))
+              .filter(
+                  other ->
+                      opponentsBehind.stream()
+                          .anyMatch(
+                              seat ->
+                                  locations.possibleHolders(other).contains(seat)
+                                      && (other.equals(mighty)
+                                          || other instanceof StandardCard point
+                                              && point.suit() == conditions.leadSuit()
+                                          || cards.isVoid(seat, conditions.leadSuit()))))
               .count();
       exposure = OptionalInt.of(onTable + (int) Math.min(supportedPoints, opponentsBehind.size()));
     } else if (ruffed && trumps.outside().size() == 1) {
@@ -268,14 +268,14 @@ public final class BoardInference {
       var overtakes =
           cards.outsideCards().stream()
               .filter(other -> Rules.strength(other, conditions) > strength)
-              .filter(other -> locations.possibleHolders(other).stream()
-                  .anyMatch(opponentsBehind::contains))
+              .filter(
+                  other ->
+                      locations.possibleHolders(other).stream().anyMatch(opponentsBehind::contains))
               .toList();
       if (overtakes.equals(List.of(outsideTrump))) {
         // 마지막 외부 기루가 이기면 한 자리가 그 기루를 써야 합니다.
         // 그 카드의 점수와 나머지 야당 자리의 최대 추가 점수를 한 번씩만 셉니다.
-        exposure =
-            OptionalInt.of(onTable + outsideTrump.points() + opponentsBehind.size() - 1);
+        exposure = OptionalInt.of(onTable + outsideTrump.points() + opponentsBehind.size() - 1);
       }
     }
     // 미출 기루가 모두 야당에 있다고 보아도 남는 자기 기루를 회수 여유로 봅니다.
@@ -302,9 +302,11 @@ public final class BoardInference {
       if (top.isEmpty() || top.get().points() == 0 || retained.size() == 1) {
         continue;
       }
-      var blockers = cards.outsideCards(suit).stream()
-          .filter(card -> !card.equals(mighty) && card.rank().value() > top.get().rank().value())
-          .toList();
+      var blockers =
+          cards.outsideCards(suit).stream()
+              .filter(
+                  card -> !card.equals(mighty) && card.rank().value() > top.get().rank().value())
+              .toList();
       // 앞서 돌린 사이드에 받침이 남아 있고, 상위가 먼저 함께 빠질 수 있어야 합니다.
       // 단독 외부 상위는 받침 한 장으로 도전할 수 있습니다.
       if (blockers.size() < retained.size()
@@ -326,12 +328,14 @@ public final class BoardInference {
       }
       boolean knownOpponent =
           switch (view.role()) {
-            case DECLARER -> view.context().friendStatus() instanceof RevealedFriend
-                || view.context().friendStatus() instanceof NoFriend;
+            case DECLARER ->
+                view.context().friendStatus() instanceof RevealedFriend
+                    || view.context().friendStatus() instanceof NoFriend;
             case FRIEND -> true;
-            case OPPOSITION -> winner.seat().equals(view.context().declarer())
-                || (view.context().friendStatus() instanceof RevealedFriend friend
-                    && winner.seat().equals(friend.seat()));
+            case OPPOSITION ->
+                winner.seat().equals(view.context().declarer())
+                    || (view.context().friendStatus() instanceof RevealedFriend friend
+                        && winner.seat().equals(friend.seat()));
             case UNDETERMINED -> false;
           };
       return knownOpponent ? LeadProspect.OTHER_SIDE : LeadProspect.UNRESOLVED;
@@ -341,7 +345,8 @@ public final class BoardInference {
     }
     var order = view.context().playOrder();
     var leader = table.get(0);
-    var conditions = Rules.conditionsFor(view.contract().trump(), view.trickNumber(), leader.action());
+    var conditions =
+        Rules.conditionsFor(view.contract().trump(), view.trickNumber(), leader.action());
     int strength = Rules.strength(winner.action().card(), conditions);
     for (Seat seat = order.nextAfter(view.self());
         !seat.equals(leader.seat());
@@ -350,9 +355,10 @@ public final class BoardInference {
         continue;
       }
       Seat remainingSeat = seat;
-      boolean canOvertake = cards.outsideCards().stream()
-          .filter(card -> Rules.strength(card, conditions) > strength)
-          .anyMatch(card -> locations.possibleHolders(card).contains(remainingSeat));
+      boolean canOvertake =
+          cards.outsideCards().stream()
+              .filter(card -> Rules.strength(card, conditions) > strength)
+              .anyMatch(card -> locations.possibleHolders(card).contains(remainingSeat));
       if (canOvertake) {
         return LeadProspect.UNRESOLVED;
       }
@@ -365,24 +371,28 @@ public final class BoardInference {
     var trump = view.contract().trump();
     var mighty = Rules.mighty(trump);
     var declarer = view.context().declarer();
-    var retained = view.hand().stream()
-        .filter(StandardCard.class::isInstance)
-        .map(StandardCard.class::cast)
-        .filter(card -> !card.equals(action.card()) && !card.equals(mighty))
-        .toList();
+    var retained =
+        view.hand().stream()
+            .filter(StandardCard.class::isInstance)
+            .map(StandardCard.class::cast)
+            .filter(card -> !card.equals(action.card()) && !card.equals(mighty))
+            .toList();
     for (var card : retained) {
       if (card.points() == 0 || trump.matches(card.suit())) {
         continue;
       }
-      var unseen = cards.outsideCards(card.suit()).stream()
-          .filter(other -> !other.equals(mighty))
-          .toList();
+      var unseen =
+          cards.outsideCards(card.suit()).stream().filter(other -> !other.equals(mighty)).toList();
       long higher =
           unseen.stream().filter(other -> other.rank().value() > card.rank().value()).count();
       var suit = declarerSuits.assess(card.suit());
-      boolean canContest = unseen.stream()
-          .anyMatch(other -> locations.possibleHolders(other).contains(declarer));
-      if (higher == 0 && !suit.shownVoid() && canContest && hasOperatingEvidence(view, card.suit())) {
+      boolean canContest =
+          unseen.stream().anyMatch(other -> locations.possibleHolders(other).contains(declarer));
+      if (higher == 0
+          && !suit.shownVoid()
+          && canContest
+          && locations.remainingResources(declarer).nonTrumps().maximum() > 0
+          && hasOperatingEvidence(view, card.suit())) {
         guards.add(card);
       }
       long remainingLength = retained.stream().filter(other -> other.suit() == card.suit()).count();
@@ -402,10 +412,12 @@ public final class BoardInference {
     return assessment.ordinaryLeads() > 0
         && view.context().history().stream()
             .map(trick -> trick.cards().get(0))
-            .anyMatch(lead -> lead.seat().equals(view.context().declarer())
-                && lead.action() instanceof StandardPlay play
-                && play.call()
-                && play.card().suit() == suit);
+            .anyMatch(
+                lead ->
+                    lead.seat().equals(view.context().declarer())
+                        && lead.action() instanceof StandardPlay play
+                        && play.call()
+                        && play.card().suit() == suit);
   }
 
   /** 남겨 둔 자기 카드 한 장의 점수만 증명한다. 상대 점수의 획득 가능성은 더하지 않는다. */

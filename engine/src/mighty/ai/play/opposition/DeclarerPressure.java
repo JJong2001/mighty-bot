@@ -22,7 +22,8 @@ final class DeclarerPressure {
 
   /** 나중에 지원할 기대가 아니라 그 문양을 직접 이길 높이와 버틸 장수를 확인합니다. */
   boolean defense(StandardCard card) {
-    if (!operating(card.suit())) {
+    if (facts.locations().remainingResources(view.context().declarer()).nonTrumps().maximum() == 0
+        || !operating(card.suit())) {
       return false;
     }
     var held =

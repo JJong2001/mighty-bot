@@ -3,6 +3,7 @@ package mighty.ai.play;
 import java.util.*;
 import mighty.game.Seat;
 import mighty.game.TrickNumber;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.friend.*;
 import mighty.game.observation.View;
 import mighty.game.rule.LegalActionContext;
@@ -123,6 +124,22 @@ public final class CardLocationInference {
               (int) unseen.stream().filter(c -> possibleHolders(c).contains(other)).count());
     }
     return new CountRange(Math.min(maximum, Math.max(0, unseen.size() - elsewhere)), maximum);
+  }
+
+  /** 일반 기루와 나머지 카드의 보수적 범위. 특수카드도 나머지에 포함됩니다. */
+  public record RemainingResources(CountRange trumps, CountRange nonTrumps) {}
+
+  public RemainingResources remainingResources(Seat seat) {
+    if (view.contract().trump() == Trump.NO_TRUMP) {
+      return new RemainingResources(
+          new CountRange(0, 0), new CountRange(remaining(seat), remaining(seat)));
+    }
+    Suit suit = PublicContractHistory.suitOf(view.contract().trump()).orElseThrow();
+    var range = countRange(seat, suit);
+    int size = remaining(seat);
+    return new RemainingResources(
+        range,
+        new CountRange(Math.max(0, size - range.maximum()), Math.max(0, size - range.minimum())));
   }
 
   private int remaining(Seat seat) {

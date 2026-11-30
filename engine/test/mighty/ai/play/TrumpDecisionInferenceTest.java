@@ -45,6 +45,15 @@ class TrumpDecisionInferenceTest {
 
 
 
+  @Test
+  void feedsSideGuardWhenDeclarerHasNoSideCardsLeft() {
+    assertEquals(card("DK"), policy.choose(lastSide(true)).card());
+  }
+
+  @Test
+  void mayKeepSideGuardWhenDeclarerCanStillHoldThatSuit() {
+    assertEquals(card("D2"), policy.choose(lastSide(false)).card());
+  }
 
 
 
@@ -52,10 +61,17 @@ class TrumpDecisionInferenceTest {
 
 
 
-
-
-
-
+  @Test
+  void exactTrumpRangeIsDifferentFromAPossibleLastSide() {
+    var confirmed = lastSide(true);
+    assertEquals(
+        0,
+        new PlayFacts(confirmed).locations().remainingResources(new Seat(0)).nonTrumps().maximum());
+    var possible = lastSide(false);
+    assertTrue(
+        new PlayFacts(possible).locations().remainingResources(new Seat(0)).nonTrumps().maximum()
+            > 0);
+  }
 
 
 
@@ -101,5 +117,29 @@ class TrumpDecisionInferenceTest {
 
 
 
-
+  private static View lastSide(boolean confirmed) {
+    var h =
+        List.of(
+            row(1, Trump.HEART, p(0, "DQ"), p(1, "D6"), p(2, "D7"), p(3, "D8"), p(4, "D9")),
+            row(2, Trump.HEART, p(0, "HK"), p(1, "HJ"), p(2, "C8"), p(3, "H10"), p(4, "C9")),
+            row(
+                3,
+                Trump.HEART,
+                p(0, "HA"),
+                p(1, confirmed ? "C10" : "H2"),
+                p(2, "CJ"),
+                p(3, "CQ"),
+                p(4, "D10")));
+    return view(
+        3,
+        0,
+        Trump.HEART,
+        16,
+        "DK D2 C2 C6 S2 S3 S4",
+        "",
+        SpecialFriend.NONE,
+        NoFriend.INSTANCE,
+        h,
+        List.of(p(0, "D4"), p(1, "D5"), p(2, "DA")));
+  }
 }
