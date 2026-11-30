@@ -62,6 +62,39 @@ final class OppositionRuffTiming {
     if (points >= 3) {
       return Optional.empty();
     }
+    var guarded =
+        PlaySupport.ordinary(facts.winningActions(), view).stream()
+            .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
+            .filter(a -> facts.isSuitTop(a.card()))
+            .filter(
+                a ->
+                    new TrumpSurvival(view, facts)
+                        .guardOutlook((StandardCard) a.card())
+                        .hasRepeatedControl())
+            .toList();
+    var discard =
+        PlaySupport.ordinary(legal, view).stream()
+            .filter(a -> !view.contract().trump().matches(((StandardCard) a.card()).suit()))
+            .filter(a -> !facts.winningActions().contains(a))
+            .toList();
+    if (!guarded.isEmpty()
+        && !discard.isEmpty()
+        && guarded.stream()
+            .noneMatch(a -> facts.board().planAfter(view, a).pointsNeededToSet().orElse(1) == 0)
+        && facts
+            .currentWinner()
+            .filter(
+                p ->
+                    p.action().card() instanceof StandardCard c
+                        && view.contract().trump().matches(c.suit()))
+            .isPresent()
+        && points < 2) {
+      return Optional.of(
+          new PlayDecision(
+              PlaySupport.cheapest(discard, view),
+              "적은 점수의 높간보다 여러 회전의 받침과 독립 탑을 남기는 수비를 택합니다.",
+              true));
+    }
     boolean declarerOut =
         view.trick().stream()
             .anyMatch(
@@ -230,14 +263,20 @@ final class OppositionRuffTiming {
     return facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
         .filter(action -> action.card().points() == 0)
         .filter(action -> !trump.matches(((StandardCard) action.card()).suit()))
-        .min(Comparator.<Action>comparingInt(action -> resources.retentionPriority(action.card()))
-            .thenComparingLong(action -> view.hand().stream()
-                .filter(held -> held instanceof StandardCard card
-                    && card.suit() == ((StandardCard) action.card()).suit())
-                .count())
-            .thenComparingInt(action -> resources.preservationCost(action.card())))
-        .map(action -> new PlayDecision(
-            action, "흘려서 주공이 가질 수 있는 외부 탑 기루를 막을 상위와 그 아래 수비를 모두 남깁니다."));
+        .min(
+            Comparator.<Action>comparingInt(action -> resources.retentionPriority(action.card()))
+                .thenComparingLong(
+                    action ->
+                        view.hand().stream()
+                            .filter(
+                                held ->
+                                    held instanceof StandardCard card
+                                        && card.suit() == ((StandardCard) action.card()).suit())
+                            .count())
+                .thenComparingInt(action -> resources.preservationCost(action.card())))
+        .map(
+            action ->
+                new PlayDecision(action, "흘려서 주공이 가질 수 있는 외부 탑 기루를 막을 상위와 그 아래 수비를 모두 남깁니다."));
   }
 
   private static boolean declarerCanOvertakeByRuff(View view, PlayFacts facts) {
