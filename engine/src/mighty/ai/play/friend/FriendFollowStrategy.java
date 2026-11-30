@@ -1,25 +1,27 @@
 package mighty.ai.play.friend;
 
-import mighty.game.friend.UnrevealedFriend;
-import mighty.model.Trump;
-import mighty.model.Suit;
-import mighty.model.StandardCard;
-import mighty.model.Rank;
-import mighty.model.Joker;
-import mighty.game.trick.PublicPlay;
-import mighty.game.rule.Rules;
-import mighty.game.friend.CardFriend;
-import java.util.Optional;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import mighty.ai.play.*;
 import mighty.game.action.Action;
+import mighty.game.friend.CardFriend;
+import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
+import mighty.game.trick.PublicPlay;
+import mighty.model.Joker;
+import mighty.model.Rank;
+import mighty.model.StandardCard;
+import mighty.model.Suit;
+import mighty.model.Trump;
 
 /** 프렌드 후수 우선순위: 초구 신호 → 주력 순회 → 호출 → 점수 지원 → 동료 보호 → 승리 확보. */
 final class FriendFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    var discardedGun = JokerCallPlan.discardFriendlyGun(view, facts, legal);
+    if (discardedGun.isPresent()) return discardedGun.get();
     var promoted = FriendWinningSupport.promotedRun(view, facts, legal);
     if (promoted.isPresent()) {
       return promoted.get();

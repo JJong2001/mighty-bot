@@ -19,17 +19,14 @@ final class OppositionLeadStrategy {
   private OppositionLeadStrategy() {}
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
-    boolean jokerFriend =
-        view.friendSelection() instanceof mighty.game.friend.CardFriend f
-            && f.card() instanceof mighty.model.Joker
-            && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend;
-    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP
-        || jokerFriend
-        || OppositionJokerPressure.jokerLikelyOnDeclarerTeam(view, facts)) {
-      var call = mighty.ai.play.JokerCallPlan.call(view, facts, legal);
-      if (call.isPresent()) {
-        return new PlayDecision(call.get(), "공개 진행을 근거로 여당에 있을 수 있는 조커를 총으로 압박합니다.");
-      }
+    var call = mighty.ai.play.JokerCallPlan.call(view, facts, legal);
+    if (call.isPresent()) {
+      var outlook = mighty.ai.play.JokerCallPlan.outlook(view, facts, call.get());
+      return new PlayDecision(
+          call.get(),
+          outlook.establishesDefense()
+              ? "조커를 제거한 뒤 남는 일반 기루 수비를 확립하도록 콜합니다."
+              : "노기루 운영 전제와 공개 위치 근거를 바탕으로 상대 조커를 압박합니다.");
     }
     TrumpControl trumps = new TrumpControl(view, facts);
     var stripping =
