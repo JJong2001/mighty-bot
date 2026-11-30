@@ -5,7 +5,7 @@ plugins {
 sourceSets {
     main.java {
         srcDirs = ['.']
-        include 'BotBridge.java', 'BridgeRecords.java', 'BridgeHttpServer.java', 'BridgeBuildIdentity.java'
+        include 'BotBridge.java', 'BridgeRecords.java', 'BridgeHttpServer.java', 'BridgeBuildIdentity.java', 'BridgeDecisions.java'
     }
     parity {
         java.srcDirs = ['tests']
@@ -42,7 +42,13 @@ tasks.register('policyParity', JavaExec) {
     jvmArgs '-Dfile.encoding=UTF-8'
 }
 
+tasks.register('decisionStatusCheck', JavaExec) {
+    dependsOn tasks.named('parityClasses'), tasks.named('botJar')
+    classpath = files(tasks.named('botJar').flatMap { it.archiveFile }, sourceSets.parity.output)
+    mainClass = 'mighty.bridge.BridgeDecisionsCheck'
+}
+
 tasks.named('check') {
-    dependsOn tasks.named('policyParity')
+    dependsOn tasks.named('policyParity'), tasks.named('decisionStatusCheck')
 }
 
