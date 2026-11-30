@@ -87,7 +87,15 @@ public final class CardLocationInference {
     double support = suggestedHolders(card).contains(seat) ? 4.0 : 1.0;
     int missed =
         card instanceof StandardCard ordinary ? behavior.missedCaptures(seat, ordinary) : 0;
-    return support * Math.pow(0.25, Math.min(3, missed));
+    // 같은 기회의 미포획·조커 우선 사용은 중복 가산하지 않습니다.
+    int contrary =
+        Math.max(
+            missed,
+            card instanceof StandardCard ordinary
+                    && behavior.bypassedOrdinaryControl(seat, ordinary)
+                ? 1
+                : 0);
+    return support * Math.pow(0.25, Math.min(3, contrary));
   }
 
   /** 가능한 위치 중 행동 반증이 상대적으로 적은 자리입니다. 확정 제거와 분리합니다. */

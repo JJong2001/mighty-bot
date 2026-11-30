@@ -35,6 +35,12 @@ public final class PublicBehaviorInference {
   public record MissedHonor(Seat seat, StandardCard card) {}
 
   private final Map<MissedHonor, Integer> missedHonors;
+  private final Set<MissedHonor> bypassedOrdinaryControls;
+
+  /** 일반 기루로 합법 승리할 수 있는데 조커를 먼저 쓴 전략적 반증입니다. 확정 배제는 아닙니다. */
+  public boolean bypassedOrdinaryControl(Seat seat, StandardCard card) {
+    return bypassedOrdinaryControls.contains(new MissedHonor(seat, card));
+  }
 
   public PublicBehaviorInference(View view) {
     List<HoldingHint> hints = new ArrayList<>();
@@ -124,6 +130,49 @@ public final class PublicBehaviorInference {
       }
     }
     missedHonors = Map.copyOf(honors);
+    Set<MissedHonor> bypassed = new HashSet<>();
+    Set<Card> publicSpent = new HashSet<>();
+    for (var trick : view.context().history()) {
+      observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
+      trick.cards().forEach(play -> publicSpent.add(play.action().card()));
+    }
+    observeBypassedControl(view, view.trick(), view.trickNumber(), publicSpent, bypassed);
+    bypassedOrdinaryControls = Set.copyOf(bypassed);
+  }
+
+  private static void observeBypassedControl(
+      View view,
+      List<PublicPlay> plays,
+      TrickNumber number,
+      Set<Card> previous,
+      Set<MissedHonor> result) {
+    if (plays.isEmpty() || number.value() >= 9) return;
+    var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
+    if (!view.contract().trump().matches(conditions.leadSuit()) || conditions.jokerCalled()) return;
+    Set<Card> spent = new HashSet<>(previous);
+    var mighty = Rules.mighty(view.contract().trump());
+    for (int i = 0; i < plays.size(); i++) {
+      var play = plays.get(i);
+      if (i > 0
+          && play.seat().equals(view.context().declarer())
+          && play.action().card() instanceof Joker
+          && spent.contains(mighty)) {
+        StandardCard top =
+            Arrays.stream(Rank.values())
+                .map(rank -> new StandardCard(conditions.leadSuit(), rank))
+                .filter(card -> !card.equals(mighty) && !spent.contains(card))
+                .max(Comparator.comparingInt(card -> card.rank().value()))
+                .orElse(null);
+        var winner =
+            Rules.currentWinner(view.contract().trump(), number, plays.subList(0, i)).orElseThrow();
+        if (top != null
+            && Rules.strength(top, conditions)
+                > Rules.strength(winner.action().card(), conditions)) {
+          result.add(new MissedHonor(play.seat(), top));
+        }
+      }
+      spent.add(play.action().card());
+    }
   }
 
   public int missedCaptures(Seat seat, StandardCard card) {

@@ -2,8 +2,8 @@ package mighty.ai.play.opposition;
 
 import java.util.*;
 import mighty.ai.play.*;
-import mighty.game.action.*;
 import mighty.game.Seat;
+import mighty.game.action.*;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.NoFriend;
 import mighty.game.friend.UnrevealedFriend;
@@ -40,6 +40,21 @@ final class OppositionTrumpFollow {
             .max(Comparator.comparingInt(c -> c.rank().value()))
             .orElseThrow();
     int points = facts.trickPoints();
+    // 이기는 카드끼리 비교하기 전에 낮게 따라 뒤 야당에게 맡길 대안을 포함합니다.
+    var continuation = new TrickContinuation(view, facts).alliedTrumpFollowBehind();
+    if (!facts.allyWinning()
+        && !low.isEmpty()
+        && !winners.isEmpty()
+        && continuation.isPresent()
+        && !specialBehind
+        && facts.trickPoints() == 0
+        && winners.stream()
+            .noneMatch(a -> facts.board().planAfter(view, a).pointsNeededToSet().orElse(1) == 0)
+        && continuation.get().card().points() == 0
+        && facts.isSuitTop(highest)) {
+      return new PlayDecision(
+          PlaySupport.cheapest(low, view), "뒤 야당의 일반 승리 가능성을 남기고 독립적인 최고 기루를 보존합니다.", true);
+    }
     var jokerRequestDefense = defendJokerRequest(view, facts, trumps, low, highest);
     if (jokerRequestDefense.isPresent()) {
       return jokerRequestDefense.get();
@@ -164,7 +179,12 @@ final class OppositionTrumpFollow {
     var history = view.context().history();
     boolean clearedMightyToAsk =
         !history.isEmpty()
-            && history.get(history.size() - 1).cards().get(0).action().card()
+            && history
+                .get(history.size() - 1)
+                .cards()
+                .get(0)
+                .action()
+                .card()
                 .equals(Rules.mighty(view.contract().trump()))
             && history.get(history.size() - 1).leader().equals(declarer)
             && history.get(history.size() - 1).winner().equals(declarer);
@@ -174,15 +194,15 @@ final class OppositionTrumpFollow {
 
     var cheapest = PlaySupport.cheapest(low, view);
     if (!winner.seat().equals(declarer) && winner.action().card().points() > 0) {
-      return Optional.of(
-          new PlayDecision(cheapest, "앞자리에서 이미 점수 기루로 조커를 압박해 상위를 겹치지 않습니다."));
+      return Optional.of(new PlayDecision(cheapest, "앞자리에서 이미 점수 기루로 조커를 압박해 상위를 겹치지 않습니다."));
     }
     // 뒤 한 자리가 일반 기루로도 받을 수 있으면, 그 카드까지 넘는 최소 기루로 조커를 요구합니다.
     if (remaining.size() == 1) {
       var last = remaining.get(0);
-      int lowWinner = Math.max(
-          Rules.strength(winner.action().card(), facts.conditions()),
-          Rules.strength(cheapest.card(), facts.conditions()));
+      int lowWinner =
+          Math.max(
+              Rules.strength(winner.action().card(), facts.conditions()),
+              Rules.strength(cheapest.card(), facts.conditions()));
       int ordinaryReply =
           facts.cards().trumps().outside().stream()
               .filter(card -> facts.locations().possibleHolders(card).contains(last))
@@ -190,21 +210,24 @@ final class OppositionTrumpFollow {
               .max()
               .orElse(lowWinner);
       if (ordinaryReply > lowWinner) {
-        var pressure = trumps.stream()
-            .filter(action -> Rules.strength(action.card(), facts.conditions()) > ordinaryReply)
-            .min(Comparator.comparingInt(action -> PlaySupport.cost(action, view)));
+        var pressure =
+            trumps.stream()
+                .filter(action -> Rules.strength(action.card(), facts.conditions()) > ordinaryReply)
+                .min(Comparator.comparingInt(action -> PlaySupport.cost(action, view)));
         if (pressure.isPresent()) {
-          return Optional.of(new PlayDecision(
-              pressure.get(), "뒤 프렌드가 일반 기루로 받아 갈 수 있어 이를 넘는 최소 기루로 조커를 압박합니다.", true));
+          return Optional.of(
+              new PlayDecision(
+                  pressure.get(), "뒤 프렌드가 일반 기루로 받아 갈 수 있어 이를 넘는 최소 기루로 조커를 압박합니다.", true));
         }
       }
       return Optional.empty();
     }
 
     // 조커 압박을 뒤에 맡길 수 있으면 자기 받침으로 감당할 수 있는 일반 상위만 따집니다.
-    long higherOrdinary = facts.cards().trumps().outside().stream()
-        .filter(other -> other.rank().value() > highest.rank().value())
-        .count();
+    long higherOrdinary =
+        facts.cards().trumps().outside().stream()
+            .filter(other -> other.rank().value() > highest.rank().value())
+            .count();
     if (higherOrdinary > 0 && low.size() >= higherOrdinary) {
       return Optional.of(
           new PlayDecision(cheapest, "낮은 기루로 외부 일반 상위를 따라갈 수 있어 점수 기루를 다음 공격에 남깁니다."));
@@ -217,24 +240,32 @@ final class OppositionTrumpFollow {
     if (winners.size() < 2 || view.context().friendStatus() instanceof UnrevealedFriend) {
       return certain;
     }
-    var opponents = view.context().playOrder().seats().stream()
-        .filter(seat -> !facts.teams().isAlly(seat)).toList();
+    var opponents =
+        view.context().playOrder().seats().stream()
+            .filter(seat -> !facts.teams().isAlly(seat))
+            .toList();
     var behind = facts.remainingSeats().stream().filter(opponents::contains).toList();
     var resources = new CardResources(view, facts);
     int certainCost = resources.preservationCost(certain.card());
     double certainFutureRisk = overtakeExposure(view, facts, certain, opponents);
     return winners.stream()
-        .filter(candidate -> candidate.equals(certain)
-            || resources.preservationCost(candidate.card()) < certainCost)
-        .min(Comparator.<Action>comparingDouble(candidate -> {
-          if (candidate.equals(certain)) return 0;
-          double now = overtakeExposure(view, facts, candidate, behind);
-          double later = overtakeExposure(view, facts, candidate, opponents);
-          double pointsAtRisk = now * (facts.trickPoints() + candidate.card().points());
-          // 선을 지켰을 때 남긴 높은 기루가 막아 주는 자기 점수의 위험만 반영합니다.
-          double preservation = (1 - now) * (later - certainFutureRisk) * certain.card().points();
-          return pointsAtRisk - preservation;
-        }).thenComparingInt(candidate -> resources.preservationCost(candidate.card())))
+        .filter(
+            candidate ->
+                candidate.equals(certain)
+                    || resources.preservationCost(candidate.card()) < certainCost)
+        .min(
+            Comparator.<Action>comparingDouble(
+                    candidate -> {
+                      if (candidate.equals(certain)) return 0;
+                      double now = overtakeExposure(view, facts, candidate, behind);
+                      double later = overtakeExposure(view, facts, candidate, opponents);
+                      double pointsAtRisk = now * (facts.trickPoints() + candidate.card().points());
+                      // 선을 지켰을 때 남긴 높은 기루가 막아 주는 자기 점수의 위험만 반영합니다.
+                      double preservation =
+                          (1 - now) * (later - certainFutureRisk) * certain.card().points();
+                      return pointsAtRisk - preservation;
+                    })
+                .thenComparingInt(candidate -> resources.preservationCost(candidate.card())))
         .orElseThrow();
   }
 
@@ -244,8 +275,10 @@ final class OppositionTrumpFollow {
     double exposure = 0;
     for (Card card : facts.cards().outsideCards()) {
       if (Rules.strength(card, facts.conditions()) <= strength) continue;
-      var holders = facts.locations().possibleHolders(card).stream()
-          .sorted(Comparator.comparingInt(Seat::index)).toList();
+      var holders =
+          facts.locations().possibleHolders(card).stream()
+              .sorted(Comparator.comparingInt(Seat::index))
+              .toList();
       double all = 0;
       double exposed = 0;
       for (Seat holder : holders) {

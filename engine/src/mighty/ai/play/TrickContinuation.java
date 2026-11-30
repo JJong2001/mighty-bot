@@ -47,6 +47,59 @@ public final class TrickContinuation {
                 .thenComparingDouble(RuffOpportunity::ownershipWeight));
   }
 
+  /** 뒤 아군의 합법 승리 가능성입니다. 실제 보유나 확정 승리를 뜻하지 않습니다. */
+  public record FollowOpportunity(
+      Seat seat,
+      StandardCard card,
+      boolean onlyAlliedCandidates,
+      boolean alliedEvidenceDominates) {}
+
+  public Optional<FollowOpportunity> alliedTrumpFollowBehind() {
+    if (view.trick().isEmpty() || !view.contract().trump().matches(facts.conditions().leadSuit()))
+      return Optional.empty();
+    int strength =
+        Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
+    return facts.cards().trumps().outside().stream()
+        .filter(card -> Rules.strength(card, facts.conditions()) > strength)
+        .flatMap(
+            card ->
+                facts.remainingSeats().stream()
+                    .filter(facts.teams()::isAlly)
+                    .filter(seat -> facts.locations().possibleHolders(card).contains(seat))
+                    .filter(seat -> !enemyCanOvertakeAfter(seat, card))
+                    .map(
+                        seat ->
+                            new FollowOpportunity(
+                                seat,
+                                card,
+                                facts.locations().possibleHolders(card).stream()
+                                    .allMatch(facts.teams()::isAlly),
+                                alliedFollowEvidence(card))))
+        .max(
+            Comparator.comparing(FollowOpportunity::onlyAlliedCandidates)
+                .thenComparingInt(r -> r.card().rank().value()));
+  }
+
+  private boolean alliedFollowEvidence(StandardCard card) {
+    var weights = facts.cards().trumps().ownerProbabilities(card, facts);
+    double behind =
+        weights.entrySet().stream()
+            .filter(
+                e ->
+                    facts.remainingSeats().contains(e.getKey()) && facts.teams().isAlly(e.getKey()))
+            .mapToDouble(Map.Entry::getValue)
+            .sum();
+    double other =
+        weights.entrySet().stream()
+            .filter(
+                e ->
+                    !facts.remainingSeats().contains(e.getKey())
+                        || !facts.teams().isAlly(e.getKey()))
+            .mapToDouble(Map.Entry::getValue)
+            .sum();
+    return behind > other && behind > 0;
+  }
+
   private boolean enemyCanOvertakeAfter(Seat actor, Card card) {
     var remaining = facts.remainingSeats();
     int strength = Rules.strength(card, facts.conditions());
