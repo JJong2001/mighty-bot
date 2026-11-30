@@ -4,6 +4,7 @@ import java.util.*;
 import mighty.ai.play.*;
 import mighty.game.TrickNumber;
 import mighty.game.action.*;
+import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.*;
@@ -123,6 +124,15 @@ final class FriendLeadStrategy {
           && trumpJoker.isPresent()
           && !view.hand().contains(Rules.mighty(view.contract().trump()))
           && new TrumpControl(view, facts).needsSpecialSweep()) {
+        if (view.friendSelection() instanceof CardFriend friend
+            && friend.card().equals(Rules.mighty(view.contract().trump()))
+            && !trumps.isEmpty()
+            && FriendReturnPlan.trumpReturn(view, facts).continues()) {
+          Action highest = PlaySupport.highest(trumps);
+          if (!needsJokerToKeepPointTrumps(view, facts, ordinary, trumps, highest)) {
+            return decision(highest, "일반 기루로 반환하고 조커는 주공의 후속 지원에 남깁니다.");
+          }
+        }
         return decision(
             trumpJoker.orElseThrow(),
             "일반 기루 탑카로 연결할 수 없어 조커로 외부 상위를 소모시키고 주공에게 연결합니다.");
@@ -215,6 +225,20 @@ final class FriendLeadStrategy {
     return decision(
         PlaySupport.cheapest(!low.isEmpty() ? low : !ordinary.isEmpty() ? ordinary : legal, view),
         "확인되지 않은 사이드 점수카드의 도박성 선취를 피합니다.");
+  }
+
+  private static boolean needsJokerToKeepPointTrumps(
+      View view, PlayFacts facts, List<Action> ordinary, List<Action> trumps, Action highest) {
+    // 0점 기루가 없고 일반 반환이 선을 보장하지 않을 때, 조커로 선을 유지하면
+    // 점수 기루를 남기면서 사이드 탑을 이어 낼 선택이 생깁니다.
+    return trumps.stream().allMatch(action -> action.card().points() > 0)
+        && facts.board().planAfter(view, highest).leadProspect() != BoardInference.LeadProspect.OWN_SIDE
+        && ordinary.stream().anyMatch(action -> {
+          var suit = ((StandardCard) action.card()).suit();
+          return !view.contract().trump().matches(suit)
+              && facts.isSuitTop(action.card())
+              && FriendReturnSafety.allows(suit, view, facts);
+        });
   }
 
   /** 기존 선출 후보가 모두 소진된 뒤에만 일반 카드로 선을 넘길 경로를 한 번 더 확인합니다. */
