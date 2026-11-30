@@ -1,0 +1,166 @@
+package mighty.ai.play.declarer;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import mighty.ai.play.JokerSuitPlan;
+import mighty.ai.play.PlayDecision;
+import mighty.ai.play.PlaySupport;
+import mighty.game.Seat;
+import mighty.game.action.Action;
+import mighty.game.action.JokerLead;
+import mighty.game.rule.Rules;
+import mighty.game.trick.PublicPlay;
+import mighty.model.Joker;
+import mighty.model.StandardCard;
+import mighty.model.Trump;
+
+/** 선출과 흘림으로 다음 구의 조커콜을 허용하는지 자기 패와 공개 정보로 비교합니다. */
+final class NoTrumpJokerExposure {
+  private enum LeadOutlook {
+    OWN_SIDE,
+    SAFE_HANDOFF,
+    EXPOSED
+  }
+
+  private NoTrumpJokerExposure() {}
+
+  static PlayDecision avoidCall(DeclarerPosition position, PlayDecision planned) {
+    var view = position.view();
+    var facts = position.facts();
+    var gun = Rules.gun(Trump.NO_TRUMP);
+    if (view.contract().trump() != Trump.NO_TRUMP
+        || view.trickNumber().isLast()
+        || planned.action().card() == Joker.INSTANCE
+        || !view.hand().contains(Joker.INSTANCE)
+        || view.hand().contains(Rules.mighty(Trump.NO_TRUMP))
+        || !facts.cards().outsideCards().contains(gun)
+        || facts.cards().isDesignatedFriendCard(gun)) {
+      return planned;
+    }
+    Set<Seat> holders = facts.locations().possibleHolders(gun);
+    // 선출 전 총의 위치가 아무 자리도 좁혀지지 않았다면 기존 프렌드 탐색이나 회수 계획을 유지합니다.
+    if (view.trick().isEmpty() && holders.size() == view.context().playOrder().seats().size() - 1) {
+      return planned;
+    }
+    Set<Seat> callers = holders.stream()
+        .filter(seat -> !facts.teams().isAlly(seat))
+        .collect(Collectors.toUnmodifiableSet());
+    if (callers.isEmpty() || outlook(position, planned.action(), callers, gun) != LeadOutlook.EXPOSED) {
+      return planned;
+    }
+
+    List<Action> wins = new ArrayList<>();
+    List<Action> handoffs = new ArrayList<>();
+    for (Action alternative : position.ordinary()) {
+      if (alternative.equals(planned.action())) {
+        continue;
+      }
+      switch (outlook(position, alternative, callers, gun)) {
+        case OWN_SIDE -> wins.add(alternative);
+        case SAFE_HANDOFF -> {
+          // 콜을 못 하는 야당에 선을 주더라도 확실히 더 많은 점수를 보태지는 않습니다.
+          if (alternative.card().points() <= planned.action().card().points()) {
+            handoffs.add(alternative);
+          }
+        }
+        case EXPOSED -> { }
+      }
+    }
+    if (!wins.isEmpty()) {
+      return new PlayDecision(
+          PlaySupport.cheapest(wins, view), "조커콜을 피하도록 일반 카드로 여당이 선을 확보합니다.");
+    }
+    if (!handoffs.isEmpty()) {
+      return new PlayDecision(
+          PlaySupport.cheapest(handoffs, view), "콜 카드를 가질 수 없는 자리로 선을 넘겨 조커를 남깁니다.");
+    }
+    return useJoker(position, planned.action(), callers, gun)
+        .map(action -> new PlayDecision(action, "야당의 다음 구 조커콜에 앞서 조커로 선을 확보합니다."))
+        .orElse(planned);
+  }
+
+  private static Optional<Action> useJoker(
+      DeclarerPosition position, Action planned, Set<Seat> callers, StandardCard gun) {
+    var view = position.view();
+    var facts = position.facts();
+    if (view.trickNumber().isFirst()) {
+      return Optional.empty();
+    }
+    var winning = position.legal().stream()
+        .filter(action -> action.card() == Joker.INSTANCE)
+        .filter(action -> outlook(position, action, callers, gun) == LeadOutlook.OWN_SIDE)
+        .toList();
+    if (winning.isEmpty()) {
+      return Optional.empty();
+    }
+    if (!view.trick().isEmpty()) {
+      // 점수 없는 구에서 조커를 쓸 때는 그 선으로 이어갈 자기 승리 카드가 있어야 합니다.
+      return facts.trickPoints() > 0
+              || position.ordinary().stream().anyMatch(facts::isMasterLead)
+          ? Optional.of(winning.get(0))
+          : Optional.empty();
+    }
+    boolean hasEntry = position.ordinary().stream().anyMatch(facts::isMasterLead);
+    // 열린 구의 점수만 기대해 조커를 쓰면 남은 물패로 선을 다시 넘길 수 있습니다.
+    var useful = hasEntry ? winning : winning.stream()
+        .filter(action -> developsLead(position, (JokerLead) action))
+        .toList();
+    if (useful.isEmpty()) {
+      return Optional.empty();
+    }
+    var sameSuit = useful.stream()
+        .filter(action -> ((JokerLead) action).declaredSuit() == ((StandardCard) planned.card()).suit())
+        .findFirst();
+    return sameSuit.or(() -> Optional.of(JokerSuitPlan.choose(useful, view, facts)));
+  }
+
+  private static boolean developsLead(DeclarerPosition position, JokerLead joker) {
+    var suit = joker.declaredSuit();
+    var held = position.inSuit(suit);
+    if (held.isEmpty()) {
+      return false;
+    }
+    var outside = position.facts().cards().outsideCards(suit);
+    var top = (StandardCard) PlaySupport.highest(held).card();
+    boolean canPeelLastBlocker =
+        outside.stream().filter(card -> card.rank().value() > top.rank().value()).count() == 1;
+    return canPeelLastBlocker
+        || top.points() > 0 && outside.stream().anyMatch(card -> card.points() > 0);
+  }
+
+  private static LeadOutlook outlook(
+      DeclarerPosition position, Action action, Set<Seat> callers, StandardCard gun) {
+    var view = position.view();
+    var facts = position.facts();
+    var opening = view.trick().isEmpty() ? action : view.trick().get(0).action();
+    var conditions = Rules.conditionsFor(Trump.NO_TRUMP, view.trickNumber(), opening);
+    var winner = facts.currentWinner().orElse(new PublicPlay(view.self(), action));
+    if (Rules.strength(action.card(), conditions) > Rules.strength(winner.action().card(), conditions)) {
+      winner = new PublicPlay(view.self(), action);
+    }
+    boolean ownSide = facts.teams().isAlly(winner.seat());
+    if (!ownSide && callers.contains(winner.seat())) {
+      return LeadOutlook.EXPOSED;
+    }
+    int winningRank = Rules.strength(winner.action().card(), conditions);
+    for (var card : facts.cards().outsideCards()) {
+      if (Rules.strength(card, conditions) <= winningRank || facts.cards().isDesignatedFriendCard(card)) {
+        continue;
+      }
+      for (Seat seat : facts.locations().possibleHolders(card)) {
+        if (!facts.remainingSeats().contains(seat) || facts.teams().isAlly(seat)) {
+          continue;
+        }
+        ownSide = false;
+        // 총으로 이겼다면 그 카드가 이번 구에 공개돼 다음 구에는 콜할 수 없습니다.
+        if (!card.equals(gun) && callers.contains(seat)) {
+          return LeadOutlook.EXPOSED;
+        }
+      }
+    }
+    return ownSide ? LeadOutlook.OWN_SIDE : LeadOutlook.SAFE_HANDOFF;
+  }
+}
