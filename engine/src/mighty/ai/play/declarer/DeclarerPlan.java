@@ -115,8 +115,16 @@ final class DeclarerPlan {
     if (onlyJokerThreat) {
       return jokerPressure();
     }
-    if (!developments().isEmpty()) {
-      SuitDevelopment development = developments().get(0);
+    List<SuitDevelopment> sidePlans = developments();
+    if (!sidePlans.isEmpty()) {
+      SuitDevelopment development = sidePlans.get(0);
+      Optional<StandardCard> middle = development.middleProbe(position.view(), position.facts());
+      if (middle.isPresent()) {
+        return Optional.of(
+            new PlayDecision(
+                new StandardPlay(middle.get(), false),
+                "뒤 자리의 외부 상위를 한 구에 빼고 남은 부기루를 승격시키도록 중간 카드를 냅니다."));
+      }
       return Optional.of(
           new PlayDecision(
               new StandardPlay(development.probingCard(), false),
