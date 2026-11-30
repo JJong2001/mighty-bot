@@ -525,8 +525,8 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("야당은 마이티에 조커를 버려 유일한 기루 A를 남긴다")
-  void oppositionDumpsJokerUnderMighty() {
+  @DisplayName("마이티 문양이 없으면 다른 물패로 조커와 기루 A를 함께 남긴다")
+  void offSuitWaterPreservesBothJokerAndTrumpControl() {
     View view =
         v(
             1,
@@ -537,7 +537,10 @@ class RoleFeedbackTest {
             NoFriend.INSTANCE,
             List.of(),
             p(0, "DA"));
-    assertEquals(card("JK"), policy.choose(view).card());
+    var action = policy.choose(view);
+    assertNotEquals(card("JK"), action.card());
+    assertEquals(0, action.card().points());
+    assertFalse(view.contract().trump().matches(((StandardCard) action.card()).suit()));
   }
 
   @Test

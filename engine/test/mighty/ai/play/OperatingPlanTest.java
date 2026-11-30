@@ -1,18 +1,15 @@
 package mighty.ai.play;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static mighty.ai.play.PlayTestFixture.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
-import java.util.stream.IntStream;
 import mighty.data.CardParser;
 import mighty.game.*;
 import mighty.game.action.*;
 import mighty.game.bidding.Bid;
-import mighty.game.deal.DeckFactory;
 import mighty.game.friend.*;
 import mighty.game.observation.*;
-import mighty.game.rule.Rules;
 import mighty.game.trick.*;
 import mighty.model.*;
 import org.junit.jupiter.api.DisplayName;
@@ -3921,8 +3918,8 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("주공 마이티에 조커를 내고 KQ와 낮은 보호 기루를 남긴다")
-  void jokerProtectsConnectedTrumpGuardOnMighty() {
+  @DisplayName("물패를 따라도 수비가 남으면 마이티에 조커를 중복 소비하지 않는다")
+  void waterFollowKeepsJokerWhenTrumpGuardAlreadySurvives() {
     View afterMighty =
         view(
             1,
@@ -3936,7 +3933,7 @@ class OperatingPlanTest {
             List.of(
                 row(1, Trump.HEART, p(0, "C2"), p(1, "C4"), p(2, "CA"), p(3, "C5"), p(4, "C6"))),
             List.of(p(2, "H2"), p(3, "H4"), p(4, "H5"), p(0, "SA")));
-    assertEquals(card("JK"), policy.choose(afterMighty).card());
+    assertNotEquals(card("JK"), policy.choose(afterMighty).card());
     for (String hand : List.of("H3 HJ HK JK D2 D3 S2 S3 C7", "H3 H6 H7 HQ JK D2 D3 S2 S3")) {
       View guard =
           view(
@@ -3950,7 +3947,10 @@ class OperatingPlanTest {
               new RevealedFriend(new Seat(2)),
               afterMighty.context().history(),
               afterMighty.trick());
-      assertEquals(card("JK"), policy.choose(guard).card());
+      var action = policy.choose(guard);
+      assertNotEquals(card("JK"), action.card());
+      assertTrue(
+          new CardResources(guard, new PlayFacts(guard)).after(action, Suit.HEART).survivesWorst());
     }
   }
 

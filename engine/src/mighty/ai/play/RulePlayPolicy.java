@@ -81,6 +81,7 @@ public final class RulePlayPolicy implements PlayPolicy {
       return firstFriend.get();
     }
     var decision = chooseRole(view, facts, legal);
+    decision = new CardResources(view, facts).protectiveJoker(legal).orElse(decision);
     var recovery = ControlRecoveryPlan.choose(view, facts, legal);
     if (recovery.isPresent() && !recovery.get().action().equals(decision.action())) {
       decision = recovery.get();
