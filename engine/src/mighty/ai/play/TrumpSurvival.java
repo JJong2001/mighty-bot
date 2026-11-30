@@ -15,6 +15,30 @@ public final class TrumpSurvival {
     this.facts = facts;
   }
 
+  /** 탑을 소비하면 승격되는 외부 카드와 제거 수단에 버틸 받침을 함께 셉니다. */
+  public record GuardOutlook(int lowerCover, int removalThreats, int promotedOutside) {
+    public boolean hasRepeatedControl() {
+      return lowerCover > removalThreats + 1 && promotedOutside > 0;
+    }
+  }
+
+  public GuardOutlook guardOutlook(StandardCard card) {
+    var own = new TrumpControl(view, facts).own();
+    int cover = (int) own.stream().filter(c -> c.rank().value() < card.rank().value()).count();
+    int promoted =
+        (int)
+            facts.cards().trumps().outside().stream()
+                .filter(c -> c.rank().value() < card.rank().value())
+                .filter(
+                    c ->
+                        own.stream()
+                            .noneMatch(
+                                held ->
+                                    !held.equals(card) && held.rank().value() > c.rank().value()))
+                .count();
+    return new GuardOutlook(cover, threatsAbove(card), promoted);
+  }
+
   /** 미소모 마이티·활성 조커·더 높은 일반 기루를 중복 없이 셉니다. */
   public int threatsAbove(StandardCard card) {
     Card mighty = Rules.mighty(view.contract().trump());

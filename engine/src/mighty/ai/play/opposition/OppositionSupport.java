@@ -32,7 +32,16 @@ final class OppositionSupport {
   }
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
-    boolean teamCanTake = oppositionBehindCanTake(view, facts);
+    var follow = new TrickContinuation(view, facts).alliedFollowBehind();
+    boolean backedFollow =
+        follow
+            .filter(
+                r ->
+                    r.onlyAlliedCandidates()
+                        || r.alliedEvidenceDominates()
+                            && view.hand().stream().filter(c -> c.points() > 0).count() >= 2)
+            .isPresent();
+    boolean teamCanTake = oppositionBehindCanTake(view, facts) || backedFollow;
     var ruff = new TrickContinuation(view, facts).alliedRuffBehind();
     // 유일한 점수는 불확실한 간에 걸지 않습니다. 무문양과 기루 위치가 함께 강할 때는 예외입니다.
     boolean ruffSupport =
@@ -47,26 +56,28 @@ final class OppositionSupport {
     DeclarerPressure pressure = new DeclarerPressure(view, facts);
     int strength =
         Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
-    var feed = PlaySupport.ordinary(legal, view).stream()
-        .filter(a -> a.card().points() > 0)
-        .filter(a -> !view.contract().trump().matches(((StandardCard) a.card()).suit()))
-        .filter(
-            a ->
-                Rules.strength(a.card(), facts.conditions()) <= strength
-                    || (facts.allyWinning()
-                        && !view.contract().trump().matches(facts.conditions().leadSuit())
-                        && (shortPoints(view)
-                            || view.hand().stream().filter(c -> c.points() > 0).count() >= 4)))
-        .filter(a -> !pressure.defense((StandardCard) a.card()))
-        .min(
-            Comparator.<Action>comparingInt(
-                    a ->
-                        facts
-                                .cards()
-                                .isVoid(view.context().declarer(), ((StandardCard) a.card()).suit())
-                            ? 0
-                            : 1)
-                .thenComparingInt(a -> supportCost((StandardCard) a.card())));
+    var feed =
+        PlaySupport.ordinary(legal, view).stream()
+            .filter(a -> a.card().points() > 0)
+            .filter(a -> !view.contract().trump().matches(((StandardCard) a.card()).suit()))
+            .filter(
+                a ->
+                    Rules.strength(a.card(), facts.conditions()) <= strength
+                        || (facts.allyWinning()
+                            && !view.contract().trump().matches(facts.conditions().leadSuit())
+                            && (shortPoints(view)
+                                || view.hand().stream().filter(c -> c.points() > 0).count() >= 4)))
+            .filter(a -> !pressure.defense((StandardCard) a.card()))
+            .min(
+                Comparator.<Action>comparingInt(
+                        a ->
+                            facts
+                                    .cards()
+                                    .isVoid(
+                                        view.context().declarer(), ((StandardCard) a.card()).suit())
+                                ? 0
+                                : 1)
+                    .thenComparingInt(a -> supportCost((StandardCard) a.card())));
     return feed.map(
         action ->
             preserveSideGuard(view, facts, legal, action)
@@ -83,9 +94,10 @@ final class OppositionSupport {
         || ((StandardCard) feed.card()).suit() == facts.conditions().leadSuit()) {
       return Optional.empty();
     }
-    var water = facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
-        .filter(action -> action.card().points() == 0)
-        .toList();
+    var water =
+        facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
+            .filter(action -> action.card().points() == 0)
+            .toList();
     if (water.isEmpty()) {
       return Optional.empty();
     }
@@ -101,8 +113,8 @@ final class OppositionSupport {
             && retained.pointsNeededToSet().orElseThrow() > 0)) {
       return Optional.empty();
     }
-    return Optional.of(new PlayDecision(
-        alternative, "이번 점수로 공약 성패가 확정되지 않아 주공이 다시 돌릴 수 있는 부기루 수비를 남깁니다."));
+    return Optional.of(
+        new PlayDecision(alternative, "이번 점수로 공약 성패가 확정되지 않아 주공이 다시 돌릴 수 있는 부기루 수비를 남깁니다."));
   }
 
   static Optional<PlayDecision> investInsteadOfCheapOvertake(
@@ -113,10 +125,14 @@ final class OppositionSupport {
         || !view.trick().get(0).seat().equals(view.context().declarer())) {
       return Optional.empty();
     }
-    var points = winners.stream()
-        .filter(action -> action.card() instanceof StandardCard card
-            && card.suit() == low.suit() && card.points() > 0)
-        .toList();
+    var points =
+        winners.stream()
+            .filter(
+                action ->
+                    action.card() instanceof StandardCard card
+                        && card.suit() == low.suit()
+                        && card.points() > 0)
+            .toList();
     if (points.isEmpty()) {
       return Optional.empty();
     }
@@ -127,15 +143,17 @@ final class OppositionSupport {
     return points.stream()
         .filter(action -> retained.unsupportedPromotions().contains(action.card()))
         .filter(action -> !retained.sideGuards().contains(action.card()))
-        .filter(action -> {
-          var invested = facts.board().planAfter(view, action);
-          return invested.leadProspect() == retained.leadProspect()
-              && invested.pointsNeededToSet().orElseThrow()
-                  <= retained.pointsNeededToSet().orElseThrow();
-        })
+        .filter(
+            action -> {
+              var invested = facts.board().planAfter(view, action);
+              return invested.leadProspect() == retained.leadProspect()
+                  && invested.pointsNeededToSet().orElseThrow()
+                      <= retained.pointsNeededToSet().orElseThrow();
+            })
         .min(Comparator.comparingInt(action -> supportCost((StandardCard) action.card())))
-        .map(action -> new PlayDecision(
-            action, "같이 선을 확보할 수 있으면 외부 상위와 받침을 비교해 승격이 어려운 점수를 확보합니다."));
+        .map(
+            action ->
+                new PlayDecision(action, "같이 선을 확보할 수 있으면 외부 상위와 받침을 비교해 승격이 어려운 점수를 확보합니다."));
   }
 
   private static boolean oppositionBehindCanTake(View view, PlayFacts facts) {
@@ -263,7 +281,8 @@ final class OppositionSupport {
   }
 
   /** 짧은 문양이라는 이유만으로 이미 점수가 실린 구에 마지막 점수를 보태지 않습니다. */
-  private static boolean solePointExposedToDeclarerRuff(View view, PlayFacts facts, long pointLoad) {
+  private static boolean solePointExposedToDeclarerRuff(
+      View view, PlayFacts facts, long pointLoad) {
     var declarer = view.context().declarer();
     var leadSuit = facts.conditions().leadSuit();
     if (pointLoad != 1
@@ -277,8 +296,9 @@ final class OppositionSupport {
         Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
     return facts.cards().trumps().outside().stream()
         .anyMatch(
-            card -> Rules.strength(card, facts.conditions()) > strength
-                && facts.locations().possibleHolders(card).contains(declarer));
+            card ->
+                Rules.strength(card, facts.conditions()) > strength
+                    && facts.locations().possibleHolders(card).contains(declarer));
   }
 
   /** 주공이 상위 기루를 돌린 뒤 낮춰 내면 뒤 야당의 미소모 탑 기루에 점수를 지원합니다. */

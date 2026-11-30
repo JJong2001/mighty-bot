@@ -1,12 +1,12 @@
 package mighty.ai.play.opposition;
 
-import mighty.game.rule.Rules;
-import mighty.game.friend.CardFriend;
-import java.util.Optional;
 import java.util.*;
+import java.util.Optional;
 import mighty.ai.play.*;
 import mighty.game.action.*;
+import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
 import mighty.model.*;
 
 /** 야당의 기루 압박·장수 수비와 점수 지원을 전용 우선순위로 처리합니다. */
@@ -83,15 +83,16 @@ final class OppositionFollowStrategy {
     if (!facts.allyWinning() && !view.contract().trump().matches(facts.conditions().leadSuit())) {
       List<Action> winners = PlaySupport.ordinary(facts.winningActions(), view);
       if (!winners.isEmpty()) {
-        var chosen = RuffPlan.choose(view, facts, winners)
-            .orElseGet(() -> PlaySupport.cheapest(winners, view));
+        var chosen =
+            RuffPlan.choose(view, facts, winners)
+                .orElseGet(() -> PlaySupport.cheapest(winners, view));
         var retained = OppositionRuffTiming.retainTrumpPair(view, facts, legal, winners, chosen);
         if (retained.isPresent()) {
           return retained.get();
         }
         return OppositionSupport.investInsteadOfCheapOvertake(view, facts, winners, chosen)
-            .orElseGet(() -> new PlayDecision(
-                chosen, "문양과 숫자에 관계없이 여당의 현재 선두를 최소 일반 승리 카드로 공격합니다."));
+            .orElseGet(
+                () -> new PlayDecision(chosen, "문양과 숫자에 관계없이 여당의 현재 선두를 최소 일반 승리 카드로 공격합니다."));
       }
     }
     var feed = OppositionSupport.choose(view, facts, legal);
@@ -104,39 +105,10 @@ final class OppositionFollowStrategy {
     return FollowStrategy.choose(view, facts, legal);
   }
 
-  private static boolean protectsTrumpLineOnMighty(
-      View view, PlayFacts facts, List<StandardCard> trumps) {
-    if (trumps.size() == 1) {
-      return facts.isSuitTop(trumps.get(0));
-    }
-    if (!view.contract().trump().matches(facts.conditions().leadSuit()) || trumps.size() < 2) {
-      return false;
-    }
-    var highest =
-        trumps.stream().max(Comparator.comparingInt(card -> card.rank().value())).orElseThrow();
-    long higher =
-        facts.cards().trumps().outside().stream()
-            .filter(card -> card.rank().value() > highest.rank().value())
-            .count();
-    long honours = trumps.stream().filter(card -> card.points() > 0).count();
-    // 조커를 내면 이후 상위를 따라낼 장수와 점수 기루를 함께 남길 수 있습니다.
-    return highest.points() > 0
-        && trumps.size() > higher + 1
-        && (honours >= 2 || trumps.size() >= 4);
-  }
-
   /** 공통 기한 판단을 통과한 뒤 마이티 소모와 조커 공격의 가치를 판단합니다. */
   private static Optional<PlayDecision> chooseSpecialAttack(
       View view, PlayFacts facts, List<Action> legal) {
     var winner = facts.currentWinner().orElseThrow();
-    if (winner.action().card().equals(Rules.mighty(view.contract().trump()))) {
-      var trumps = new TrumpControl(view, facts).own();
-      var joker = legal.stream().filter(a -> a.card() instanceof Joker).findFirst();
-      if (joker.isPresent() && protectsTrumpLineOnMighty(view, facts, trumps)) {
-        return Optional.of(
-            new PlayDecision(joker.get(), "마이티에 조커를 소모하고 일반 기루 상위와 그 아래 보호 장수를 남깁니다."));
-      }
-    }
     if (!facts.allyWinning()) {
       boolean mightyFriend =
           view.friendSelection() instanceof CardFriend f

@@ -55,10 +55,10 @@ class HonorGambleTest {
   }
 
   @Test
-  void friendKeepsSeparateSpadeInsuranceAndRequiresKingEvidenceForQueen() {
+  void ordinaryCandidatesDoNotRequireSpecificSpadeInsuranceOrKingEvidence() {
     assertEquals(card("HK"), candidate(opening("HK SQ", List.of())).orElseThrow().card());
-    assertTrue(candidate(opening("HK S7", List.of())).isEmpty());
-    assertTrue(candidate(opening("HQ SK", List.of())).isEmpty());
+    assertEquals(card("HK"), candidate(opening("HK S7", List.of())).orElseThrow().card());
+    assertEquals(card("HQ"), candidate(opening("HQ SK", List.of())).orElseThrow().card());
     var earlier = new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART)));
     assertEquals(card("HQ"), candidate(opening("HQ SK", List.of(earlier))).orElseThrow().card());
   }
@@ -162,8 +162,8 @@ class HonorGambleTest {
   }
 
   @Test
-  void onlyGamblesWhenTheUsualLineStrugglesAndBothMeasuresImprove() {
-    assertFalse(HonorGamble.improvesHardContract(24, 12, 20, 25));
+  void comparesPairedImprovementWithoutAnAbsoluteSuccessThreshold() {
+    assertTrue(HonorGamble.improvesHardContract(24, 12, 20, 25));
     assertFalse(HonorGamble.improvesHardContract(24, 8, 9, 10));
     assertFalse(HonorGamble.improvesHardContract(24, 5, 9, -1));
     assertTrue(HonorGamble.improvesHardContract(24, 8, 12, 10));

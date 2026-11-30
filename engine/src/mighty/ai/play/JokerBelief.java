@@ -14,6 +14,8 @@ public final class JokerBelief {
   private final TeamKnowledge teams;
   private final PublicBehaviorInference behavior;
   private final Map<Seat, Double> weights;
+  private final boolean forcedResponseEvidence;
+  private final boolean normalNoTrumpAssumption;
 
   public JokerBelief(View view, TeamKnowledge teams, PublicBehaviorInference behavior) {
     this(view, teams, behavior, new CardLocationInference(view, new CardKnowledge(view), behavior));
@@ -27,10 +29,20 @@ public final class JokerBelief {
     this.view = view;
     this.teams = teams;
     this.behavior = behavior;
+    forcedResponseEvidence = !locations.jokerCallNonHolders().isEmpty();
     Map<Seat, Double> values = new HashMap<>();
     boolean buried =
         view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info
             && info.discardedCards().contains(Joker.INSTANCE);
+    normalNoTrumpAssumption =
+        view.contract().trump() == mighty.model.Trump.NO_TRUMP
+            && !view.self().equals(view.context().declarer())
+            && !view.hand().contains(Joker.INSTANCE)
+            && !buried
+            && !view.publicCardHistory().hasBeenPlayed(Joker.INSTANCE)
+            && !(view.friendSelection() instanceof mighty.game.friend.CardFriend f
+                && f.card() instanceof Joker)
+            && locations.possibleHolders(Joker.INSTANCE).contains(view.context().declarer());
     if (!buried && !view.publicCardHistory().hasBeenPlayed(Joker.INSTANCE)) {
       if (view.hand().contains(Joker.INSTANCE)) {
         values.put(view.self(), 1.0);
@@ -47,8 +59,14 @@ public final class JokerBelief {
                   - view.context().history().size()
                   - (int) view.trick().stream().filter(p -> p.seat().equals(seat)).count();
           if (remaining > 0) {
-            int declined = behavior.missedJokerCaptures().getOrDefault(seat, 0);
-            values.put(seat, remaining * Math.pow(0.25, Math.min(3, declined)));
+            double declined = behavior.jokerAbsenceStrength(seat);
+            values.put(
+                seat,
+                remaining
+                    * (normalNoTrumpAssumption && seat.equals(view.context().declarer())
+                        ? 8.0
+                        : 1.0)
+                    * Math.pow(0.25, Math.min(3.0, declined)));
           }
         }
       }
@@ -57,6 +75,10 @@ public final class JokerBelief {
   }
 
   /** 보정된 빈도나 확률이 아닌, 공개 증거에 따른 상대적인 보유 가능성 가중치입니다. */
+  public boolean normalNoTrumpAssumption() {
+    return normalNoTrumpAssumption;
+  }
+
   public Map<Seat, Double> relativeWeights() {
     return weights;
   }
@@ -66,7 +88,9 @@ public final class JokerBelief {
       return seats.contains(view.self());
     }
     if (weights.isEmpty()
-        || behavior.missedJokerCaptures().isEmpty()
+        || !normalNoTrumpAssumption
+            && !forcedResponseEvidence
+            && behavior.missedJokerCaptures().isEmpty()
             && behavior.holdingHints().stream().noneMatch(h -> h.card() instanceof Joker)) {
       return false;
     }

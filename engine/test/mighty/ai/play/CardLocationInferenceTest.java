@@ -2,6 +2,7 @@ package mighty.ai.play;
 
 import static mighty.ai.play.PlayTestFixture.*;
 import static org.junit.jupiter.api.Assertions.*;
+
 import java.util.List;
 import mighty.game.Seat;
 import mighty.game.friend.*;
@@ -59,7 +60,7 @@ class CardLocationInferenceTest {
   }
 
   @Test
-  void jokerFriendOpeningKingConfirmsAceLocation() {
+  void jokerFriendOpeningKingSupportsAceWithoutExcludingOtherHolders() {
     var v =
         view(
             1,
@@ -74,7 +75,7 @@ class CardLocationInferenceTest {
             List.of(p(0, "HK")));
     var facts = new PlayFacts(v);
     assertEquals(java.util.Set.of(new Seat(0)), facts.locations().suggestedHolders(card("HA")));
-    assertFalse(facts.locations().possibleHolders(card("HA")).contains(new Seat(4)));
+    assertTrue(facts.locations().possibleHolders(card("HA")).contains(new Seat(4)));
   }
 
   @Test
@@ -110,7 +111,7 @@ class CardLocationInferenceTest {
             List.of(p(0, "C3")));
     var facts = new PlayFacts(v);
     assertEquals(java.util.Map.of(new Seat(0), 1.0), facts.joker().relativeWeights());
-    assertFalse(facts.locations().possibleHolders(Joker.INSTANCE).contains(new Seat(4)));
+    assertTrue(facts.locations().possibleHolders(Joker.INSTANCE).contains(new Seat(4)));
   }
 
   @Test

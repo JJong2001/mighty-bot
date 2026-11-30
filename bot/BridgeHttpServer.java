@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
@@ -26,13 +27,17 @@ final class BridgeHttpServer {
                 "MightyBot",
                 "records"));
     var server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
-    server.setExecutor(Executors.newFixedThreadPool(2));
-    server.createContext("/", exchange -> handle(exchange, records));
+    server.setExecutor(Executors.newCachedThreadPool());
+    var decisions =
+        new BridgeDecisions(
+            Executors.newFixedThreadPool(2), request -> chooseAndRecord(request, records));
+    server.createContext("/", exchange -> handle(exchange, records, decisions));
     server.start();
     System.out.println("Mighty bot bridge ready: http://127.0.0.1:" + port);
   }
 
-  private static void handle(HttpExchange exchange, BridgeRecords records) throws IOException {
+  private static void handle(
+      HttpExchange exchange, BridgeRecords records, BridgeDecisions decisions) throws IOException {
     try (exchange) {
       String path = exchange.getRequestURI().getPath();
       String method = exchange.getRequestMethod();
@@ -53,9 +58,18 @@ final class BridgeHttpServer {
                   "policy",
                   "rule",
                   "buildSha256",
-                  BridgeBuildIdentity.sha256());
+                  BridgeBuildIdentity.sha256(),
+                  "asyncDecisions",
+                  true);
+        } else if (path.equals("/act/status") && method.equals("GET")) {
+          String query = Objects.toString(exchange.getRequestURI().getRawQuery(), "");
+          if (!query.startsWith("requestId=")) {
+            throw new IllegalArgumentException("Missing requestId");
+          }
+          response =
+              decisions.status(URLDecoder.decode(query.substring(10), StandardCharsets.UTF_8));
         } else if (method.equals("POST") && (path.equals("/act") || path.equals("/record"))) {
-          response = post(exchange, records, path);
+          response = post(exchange, records, decisions, path);
         } else {
           status = 404;
           response = Map.of("error", "Unknown route");
@@ -72,7 +86,8 @@ final class BridgeHttpServer {
     }
   }
 
-  private static Map<String, Object> post(HttpExchange exchange, BridgeRecords records, String path)
+  private static Map<String, Object> post(
+      HttpExchange exchange, BridgeRecords records, BridgeDecisions decisions, String path)
       throws IOException {
     var headers = exchange.getRequestHeaders();
     if (!"1".equals(headers.getFirst("X-Mighty-Bridge"))
@@ -88,6 +103,14 @@ final class BridgeHttpServer {
       records.finish(request);
       return Map.of("ok", true);
     }
+    if ("1".equals(headers.getFirst("X-Mighty-Async"))) {
+      return decisions.submit(request);
+    }
+    return chooseAndRecord(request, records);
+  }
+
+  private static Map<String, Object> chooseAndRecord(
+      Map<String, Object> request, BridgeRecords records) {
     var response = BotBridge.choose(request);
     try {
       records.observe(request, response);

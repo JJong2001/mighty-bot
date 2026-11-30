@@ -115,10 +115,12 @@ class PublicBehaviorInferenceTest {
     assertEquals(
         facts.behavior().missedJokerCaptures(), privateFacts.behavior().missedJokerCaptures());
     assertTrue(
-        facts.joker().relativeWeights().get(new Seat(0))
-            < facts.joker().relativeWeights().get(new Seat(3)));
+        facts.joker().relativeWeights().getOrDefault(new Seat(0), 0.0)
+            < facts.joker().relativeWeights().getOrDefault(new Seat(3), 0.0));
     assertEquals(Map.of(new Seat(2), 1.0), privateFacts.joker().relativeWeights());
-    assertTrue(facts.joker().likelyHeldByOpposition());
+    assertTrue(
+        facts.joker().likelyHeldByOpposition(),
+        () -> facts.joker().relativeWeights() + " / " + facts.behavior().jokerOpportunities());
   }
 
   private List<PublicTrick> afterRecovery() {
@@ -143,7 +145,9 @@ class PublicBehaviorInferenceTest {
             List.of(p(0, "HK")));
     var facts = new PlayFacts(observation);
     assertEquals(Role.FRIEND, observation.role());
-    assertTrue(facts.joker().likelyHeldByOpposition());
+    assertTrue(
+        facts.joker().likelyHeldByOpposition(),
+        () -> facts.joker().relativeWeights() + " / " + facts.behavior().jokerOpportunities());
     assertFalse(PointExposurePlan.allows(observation, facts, p(1, "DJ").action()));
     assertEquals(0, policy.choose(observation).card().points());
     var forced =
@@ -196,7 +200,9 @@ class PublicBehaviorInferenceTest {
         view(2, 0, Trump.HEART, 16, own, "", selection, revealed, history, List.of(p(1, "HK")));
     var facts = new PlayFacts(early);
     assertEquals(friend, facts.currentWinner().orElseThrow().seat());
-    assertTrue(facts.joker().likelyAt(Set.of(new Seat(3), new Seat(4))));
+    assertTrue(
+        facts.joker().likelyAt(Set.of(new Seat(3), new Seat(4))),
+        () -> facts.joker().relativeWeights() + " / " + facts.behavior().jokerOpportunities());
     assertEquals(card("D10"), policy.choose(early).card());
     assertTrue(policy.recommend(early).reason().contains("뒤 야당이 조커로"));
 

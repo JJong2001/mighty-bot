@@ -17,6 +17,138 @@ public final class CardResources {
     this.facts = facts;
   }
 
+  public record ProtectionOutlook(
+      StandardCard highest,
+      int lowerCover,
+      int minimumRounds,
+      int maximumRounds,
+      boolean survivesWorst,
+      int protectedPoints,
+      boolean jokerRemains,
+      boolean captureCanReplaceRound,
+      boolean callVulnerable) {}
+
+  /** 현재 구의 소비와 이후 일반 상위 회전을 분리한 공통 자원 계산입니다. */
+  public ProtectionOutlook after(mighty.game.action.Action action, mighty.model.Suit suit) {
+    var mighty = Rules.mighty(view.contract().trump());
+    var held =
+        view.hand().stream()
+            .filter(
+                c ->
+                    !c.equals(action.card())
+                        && c instanceof StandardCard st
+                        && st.suit() == suit
+                        && !c.equals(mighty))
+            .map(StandardCard.class::cast)
+            .sorted(
+                java.util.Comparator.comparingInt((StandardCard c) -> c.rank().value()).reversed())
+            .toList();
+    boolean joker = view.hand().contains(Joker.INSTANCE) && !(action.card() instanceof Joker);
+    boolean call =
+        facts.cards().outsideCards().contains(Rules.gun(view.contract().trump()))
+            && facts.locations().possibleHolders(Rules.gun(view.contract().trump())).stream()
+                .anyMatch(seat -> !facts.teams().isAlly(seat))
+            && !view.hand().contains(mighty);
+    if (held.isEmpty()) return new ProtectionOutlook(null, 0, 0, 0, false, 0, joker, false, call);
+    var top = held.get(0);
+    var blockers =
+        facts.cards().outsideCards(suit).stream()
+            .filter(
+                c ->
+                    !c.equals(mighty)
+                        && c.rank().value() > top.rank().value()
+                        && !facts.locations().possibleHolders(c).isEmpty())
+            .toList();
+    int maximum = 0, forced = 0;
+    java.util.Set<mighty.game.Seat> possible = new java.util.HashSet<>();
+    for (var seat : view.context().playOrder().seats()) {
+      int count =
+          (int)
+              blockers.stream()
+                  .filter(c -> facts.locations().possibleHolders(c).contains(seat))
+                  .count();
+      if (count > 0) possible.add(seat);
+      maximum =
+          Math.max(maximum, Math.min(count, facts.locations().countRange(seat, suit).maximum()));
+      forced =
+          Math.max(
+              forced,
+              (int)
+                  blockers.stream()
+                      .filter(
+                          c -> facts.locations().possibleHolders(c).equals(java.util.Set.of(seat)))
+                      .count());
+    }
+    int minimum =
+        Math.max(
+            forced,
+            blockers.isEmpty()
+                ? 0
+                : (blockers.size() + Math.max(1, possible.size()) - 1)
+                    / Math.max(1, possible.size()));
+    if (!(view.privateInfo() instanceof mighty.game.observation.DeclarerInfo)) minimum = 0;
+    maximum = Math.max(minimum, maximum);
+    int cover = held.size() - 1;
+    int points = (int) held.stream().filter(c -> c.points() > 0 && facts.isSuitTop(c)).count();
+    boolean capture =
+        joker
+            && !call
+            && (!facts.cards().outsideCards().contains(mighty)
+                || facts.currentWinner().filter(p -> p.action().card().equals(mighty)).isPresent());
+    return new ProtectionOutlook(
+        top, cover, minimum, maximum, cover >= maximum, points, joker, capture, call);
+  }
+
+  public java.util.Optional<PlayDecision> protectiveJoker(
+      java.util.List<mighty.game.action.Action> legal) {
+    if (view.trick().isEmpty()) return java.util.Optional.empty();
+    var joker = legal.stream().filter(a -> a.card() instanceof Joker).findFirst();
+    if (joker.isEmpty()) return java.util.Optional.empty();
+    var suit = facts.conditions().leadSuit();
+    var following =
+        PlaySupport.ordinary(legal, view).stream()
+            .filter(a -> ((StandardCard) a.card()).suit() == suit)
+            .toList();
+    if (following.isEmpty()) return java.util.Optional.empty();
+    var cheap = PlaySupport.cheapest(following, view);
+    var saved = after(joker.get(), suit);
+    var spent = after(cheap, suit);
+    boolean mighty =
+        facts
+            .currentWinner()
+            .orElseThrow()
+            .action()
+            .card()
+            .equals(Rules.mighty(view.contract().trump()));
+    boolean wasted = mighty || facts.allyWinning() || !facts.winningActions().contains(cheap);
+    boolean protectsPoints =
+        wasted
+            && saved.protectedPoints() > spent.protectedPoints()
+            && following.stream().noneMatch(a -> a.card().points() == 0);
+    boolean establishesDefense =
+        view.contract().trump().matches(suit)
+            && saved.survivesWorst()
+            && !spent.survivesWorst()
+            && (mighty && !spent.captureCanReplaceRound()
+                || !facts.allyWinning()
+                    && facts.winningActions().contains(joker.get())
+                    && facts.currentWinner().orElseThrow().action().card()
+                        instanceof StandardCard blocking
+                    && saved.highest() != null
+                    && blocking.suit() == suit
+                    && blocking.rank().value() > saved.highest().rank().value());
+    if (protectsPoints || establishesDefense)
+      return java.util.Optional.of(
+          new PlayDecision(
+              joker.get(),
+              protectsPoints
+                  ? "비점수 조커로 독립적인 일반 탑의 점수를 보호합니다."
+                  : mighty
+                      ? "현재 마이티 구의 물패 소비를 피하고 콜로 사라질 수 있는 조커 대신 장수 수비를 확립합니다."
+                      : "조커로 현재 상위를 포획하고 남긴 받침으로 다른 상위를 버텨 일반 점수 기루를 살립니다."));
+    return java.util.Optional.empty();
+  }
+
   public boolean reserved(Card card) {
     if (!(card instanceof StandardCard standard)) {
       return true;

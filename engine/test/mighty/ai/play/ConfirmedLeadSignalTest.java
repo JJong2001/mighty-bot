@@ -32,7 +32,10 @@ class ConfirmedLeadSignalTest {
       var v = opening(lead, Trump.NO_TRUMP, card("DA"));
       var facts = new PlayFacts(v);
       var locations = facts.locations().possibleHolders(Joker.INSTANCE);
-      assertEquals(lead.equals("C3"), locations.equals(Set.of(new Seat(0))));
+      assertFalse(locations.equals(Set.of(new Seat(0))));
+      assertEquals(
+          lead.equals("C3"),
+          facts.locations().suggestedHolders(Joker.INSTANCE).contains(new Seat(0)));
       assertEquals(
           locations, new CardLocationInference(v, facts.cards()).possibleHolders(Joker.INSTANCE));
       assertEquals(
@@ -43,27 +46,24 @@ class ConfirmedLeadSignalTest {
         Set.of(new Seat(0)),
         new PlayFacts(opening("S3", Trump.CLUB, card("DA")))
             .locations()
-            .possibleHolders(Joker.INSTANCE));
+            .suggestedHolders(Joker.INSTANCE));
   }
 
   @Test
-  void jokerFriendKingConfirmsOrdinaryOrMightyAceButQueenOnlyHints() {
+  void openingHonorSignalDoesNotEraseOtherRulePossibleHolders() {
     for (String suit : List.of("H", "S")) {
       for (String rank : List.of("K", "Q")) {
         var v = opening(suit + rank, Trump.NO_TRUMP, Joker.INSTANCE);
         var facts = new PlayFacts(v);
         assertEquals(
-            rank.equals("K"),
-            facts.locations().possibleHolders(card(suit + "A")).equals(Set.of(new Seat(0))));
-        assertEquals(
-            rank.equals("K"),
-            facts.locations().behavioralWeight(new Seat(4), card(suit + "A")) == 0);
+            false, facts.locations().possibleHolders(card(suit + "A")).equals(Set.of(new Seat(0))));
+        assertEquals(false, facts.locations().behavioralWeight(new Seat(4), card(suit + "A")) == 0);
       }
     }
   }
 
   @Test
-  void secondTrickGunSecuresPartnersAceAgainstJokerBehind() {
+  void secondTrickGunSupportsJokerLocationWithoutProvingSecureWin() {
     var history =
         List.of(
             row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S7"), p(2, "S8"), p(3, "S9"), p(4, "S10")));
@@ -81,12 +81,15 @@ class ConfirmedLeadSignalTest {
               history,
               List.of(p(0, lead), p(1, "CA")));
       var facts = new PlayFacts(v);
-      assertEquals(lead.equals("C3"), facts.isSecured(facts.currentWinner().orElseThrow()));
+      assertFalse(facts.isSecured(facts.currentWinner().orElseThrow()));
+      assertEquals(
+          lead.equals("C3"),
+          facts.joker().relativeWeights().equals(java.util.Map.of(new Seat(0), 1.0)));
     }
   }
 
   @Test
-  void kingIsSecureWhenAceIsAtDeclarerAndObserverHoldsMighty() {
+  void inferredAceLocationDoesNotBecomeRuleGuaranteedKingVictory() {
     for (var friend : List.of(Joker.INSTANCE, card("DA"))) {
       var v =
           view(
@@ -101,7 +104,7 @@ class ConfirmedLeadSignalTest {
               List.of(),
               List.of(p(0, "HK")));
       var facts = new PlayFacts(v);
-      assertEquals(friend instanceof Joker, facts.isSecured(facts.currentWinner().orElseThrow()));
+      assertFalse(facts.isSecured(facts.currentWinner().orElseThrow()));
     }
   }
 }

@@ -6,9 +6,9 @@ import mighty.ai.play.*;
 import mighty.game.action.Action;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.SpecialFriend;
-import mighty.game.trick.PublicTrick;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
+import mighty.game.trick.PublicTrick;
 import mighty.model.*;
 
 /** 간 위험이 없으면 탑카를 선취하고, 주공의 사이드 전환에는 같은 문양으로 간을 유도합니다. */
@@ -57,6 +57,11 @@ final class FriendSideCash {
                   if (noEnemyRuff) {
                     return FriendReturnSafety.allows(suit, view, facts);
                   }
+                  var continuation = new TrickContinuation(view, facts);
+                  if (!continuation.enemyRuffPossible(suit))
+                    return FriendReturnSafety.allows(suit, view, facts);
+                  if (continuation.enemyRuffRisk(suit) && !declarerTurnedToSide(suit, view))
+                    return false;
                   if (declarerTurnedToSide(suit, view)) {
                     return true;
                   }

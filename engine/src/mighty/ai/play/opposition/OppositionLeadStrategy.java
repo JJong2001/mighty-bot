@@ -1,11 +1,11 @@
 package mighty.ai.play.opposition;
 
+import java.util.Comparator;
+import java.util.List;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
 import mighty.ai.play.TrumpControl;
-import java.util.Comparator;
-import java.util.List;
 import mighty.game.action.Action;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
@@ -19,17 +19,14 @@ final class OppositionLeadStrategy {
   private OppositionLeadStrategy() {}
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
-    boolean jokerFriend =
-        view.friendSelection() instanceof mighty.game.friend.CardFriend f
-            && f.card() instanceof mighty.model.Joker
-            && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend;
-    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP
-        || jokerFriend
-        || OppositionJokerPressure.jokerLikelyOnDeclarerTeam(view, facts)) {
-      var call = mighty.ai.play.JokerCallPlan.call(view, facts, legal);
-      if (call.isPresent()) {
-        return new PlayDecision(call.get(), "공개 진행을 근거로 여당에 있을 수 있는 조커를 총으로 압박합니다.");
-      }
+    var call = mighty.ai.play.JokerCallPlan.call(view, facts, legal);
+    if (call.isPresent()) {
+      var outlook = mighty.ai.play.JokerCallPlan.outlook(view, facts, call.get());
+      return new PlayDecision(
+          call.get(),
+          outlook.establishesDefense()
+              ? "조커를 제거한 뒤 남는 일반 기루 수비를 확립하도록 콜합니다."
+              : "노기루 운영 전제와 공개 위치 근거를 바탕으로 상대 조커를 압박합니다.");
     }
     TrumpControl trumps = new TrumpControl(view, facts);
     var stripping =
@@ -74,6 +71,20 @@ final class OppositionLeadStrategy {
       }
     }
     List<Action> ordinary = PlaySupport.ordinary(side, view);
+    var continuation = new mighty.ai.play.TrickContinuation(view, facts);
+    var supported =
+        ordinary.stream()
+            .filter(a -> !((mighty.game.action.StandardPlay) a).call())
+            .filter(a -> continuation.alliedLeadAfter(a).isPresent())
+            .min(
+                Comparator.comparingInt(
+                        (Action a) ->
+                            continuation.alliedLeadAfter(a).orElseThrow().counterRisk() ? 1 : 0)
+                    .thenComparingInt(a -> a.card().points())
+                    .thenComparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    if (supported.isPresent())
+      return new PlayDecision(
+          supported.get(), "공개된 문양 구성과 장수 범위에서 동료의 간 또는 일반 탑 승리를 연결하는 문양으로 공격합니다.");
     var failurePressure = ContractFailurePressure.lead(view, facts, ordinary);
     if (failurePressure.isPresent()) {
       return failurePressure.get();

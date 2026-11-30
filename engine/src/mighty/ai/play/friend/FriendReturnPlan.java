@@ -32,8 +32,7 @@ final class FriendReturnPlan {
       FriendSupportIntent.returnSuit(view).ifPresent(suits::add);
       suits.addAll(PlaySupport.returnSuits(view));
     } else {
-      PublicContractHistory.suitOf(view.contract().trump())
-          .ifPresent(suits::add);
+      PublicContractHistory.suitOf(view.contract().trump()).ifPresent(suits::add);
     }
 
     for (Suit suit : suits) {
@@ -55,7 +54,10 @@ final class FriendReturnPlan {
     return Optional.empty();
   }
 
-  record TrumpReturn(int outside, Map<Seat, Integer> opponentUpperBounds, boolean lastDeclarerTrump,
+  record TrumpReturn(
+      int outside,
+      Map<Seat, Integer> opponentUpperBounds,
+      boolean lastDeclarerTrump,
       boolean continues) {}
 
   static TrumpReturn trumpReturn(View view, PlayFacts facts) {
@@ -73,22 +75,30 @@ final class FriendReturnPlan {
       if (!facts.teams().isAlly(seat)) {
         boolean exhausted = facts.cards().isVoid(seat, suit.get()) || depleted.contains(seat);
         allOpponentsDepleted &= exhausted;
-        int upper = exhausted ? 0
-            : Math.min(Math.max(0, outside - DECLARER_TRUMP_MIN), trumps.remainingHand(seat));
+        int upper = exhausted ? 0 : facts.locations().countRange(seat, suit.get()).maximum();
         opponents.put(seat, upper);
       }
     }
     var declarerRange = facts.locations().countRange(declarer, suit.get());
     boolean declarerVoid = facts.cards().isVoid(declarer, suit.get());
-    boolean lastDeclarerTrump = !declarerVoid && outside > 0
-        && declarerRange.maximum() >= DECLARER_TRUMP_MIN
-        && (outside > DECLARER_TRUMP_MIN && declarerRange.maximum() == DECLARER_TRUMP_MIN
-            || outside == DECLARER_TRUMP_MIN && allOpponentsDepleted
-            || trumps.remainingHand(declarer) == DECLARER_TRUMP_MIN);
+    boolean lastDeclarerTrump =
+        !declarerVoid
+            && outside > 0
+            && declarerRange.maximum() >= DECLARER_TRUMP_MIN
+            && (outside > DECLARER_TRUMP_MIN && declarerRange.maximum() == DECLARER_TRUMP_MIN
+                || outside == DECLARER_TRUMP_MIN && allOpponentsDepleted
+                || trumps.remainingHand(declarer) == DECLARER_TRUMP_MIN);
     boolean hasReturn = !trumps.own().isEmpty() || view.hand().contains(Joker.INSTANCE);
-    boolean continues = outside > 0 && hasReturn && !declarerVoid
-        && !lastDeclarerTrump && FriendSupportIntent.sideRequest(view).isEmpty()
-        && opponents.values().stream().anyMatch(upper -> upper >= OPPONENT_TRUMP_CONTINUE_MIN);
+    boolean continues =
+        outside > 0
+            && hasReturn
+            && !declarerVoid
+            && !lastDeclarerTrump
+            && FriendSupportIntent.sideRequest(view).isEmpty()
+            && opponents.values().stream().anyMatch(upper -> upper >= OPPONENT_TRUMP_CONTINUE_MIN);
+    if (trumps.exchangeOutlook(facts).wastesAlliedControl()) {
+      continues = false;
+    }
     return new TrumpReturn(outside, Map.copyOf(opponents), lastDeclarerTrump, continues);
   }
 }
