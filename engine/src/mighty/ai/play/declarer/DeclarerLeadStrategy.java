@@ -37,7 +37,13 @@ final class DeclarerLeadStrategy {
         return decision(callOpening.get(), "초구를 확보해 다음 선에서 외부 조커를 총으로 압박합니다.");
       }
     }
-    return planned;
+    planned =
+        mighty.ai.play.ControlRecoveryPlan.supportedDevelopmentLead(
+                position.view(), position.facts(), position.legal(), planned)
+            .orElse(planned);
+    return mighty.ai.play.ControlRecoveryPlan.preserveDevelopmentRecovery(
+            position.view(), position.facts(), position.legal(), planned)
+        .orElse(planned);
   }
 
   private static PlayDecision choosePlan(DeclarerPosition position) {
