@@ -349,6 +349,14 @@ final class DeclarerLeadStrategy {
     var view = position.view();
     List<Action> trumps = position.trumps();
     TrumpControl control = new TrumpControl(view, position.facts());
+    var exchange = position.facts().cards().trumps().exchangeOutlook(position.facts());
+    if (exchange.wastesAlliedControl() && !position.sides().isEmpty()) {
+      var safeSides =
+          position.sides().stream().filter(a -> position.facts().isSuitTop(a.card())).toList();
+      return decision(
+          safeSides.isEmpty() ? position.lowSide(position.sides()) : PlaySupport.highest(safeSides),
+          "불리한 추가 기루 교환으로 아군의 간 수단을 함께 잃지 않고 사이드로 선을 운영합니다.");
+    }
     // 조커로 확실히 상위를 뺄 수 있으면 물패를 먼저 내주지 않습니다.
     var countedProbe =
         jokers.isEmpty() ? control.singleBlockerProbe(trumps) : java.util.Optional.<Action>empty();

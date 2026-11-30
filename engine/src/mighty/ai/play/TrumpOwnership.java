@@ -28,6 +28,53 @@ public final class TrumpOwnership {
     likelyShort = Set.copyOf(shortSeats);
   }
 
+  /** 확정 장수 범위와 별개인, 한 번의 추가 회전이 잃을 간 자원의 비교입니다. */
+  public record ExchangeOutlook(
+      Map<Seat, CardLocationInference.CountRange> enemyRanges,
+      int alliedParticipants,
+      int enemyParticipants,
+      boolean ownTopControls,
+      boolean losesInitiative) {
+    public boolean wastesAlliedControl() {
+      return alliedParticipants > enemyParticipants && enemyParticipants <= 1 && losesInitiative;
+    }
+  }
+
+  public ExchangeOutlook exchangeOutlook(PlayFacts facts) {
+    if (view.contract().trump() == Trump.NO_TRUMP) {
+      return new ExchangeOutlook(Map.of(), 0, 0, false, false);
+    }
+    Suit suit =
+        mighty.game.bidding.PublicContractHistory.suitOf(view.contract().trump()).orElseThrow();
+    Map<Seat, CardLocationInference.CountRange> ranges = new LinkedHashMap<>();
+    int allies = own().isEmpty() ? 0 : 1;
+    for (Seat seat : view.context().playOrder().seats()) {
+      if (seat.equals(view.self())) continue;
+      var range = facts.locations().countRange(seat, suit);
+      if (facts.teams().isAlly(seat)) {
+        // 미확정 보유는 확정 장수로 부풀리지 않고 교환 위험에만 사용합니다.
+        if (range.maximum() > 0) allies++;
+      } else {
+        ranges.put(seat, range);
+      }
+    }
+    int enemies = (int) ranges.values().stream().filter(range -> range.maximum() > 0).count();
+    var top = own().stream().max(Comparator.comparingInt(card -> card.rank().value()));
+    boolean controls = top.filter(facts::isSuitTop).isPresent();
+    boolean specialMayHelp =
+        cards.outsideCards().contains(Rules.mighty(view.contract().trump()))
+            || cards.outsideCards().contains(Joker.INSTANCE);
+    boolean shortEnemy =
+        ranges.values().stream().mapToInt(CardLocationInference.CountRange::maximum).max().orElse(0)
+            <= own().size() + Math.max(0, allies - 1);
+    return new ExchangeOutlook(
+        Map.copyOf(ranges),
+        allies,
+        enemies,
+        controls,
+        top.isPresent() && !controls && !specialMayHelp && shortEnemy);
+  }
+
   public boolean likelyShort(Seat seat) {
     return likelyShort.contains(seat);
   }
@@ -125,22 +172,27 @@ public final class TrumpOwnership {
         var conditions = Rules.conditionsFor(trump, trick.number(), plays.get(0).action());
         // 앞 야당의 승리를 바꿀 필요가 없었던 경우만 증거로 삼습니다.
         if (facts.teams().isAlly(ahead.seat())
-            || Rules.strength(card, conditions) > Rules.strength(ahead.action().card(), conditions)) {
+            || Rules.strength(card, conditions)
+                > Rules.strength(ahead.action().card(), conditions)) {
           continue;
         }
         int position = i;
         boolean lowerWasPlausible =
             lowerCandidates.stream()
                 .filter(lower -> lower.rank().value() < card.rank().value())
-                .anyMatch(lower -> {
-                  if (!facts.locations().possibleHolders(lower).contains(play.seat())) {
-                    return false;
-                  }
-                  var alternative = new ArrayList<>(plays);
-                  alternative.set(position, new PublicPlay(play.seat(), new StandardPlay(lower, false)));
-                  return Rules.currentWinner(trump, trick.number(), alternative)
-                      .orElseThrow().seat().equals(trick.winner());
-                });
+                .anyMatch(
+                    lower -> {
+                      if (!facts.locations().possibleHolders(lower).contains(play.seat())) {
+                        return false;
+                      }
+                      var alternative = new ArrayList<>(plays);
+                      alternative.set(
+                          position, new PublicPlay(play.seat(), new StandardPlay(lower, false)));
+                      return Rules.currentWinner(trump, trick.number(), alternative)
+                          .orElseThrow()
+                          .seat()
+                          .equals(trick.winner());
+                    });
         if (lowerWasPlausible) {
           depleted.add(play.seat());
         }

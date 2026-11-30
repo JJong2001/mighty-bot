@@ -64,11 +64,25 @@ class TrumpDecisionInferenceTest {
     assertEquals(card("HA"), policy.choose(v).card());
   }
 
+  @Test
+  void friendDoesNotTradeTwoAlliedTrumpsForOnePossibleDefender() {
+    var v = returnView("H2 H9 C6 C7 D6", "DQ");
+    var f = new PlayFacts(v);
+    assertEquals(3, f.cards().trumps().outside().size());
+    assertFalse(Trump.HEART.matches(((StandardCard) policy.choose(v).card()).suit()));
+  }
 
+  @Test
+  void friendMayReturnWinningTrumpForAUsefulDraw() {
+    var v = returnView("H2 HK C6 C7 D6", "DQ");
+    assertEquals(card("HK"), policy.choose(v).card());
+  }
 
-
-
-
+  @Test
+  void friendAlreadyStopsWhenOnlyTwoExternalTrumpsRemain() {
+    var v = returnView("H2 H9 C6 C7 D6", "HQ");
+    assertFalse(Trump.HEART.matches(((StandardCard) policy.choose(v).card()).suit()));
+  }
 
   @Test
   void feedsSideGuardWhenDeclarerHasNoSideCardsLeft() {
@@ -135,7 +149,27 @@ class TrumpDecisionInferenceTest {
             > 0);
   }
 
-
+  @Test
+  void declarerUsesSameExchangeAssessmentWithOwnPrivateCounting() {
+    var source = returnView("H2 H9 C6 C7 D6", "DQ");
+    var h = new java.util.ArrayList<>(source.context().history());
+    h.set(4, row(5, Trump.HEART, p(1, "D2"), p(2, "D8"), p(3, "D3"), p(4, "D4"), p(0, "DA")));
+    var v =
+        view(
+            0,
+            0,
+            Trump.HEART,
+            16,
+            "H2 H9 C6 C7 D6",
+            "C8 D7 S2",
+            new CardFriend(Joker.INSTANCE),
+            new RevealedFriend(new Seat(2)),
+            h,
+            List.of());
+    var f = new PlayFacts(v);
+    assertTrue(f.cards().trumps().exchangeOutlook(f).wastesAlliedControl());
+    assertFalse(Trump.HEART.matches(((StandardCard) policy.choose(v).card()).suit()));
+  }
 
   @Test
   void possibleAlliedFollowDoesNotBecomeCertainOwnership() {
@@ -187,7 +221,35 @@ class TrumpDecisionInferenceTest {
             .bypassedOrdinaryControl(new Seat(0), (StandardCard) card("HA")));
   }
 
-
+  @Test
+  void changingOnlyHiddenHandsCannotChangeTrumpInferenceOrPolicy() {
+    var own = mighty.data.CardParser.parseList("SK S2 S3 S4 D2 D3 HA H2 C2 C3");
+    var kitty = mighty.data.CardParser.parseList("D4 C4 H3");
+    var views = new java.util.ArrayList<View>();
+    for (int seed : List.of(7, 19)) {
+      var pool = new java.util.ArrayList<>(mighty.game.deal.DeckFactory.create());
+      pool.removeAll(own);
+      pool.removeAll(kitty);
+      java.util.Collections.shuffle(pool, new java.util.Random(seed));
+      var round =
+          mighty.ai.evaluation.PreparedRoundEvaluator.createRound(
+              own, new mighty.game.bidding.Bid(16, Trump.SPADE), kitty, pool);
+      round.takeKitty(new Seat(0));
+      round.discard(new Seat(0), kitty);
+      round.chooseFriend(new Seat(0), new CardFriend(card("D5")));
+      views.add(round.currentView());
+    }
+    var a = new PlayFacts(views.get(0));
+    var b = new PlayFacts(views.get(1));
+    for (var seat : views.get(0).context().playOrder().seats()) {
+      assertEquals(a.locations().remainingResources(seat), b.locations().remainingResources(seat));
+      for (Suit suit : Suit.values()) {
+        assertEquals(a.locations().countRange(seat, suit), b.locations().countRange(seat, suit));
+      }
+    }
+    assertEquals(a.cards().trumps().exchangeOutlook(a), b.cards().trumps().exchangeOutlook(b));
+    assertEquals(policy.choose(views.get(0)), policy.choose(views.get(1)));
+  }
 
   private static View jokerTopView(boolean bypass) {
     var first =
@@ -268,7 +330,26 @@ class TrumpDecisionInferenceTest {
         self, 0, Trump.HEART, 16, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, h, current);
   }
 
-
+  private static View returnView(String own, String secondLast) {
+    var h =
+        List.of(
+            row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(2, Trump.HEART, p(0, "H4"), p(1, "H5"), p(2, "JK"), p(3, "HJ"), p(4, secondLast)),
+            row(3, Trump.HEART, p(2, "H6"), p(3, "C10"), p(4, "D10"), p(0, "SA"), p(1, "H7")),
+            row(4, Trump.HEART, p(0, "H3"), p(1, "HA"), p(2, "H8"), p(3, "CJ"), p(4, "DJ")),
+            row(5, Trump.HEART, p(1, "D2"), p(2, "DA"), p(3, "D3"), p(4, "D4"), p(0, "D5")));
+    return view(
+        2,
+        0,
+        Trump.HEART,
+        16,
+        own,
+        "",
+        new CardFriend(Joker.INSTANCE),
+        new RevealedFriend(new Seat(2)),
+        h,
+        List.of());
+  }
 
   private static View lastSide(boolean confirmed) {
     var h =
