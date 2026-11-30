@@ -32,15 +32,72 @@ class AllSuitInferenceTest {
         f.locations().voidEvidence(new Seat(1), Suit.SPADE));
   }
 
+  @Test
+  void consumptionIsCompositionEvidenceRatherThanACertainVoid() {
+    var v = consumptionView(false, false);
+    var f = new PlayFacts(v);
+    assertTrue(f.behavior().expensiveFollow(new Seat(2), Suit.CLUB).isPresent());
+    assertEquals(
+        CardLocationInference.VoidEvidence.NONE,
+        f.locations().voidEvidence(new Seat(2), Suit.CLUB));
+    assertTrue(f.locations().possibleHolders(card("CK")).contains(new Seat(2)));
+    assertTrue(f.locations().possibleHolders(card("C5")).contains(new Seat(2)));
+    assertTrue(
+        f.locations().behavioralWeight(new Seat(2), card("C5"))
+            < f.locations().behavioralWeight(new Seat(2), card("CK")));
+  }
 
+  @Test
+  void aceBeforeMightyDoesNotSayThereWasNoCheapAlternative() {
+    var v = consumptionView(true, false);
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(0), Suit.CLUB).isEmpty());
+  }
 
+  @Test
+  void offSuitPointDiscardDoesNotBecomeForcedFollowEvidence() {
+    var v = consumptionView(false, true);
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(2), Suit.DIAMOND).isEmpty());
+  }
 
+  @Test
+  void laterCheapFollowCancelsPointOnlyComposition() {
+    var h =
+        List.of(
+            row(1, Trump.HEART, p(0, "C2"), p(1, "SA"), p(2, "CA"), p(3, "C3"), p(4, "C4")),
+            row(2, Trump.HEART, p(1, "C6"), p(2, "C5"), p(3, "C7"), p(4, "C8"), p(0, "C9")));
+    var v =
+        view(
+            0,
+            4,
+            Trump.HEART,
+            16,
+            "D2 D3 D4 D5 H2 H3 H4 H5",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(1)),
+            h,
+            List.of());
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(2), Suit.CLUB).isEmpty());
+  }
 
-
-
-
-
-
+  @Test
+  void sameTeamPointSupportDoesNotBecomeForcedConsumption() {
+    var h =
+        List.of(row(1, Trump.HEART, p(0, "C2"), p(1, "SA"), p(2, "CA"), p(3, "C3"), p(4, "C4")));
+    var v =
+        view(
+            1,
+            2,
+            Trump.HEART,
+            16,
+            "D2 D3 D4 D5 H2 H3 H4 H5 H6",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(1)),
+            h,
+            List.of());
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(2), Suit.CLUB).isEmpty());
+  }
 
 
 
@@ -65,7 +122,51 @@ class AllSuitInferenceTest {
     assertTrue(f.locations().possibleHolders(card("HA")).contains(new Seat(4)));
   }
 
-
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.EnumSource(Suit.class)
+  void consumptionRuleAppliesToEverySuit(Suit suit) {
+    Trump trump = suit == Suit.SPADE ? Trump.SPADE : Trump.HEART;
+    var ma = Rules.mighty(trump);
+    var lead = new mighty.game.action.StandardPlay(new StandardCard(suit, Rank.TWO), false);
+    var ace = new StandardCard(suit, Rank.ACE);
+    var plays =
+        List.of(
+            new PublicPlay(new Seat(0), lead),
+            new PublicPlay(new Seat(1), new mighty.game.action.StandardPlay(ma, false)),
+            new PublicPlay(new Seat(2), new mighty.game.action.StandardPlay(ace, false)),
+            new PublicPlay(
+                new Seat(3),
+                new mighty.game.action.StandardPlay(new StandardCard(suit, Rank.THREE), false)),
+            new PublicPlay(
+                new Seat(4),
+                new mighty.game.action.StandardPlay(new StandardCard(suit, Rank.FOUR), false)));
+    Set<Card> used = new HashSet<>();
+    plays.forEach(play -> used.add(play.action().card()));
+    used.add(new StandardCard(suit, Rank.FIVE));
+    used.add(new StandardCard(suit, Rank.KING));
+    String own =
+        mighty.game.deal.DeckFactory.create().stream()
+            .filter(c -> !used.contains(c))
+            .limit(9)
+            .map(Card::toCode)
+            .collect(java.util.stream.Collectors.joining(" "));
+    var v =
+        view(
+            1,
+            0,
+            trump,
+            16,
+            own,
+            "",
+            new CardFriend(ma),
+            new RevealedFriend(new Seat(1)),
+            List.of(new PublicTrick(new TrickNumber(1), plays, new Seat(1))),
+            List.of());
+    var f = new PlayFacts(v);
+    assertTrue(f.behavior().expensiveFollow(new Seat(2), suit).isPresent());
+    assertTrue(
+        f.locations().possibleHolders(new StandardCard(suit, Rank.KING)).contains(new Seat(2)));
+  }
 
   @Test
   void countedVoidDoesNotEraseMightyExceptions() {
@@ -75,9 +176,43 @@ class AllSuitInferenceTest {
     assertEquals(0, f.locations().countRange(new Seat(4), Suit.DIAMOND).maximum());
   }
 
+  @Test
+  void ordinarySettledLastSeatCanProvideTheSameCompositionEvidence() {
+    var h =
+        List.of(row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "CK")));
+    var v =
+        view(
+            0,
+            0,
+            Trump.HEART,
+            16,
+            "SA H2 H3 H4 D2 D3 D4 S2 S3",
+            "D6 D7 D8",
+            SpecialFriend.NONE,
+            NoFriend.INSTANCE,
+            h,
+            List.of());
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(4), Suit.CLUB).isPresent());
+  }
 
-
-
+  @Test
+  void soloOppositionPointSupportIsNotForcedCompositionEvidence() {
+    var h =
+        List.of(row(1, Trump.HEART, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "CK")));
+    var v =
+        view(
+            1,
+            0,
+            Trump.HEART,
+            16,
+            "SA H2 H3 H4 D2 D3 D4 S2 S3",
+            "",
+            SpecialFriend.NONE,
+            NoFriend.INSTANCE,
+            h,
+            List.of());
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(4), Suit.CLUB).isEmpty());
+  }
 
 
 
@@ -99,5 +234,29 @@ class AllSuitInferenceTest {
         List.of(p(0, "S2"), p(1, "D2"), p(2, "D3"), p(3, "D4")));
   }
 
-
+  private static View consumptionView(boolean before, boolean offSuit) {
+    var h =
+        List.of(
+            before
+                ? row(1, Trump.HEART, p(0, "CA"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"))
+                : row(
+                    1,
+                    Trump.HEART,
+                    p(0, "C2"),
+                    p(1, "SA"),
+                    p(2, offSuit ? "DA" : "CA"),
+                    p(3, "C3"),
+                    p(4, "C4")));
+    return view(
+        1,
+        0,
+        Trump.HEART,
+        16,
+        "D2 D3 D4 D5 H2 H3 H4 H5 H6",
+        "",
+        new CardFriend(card("SA")),
+        new RevealedFriend(new Seat(1)),
+        h,
+        List.of());
+  }
 }

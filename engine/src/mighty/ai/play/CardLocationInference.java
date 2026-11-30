@@ -96,6 +96,9 @@ public final class CardLocationInference {
                     && behavior.bypassedOrdinaryControl(seat, ordinary)
                 ? 1
                 : 0);
+    if (card instanceof StandardCard ordinary
+        && ordinary.points() == 0
+        && cheapAlternativeUnlikely(seat, ordinary.suit())) contrary = Math.max(contrary, 1);
     return support * Math.pow(0.25, Math.min(3, contrary));
   }
 
@@ -180,6 +183,18 @@ public final class CardLocationInference {
       result.add(seat);
     }
     return Set.copyOf(result);
+  }
+
+  /** 행동 증거도 현재 장수와 양립해야 합니다. 낮은 카드 보유가 강제되면 짧음 추정을 쓰지 않습니다. */
+  public boolean cheapAlternativeUnlikely(Seat seat, Suit suit) {
+    if (behavior.expensiveFollow(seat, suit).isEmpty()) return false;
+    long honors =
+        cards.outsideCards(suit).stream()
+            .filter(card -> card.points() > 0)
+            .filter(card -> !card.equals(Rules.mighty(view.contract().trump())))
+            .filter(card -> possibleHolders(card).contains(seat))
+            .count();
+    return countRange(seat, suit).minimum() <= honors;
   }
 
   public enum VoidEvidence {

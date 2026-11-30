@@ -27,6 +27,7 @@ public final class PublicBehaviorInference {
       Seat seat, Card card, HoldingEvidence evidence, BoardInference.HoldingAssessment strength) {}
 
   private final List<HoldingHint> holdingHints;
+  private final Map<Seat, Map<Suit, ConsumptionEvidence>> consumption;
 
   private final Set<Seat> likelyFriends;
   private final Map<Seat, Set<SupportEvidence>> support;
@@ -49,6 +50,7 @@ public final class PublicBehaviorInference {
     }
     BoardInference.observeLead(view, view.trick(), view.trickNumber(), hints);
     holdingHints = List.copyOf(hints);
+    consumption = observeConsumption(view);
     Map<Seat, EnumSet<SupportEvidence>> observed = new HashMap<>();
     var attacks = OppositionSignals.openingAttackers(view);
     var declarer = view.context().declarer();
@@ -173,6 +175,73 @@ public final class PublicBehaviorInference {
       }
       spent.add(play.action().card());
     }
+  }
+
+  /** 합법적으로 문양을 따른 고가 카드 소비. 무문양 확정이나 실제 보유 확률이 아닙니다. */
+  public record ConsumptionEvidence(StandardCard spent, TrickNumber trick, Card unbeatableWinner) {}
+
+  public Optional<ConsumptionEvidence> expensiveFollow(Seat seat, Suit suit) {
+    return Optional.ofNullable(consumption.getOrDefault(seat, Map.of()).get(suit));
+  }
+
+  private static Map<Seat, Map<Suit, ConsumptionEvidence>> observeConsumption(View view) {
+    Map<Seat, Map<Suit, ConsumptionEvidence>> result = new HashMap<>();
+    Set<Card> spent = new HashSet<>();
+    List<List<PublicPlay>> tricks = new ArrayList<>();
+    view.context().history().forEach(t -> tricks.add(t.cards()));
+    tricks.add(view.trick());
+    var mighty = Rules.mighty(view.contract().trump());
+    var friend = publicFriend(view);
+    for (int t = 0; t < tricks.size(); t++) {
+      var plays = tricks.get(t);
+      var number = new TrickNumber(t + 1);
+      if (plays.isEmpty()) continue;
+      var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
+      for (int i = 0; i < plays.size(); i++) {
+        var play = plays.get(i);
+        if (i > 0
+            && play.action().card() instanceof StandardCard card
+            && !card.equals(mighty)
+            && card.suit() == conditions.leadSuit()) {
+          var evidence = result.computeIfAbsent(play.seat(), ignored -> new EnumMap<>(Suit.class));
+          // 더 싼 숫자를 실제로 보이면 이전 '점카만 남음' 추정은 취소합니다.
+          if (card.points() == 0) evidence.remove(card.suit());
+          var winner =
+              Rules.currentWinner(view.contract().trump(), number, plays.subList(0, i))
+                  .orElseThrow();
+          boolean settled =
+              winner.action().card().equals(mighty)
+                  || winner.action().card() instanceof Joker
+                      && spent.contains(mighty)
+                      && number.value() > 1
+                      && number.value() < 10;
+          boolean intentionalSupport =
+              friend.isPresent() && samePublicTeam(view, friend.get(), play.seat(), winner.seat())
+                  || view.context().friendStatus() instanceof NoFriend
+                      && !play.seat().equals(view.context().declarer())
+                      && !winner.seat().equals(view.context().declarer());
+          settled |= i == plays.size() - 1 && plays.size() == 5;
+          if ((card.points() > 0 || publicTop(card, view, spent))
+              && settled
+              && !intentionalSupport
+              && Rules.strength(card, conditions)
+                  < Rules.strength(winner.action().card(), conditions)) {
+            evidence.put(
+                card.suit(), new ConsumptionEvidence(card, number, winner.action().card()));
+          }
+        }
+        spent.add(play.action().card());
+      }
+    }
+    Map<Seat, Map<Suit, ConsumptionEvidence>> copy = new HashMap<>();
+    result.forEach((seat, evidence) -> copy.put(seat, Map.copyOf(evidence)));
+    return Map.copyOf(copy);
+  }
+
+  private static boolean samePublicTeam(View view, Seat friend, Seat first, Seat second) {
+    boolean a = first.equals(view.context().declarer()) || first.equals(friend);
+    boolean b = second.equals(view.context().declarer()) || second.equals(friend);
+    return a == b;
   }
 
   public int missedCaptures(Seat seat, StandardCard card) {
