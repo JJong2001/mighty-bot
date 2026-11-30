@@ -32,7 +32,7 @@ final class OppositionSupport {
   }
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
-    var follow = new TrickContinuation(view, facts).alliedTrumpFollowBehind();
+    var follow = new TrickContinuation(view, facts).alliedFollowBehind();
     boolean backedFollow =
         follow
             .filter(

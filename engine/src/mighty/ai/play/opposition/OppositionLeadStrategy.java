@@ -1,11 +1,11 @@
 package mighty.ai.play.opposition;
 
+import java.util.Comparator;
+import java.util.List;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
 import mighty.ai.play.TrumpControl;
-import java.util.Comparator;
-import java.util.List;
 import mighty.game.action.Action;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
@@ -74,6 +74,20 @@ final class OppositionLeadStrategy {
       }
     }
     List<Action> ordinary = PlaySupport.ordinary(side, view);
+    var continuation = new mighty.ai.play.TrickContinuation(view, facts);
+    var supported =
+        ordinary.stream()
+            .filter(a -> !((mighty.game.action.StandardPlay) a).call())
+            .filter(a -> continuation.alliedLeadAfter(a).isPresent())
+            .min(
+                Comparator.comparingInt(
+                        (Action a) ->
+                            continuation.alliedLeadAfter(a).orElseThrow().counterRisk() ? 1 : 0)
+                    .thenComparingInt(a -> a.card().points())
+                    .thenComparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    if (supported.isPresent())
+      return new PlayDecision(
+          supported.get(), "공개된 문양 구성과 장수 범위에서 동료의 간 또는 일반 탑 승리를 연결하는 문양으로 공격합니다.");
     var failurePressure = ContractFailurePressure.lead(view, facts, ordinary);
     if (failurePressure.isPresent()) {
       return failurePressure.get();

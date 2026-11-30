@@ -99,9 +99,37 @@ class AllSuitInferenceTest {
     assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(2), Suit.CLUB).isEmpty());
   }
 
+  @Test
+  void trumpPossessionAloneDoesNotEstablishRuffLegality() {
+    var v = consumptionView(true, false);
+    var f = new PlayFacts(v);
+    assertTrue(f.locations().countRange(new Seat(2), Suit.HEART).maximum() > 0);
+    assertFalse(new TrickContinuation(v, f).credibleRuff(new Seat(2), Suit.CLUB));
+  }
 
-
-
+  @Test
+  void finalOppositionLeadUsesEarlierConsumptionWithoutForcingJokerUse() {
+    var h =
+        List.of(
+            row(1, Trump.HEART, p(0, "C2"), p(1, "SA"), p(2, "CA"), p(3, "C3"), p(4, "C4")),
+            row(2, Trump.HEART, p(1, "D2"), p(2, "D3"), p(3, "DA"), p(4, "D4"), p(0, "D5")));
+    var v =
+        view(
+            3,
+            0,
+            Trump.HEART,
+            16,
+            "C5 C6 H2 H3 H4 S2 S3 S4",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(1)),
+            h,
+            List.of());
+    var f = new PlayFacts(v);
+    var lead = p(3, "C5").action();
+    assertTrue(new TrickContinuation(v, f).alliedLeadAfter(lead).isPresent());
+    assertEquals(card("C5"), new RulePlayPolicy().choose(v).card());
+  }
 
   @Test
   void lowLeadAndReturnSignalsNeverBecomeRuleHolderExclusions() {
