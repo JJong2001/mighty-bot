@@ -32,6 +32,8 @@ public final class PublicBehaviorInference {
   private final Set<Seat> likelyFriends;
   private final Map<Seat, Set<SupportEvidence>> support;
   private final Map<Seat, Integer> missedJokerCaptures;
+  private final List<JokerOpportunity> jokerOpportunities;
+  private final List<JokerProtectionEvidence> jokerProtections;
 
   public record MissedHonor(Seat seat, StandardCard card) {}
 
@@ -90,19 +92,18 @@ public final class PublicBehaviorInference {
       }
     }
     likelyFriends = Set.copyOf(candidates);
-    Map<Seat, Integer> missed = new HashMap<>();
-    boolean mightySpent = false;
     var knownFriend = publicFriend(view);
-    if (view.publicCardHistory().hasBeenPlayed(mighty)
-        && !view.publicCardHistory().hasBeenPlayed(Joker.INSTANCE)) {
-      for (var trick : view.context().history()) {
-        mightySpent =
-            observeJokerOpportunities(
-                view, trick.cards(), trick.number(), mightySpent, knownFriend, attacks, missed);
-      }
-      observeJokerOpportunities(
-          view, view.trick(), view.trickNumber(), mightySpent, knownFriend, attacks, missed);
+    List<JokerOpportunity> opportunities = new ArrayList<>();
+    Set<Card> earlier = new HashSet<>();
+    for (var trick : view.context().history()) {
+      observeJokerOpportunities(view, trick.cards(), trick.number(), earlier, opportunities);
+      trick.cards().forEach(p -> earlier.add(p.action().card()));
     }
+    observeJokerOpportunities(view, view.trick(), view.trickNumber(), earlier, opportunities);
+    jokerOpportunities = List.copyOf(opportunities);
+    jokerProtections = observeJokerProtections(view);
+    Map<Seat, Integer> missed = new HashMap<>();
+    opportunities.forEach(o -> missed.merge(o.actor(), 1, Integer::sum));
     missedJokerCaptures = Map.copyOf(missed);
     Map<MissedHonor, Integer> honors = new HashMap<>();
     for (var trick : view.context().history()) {
@@ -283,42 +284,183 @@ public final class PublicBehaviorInference {
     return Optional.empty();
   }
 
-  private boolean observeJokerOpportunities(
+  /** 공개 기회에 대한 반증 강도입니다. 확률이나 보유 불가능 판정이 아닙니다. */
+  public record JokerOpportunity(
+      Seat actor,
+      TrickNumber trick,
+      int availablePoints,
+      boolean mightyRiskBehind,
+      boolean preservationReason,
+      double absenceStrength) {}
+
+  public List<JokerOpportunity> jokerOpportunities() {
+    return jokerOpportunities;
+  }
+
+  /** 같은 구·비슷한 반복 기회를 독립 사건처럼 곱하지 않고 가장 강한 공개 반증을 사용합니다. */
+  public double jokerAbsenceStrength(Seat seat) {
+    return jokerOpportunities.stream()
+        .filter(o -> o.actor().equals(seat))
+        .mapToDouble(JokerOpportunity::absenceStrength)
+        .max()
+        .orElse(0);
+  }
+
+  private void observeJokerOpportunities(
       View view,
       List<PublicPlay> plays,
       TrickNumber number,
-      boolean mightySpent,
-      Optional<Seat> knownFriend,
-      Set<Seat> attackers,
-      Map<Seat, Integer> missed) {
-    if (plays.isEmpty()) {
-      return mightySpent;
-    }
+      Set<Card> earlier,
+      List<JokerOpportunity> result) {
+    if (plays.isEmpty() || number.value() == 1 || number.value() == 10) return;
     var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
-    var mighty = Rules.mighty(view.contract().trump());
-    List<PublicPlay> prefix = new ArrayList<>();
-    int points = 0;
-    for (var play : plays) {
+    Set<Card> spent = new HashSet<>(earlier);
+    for (int i = 0; i < plays.size(); i++) {
+      var play = plays.get(i);
+      var prefix = plays.subList(0, i);
       var winner = Rules.currentWinner(view.contract().trump(), number, prefix);
-      if (mightySpent
-          && number.value() > 1
-          && number.value() < 10
-          && !conditions.jokerCalled()
-          && points >= 2
-          && winner.isPresent()
+      if (winner.isPresent()
           && !(play.action().card() instanceof Joker)
           && Rules.strength(Joker.INSTANCE, conditions)
               > Rules.strength(winner.get().action().card(), conditions)
           && Rules.strength(play.action().card(), conditions)
               <= Rules.strength(winner.get().action().card(), conditions)
-          && opposed(view, play.seat(), winner.get().seat(), knownFriend, attackers)) {
-        missed.merge(play.seat(), 1, Integer::sum);
+          && opposedAt(view, play.seat(), winner.get().seat(), friendAt(view, number, prefix))) {
+        var hypothetical =
+            new mighty.game.rule.LegalActionContext(
+                List.of(Joker.INSTANCE, play.action().card()),
+                view.contract().trump(),
+                number,
+                prefix);
+        boolean legal =
+            mighty.game.rule.LegalActions.legalActions(hypothetical).stream()
+                .anyMatch(a -> a.card() instanceof Joker);
+        int points = prefix.stream().mapToInt(p -> p.action().card().points()).sum();
+        boolean behind =
+            !view.context().playOrder().nextAfter(play.seat()).equals(plays.get(0).seat());
+        boolean mightyRisk = !spent.contains(Rules.mighty(view.contract().trump())) && behind;
+        boolean reserve =
+            hintsAt(view, number, prefix).stream()
+                .anyMatch(
+                    h ->
+                        h.seat().equals(play.seat())
+                            && h.card() instanceof StandardCard c
+                            && view.contract().trump().matches(c.suit())
+                            && c.points() > 0
+                            && !spent.contains(c));
+        if (legal && points > 0) {
+          double strength =
+              Math.max(0, points + play.action().card().points() - 1.0)
+                  * (mightyRisk ? 0.2 : 1.0)
+                  * (reserve ? 0.5 : 1.0)
+                  * (friendAt(view, number, prefix).isEmpty()
+                          && !(view.context().friendStatus() instanceof NoFriend)
+                      ? 0.5
+                      : 1.0);
+          if (strength > 0)
+            result.add(
+                new JokerOpportunity(play.seat(), number, points, mightyRisk, reserve, strength));
+        }
       }
-      prefix.add(play);
-      points += play.action().card().points();
-      mightySpent |= play.action().card().equals(mighty);
+      spent.add(play.action().card());
     }
-    return mightySpent;
+  }
+
+  public enum ProtectionInterpretation {
+    POINT_CONTROL,
+    LENGTH_GUARD
+  }
+
+  public record JokerProtectionEvidence(
+      Seat actor, TrickNumber trick, Suit suit, Set<ProtectionInterpretation> interpretations) {
+    public JokerProtectionEvidence {
+      interpretations = Set.copyOf(interpretations);
+    }
+  }
+
+  public List<JokerProtectionEvidence> jokerProtections() {
+    return jokerProtections;
+  }
+
+  public boolean pointOnlyJokerProtection(Seat seat, Suit suit) {
+    return jokerProtections.stream()
+        .anyMatch(
+            e ->
+                e.actor().equals(seat)
+                    && e.suit() == suit
+                    && e.interpretations().equals(Set.of(ProtectionInterpretation.POINT_CONTROL)));
+  }
+
+  private static Optional<Seat> friendAt(View view, TrickNumber number, List<PublicPlay> prefix) {
+    if (view.friendSelection() instanceof CardFriend called) {
+      return java.util.stream.Stream.concat(
+              view.context().history().stream()
+                  .filter(t -> t.number().value() < number.value())
+                  .flatMap(t -> t.cards().stream()),
+              prefix.stream())
+          .filter(p -> p.action().card().equals(called.card()))
+          .map(PublicPlay::seat)
+          .findFirst();
+    }
+    if (view.friendSelection() == SpecialFriend.FIRST_TRICK
+        && number.value() > 1
+        && !view.context().history().isEmpty()) {
+      var seat = view.context().history().get(0).winner();
+      if (!seat.equals(view.context().declarer())) return Optional.of(seat);
+    }
+    return Optional.empty();
+  }
+
+  private static boolean opposedAt(View view, Seat actor, Seat winner, Optional<Seat> friend) {
+    if (view.context().friendStatus() instanceof NoFriend)
+      return actor.equals(view.context().declarer()) != winner.equals(view.context().declarer());
+    if (friend.isPresent()) return !samePublicTeam(view, friend.get(), actor, winner);
+    return actor.equals(view.context().declarer()) != winner.equals(view.context().declarer());
+  }
+
+  private static List<HoldingHint> hintsAt(View view, TrickNumber number, List<PublicPlay> prefix) {
+    List<HoldingHint> hints = new ArrayList<>();
+    view.context().history().stream()
+        .filter(t -> t.number().value() < number.value())
+        .forEach(t -> BoardInference.observeLead(view, t.cards(), t.number(), hints));
+    BoardInference.observeLead(view, prefix, number, hints);
+    return hints;
+  }
+
+  /** 행동자의 패나 선택 이유 대신 공개된 조커·선두·강제 콜 여부만 읽습니다. */
+  private static List<JokerProtectionEvidence> observeJokerProtections(View view) {
+    List<JokerProtectionEvidence> result = new ArrayList<>();
+    List<List<PublicPlay>> tricks = new ArrayList<>();
+    view.context().history().forEach(t -> tricks.add(t.cards()));
+    tricks.add(view.trick());
+    for (int t = 0; t < tricks.size(); t++) {
+      var plays = tricks.get(t);
+      var number = new TrickNumber(t + 1);
+      if (plays.isEmpty() || number.isFirst() || number.isLast()) continue;
+      var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
+      if (conditions.jokerCalled()) continue;
+      for (int i = 1; i < plays.size(); i++) {
+        var actor = plays.get(i);
+        if (actor.action().card() instanceof StandardCard ordinary
+            && ordinary.suit() == conditions.leadSuit()
+            && ordinary.points() == 0)
+          result.removeIf(e -> e.actor().equals(actor.seat()) && e.suit() == ordinary.suit());
+        if (!(actor.action().card() instanceof Joker)) continue;
+        var prefix = plays.subList(0, i);
+        var winner = Rules.currentWinner(view.contract().trump(), number, prefix).orElseThrow();
+        boolean mighty = winner.action().card().equals(Rules.mighty(view.contract().trump()));
+        var friend = friendAt(view, number, prefix);
+        boolean allied =
+            friend.isPresent() && samePublicTeam(view, friend.get(), actor.seat(), winner.seat());
+        if (!mighty && !allied) continue;
+        var meanings = EnumSet.of(ProtectionInterpretation.POINT_CONTROL);
+        if (view.contract().trump().matches(conditions.leadSuit()))
+          meanings.add(ProtectionInterpretation.LENGTH_GUARD);
+        result.add(
+            new JokerProtectionEvidence(actor.seat(), number, conditions.leadSuit(), meanings));
+      }
+    }
+    return List.copyOf(result);
   }
 
   private boolean opposed(

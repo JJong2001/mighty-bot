@@ -187,7 +187,8 @@ public final class CardLocationInference {
 
   /** 행동 증거도 현재 장수와 양립해야 합니다. 낮은 카드 보유가 강제되면 짧음 추정을 쓰지 않습니다. */
   public boolean cheapAlternativeUnlikely(Seat seat, Suit suit) {
-    if (behavior.expensiveFollow(seat, suit).isEmpty()) return false;
+    if (behavior.expensiveFollow(seat, suit).isEmpty()
+        && !behavior.pointOnlyJokerProtection(seat, suit)) return false;
     long honors =
         cards.outsideCards(suit).stream()
             .filter(card -> card.points() > 0)
