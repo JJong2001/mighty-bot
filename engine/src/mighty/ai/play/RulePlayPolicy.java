@@ -11,6 +11,7 @@ import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
 import mighty.game.observation.View;
+import mighty.model.Joker;
 import mighty.model.Trump;
 
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
@@ -79,6 +80,13 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision usualDecision(View view, PlayFacts facts, List<Action> legal) {
+    if (JokerCallPlan.openingClubFriendMayDiscardJoker(view, facts)) {
+      var joker = legal.stream().filter(action -> action.card() instanceof Joker).findFirst();
+      if (joker.isPresent()) {
+        return new PlayDecision(
+            joker.get(), "주공의 2구 콜에 지정 클로버로 응답할 수 있게 초구에 조커를 버립니다.");
+      }
+    }
     // 이 두 공통 특례는 기존처럼 역할 판단과 후처리보다 먼저 반환합니다.
     var expiry = JokerExpiry.choose(view, facts, legal);
     if (expiry.isPresent()) {
@@ -100,6 +108,14 @@ public final class RulePlayPolicy implements PlayPolicy {
   /** 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다. */
   private List<Action> policyCandidates(View view, PlayFacts facts) {
     List<Action> legal = facts.legalActions();
+    if (view.trickNumber().isFirst()
+        && view.hand().contains(Joker.INSTANCE)
+        && !JokerCallPlan.openingClubFriendMayDiscardJoker(view, facts)) {
+      var ordinary = legal.stream().filter(action -> !(action.card() instanceof Joker)).toList();
+      if (!ordinary.isEmpty()) {
+        legal = ordinary;
+      }
+    }
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       legal = FriendStrategy.leadCandidates(view, facts, legal);
     }
@@ -114,7 +130,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     // 보존 예외를 한 곳에서 합법 후보에 적용하여 역할별 9구 처리와 충돌하지 않게 합니다.
     if (FriendSupportIntent.preserveJoker(view, facts)) {
-      var ordinary = legal.stream().filter(a -> !(a.card() instanceof mighty.model.Joker)).toList();
+      var ordinary = legal.stream().filter(a -> !(a.card() instanceof Joker)).toList();
       if (!ordinary.isEmpty() && (view.trick().isEmpty() || facts.allyWinning())) {
         legal = ordinary;
       }

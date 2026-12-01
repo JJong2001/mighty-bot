@@ -9,6 +9,7 @@ import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.StandardCard;
+import mighty.model.Trump;
 
 final class HonorGamble {
 
@@ -24,6 +25,9 @@ final class HonorGamble {
             == BoardInference.LeadProspect.OWN_SIDE) return usual;
     var candidate = candidate(view, facts, legal);
     if (candidate.isEmpty()) return usual;
+    if (preserveDeclarerDuck(view, facts, usual.action(), candidate.get())) {
+      return usual;
+    }
     if (!facts.winningActions().contains(usual.action())
         && facts.isSecured(new PublicPlay(view.self(), candidate.get()))) {
       return new PlayDecision(
@@ -31,9 +35,7 @@ final class HonorGamble {
     }
     PlayDecision control = usual;
     if (openingMightyFriend(view)) {
-      if (facts.winningActions().contains(usual.action())
-          && facts.isSecured(new PublicPlay(view.self(), usual.action()))
-          && !usual.action().card().equals(Rules.mighty(view.contract().trump()))) {
+      if (ordinaryCanTakeOpening(view, facts, usual.action())) {
         return usual;
       }
       control = mightyResponse(view, legal);
@@ -41,6 +43,47 @@ final class HonorGamble {
       return usual;
     }
     return HonorGambleTrial.compare(view, facts, control, candidate.get(), policy);
+  }
+
+  private static boolean ordinaryCanTakeOpening(View view, PlayFacts facts, Action action) {
+    if (!(action.card() instanceof StandardCard card)
+        || card.equals(Rules.mighty(view.contract().trump()))
+        || !facts.winningActions().contains(action)) {
+      return false;
+    }
+    if (facts.isSecured(new PublicPlay(view.self(), action))) {
+      return true;
+    }
+    var continuation = new TrickContinuation(view, facts);
+    return card.suit() == facts.conditions().leadSuit()
+        && facts.isSuitTop(card)
+        && facts.remainingSeats().stream()
+            .filter(seat -> !facts.teams().isAlly(seat))
+            .noneMatch(seat -> continuation.credibleRuff(seat, card.suit()));
+  }
+
+  private static boolean preserveDeclarerDuck(
+      View view, PlayFacts facts, Action usual, Action gamble) {
+    var contractTrump = view.contract().trump();
+    var declarer = view.context().declarer();
+    var remaining = facts.remainingSeats();
+    if (view.role() != Role.FRIEND
+        || contractTrump == Trump.NO_TRUMP
+        || contractTrump.matches(facts.conditions().leadSuit())
+        || facts.teams().isAlly(view.trick().get(0).seat())
+        || facts.trickPoints() != 0
+        || usual.card().points() > 0
+        || facts.winningActions().contains(usual)
+        || gamble.card().points() == 0
+        || !remaining.contains(declarer)
+        || remaining.stream().filter(seat -> !facts.teams().isAlly(seat)).count() < 2
+        || outlook(view, facts, gamble).upperBehind() == 0) {
+      return false;
+    }
+    // 기루가 손패의 주력으로 추정되면 물패 구에 점수를 얹어 주공의 간을 강요하지 않습니다.
+    var trumps = facts.cards().trumps();
+    double retainedTrumps = trumps.expectedCount(declarer, facts);
+    return retainedTrumps > trumps.remainingHand(declarer) - retainedTrumps;
   }
 
   private static boolean openingMightyFriend(View view) {

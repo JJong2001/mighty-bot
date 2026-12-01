@@ -3,15 +3,68 @@ package mighty.ai.play;
 import java.util.*;
 import mighty.game.Role;
 import mighty.game.action.*;
+import mighty.game.friend.CardFriend;
+import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.Joker;
+import mighty.model.StandardCard;
+import mighty.model.Suit;
 import mighty.model.Trump;
 
 /** 자기 조커를 죽이지 않으며, 합법인 선에서 미소모 외부 조커의 시점을 강제합니다. */
 public final class JokerCallPlan {
 
   private JokerCallPlan() {}
+
+  /** 초구를 확보 중인 주공의 다음 콜에 지정 클로버로 응답할 길을 남깁니다. */
+  static boolean openingClubFriendMayDiscardJoker(View view, PlayFacts facts) {
+    var trump = view.contract().trump();
+    if (view.role() != Role.FRIEND
+        || trump != Trump.NO_TRUMP
+        || !view.trickNumber().isFirst()
+        || !view.hand().contains(Joker.INSTANCE)
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !(friend.card() instanceof StandardCard target)
+        || target.suit() != Suit.CLUB
+        || !view.hand().contains(target)
+        || target.rank().value() <= Rules.gun(trump).rank().value()
+        || !facts.isSuitTop(target)) {
+      return false;
+    }
+    var declarer = view.context().declarer();
+    return facts.currentWinner()
+            .filter(play -> play.seat().equals(declarer))
+            .filter(facts::isSecured)
+            .isPresent()
+        && facts.locations().supportedHolder(declarer, Rules.gun(trump));
+  }
+
+  /** 초구에 무효 조커가 소진됐어도 지정 클로버를 찾는 2구 콜은 진행합니다. */
+  public static Optional<Action> continueClubFriendOpening(
+      View view, PlayFacts facts, List<Action> legal) {
+    if (view.role() != Role.DECLARER
+        || view.contract().trump() != Trump.NO_TRUMP
+        || view.trickNumber().value() != 2
+        || !(view.context().friendStatus() instanceof UnrevealedFriend)
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !(friend.card() instanceof StandardCard target)
+        || target.suit() != Suit.CLUB
+        || target.rank().value() <= Rules.gun(Trump.NO_TRUMP).rank().value()
+        || !facts.isSuitTop(target)) {
+      return Optional.empty();
+    }
+    var holders = facts.locations().possibleHolders(target);
+    boolean possibleFriendDiscarded =
+        view.context().history().stream()
+            .flatMap(trick -> trick.cards().stream())
+            .anyMatch(
+                play ->
+                    play.action().card() instanceof Joker
+                        && !play.seat().equals(view.self())
+                        && holders.contains(play.seat()));
+    return possibleFriendDiscarded ? legalCall(view, legal) : Optional.empty();
+  }
 
   public static Optional<Action> call(View view, PlayFacts facts, List<Action> legal) {
     if (!view.trick().isEmpty()

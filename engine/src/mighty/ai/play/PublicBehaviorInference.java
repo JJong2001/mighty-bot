@@ -39,10 +39,15 @@ public final class PublicBehaviorInference {
 
   private final Map<MissedHonor, Integer> missedHonors;
   private final Set<MissedHonor> bypassedOrdinaryControls;
+  private final boolean trumpAceBypassedAgainstKing;
 
   /** 일반 기루로 합법 승리할 수 있는데 조커를 먼저 쓴 전략적 반증입니다. 확정 배제는 아닙니다. */
   public boolean bypassedOrdinaryControl(Seat seat, StandardCard card) {
     return bypassedOrdinaryControls.contains(new MissedHonor(seat, card));
+  }
+
+  public boolean trumpAceBypassedAgainstKing() {
+    return trumpAceBypassedAgainstKing;
   }
 
   public PublicBehaviorInference(View view) {
@@ -135,31 +140,34 @@ public final class PublicBehaviorInference {
     missedHonors = Map.copyOf(honors);
     Set<MissedHonor> bypassed = new HashSet<>();
     Set<Card> publicSpent = new HashSet<>();
+    boolean bypassedAce = false;
     for (var trick : view.context().history()) {
-      observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
+      bypassedAce |= observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
       trick.cards().forEach(play -> publicSpent.add(play.action().card()));
     }
     observeBypassedControl(view, view.trick(), view.trickNumber(), publicSpent, bypassed);
     bypassedOrdinaryControls = Set.copyOf(bypassed);
+    trumpAceBypassedAgainstKing = bypassedAce;
   }
 
-  private static void observeBypassedControl(
+  private static boolean observeBypassedControl(
       View view,
       List<PublicPlay> plays,
       TrickNumber number,
       Set<Card> previous,
       Set<MissedHonor> result) {
-    if (plays.isEmpty() || number.value() >= 9) return;
+    if (plays.isEmpty() || number.isFirst() || number.value() >= 9) return false;
     var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
-    if (!view.contract().trump().matches(conditions.leadSuit()) || conditions.jokerCalled()) return;
+    if (!view.contract().trump().matches(conditions.leadSuit()) || conditions.jokerCalled()) {
+      return false;
+    }
     Set<Card> spent = new HashSet<>(previous);
     var mighty = Rules.mighty(view.contract().trump());
     for (int i = 0; i < plays.size(); i++) {
       var play = plays.get(i);
       if (i > 0
           && play.seat().equals(view.context().declarer())
-          && play.action().card() instanceof Joker
-          && spent.contains(mighty)) {
+          && play.action().card() instanceof Joker) {
         StandardCard top =
             Arrays.stream(Rank.values())
                 .map(rank -> new StandardCard(conditions.leadSuit(), rank))
@@ -168,14 +176,23 @@ public final class PublicBehaviorInference {
                 .orElse(null);
         var winner =
             Rules.currentWinner(view.contract().trump(), number, plays.subList(0, i)).orElseThrow();
+        boolean aceAgainstKing =
+            top != null
+                && top.rank() == Rank.ACE
+                && winner.action().card() instanceof StandardCard king
+                && king.suit() == top.suit()
+                && king.rank() == Rank.KING;
         if (top != null
+            && (spent.contains(mighty) || aceAgainstKing)
             && Rules.strength(top, conditions)
                 > Rules.strength(winner.action().card(), conditions)) {
           result.add(new MissedHonor(play.seat(), top));
+          return aceAgainstKing;
         }
       }
       spent.add(play.action().card());
     }
+    return false;
   }
 
   /** 합법적으로 문양을 따른 고가 카드 소비. 무문양 확정이나 실제 보유 확률이 아닙니다. */

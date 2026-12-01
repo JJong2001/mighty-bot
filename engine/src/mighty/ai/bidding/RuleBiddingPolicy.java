@@ -85,15 +85,16 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (deadline - System.nanoTime() <= 0) {
       return fallback.get();
     }
-    var task = new FutureTask<>(() -> choose(view, hand, fallback));
+    var task = new FutureTask<>(() -> choose(view, hand, fallback, deadline));
     var worker = new Thread(task, "mighty-bidding");
     worker.setDaemon(true);
     worker.start();
     try {
-      return task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      var selected = task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      return advertiseFifteen(hand, selected);
     } catch (TimeoutException expired) {
       task.cancel(true);
-      return fallback.get();
+      return advertiseFifteen(hand, fallback.get());
     } catch (InterruptedException interrupted) {
       task.cancel(true);
       Thread.currentThread().interrupt();
@@ -105,20 +106,38 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     }
   }
 
+  private static BiddingAction advertiseFifteen(BiddingHand hand, BiddingAction selected) {
+    if (selected instanceof BidOffer offer) {
+      return FifteenSuitDisguise.advertise(hand, offer.bid())
+          .<BiddingAction>map(BidOffer::new)
+          .orElse(selected);
+    }
+    return selected;
+  }
+
   private BiddingAction choose(
-      BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback) {
+      BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback, long deadline) {
     List<BidOffer> legal =
         LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
             .filter(BidOffer.class::isInstance)
             .map(BidOffer.class::cast)
             .toList();
+    var standing = view.bidding().highestBid();
+    if (standing.filter(entry -> !entry.seat().equals(view.self()))
+        .filter(entry -> ((BidOffer) entry.action()).bid().points() >= 15)
+        .isPresent()) {
+      var alternatives =
+          ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal);
+      if (alternatives.isEmpty()) return BidPass.INSTANCE;
+      return ContestedSuitAuction.evaluateStanding(
+          view, standing.orElseThrow(), alternatives, fallback, deadline).choice();
+    }
     var assessments = evaluator.assess(hand);
     var contenders =
         assessments.stream()
             .filter(BidAssessment::canCompete)
             .flatMap(a -> candidates(a, legal))
             .toList();
-    var standing = view.bidding().highestBid();
     var publicRival =
         standing
             .filter(entry -> !entry.seat().equals(view.self()))

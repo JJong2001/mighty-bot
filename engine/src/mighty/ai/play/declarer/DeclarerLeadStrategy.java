@@ -23,6 +23,20 @@ final class DeclarerLeadStrategy {
   private DeclarerLeadStrategy() {}
 
   static PlayDecision choose(DeclarerPosition position) {
+    var solo = NoTrumpOperations.oneLossSolo(position);
+    if (solo.isPresent()) {
+      return solo.get();
+    }
+    var longSuit = NoTrumpOperations.jokerFriendLongSuitLead(position);
+    if (longSuit.isPresent()) {
+      return longSuit.get();
+    }
+    var clubCall =
+        mighty.ai.play.JokerCallPlan.continueClubFriendOpening(
+            position.view(), position.facts(), position.legal());
+    if (clubCall.isPresent()) {
+      return decision(clubCall.get(), "초구를 확보한 뒤 콜로 지정 클로버 프렌드를 찾습니다.");
+    }
     var planned = choosePlan(position);
     var callOpening =
         mighty.ai.play.JokerCallPlan.openingWinner(

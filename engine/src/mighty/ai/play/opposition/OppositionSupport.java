@@ -31,6 +31,51 @@ final class OppositionSupport {
         .map(action -> new PlayDecision(action, "마이티가 빠져 야당 조커가 확보한 구에 짧은 점수 기루를 싣습니다."));
   }
 
+  /** K를 조커로 잡은 주공이 다시 기루를 돌릴 때 야당 A에 점수를 싣습니다. */
+  static Optional<PlayDecision> feedTrumpAce(View view, PlayFacts facts, List<Action> legal) {
+    var declarer = view.context().declarer();
+    var lead = view.trick().get(0);
+    var suit = facts.conditions().leadSuit();
+    if (!lead.seat().equals(declarer)
+        || !view.contract().trump().matches(suit)
+        || !(lead.action().card() instanceof StandardCard opening)
+        || opening.suit() != suit
+        || !facts.behavior().trumpAceBypassedAgainstKing()) {
+      return Optional.empty();
+    }
+    var ace = new StandardCard(suit, Rank.ACE);
+    if (facts.cards().isDesignatedFriendCard(ace)) {
+      return Optional.empty();
+    }
+    var winner = facts.currentWinner().orElseThrow();
+    if (winner.action().card().equals(ace)) {
+      if (!facts.allyWinning() || !facts.isSecured(winner)) return Optional.empty();
+    } else {
+      int strength = Rules.strength(ace, facts.conditions());
+      if (strength <= Rules.strength(winner.action().card(), facts.conditions())
+          || facts.cards().outsideCards().stream()
+              .filter(card -> Rules.strength(card, facts.conditions()) > strength)
+              .anyMatch(card -> facts.locations().possibleHolders(card).stream()
+                  .anyMatch(facts.remainingSeats()::contains))) {
+        return Optional.empty();
+      }
+      var holders = facts.locations().possibleHolders(ace);
+      // 주공에게 없다는 신호만으로 뒤 야당 보유를 확정하지 않습니다.
+      var supported = holders.stream()
+          .filter(seat -> facts.locations().supportedHolder(seat, ace))
+          .toList();
+      if (supported.isEmpty()
+          || !supported.stream().allMatch(
+              seat -> facts.remainingSeats().contains(seat) && facts.teams().isAlly(seat))) {
+        return Optional.empty();
+      }
+    }
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(action -> action.card().points() > 0 && !action.card().equals(ace))
+        .min(Comparator.comparingInt(action -> supportCost((StandardCard) action.card())))
+        .map(action -> new PlayDecision(action, "주공의 조커 사용으로 드러난 야당 기루 A의 승리에 점수를 싣습니다."));
+  }
+
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
     var follow = new TrickContinuation(view, facts).alliedFollowBehind();
     boolean backedFollow =

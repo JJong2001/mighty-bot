@@ -11,7 +11,6 @@ import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
-import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
@@ -20,6 +19,22 @@ import mighty.model.Trump;
 final class FriendFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    if (view.contract().trump() == Trump.NO_TRUMP
+        && view.trickNumber().value() == 2
+        && view.trick().get(0).seat().equals(view.context().declarer())
+        && facts.conditions().jokerCalled()
+        && view.publicCardHistory().wasPlayedBy(view.self(), Joker.INSTANCE)
+        && view.friendSelection() instanceof CardFriend friend
+        && friend.card() instanceof StandardCard target
+        && target.suit() == Suit.CLUB) {
+      var response = facts.winningActions().stream()
+          .filter(legal::contains)
+          .filter(action -> action.card().equals(target))
+          .findFirst();
+      if (response.isPresent()) {
+        return new PlayDecision(response.get(), "초구에 조커를 버렸으므로 2구 콜에 지정 클로버로 응답합니다.");
+      }
+    }
     var discardedGun = JokerCallPlan.discardFriendlyGun(view, facts, legal);
     if (discardedGun.isPresent()) return discardedGun.get();
     var promoted = FriendWinningSupport.promotedRun(view, facts, legal);
@@ -112,23 +127,9 @@ final class FriendFollowStrategy {
     return FollowStrategy.choose(view, facts, legal);
   }
 
-  /** 초구 A 프렌드의 무효 조커 처리와 조커프 주공의 사이드 신호를 우선합니다. */
+  /** 조커프 주공의 사이드 초구 신호에 응답합니다. */
   private static Optional<PlayDecision> respectOpeningSignal(
       View view, PlayFacts facts, List<Action> legal) {
-    if (view.contract().trump() == Trump.NO_TRUMP
-        && view.trickNumber().value() == 1
-        && view.friendSelection() instanceof CardFriend friend
-        && friend.card() instanceof StandardCard c
-        && c.rank() == Rank.ACE
-        && c.suit() == Suit.CLUB) {
-      // NT의 총은 끌입니다. 다른 A 프렌드는 콜에 조커로 응답해도 지정 A를 낼
-      // 기회를 직접 막지 않으므로, 이 초구 버림 예외를 모든 A로 확대하지 않습니다.
-      var deadJoker = legal.stream().filter(a -> a.card() instanceof Joker).findFirst();
-      if (deadJoker.isPresent()) {
-        return Optional.of(
-            new PlayDecision(deadJoker.get(), "끌A 프렌드는 초구의 무효 조커를 버려 주공의 총에 끌A로 응답할 수 있게 합니다."));
-      }
-    }
     if (view.contract().trump() != Trump.NO_TRUMP
         && DeclarerOpeningSignal.sidePointLead(view).isPresent()) {
       var passing =

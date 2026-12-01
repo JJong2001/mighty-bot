@@ -75,7 +75,13 @@ final class FriendReturnPlan {
       if (!facts.teams().isAlly(seat)) {
         boolean exhausted = facts.cards().isVoid(seat, suit.get()) || depleted.contains(seat);
         allOpponentsDepleted &= exhausted;
-        int upper = exhausted ? 0 : facts.locations().countRange(seat, suit.get()).maximum();
+        // 공개 상한이 넓어도 주공의 기루 한 장을 빼고 야당이 가질 수 있는 장수를 봅니다.
+        int upper =
+            exhausted
+                ? 0
+                : Math.min(
+                    facts.locations().countRange(seat, suit.get()).maximum(),
+                    Math.max(0, outside - DECLARER_TRUMP_MIN));
         opponents.put(seat, upper);
       }
     }

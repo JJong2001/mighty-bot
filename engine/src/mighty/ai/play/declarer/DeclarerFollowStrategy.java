@@ -21,6 +21,10 @@ final class DeclarerFollowStrategy {
 
   /** 먼저 해당하는 판단을 채택합니다. 순서 변경은 구조 정리가 아니라 전략 변경입니다. */
   static PlayDecision choose(DeclarerPosition position) {
+    var solo = NoTrumpOperations.oneLossSolo(position);
+    if (solo.isPresent()) {
+      return solo.get();
+    }
     var tumble = TumbleNoTrumpPlay.follow(position);
     if (tumble.isPresent()) {
       return tumble.get();
@@ -28,6 +32,10 @@ final class DeclarerFollowStrategy {
     var view = position.view();
     var facts = position.facts();
     var legal = position.legal();
+    var longSuitReturn = NoTrumpOperations.recoverLongSuitJokerReturn(position);
+    if (longSuitReturn.isPresent()) {
+      return longSuitReturn.get();
+    }
     var signal = HighNoTrumpPlay.follow(position);
     if (signal.isPresent()) {
       return signal.get();
