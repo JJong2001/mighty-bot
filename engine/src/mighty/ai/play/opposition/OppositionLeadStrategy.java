@@ -30,7 +30,13 @@ final class OppositionLeadStrategy {
           call.get(),
           outlook.establishesDefense()
               ? "조커를 제거한 뒤 남는 일반 기루 수비를 확립하도록 콜합니다."
-              : "노기루 운영 전제와 공개 위치 근거를 바탕으로 상대 조커를 압박합니다.");
+              : view.contract().trump() == mighty.model.Trump.NO_TRUMP
+                  ? "노기루 운영 전제와 공개 위치 근거를 바탕으로 상대 조커를 압박합니다."
+                  : outlook.enemyJokerSupported()
+                      ? "공개 위치 추론이 여당 조커를 지지해 콜합니다."
+                      : outlook.concedesLead()
+                          ? "조커를 제거해 남은 점수 기루의 간 기회를 살립니다."
+                          : "콜을 내도 선을 지킬 수 있어 조커를 압박합니다.");
     }
     TrumpControl trumps = new TrumpControl(view, facts);
     var stripping =

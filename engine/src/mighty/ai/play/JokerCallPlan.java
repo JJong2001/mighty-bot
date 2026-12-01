@@ -1,10 +1,12 @@
 package mighty.ai.play;
 
 import java.util.*;
+import mighty.game.Role;
 import mighty.game.action.*;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.Joker;
+import mighty.model.Trump;
 
 /** 자기 조커를 죽이지 않으며, 합법인 선에서 미소모 외부 조커의 시점을 강제합니다. */
 public final class JokerCallPlan {
@@ -25,7 +27,9 @@ public final class JokerCallPlan {
     }
     if (view.role() == mighty.game.Role.FRIEND
         && view.contract().trump() == mighty.model.Trump.NO_TRUMP) return Optional.empty();
-    if (view.role() == mighty.game.Role.OPPOSITION && facts.joker().likelyHeldByOpposition()) {
+    if (view.role() == Role.OPPOSITION
+        && view.contract().trump() == Trump.NO_TRUMP
+        && facts.joker().likelyHeldByOpposition()) {
       return Optional.empty();
     }
     if (view.role() == mighty.game.Role.DECLARER
@@ -35,26 +39,41 @@ public final class JokerCallPlan {
     }
     var available = legalCall(view, legal);
     if (available.isEmpty()) return Optional.empty();
-    if (view.role() == mighty.game.Role.OPPOSITION
-        && view.contract().trump() != mighty.model.Trump.NO_TRUMP) {
+    if (view.role() == Role.OPPOSITION && view.contract().trump() != Trump.NO_TRUMP) {
       var outlook = outlook(view, facts, available.get());
-      boolean alternative =
-          PlaySupport.ordinary(legal, view).stream()
-              .anyMatch(
-                  a ->
-                      !a.equals(available.get())
-                          && !view.contract()
-                              .trump()
-                              .matches(((mighty.model.StandardCard) a.card()).suit())
-                          && facts.isSuitTop(a.card())
-                          && !new TrickContinuation(view, facts)
-                              .enemyRuffRisk(((mighty.model.StandardCard) a.card()).suit()));
-      if (!outlook.enemyJokerSupported()
-          && !outlook.establishesDefense()
-          && outlook.concedesLead()
-          && alternative) return Optional.empty();
+      // 유효한 콜 후보가 있다는 사실만으로 선을 넘기거나 아군 조커를 소모시키지 않습니다.
+      if (outlook.alliedJokerSupported()
+          || (!outlook.enemyJokerSupported()
+              && !outlook.establishesDefense()
+              && outlook.concedesLead()
+              && !canDefendByRuffingAfterCall(view, facts, legal, outlook))) {
+        return Optional.empty();
+      }
     }
     return available;
+  }
+
+  private static boolean canDefendByRuffingAfterCall(
+      View view, PlayFacts facts, List<Action> legal, CallOutlook outlook) {
+    var trumps = facts.cards().trumps();
+    if (outlook.guardedPoints() == 0 || outlook.ordinaryThreats() > trumps.own().size()) {
+      return false;
+    }
+    boolean hasRuffSuit =
+        Arrays.stream(mighty.model.Suit.values())
+            .filter(suit -> !view.contract().trump().matches(suit))
+            .filter(suit -> facts.locations().countRange(view.self(), suit).maximum() == 0)
+            .anyMatch(suit -> facts.cards().outsideCount(suit) > 0);
+    if (!hasRuffSuit) {
+      return false;
+    }
+    var continuation = new TrickContinuation(view, facts);
+    // 조커를 빼면 남은 점수 기루로 간할 길이 있고, 그 전에 쓸 안전한 사이드 상위가 없습니다.
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(action -> action instanceof StandardPlay play && !play.call())
+        .map(action -> (mighty.model.StandardCard) action.card())
+        .filter(card -> !view.contract().trump().matches(card.suit()))
+        .noneMatch(card -> facts.isSuitTop(card) && !continuation.enemyRuffRisk(card.suit()));
   }
 
   public record CallOutlook(
@@ -93,7 +112,19 @@ public final class JokerCallPlan {
         facts.cards().outsideCards().contains(Rules.mighty(view.contract().trump())) ? 1 : 0;
     int guarded = (int) own.stream().filter(c -> c.points() > 0).count();
     boolean defensive = high.isPresent() && guarded > 0 && own.size() > ordinary + mighty;
-    boolean concedes = !view.hand().contains(Rules.mighty(view.contract().trump()));
+    boolean concedes = !facts.isMasterLead(call);
+    if (view.role() == Role.OPPOSITION && view.contract().trump() != Trump.NO_TRUMP) {
+      var target = facts.joker().oppositionCallTarget();
+      return new CallOutlook(
+          target == JokerBelief.CallTarget.DECLARER_TEAM_BY_LOCATION
+              || target == JokerBelief.CallTarget.DECLARER_TEAM_LIKELY,
+          target == JokerBelief.CallTarget.OPPOSITION_BY_LOCATION
+              || target == JokerBelief.CallTarget.OPPOSITION_LIKELY,
+          defensive,
+          ordinary,
+          guarded,
+          concedes);
+    }
     return new CallOutlook(
         facts.joker().likelyAt(enemies),
         facts

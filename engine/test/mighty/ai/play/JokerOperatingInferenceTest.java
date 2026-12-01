@@ -132,6 +132,80 @@ class JokerOperatingInferenceTest {
   }
 
   @Test
+  void unresolvedSuitedTargetDoesNotForceACallWithoutATrumpPlan() {
+    var trump = Trump.CLUB;
+    var v =
+        view(
+            1,
+            0,
+            trump,
+            16,
+            "D10 S3 HQ D8 D6 H3 D3 H6",
+            "",
+            new CardFriend(card("SA")),
+            UnrevealedFriend.INSTANCE,
+            List.of(
+                row(1, trump, p(0, "H4"), p(1, "H10"), p(2, "H2"), p(3, "HA"), p(4, "H8")),
+                row(2, trump, p(3, "C8"), p(4, "C10"), p(0, "C2"), p(1, "CQ"), p(2, "C5"))),
+            List.of());
+    var f = new PlayFacts(v);
+    assertEquals(JokerBelief.CallTarget.UNRESOLVED, f.joker().oppositionCallTarget());
+    var call = JokerCallPlan.legalCall(v, f.legalActions()).orElseThrow();
+    assertFalse(JokerCallPlan.outlook(v, f, call).establishesDefense());
+    assertTrue(JokerCallPlan.call(v, f, f.legalActions()).isEmpty());
+    assertEquals(card("D3"), new RulePlayPolicy().choose(v).card());
+  }
+
+  @Test
+  void designatedJokerIdentifiesTheTargetTeamWithoutIdentifyingTheSeat() {
+    var own = "C3 C2 C4 D6 D7 D8 H2 H3";
+    var sample = suitedLead(own);
+    var v =
+        view(
+            1,
+            0,
+            Trump.HEART,
+            16,
+            own,
+            "",
+            new CardFriend(Joker.INSTANCE),
+            UnrevealedFriend.INSTANCE,
+            sample.context().history(),
+            List.of());
+    var f = new PlayFacts(v);
+    assertTrue(f.locations().possibleHolders(Joker.INSTANCE).size() > 1);
+    assertEquals(
+        JokerBelief.CallTarget.DECLARER_TEAM_BY_LOCATION, f.joker().oppositionCallTarget());
+    assertTrue(JokerCallPlan.call(v, f, f.legalActions()).isPresent());
+  }
+
+  @Test
+  void callCanKeepAPointTrumpUsefulForRuffingWithoutAGuaranteedDefense() {
+    var trump = Trump.SPADE;
+    var v =
+        view(
+            3,
+            4,
+            trump,
+            15,
+            "S10 CQ D3 C3 C9 D2",
+            "",
+            new CardFriend(card("DA")),
+            UnrevealedFriend.INSTANCE,
+            List.of(
+                row(1, trump, p(4, "HA"), p(0, "H2"), p(1, "H5"), p(2, "HJ"), p(3, "H3")),
+                row(2, trump, p(4, "S2"), p(0, "SQ"), p(1, "S4"), p(2, "SK"), p(3, "S8")),
+                row(3, trump, p(2, "D5"), p(3, "D8"), p(4, "D4"), p(0, "D10"), p(1, "DQ")),
+                row(4, trump, p(1, "H6"), p(2, "H9"), p(3, "SJ"), p(4, "HK"), p(0, "H4"))),
+            List.of());
+    var f = new PlayFacts(v);
+    assertEquals(JokerBelief.CallTarget.UNRESOLVED, f.joker().oppositionCallTarget());
+    var call = JokerCallPlan.legalCall(v, f.legalActions()).orElseThrow();
+    assertFalse(JokerCallPlan.outlook(v, f, call).establishesDefense());
+    assertEquals(call, new RulePlayPolicy().choose(v));
+  }
+
+  @Test
   void supportedAlliedJokerIsNotCalledAway() {
     var h =
         List.of(
