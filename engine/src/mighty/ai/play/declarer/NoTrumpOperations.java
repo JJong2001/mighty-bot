@@ -1,6 +1,7 @@
 package mighty.ai.play.declarer;
 
 import java.util.*;
+import mighty.ai.analysis.HoldingControl;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.*;
 import mighty.ai.play.PlaySupport;
@@ -10,6 +11,7 @@ import mighty.game.bidding.Bid;
 import mighty.game.friend.CardFriend;
 import mighty.game.observation.DeclarerInfo;
 import mighty.game.rule.Rules;
+import mighty.game.round.RoundResult;
 import mighty.game.trick.PublicTrick;
 import mighty.model.*;
 
@@ -17,6 +19,142 @@ import mighty.model.*;
 final class NoTrumpOperations {
 
   private NoTrumpOperations() {}
+
+  /** 긴 주력과 반환을 받을 일반 카드를 함께 갖춘 17노기루 조커프 운영입니다. */
+  static Optional<mighty.ai.play.PlayDecision> jokerFriendLongSuitLead(DeclarerPosition position) {
+    var view = position.view();
+    var facts = position.facts();
+    var opening = jokerFriendFallbackOpening(position);
+    if (opening.isEmpty()) return Optional.empty();
+    var primary = position.primarySuit();
+    var main = position.inSuit(primary);
+    if (view.trickNumber().isFirst()) {
+      return position.legal().stream()
+          .filter(action -> action instanceof StandardPlay play && !play.call())
+          .filter(action -> action.card().equals(opening.get()))
+          .findFirst()
+          .map(action -> new mighty.ai.play.PlayDecision(
+              action, "사이드 K로 초구를 잡으며 주력 반환이 없을 때 받을 A 문양을 알립니다."));
+    }
+    var history = view.context().history();
+    if (!history.get(0).cards().get(0).action().card().equals(opening.get())
+        || !history.get(0).winner().equals(view.self())) {
+      return Optional.empty();
+    }
+    if (view.trickNumber().value() == 2 && position.calls(Joker.INSTANCE)) {
+      return main.stream()
+          .filter(action -> action.card().points() == 0 && !facts.isSuitTop(action.card()))
+          .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+          .map(action -> new mighty.ai.play.PlayDecision(
+              action, "주력 물패로 조커 프렌드를 찾고 두 반환 문양을 열어 둡니다."));
+    }
+    if (!longSuitJokerWasFound(position) || main.isEmpty()) return Optional.empty();
+    var top = main.stream().filter(action -> facts.isSuitTop(action.card())).toList();
+    if (!top.isEmpty()) {
+      return Optional.of(new mighty.ai.play.PlayDecision(
+          PlaySupport.highest(top), "주력 문양의 일반 탑카부터 순회합니다."));
+    }
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (primary == mighty.suit() && view.hand().contains(mighty)) {
+      return position.legal().stream()
+          .filter(action -> action.card().equals(mighty))
+          .findFirst()
+          .map(action -> new mighty.ai.play.PlayDecision(
+              action, "일반 주력 상위를 사용한 뒤 마이티로 남은 상위를 한 번 더 압박합니다."));
+    }
+    var recoveries = position.sides().stream()
+        .filter(action -> ((StandardCard) action.card()).suit() != primary)
+        .filter(action -> facts.isSuitTop(action.card()))
+        .toList();
+    int oppositionPoints = history.stream()
+        .filter(trick -> !facts.teams().isAlly(trick.winner()))
+        .mapToInt(PublicTrick::points)
+        .sum();
+    boolean previouslyProbed = history.stream().skip(2)
+        .filter(trick -> trick.leader().equals(view.self()) && !facts.teams().isAlly(trick.winner()))
+        .map(trick -> trick.cards().get(0).action().card())
+        .anyMatch(card -> card instanceof StandardCard probe
+            && probe.suit() == primary && probe.points() == 0);
+    if (main.size() < 2
+        || recoveries.isEmpty()
+        || previouslyProbed
+        || oppositionPoints >= RoundResult.TOTAL_CARD_POINTS - view.contract().points()) {
+      return Optional.empty();
+    }
+    // 붙은 물패끼리는 신호가 없으면 동급이며, 더 낮은 외부 수로 막히지 않는 후보를 우선합니다.
+    return main.stream()
+        .filter(action -> action.card().points() == 0)
+        .max(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .map(action -> new mighty.ai.play.PlayDecision(
+            action, "회수용 사이드 탑과 주력 점수 카드를 남기고 주력 물패로 외부 상위를 압박합니다."));
+  }
+
+  private static Optional<StandardCard> jokerFriendFallbackOpening(DeclarerPosition position) {
+    var view = position.view();
+    if (view.contract().trump() != Trump.NO_TRUMP
+        || view.contract().points() != 17
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !(friend.card() instanceof Joker)) {
+      return Optional.empty();
+    }
+    var initial = initialCards(position);
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var primary = position.primarySuit();
+    var buried = ((DeclarerInfo) view.privateInfo()).discardedCards();
+    if (!initial.contains(mighty)
+        || position.initialLength(primary) < 5
+        || HoldingControl.analyze(initial, buried, Trump.NO_TRUMP, primary).topRun() == 0
+        || initial.stream().noneMatch(
+            card -> card instanceof StandardCard low && low.suit() == primary && low.points() == 0)) {
+      return Optional.empty();
+    }
+    return initial.stream()
+        .filter(StandardCard.class::isInstance)
+        .map(StandardCard.class::cast)
+        .filter(card -> card.suit() != primary && card.rank() == Rank.KING)
+        .filter(card -> {
+          var ace = new StandardCard(card.suit(), Rank.ACE);
+          return !ace.equals(mighty) && initial.contains(ace);
+        })
+        .findFirst();
+  }
+
+  private static boolean longSuitJokerWasFound(DeclarerPosition position) {
+    var view = position.view();
+    var friend = position.facts().teams().friendSeat();
+    return view.context().history().stream()
+        .filter(trick -> trick.number().value() == 2 && trick.leader().equals(view.self()))
+        .filter(trick -> friend.filter(trick.winner()::equals).isPresent())
+        .filter(trick -> trick.cards().get(0).action() instanceof StandardPlay play
+            && !play.call() && play.card().suit() == position.primarySuit()
+            && play.card().points() == 0)
+        .anyMatch(trick -> trick.cards().stream().anyMatch(play ->
+            play.seat().equals(trick.winner()) && play.action().card() instanceof Joker));
+  }
+
+  static Optional<mighty.ai.play.PlayDecision> recoverLongSuitJokerReturn(DeclarerPosition position) {
+    var opening = jokerFriendFallbackOpening(position);
+    var view = position.view();
+    var facts = position.facts();
+    if (opening.isEmpty()
+        || !longSuitJokerWasFound(position)
+        || !view.context().history().get(0).cards().get(0).action().card().equals(opening.get())
+        || !facts.teams().friendSeat().filter(view.trick().get(0).seat()::equals).isPresent()) {
+      return Optional.empty();
+    }
+    var suit = facts.conditions().leadSuit();
+    if (suit != position.primarySuit() && suit != opening.get().suit()) return Optional.empty();
+    var winner = facts.currentWinner().orElseThrow();
+    if (facts.allyWinning() && (facts.isSuitTop(winner.action().card()) || facts.isSecured(winner))) {
+      return Optional.empty();
+    }
+    return position.inSuit(suit).stream()
+        .filter(facts.winningActions()::contains)
+        .filter(action -> facts.isSuitTop(action.card()))
+        .max(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .map(action -> new mighty.ai.play.PlayDecision(
+            action, "조커 프렌드가 돌린 문양을 일반 탑카로 받아 마이티를 남깁니다."));
+  }
 
   /** 자기 초기 손패와 공개 공약으로 동일한 불변 계획을 복원합니다. */
   static mighty.ai.planning.NoTrumpOpeningPlan openingPlan(DeclarerPosition position) {

@@ -28,6 +28,10 @@ final class DeclarerFollowStrategy {
     var view = position.view();
     var facts = position.facts();
     var legal = position.legal();
+    var longSuitReturn = NoTrumpOperations.recoverLongSuitJokerReturn(position);
+    if (longSuitReturn.isPresent()) {
+      return longSuitReturn.get();
+    }
     var signal = HighNoTrumpPlay.follow(position);
     if (signal.isPresent()) {
       return signal.get();

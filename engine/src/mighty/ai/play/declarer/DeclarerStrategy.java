@@ -20,7 +20,8 @@ public final class DeclarerStrategy implements RoleStrategy {
       return Optional.empty();
     }
     var position = new DeclarerPosition(view, facts, legal);
-    if (HighNoTrumpPlay.leadToBidder(position).isPresent()) {
+    if (NoTrumpOperations.jokerFriendLongSuitLead(position).isPresent()
+        || HighNoTrumpPlay.leadToBidder(position).isPresent()) {
       return Optional.empty();
     }
     var support = HighNoTrumpPlay.prepareExtraWinner(position);

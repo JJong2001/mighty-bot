@@ -23,6 +23,10 @@ final class DeclarerLeadStrategy {
   private DeclarerLeadStrategy() {}
 
   static PlayDecision choose(DeclarerPosition position) {
+    var longSuit = NoTrumpOperations.jokerFriendLongSuitLead(position);
+    if (longSuit.isPresent()) {
+      return longSuit.get();
+    }
     var clubCall =
         mighty.ai.play.JokerCallPlan.continueClubFriendOpening(
             position.view(), position.facts(), position.legal());
