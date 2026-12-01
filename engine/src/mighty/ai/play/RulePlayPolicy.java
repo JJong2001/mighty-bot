@@ -9,8 +9,10 @@ import mighty.ai.play.friend.FriendStrategy;
 import mighty.ai.play.opposition.OppositionStrategy;
 import mighty.game.Role;
 import mighty.game.action.Action;
+import mighty.game.action.JokerLead;
 import mighty.game.action.StandardPlay;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
 import mighty.model.Joker;
 import mighty.model.Trump;
 
@@ -80,11 +82,28 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision usualDecision(View view, PlayFacts facts, List<Action> legal) {
-    if (JokerCallPlan.openingClubFriendMayDiscardJoker(view, facts)) {
+    if (JokerCallPlan.openingCallFriendMayDiscardJoker(view, facts)) {
       var joker = legal.stream().filter(action -> action.card() instanceof Joker).findFirst();
       if (joker.isPresent()) {
         return new PlayDecision(
-            joker.get(), "주공의 2구 콜에 지정 클로버로 응답할 수 있게 초구에 조커를 버립니다.");
+            joker.get(), "주공의 2구 콜에 지정 카드로 응답할 수 있게 초구에 조커를 버립니다.");
+      }
+    }
+    if (view.role() == Role.DECLARER
+        && facts.allyWinning()
+        && !view.trick().isEmpty()
+        && view.trick().get(0).action() instanceof JokerLead lead
+        && !view.contract().trump().matches(facts.conditions().leadSuit())
+        && facts.currentWinner().orElseThrow().action().equals(lead)
+        && facts.isSecured(facts.currentWinner().orElseThrow())) {
+      var withoutMighty = legal.stream()
+          .filter(action -> !action.card().equals(Rules.mighty(view.contract().trump())))
+          .toList();
+      if (!withoutMighty.isEmpty()) {
+        var protectedLead = FollowStrategy.protectAlly(view, facts, withoutMighty);
+        if (protectedLead.isPresent()) {
+          return protectedLead.get();
+        }
       }
     }
     // 이 두 공통 특례는 기존처럼 역할 판단과 후처리보다 먼저 반환합니다.
@@ -110,7 +129,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     List<Action> legal = facts.legalActions();
     if (view.trickNumber().isFirst()
         && view.hand().contains(Joker.INSTANCE)
-        && !JokerCallPlan.openingClubFriendMayDiscardJoker(view, facts)) {
+        && !JokerCallPlan.openingCallFriendMayDiscardJoker(view, facts)) {
       var ordinary = legal.stream().filter(action -> !(action.card() instanceof Joker)).toList();
       if (!ordinary.isEmpty()) {
         legal = ordinary;

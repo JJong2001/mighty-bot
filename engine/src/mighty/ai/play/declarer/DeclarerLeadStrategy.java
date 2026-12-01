@@ -31,11 +31,11 @@ final class DeclarerLeadStrategy {
     if (longSuit.isPresent()) {
       return longSuit.get();
     }
-    var clubCall =
-        mighty.ai.play.JokerCallPlan.continueClubFriendOpening(
+    var friendCall =
+        mighty.ai.play.JokerCallPlan.continueCallFriendOpening(
             position.view(), position.facts(), position.legal());
-    if (clubCall.isPresent()) {
-      return decision(clubCall.get(), "초구를 확보한 뒤 콜로 지정 클로버 프렌드를 찾습니다.");
+    if (friendCall.isPresent()) {
+      return decision(friendCall.get(), "초구를 확보한 뒤 콜로 지정 프렌드를 찾습니다.");
     }
     var planned = choosePlan(position);
     var callOpening =

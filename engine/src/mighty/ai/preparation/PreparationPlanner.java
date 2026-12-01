@@ -189,9 +189,12 @@ public final class PreparationPlanner {
     if (isFifteenNoTrump(context)) {
       return compareAfterFifteenNoTrump(context, view.hand(), Optional.empty());
     }
+    var seen = BiddingHand.from(view.hand());
+    boolean unresolvedDisguise = unresolvedShortFifteen(context, seen);
     var support =
-        BidderSupportPlan.forContract(
-            BiddingHand.from(view.hand()), view.self(), view.auction(), view.contract());
+        unresolvedDisguise
+            ? Optional.<BidderSupportPlan>empty()
+            : BidderSupportPlan.forContract(seen, view.self(), view.auction(), view.contract());
     if (support.isPresent() && !view.hand().contains(support.get().called())) {
       // 묻은 뒤에도 연결 물패와 내 회수 자원이 남는 버리기 중 기존 평가가 가장 좋은 것을 택합니다.
       for (var buried : discard.ranked(view, 286)) {
@@ -240,13 +243,14 @@ public final class PreparationPlanner {
       var draft =
           new DiscardView(view.self(), new Bid(view.contract().points(), trump), view.hand());
       boolean noTrumpOpening =
-          trump == Trump.NO_TRUMP && PublicContractHistory.latestSuit(history).isEmpty();
+          trump == Trump.NO_TRUMP
+              && (unresolvedDisguise || PublicContractHistory.latestSuit(history).isEmpty());
       for (var buried : discard.ranked(draft, noTrumpOpening ? 8 : 1)) {
         var hand =
             buried.equals(initialBuried)
                 ? initial
                 : evaluate(retained(view.hand(), buried), buried);
-        var candidate = candidate(context, hand, hand.assessment(trump));
+        var candidate = candidate(context, hand, hand.assessment(trump), unresolvedDisguise);
         if (candidate.isPresent() && candidate.get().value() > bestValue) {
           var selected = candidate.get();
           best = plan(selected.bid(), buried, selected.friend());
@@ -281,9 +285,14 @@ public final class PreparationPlanner {
       return context.current();
     }
     var kept = BiddingHand.from(view.hand());
+    var seen = new ArrayList<>(view.hand());
+    seen.addAll(view.discardedCards());
+    boolean unresolvedDisguise = unresolvedShortFifteen(context, BiddingHand.from(seen));
     var support =
-        BidderSupportPlan.forContract(
-            kept, view.self(), view.auction(), view.contract(), view.discardedCards());
+        unresolvedDisguise
+            ? Optional.<BidderSupportPlan>empty()
+            : BidderSupportPlan.forContract(
+                kept, view.self(), view.auction(), view.contract(), view.discardedCards());
     if (support.isPresent()
         && !view.discardedCards().contains(support.get().called())
         && HighNoTrumpPlan.find(kept).filter(p -> p.canRun(kept)).isEmpty()) {
@@ -297,7 +306,7 @@ public final class PreparationPlanner {
     Bid best = view.contract();
     double bestValue = value(hand, hand.assessment(best.trump()), best, best);
     for (var assessment : hand.assessments()) {
-      var candidate = candidate(context, hand, assessment);
+      var candidate = candidate(context, hand, assessment, unresolvedDisguise);
       if (candidate.isPresent() && candidate.get().value() > bestValue) {
         best = candidate.get().bid();
         bestValue = candidate.get().value();
@@ -510,12 +519,14 @@ public final class PreparationPlanner {
   }
 
   private Optional<Candidate> candidate(
-      ContractContext context, EvaluatedHand hand, BidAssessment assessment) {
+      ContractContext context, EvaluatedHand hand, BidAssessment assessment,
+      boolean unresolvedDisguise) {
     if (!assessment.canCompete()) {
       return Optional.empty();
     }
     Trump trump = assessment.trump();
-    if (context.phase() == GamePhase.DISCARD
+    if (!unresolvedDisguise
+        && context.phase() == GamePhase.DISCARD
         && abandonsTrump(context.current().trump(), trump, hand)) {
       return Optional.empty();
     }
@@ -527,7 +538,8 @@ public final class PreparationPlanner {
         continue;
       }
       var selection = friend.choose(context.friendView(bid, hand.kept(), hand.buried()));
-      if (!returnMatches(context.current(), trump, selection, context.history())) {
+      if (!unresolvedDisguise
+          && !returnMatches(context.current(), trump, selection, context.history())) {
         continue;
       }
       // 문양별로 조건을 충족한 첫 공약의 점수를 사용합니다.
@@ -535,6 +547,14 @@ public final class PreparationPlanner {
           new Candidate(bid, selection, value(hand, assessment, bid, context.current())));
     }
     return Optional.empty();
+  }
+
+  private static boolean unresolvedShortFifteen(ContractContext context, BiddingHand seen) {
+    var current = context.current();
+    return current.equals(context.awarded())
+        && current.points() == 15
+        && current.trump() != Trump.NO_TRUMP
+        && seen.trumpCount(current.trump()) <= 2;
   }
 
   private static boolean abandonsTrump(Trump current, Trump candidate, EvaluatedHand hand) {
