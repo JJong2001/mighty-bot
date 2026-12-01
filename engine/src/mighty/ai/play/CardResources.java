@@ -6,6 +6,7 @@ import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
+import mighty.model.Suit;
 import mighty.model.Trump;
 
 /** 점수 여부와 앞으로의 승리·부기루 전개 가치를 분리합니다. */
@@ -143,16 +144,47 @@ public final class CardResources {
                     && saved.highest() != null
                     && blocking.suit() == suit
                     && blocking.rank().value() > saved.highest().rank().value());
-    if (protectsPoints || establishesDefense)
+    boolean protectsRuffReserve = false;
+    if (mighty
+        && view.role() == Role.OPPOSITION
+        && !facts.allyWinning()
+        && view.contract().trump().matches(suit)
+        && joker.get() instanceof mighty.game.action.JokerFollow
+        && !view.trickNumber().isFirst()
+        && !view.trickNumber().isLast()) {
+      long pointTrumps = following.stream().filter(a -> a.card().points() > 0).count();
+      // 점수 기루 한 장과 그 받침만 남기는 데에는 조커의 다음 승리 기회를 우선합니다.
+      if (saved.lowerCover() == 1 && pointTrumps == 1) {
+        establishesDefense = false;
+      }
+      // 상위를 지킬 수 있더라도 물패 한 장이 남으면 다른 문양에서 간할 선택지가 생깁니다.
+      protectsRuffReserve =
+          pointTrumps > 1
+              && cheap.card().points() == 0
+              && saved.callVulnerable()
+              && spent.survivesWorst()
+              && saved.lowerCover() > saved.maximumRounds()
+              && hasSideRuffOpportunity(suit);
+    }
+    if (protectsPoints || establishesDefense || protectsRuffReserve)
       return java.util.Optional.of(
           new PlayDecision(
               joker.get(),
               protectsPoints
                   ? "비점수 조커로 독립적인 일반 탑의 점수를 보호합니다."
-                  : mighty
-                      ? "현재 마이티 구의 물패 소비를 피하고 콜로 사라질 수 있는 조커 대신 장수 수비를 확립합니다."
-                      : "조커로 현재 상위를 포획하고 남긴 받침으로 다른 상위를 버텨 일반 점수 기루를 살립니다."));
+                  : protectsRuffReserve
+                      ? "마이티 구에 조커를 써서 점수 기루와 별도로 다음 사이드 간에 쓸 기루를 남깁니다."
+                      : mighty
+                          ? "현재 마이티 구의 물패 소비를 피하고 콜로 사라질 수 있는 조커 대신 장수 수비를 확립합니다."
+                          : "조커로 현재 상위를 포획하고 남긴 받침으로 다른 상위를 버텨 일반 점수 기루를 살립니다."));
     return java.util.Optional.empty();
+  }
+
+  private boolean hasSideRuffOpportunity(Suit trump) {
+    return java.util.Arrays.stream(Suit.values())
+        .filter(suit -> suit != trump)
+        .filter(suit -> facts.locations().countRange(view.self(), suit).maximum() == 0)
+        .anyMatch(suit -> facts.cards().outsideCount(suit) > 0);
   }
 
   public boolean reserved(Card card) {

@@ -49,6 +49,49 @@ class JokerResourceDecisionTest {
     assertNotEquals(Joker.INSTANCE, new RulePlayPolicy().choose(v).card());
   }
 
+  @Test
+  void keepsRuffReserveAlongsidePointTrumpsEvenWhenTheTopAlreadySurvives() {
+    var trump = Trump.CLUB;
+    var v =
+        view(
+            2,
+            4,
+            trump,
+            16,
+            "S5 C9 DK C8 CJ CA JK S9 S4",
+            "",
+            new CardFriend(card("SA")),
+            new RevealedFriend(new Seat(0)),
+            List.of(row(1, trump, p(4, "HA"), p(0, "H7"), p(1, "HJ"), p(2, "H10"), p(3, "H4"))),
+            List.of(p(4, "C4"), p(0, "SA"), p(1, "C2")));
+    var f = new PlayFacts(v);
+    var resources = new CardResources(v, f);
+    assertTrue(resources.after(p(2, "C8").action(), Suit.CLUB).survivesWorst());
+    assertEquals(Joker.INSTANCE, new RulePlayPolicy().choose(v).card());
+  }
+
+  @Test
+  void preservesJokerWhenTheOnlyLowTrumpWouldJustCoverOneScoringTrump() {
+    var trump = Trump.SPADE;
+    var v =
+        view(
+            2,
+            4,
+            trump,
+            16,
+            "JK H3 CK H2 S3 SK H9 D2 D10",
+            "",
+            new CardFriend(card("DA")),
+            new RevealedFriend(new Seat(1)),
+            List.of(row(1, trump, p(4, "CA"), p(0, "C9"), p(1, "C6"), p(2, "C4"), p(3, "C2"))),
+            List.of(p(4, "S6"), p(0, "SQ"), p(1, "DA")));
+    var f = new PlayFacts(v);
+    var resources = new CardResources(v, f);
+    assertTrue(resources.after(p(2, "JK").action(), Suit.SPADE).survivesWorst());
+    assertFalse(resources.after(p(2, "S3").action(), Suit.SPADE).survivesWorst());
+    assertEquals(card("S3"), new RulePlayPolicy().choose(v).card());
+  }
+
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
     "HA JK D2 D3 D4 S2 S3 C2 C4,false",

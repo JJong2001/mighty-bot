@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import mighty.ai.evaluation.PreparedRoundEvaluator;
 
@@ -108,21 +109,12 @@ public final class BidExpectedScoreEvaluator {
     if (CACHE.size() > 512) {
       CACHE.clear();
     }
-    List<Integer> totals =
-        CACHE.compute(
-            key,
-            (ignored, previous) -> {
-              if (previous != null && previous.size() >= kittyCount) {
-                return previous;
-              }
-              return evaluate(
-                  own,
-                  contract,
-                  handKey.hashCode(),
-                  kittyCount,
-                  dealsPerKitty,
-                  previous == null ? List.of() : previous);
-            });
+    List<Integer> totals = CACHE.getOrDefault(key, List.of());
+    if (totals.size() < kittyCount) {
+      // 장시간 가상 대국 중에는 다른 입찰 계산이 같은 캐시 키에서 대기하지 않게 합니다.
+      var completed = evaluate(own, contract, handKey.hashCode(), kittyCount, dealsPerKitty, totals);
+      totals = CACHE.merge(key, completed, (cached, trial) -> cached.size() >= trial.size() ? cached : trial);
+    }
     return new ScoreSamples(totals.subList(0, kittyCount), dealsPerKitty);
   }
 
@@ -137,6 +129,7 @@ public final class BidExpectedScoreEvaluator {
     List<Card> unseen = DeckFactory.create().stream().filter(card -> !own.contains(card)).toList();
     List<Integer> totals = new ArrayList<>(previous);
     for (int kittySample = 0; kittySample < kittyCount; kittySample++) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       List<Card> pool = new ArrayList<>(unseen);
       Collections.shuffle(pool, random);
       List<Card> kitty = List.copyOf(pool.subList(0, 3));

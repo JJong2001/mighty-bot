@@ -357,6 +357,8 @@ final class DeclarerLeadStrategy {
     TrumpControl control = new TrumpControl(view, position.facts());
     var exchange = position.facts().cards().trumps().exchangeOutlook(position.facts());
     if (exchange.wastesAlliedControl() && !position.sides().isEmpty()) {
+      var sweep = jokerSweepBeforeSide(position, control, jokers);
+      if (sweep.isPresent()) return sweep.get();
       var safeSides =
           position.sides().stream().filter(a -> position.facts().isSuitTop(a.card())).toList();
       return decision(
@@ -552,6 +554,35 @@ final class DeclarerLeadStrategy {
       return decision(PlaySupport.highest(masters), "공개 카운팅으로 굳은 승리 카드를 사용합니다.");
     }
     return fallback(position);
+  }
+
+  private static java.util.Optional<PlayDecision> jokerSweepBeforeSide(
+      DeclarerPosition position, TrumpControl control, List<Action> jokers) {
+    if (jokers.isEmpty() || control.own().size() < 2) {
+      return java.util.Optional.empty();
+    }
+    var view = position.view();
+    var facts = position.facts();
+    var highest =
+        control.own().stream()
+            .max(java.util.Comparator.comparingInt(card -> card.rank().value()))
+            .orElseThrow();
+    var higher =
+        control.outside().stream()
+            .filter(card -> card.rank().value() > highest.rank().value())
+            .toList();
+    // 선을 보장하는 조커는 일반 기루 한 장을 포기하는 교환과 다릅니다.
+    // 뒤에서 마지막 상위를 야당이 내도록 만들 수 있고 자기 기루가 남을 때만 먼저 비교합니다.
+    if (higher.size() != 1
+        || facts.locations().possibleHolders(higher.get(0)).stream()
+            .noneMatch(seat -> !facts.teams().isAlly(seat))) {
+      return java.util.Optional.empty();
+    }
+    return jokers.stream()
+        .filter(action -> ((JokerLead) action).declaredSuit() == highest.suit())
+        .filter(facts::isMasterLead)
+        .findFirst()
+        .map(action -> decision(action, "조커로 선을 유지하면서 남은 기루 상위가 나오도록 한 번 더 돌립니다."));
   }
 
   private static Suit mainSuit(DeclarerPosition position) {

@@ -3,6 +3,7 @@ package mighty.ai.play;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
 import mighty.ai.play.declarer.DeclarerStrategy;
 import mighty.ai.play.friend.FriendStrategy;
 import mighty.ai.play.opposition.OppositionStrategy;
@@ -31,6 +32,7 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   /** 관측한 실제 턴만 기록하며 내부 비교 대국은 별도 기록하지 않습니다. */
   public PlayDecision recommend(View view, java.util.function.Consumer<TurnTrace> observer) {
+    checkCancellation();
     Objects.requireNonNull(view);
     PlayFacts facts = new PlayFacts(view);
     List<Action> legal = policyCandidates(view, facts);
@@ -54,11 +56,13 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   // 비교 대국은 각 자리의 관측만 사용하고 평가 중 다시 가상 대국을 열지 않습니다.
   PlayDecision usualDecision(View view) {
+    checkCancellation();
     var facts = new PlayFacts(view);
     return usualDecision(view, facts, policyCandidates(view, facts));
   }
 
   PlayDecision spreadTopContinuation(View view) {
+    checkCancellation();
     var facts = new PlayFacts(view);
     var legal = policyCandidates(view, facts);
     return spreadTopLead(view, facts, legal).orElseGet(() -> usualDecision(view, facts, legal));
@@ -68,6 +72,10 @@ public final class RulePlayPolicy implements PlayPolicy {
     return declarerStrategy
         .spreadTopLead(view, facts, legal)
         .map(decision -> finishDecision(decision, view, facts, legal));
+  }
+
+  private static void checkCancellation() {
+    if (Thread.currentThread().isInterrupted()) throw new CancellationException();
   }
 
   private PlayDecision usualDecision(View view, PlayFacts facts, List<Action> legal) {
