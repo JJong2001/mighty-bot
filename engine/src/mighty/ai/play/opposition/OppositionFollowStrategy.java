@@ -13,6 +13,10 @@ import mighty.model.*;
 final class OppositionFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    var aceSupport = OppositionSupport.feedTrumpAce(view, facts, legal);
+    if (aceSupport.isPresent()) {
+      return aceSupport.get();
+    }
     var continuation = new TrickContinuation(view, facts);
     if (ScoreSupport.decisive(view, facts, legal).isEmpty()) {
       var points =
