@@ -85,7 +85,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (deadline - System.nanoTime() <= 0) {
       return fallback.get();
     }
-    var task = new FutureTask<>(() -> choose(view, hand, fallback));
+    var task = new FutureTask<>(() -> choose(view, hand, fallback, deadline));
     var worker = new Thread(task, "mighty-bidding");
     worker.setDaemon(true);
     worker.start();
@@ -106,19 +106,28 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   }
 
   private BiddingAction choose(
-      BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback) {
+      BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback, long deadline) {
     List<BidOffer> legal =
         LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
             .filter(BidOffer.class::isInstance)
             .map(BidOffer.class::cast)
             .toList();
+    var standing = view.bidding().highestBid();
+    if (standing.filter(entry -> !entry.seat().equals(view.self()))
+        .filter(entry -> ((BidOffer) entry.action()).bid().points() >= 15)
+        .isPresent()) {
+      var alternatives =
+          ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal);
+      if (alternatives.isEmpty()) return BidPass.INSTANCE;
+      return ContestedSuitAuction.evaluateStanding(
+          view, standing.orElseThrow(), alternatives, fallback, deadline).choice();
+    }
     var assessments = evaluator.assess(hand);
     var contenders =
         assessments.stream()
             .filter(BidAssessment::canCompete)
             .flatMap(a -> candidates(a, legal))
             .toList();
-    var standing = view.bidding().highestBid();
     var publicRival =
         standing
             .filter(entry -> !entry.seat().equals(view.self()))
