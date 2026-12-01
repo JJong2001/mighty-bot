@@ -127,8 +127,50 @@ public final class FollowStrategy {
     }
     // 보호는 특수카드뿐 아니라 불필요한 일반 기루 간도 막아야 합니다.
     List<Action> choices = !passing.isEmpty() ? passing : ordinary.isEmpty() ? legal : ordinary;
+    var trumpDevelopment = preserveTrumpDevelopment(view, facts, winner, choices);
+    if (trumpDevelopment.isPresent()) {
+      return trumpDevelopment;
+    }
     return Optional.of(
         support(view, facts, choices, "동료의 탑카를 덮지 않고 점수·물패를 처리합니다. 강제 승리 제출은 허용합니다."));
+  }
+
+  private static Optional<PlayDecision> preserveTrumpDevelopment(
+      View view, PlayFacts facts, mighty.game.trick.PublicPlay winner, List<Action> choices) {
+    var trump = view.contract().trump();
+    if (view.role() != Role.DECLARER
+        || !facts.allyWinning()
+        || !(winner.action().card() instanceof StandardCard ace)
+        || !trump.matches(ace.suit())
+        || !trump.matches(facts.conditions().leadSuit())
+        || ace.rank() != Rank.ACE) {
+      return Optional.empty();
+    }
+    var trumps = facts.cards().trumps();
+    var own = trumps.own();
+    if (own.stream().noneMatch(card -> card.points() > 0 && facts.isSuitTop(card))) {
+      return Optional.empty();
+    }
+    // 프렌드의 A가 빠졌으므로, 내 상위로 외부 카드를 빼면 살아날 후속 점수 기루를 남깁니다.
+    var promotable = own.stream()
+        .filter(card -> card.points() > 0)
+        .filter(card -> {
+          long higherOwn = higherTrumps(own, card);
+          return higherOwn > 0 && higherTrumps(trumps.outside(), card) <= higherOwn;
+        })
+        .toList();
+    return choices.stream()
+        .filter(action -> action.card() instanceof StandardCard card
+            && trump.matches(card.suit())
+            && card.points() == 0
+            && higherTrumps(promotable, card) > 0)
+        .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .map(action -> new PlayDecision(
+            action, "프렌드의 기루 A에 낮게 따르고, 내 상위로 승격시킬 점수 기루를 남깁니다."));
+  }
+
+  private static long higherTrumps(List<StandardCard> trumps, StandardCard card) {
+    return trumps.stream().filter(other -> other.rank().value() > card.rank().value()).count();
   }
 
   /** 안전한 점수 지원, 프렌드 역순 신호, NT 수비 문양 보존을 처리합니다. */

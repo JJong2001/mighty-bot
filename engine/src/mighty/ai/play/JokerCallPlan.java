@@ -8,6 +8,7 @@ import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.Joker;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
@@ -17,40 +18,45 @@ public final class JokerCallPlan {
 
   private JokerCallPlan() {}
 
-  /** 초구를 확보 중인 주공의 다음 콜에 지정 클로버로 응답할 길을 남깁니다. */
-  static boolean openingClubFriendMayDiscardJoker(View view, PlayFacts facts) {
+  /** 초구를 확보 중인 주공의 다음 콜에 지정 카드로 응답할 길을 남깁니다. */
+  static boolean openingCallFriendMayDiscardJoker(View view, PlayFacts facts) {
     var trump = view.contract().trump();
+    var gun = Rules.gun(trump);
     if (view.role() != Role.FRIEND
-        || trump != Trump.NO_TRUMP
         || !view.trickNumber().isFirst()
         || !view.hand().contains(Joker.INSTANCE)
         || !(view.friendSelection() instanceof CardFriend friend)
         || !(friend.card() instanceof StandardCard target)
-        || target.suit() != Suit.CLUB
+        || target.suit() != gun.suit()
         || !view.hand().contains(target)
-        || target.rank().value() <= Rules.gun(trump).rank().value()
+        || target.rank().value() <= gun.rank().value()
         || !facts.isSuitTop(target)) {
       return false;
     }
     var declarer = view.context().declarer();
     return facts.currentWinner()
             .filter(play -> play.seat().equals(declarer))
-            .filter(facts::isSecured)
+            .filter(play -> facts.isSecured(play)
+                || trump != Trump.NO_TRUMP
+                    && play.equals(view.trick().get(0))
+                    && play.action().card() instanceof StandardCard opening
+                    && opening.rank() == Rank.ACE
+                    && facts.isSuitTop(opening))
             .isPresent()
-        && facts.locations().supportedHolder(declarer, Rules.gun(trump));
+        && facts.locations().supportedHolder(declarer, gun);
   }
 
-  /** 초구에 무효 조커가 소진됐어도 지정 클로버를 찾는 2구 콜은 진행합니다. */
-  public static Optional<Action> continueClubFriendOpening(
+  /** 초구에 무효 조커가 소진됐어도 지정 카드를 찾는 2구 콜은 진행합니다. */
+  public static Optional<Action> continueCallFriendOpening(
       View view, PlayFacts facts, List<Action> legal) {
+    var gun = Rules.gun(view.contract().trump());
     if (view.role() != Role.DECLARER
-        || view.contract().trump() != Trump.NO_TRUMP
         || view.trickNumber().value() != 2
         || !(view.context().friendStatus() instanceof UnrevealedFriend)
         || !(view.friendSelection() instanceof CardFriend friend)
         || !(friend.card() instanceof StandardCard target)
-        || target.suit() != Suit.CLUB
-        || target.rank().value() <= Rules.gun(Trump.NO_TRUMP).rank().value()
+        || target.suit() != gun.suit()
+        || target.rank().value() <= gun.rank().value()
         || !facts.isSuitTop(target)) {
       return Optional.empty();
     }
