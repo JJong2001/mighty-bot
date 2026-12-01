@@ -1,10 +1,12 @@
 package mighty.ai.play;
 
+import mighty.game.Role;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
+import mighty.model.Trump;
 
 /** 점수 여부와 앞으로의 승리·부기루 전개 가치를 분리합니다. */
 public final class CardResources {
@@ -101,7 +103,11 @@ public final class CardResources {
 
   public java.util.Optional<PlayDecision> protectiveJoker(
       java.util.List<mighty.game.action.Action> legal) {
-    if (view.trick().isEmpty()) return java.util.Optional.empty();
+    // 노기루 프렌드는 일반 탑카의 점수를 지키기 위해 주공 지원 수순을 덮지 않습니다.
+    if (view.trick().isEmpty()
+        || (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP)) {
+      return java.util.Optional.empty();
+    }
     var joker = legal.stream().filter(a -> a.card() instanceof Joker).findFirst();
     if (joker.isEmpty()) return java.util.Optional.empty();
     var suit = facts.conditions().leadSuit();
