@@ -65,6 +65,12 @@ jobs:
             $validationNote = '이 버전은 재생 기대값 32건과 비딩 기대값 2건의 불일치가 남은 상태에서 사용자 요청으로 배포했습니다. 전체 검사 통과 버전이 아닙니다. 테이블탑 연결 검증과 패키징은 수행했습니다.'
             Write-Warning $validationNote
           }
+          # 사용자 승인으로 1.0.3에만 기대값 불일치를 공개하고 예외 배포합니다.
+          if ($env:RELEASE_TAG -eq 'v1.0.3') {
+            $gradleArgs += @('-x', ':test')
+            $validationNote = '이 버전은 로컬 전체 검사에서 플레이 기록·전략 및 비딩 기대값 불일치가 확인된 상태에서 사용자 승인으로 배포했습니다. 전체 검사 통과 버전이 아닙니다. 별도의 합법 수·정보 경계·정산 관련 검사 24건과 연결 프로그램의 정책 일치·요청 상태 검증, Java 포함 Windows 패키징은 통과했습니다.'
+            Write-Warning $validationNote
+          }
           & ./engine/gradlew.bat @gradleArgs
           if ($LASTEXITCODE -ne 0) { throw '봇 검사 또는 배포 빌드에 실패했습니다.' }
           "validation_note=$validationNote" >> $env:GITHUB_OUTPUT
