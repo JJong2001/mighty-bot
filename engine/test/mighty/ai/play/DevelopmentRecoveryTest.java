@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
 import mighty.game.*;
+import mighty.game.action.JokerLead;
 import mighty.game.friend.*;
 import mighty.game.observation.View;
+import mighty.game.trick.PublicPlay;
 import mighty.model.*;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +43,7 @@ class DevelopmentRecoveryTest {
     assertEquals(card("H2"), corrected.action().card());
     var actual = new RulePlayPolicy().choose(v);
     assertNotEquals(card("CA"), actual.card());
-    if (actual instanceof mighty.game.action.JokerLead lead)
+    if (actual instanceof JokerLead lead)
       assertEquals(Suit.HEART, lead.declaredSuit());
     else assertEquals(card("H2"), actual.card());
   }
@@ -67,6 +69,83 @@ class DevelopmentRecoveryTest {
         recovery.routes().stream()
             .filter(r -> r.card().equals(card("CA")))
             .allMatch(ControlRecoveryPlan.RecoveryRoute::needsReturn));
+  }
+
+  @Test
+  void drawsTheOpposingTrumpWhenAnotherTrumpRemainsForRecovery() {
+    var trump = Trump.SPADE;
+    var v =
+        view(
+            2,
+            2,
+            trump,
+            16,
+            "HQ H6 S7 SQ H7",
+            "H4 H9 C4",
+            new CardFriend(card("JK")),
+            new RevealedFriend(new Seat(3)),
+            List.of(
+                row(1, trump, p(2, "DA"), p(3, "D10"), p(4, "D3"), p(0, "D4"), p(1, "D8")),
+                row(2, trump, p(2, "S3"), p(3, "JK"), p(4, "S2"), p(0, "S5"), p(1, "S10")),
+                row(3, trump, p(3, "SK"), p(4, "S8"), p(0, "D5"), p(1, "H3"), p(2, "S4")),
+                row(4, trump, p(3, "C3"), p(4, "C7"), p(0, "CJ"), p(1, "CA"), p(2, "S6")),
+                row(5, trump, p(2, "SA"), p(3, "DQ"), p(4, "S9"), p(0, "C5"), p(1, "H5"))),
+            List.of());
+    assertEquals(card("SQ"), new RulePlayPolicy().choose(v).card());
+  }
+
+  @Test
+  void keepsTheLastTrumpForRecoveryEvenWhenItCouldDrawTheOpposingTrump() {
+    var trump = Trump.SPADE;
+    var v =
+        view(
+            0,
+            0,
+            trump,
+            16,
+            "S10 C3 CQ",
+            "DJ D3 HQ",
+            new CardFriend(card("DA")),
+            new RevealedFriend(new Seat(4)),
+            List.of(
+                row(1, trump, p(0, "C7"), p(1, "CK"), p(2, "C2"), p(3, "C5"), p(4, "DA")),
+                row(2, trump, p(4, "SK"), p(0, "S5"), p(1, "JK"), p(2, "S6"), p(3, "SJ")),
+                row(3, trump, p(1, "D2"), p(2, "D6"), p(3, "DK"), p(4, "D4"), p(0, "H10")),
+                row(4, trump, p(3, "HJ"), p(4, "H2"), p(0, "H9"), p(1, "HK"), p(2, "H3")),
+                row(5, trump, p(1, "H4"), p(2, "HA"), p(3, "CJ"), p(4, "H7"), p(0, "S7")),
+                row(6, trump, p(0, "SA"), p(1, "S4"), p(2, "C4"), p(3, "S2"), p(4, "S3")),
+                row(7, trump, p(0, "SQ"), p(1, "S8"), p(2, "H6"), p(3, "D5"), p(4, "C10"))),
+            List.of());
+    assertEquals(card("C3"), new RulePlayPolicy().choose(v).card());
+  }
+
+  @Test
+  void keepsTheTopTrumpWhenTheOutstandingTrumpIsMoreLikelyWithFriend() {
+    var trump = Trump.SPADE;
+    var v =
+        view(
+            0,
+            0,
+            trump,
+            15,
+            "D4 SQ D9 C2 D10 S3",
+            "C5 H8 CJ",
+            new CardFriend(card("DA")),
+            new RevealedFriend(new Seat(4)),
+            List.of(
+                row(1, trump, p(0, "D3"), p(1, "DQ"), p(2, "D6"), p(3, "D5"), p(4, "DA")),
+                row(
+                    2,
+                    trump,
+                    new PublicPlay(new Seat(4), new JokerLead(Suit.SPADE)),
+                    p(0, "SJ"),
+                    p(1, "S9"),
+                    p(2, "S5"),
+                    p(3, "S4")),
+                row(3, trump, p(4, "SK"), p(0, "S2"), p(1, "C8"), p(2, "C4"), p(3, "S6")),
+                row(4, trump, p(4, "S8"), p(0, "SA"), p(1, "C7"), p(2, "H2"), p(3, "S10"))),
+            List.of());
+    assertEquals(card("D4"), new RulePlayPolicy().choose(v).card());
   }
 
   @Test
