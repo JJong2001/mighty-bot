@@ -140,12 +140,32 @@ public final class ControlRecoveryPlan {
               .findFirst();
       if (probe.isPresent()) {
         if (canDrawTrumpWithReserve(view, facts, top)) return Optional.empty();
+        if (risksLastTrumpForSideTop(view, facts, top, probe.get())) continue;
         return Optional.of(
             new PlayDecision(
                 probe.get(), "개발 후 사용할 패가 남아 있어 유일한 회수 후보를 먼저 소비하지 않고 방해 카드부터 확인합니다."));
       }
     }
     return Optional.empty();
+  }
+
+  private static boolean risksLastTrumpForSideTop(
+      View view, PlayFacts facts, StandardCard sideTop, Action probe) {
+    var trump = view.contract().trump();
+    if (trump.matches(sideTop.suit())
+        || !(probe.card() instanceof StandardCard card)
+        || !trump.matches(card.suit())) {
+      return false;
+    }
+    var trumps = facts.cards().trumps();
+    // 상위 야당 기루를 확인하느라 자기 간 수단이 한 장 이하로 줄면 기존 사이드 탑을 우선합니다.
+    return trumps.own().size() <= 2
+        && trumps.outside().stream()
+            .filter(other -> other.rank().value() > card.rank().value())
+            .anyMatch(
+                other ->
+                    facts.locations().possibleHolders(other).stream()
+                        .anyMatch(seat -> !facts.teams().isAlly(seat)));
   }
 
   private static boolean canDrawTrumpWithReserve(View view, PlayFacts facts, StandardCard lead) {
