@@ -23,6 +23,10 @@ final class DeclarerLeadStrategy {
   private DeclarerLeadStrategy() {}
 
   static PlayDecision choose(DeclarerPosition position) {
+    var solo = NoTrumpOperations.oneLossSolo(position);
+    if (solo.isPresent()) {
+      return solo.get();
+    }
     var longSuit = NoTrumpOperations.jokerFriendLongSuitLead(position);
     if (longSuit.isPresent()) {
       return longSuit.get();

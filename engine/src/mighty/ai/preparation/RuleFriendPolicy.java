@@ -7,6 +7,7 @@ import mighty.ai.planning.HighNoTrumpPlan;
 import mighty.ai.planning.TumbleNoTrumpPlan;
 import mighty.ai.planning.BidderSupportPlan;
 import mighty.ai.planning.NoTrumpPlanner;
+import mighty.ai.planning.NoTrumpSoloPlan;
 import mighty.ai.planning.SuitFriendPlan;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
 import mighty.game.friend.CardFriend;
@@ -24,6 +25,9 @@ public final class RuleFriendPolicy implements FriendPolicy {
   @Override
   public FriendSelection choose(FriendView view) {
     Objects.requireNonNull(view);
+    if (NoTrumpSoloPlan.find(view.hand(), view.discardedCards(), view.contract()).isPresent()) {
+      return SpecialFriend.NONE;
+    }
     var hand = BiddingHand.from(view.hand());
     var retained = chooseExisting(view, hand);
     return NoTrumpDistributionEvaluator.bestSupport(

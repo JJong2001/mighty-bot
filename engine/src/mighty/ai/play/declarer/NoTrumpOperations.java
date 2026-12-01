@@ -4,11 +4,13 @@ import java.util.*;
 import mighty.ai.analysis.HoldingControl;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.*;
+import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
 import mighty.ai.play.SpecialCardPlan;
 import mighty.game.action.*;
 import mighty.game.bidding.Bid;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.DeclarerInfo;
 import mighty.game.rule.Rules;
 import mighty.game.round.RoundResult;
@@ -19,6 +21,45 @@ import mighty.model.*;
 final class NoTrumpOperations {
 
   private NoTrumpOperations() {}
+
+  static Optional<PlayDecision> oneLossSolo(DeclarerPosition position) {
+    var view = position.view();
+    if (view.friendSelection() != SpecialFriend.NONE
+        || !NoTrumpSoloPlan.supports(view.contract())
+        || !view.trick().isEmpty() && view.trickNumber().value() != 2) {
+      return Optional.empty();
+    }
+    var current = NoTrumpSoloPlan.find(
+        initialCards(position), ((DeclarerInfo) view.privateInfo()).discardedCards(), view.contract());
+    if (current.isEmpty()) return Optional.empty();
+    var opening = current.get().opening();
+    if (view.trickNumber().isFirst()) {
+      return position.ordinary().stream()
+          .filter(action -> action.card().equals(opening))
+          .findFirst()
+          .map(action -> new PlayDecision(
+              action, "솔에서 이 물패 한 구만 내주고 다음 구부터 전부 회수합니다."));
+    }
+    var first = view.context().history().get(0);
+    if (!first.cards().get(0).action().card().equals(opening)) return Optional.empty();
+
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (view.trickNumber().value() == 2) {
+      // 상대가 콜을 해도 합법인 마이티로 바로 선을 되찾습니다.
+      return position.legal().stream()
+          .filter(action -> action.card().equals(mighty))
+          .findFirst()
+          .map(action -> new PlayDecision(action, "첫 손실 뒤 마이티로 즉시 선을 회수합니다."));
+    }
+    var jokers = position.legal().stream().filter(JokerLead.class::isInstance).toList();
+    if (!jokers.isEmpty() && !view.trickNumber().isLast()) {
+      return Optional.of(new PlayDecision(
+          PlaySupport.jokerLead(jokers, view, position.facts()), "솔의 조커 승리를 유효한 구에서 확보합니다."));
+    }
+    var tops = position.ordinary().stream().filter(position.facts()::isMasterLead).toList();
+    return tops.isEmpty() ? Optional.empty() : Optional.of(new PlayDecision(
+        PlaySupport.highest(tops), "솔에서 선을 되찾은 뒤 남은 확정 탑을 순회합니다."));
+  }
 
   /** 긴 주력과 반환을 받을 일반 카드를 함께 갖춘 17노기루 조커프 운영입니다. */
   static Optional<mighty.ai.play.PlayDecision> jokerFriendLongSuitLead(DeclarerPosition position) {

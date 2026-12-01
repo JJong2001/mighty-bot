@@ -10,6 +10,7 @@ import mighty.ai.planning.HighNoTrumpPlan;
 import mighty.ai.planning.SpreadNoTrumpPlan;
 import mighty.ai.planning.BidderSupportPlan;
 import mighty.ai.planning.NoTrumpPlanner;
+import mighty.ai.planning.NoTrumpSoloPlan;
 import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.observation.*;
@@ -71,6 +72,11 @@ public final class PreparationPlanner {
   }
 
   public PreparationPlan choose(DiscardView view, Bid awarded, List<Bid> history) {
+    var soloContract = oneLossSoloContract(awarded, view.contract(), GamePhase.DISCARD);
+    var solo = NoTrumpSoloPlan.discard(view.hand(), soloContract);
+    if (solo.isPresent()) {
+      return plan(soloContract, solo.get(), mighty.game.friend.SpecialFriend.NONE);
+    }
     var selected = chooseWithJokerControl(view, awarded, history);
     return keepClubCallPromotion(view, awarded, history, selected);
   }
@@ -255,6 +261,10 @@ public final class PreparationPlanner {
   }
 
   public Bid finalContract(FriendView view, Bid awarded, List<Bid> history) {
+    var soloContract = oneLossSoloContract(awarded, view.contract(), GamePhase.FRIEND);
+    if (NoTrumpSoloPlan.find(view.hand(), view.discardedCards(), soloContract).isPresent()) {
+      return soloContract;
+    }
     var context =
         new ContractContext(view.self(), awarded, view.contract(), history, GamePhase.FRIEND);
     if (isFifteenNoTrump(context)) {
@@ -292,6 +302,15 @@ public final class PreparationPlanner {
       }
     }
     return best;
+  }
+
+  private static Bid oneLossSoloContract(Bid awarded, Bid current, GamePhase phase) {
+    // 바닥 뒤 닷노에서만 기존 규칙의 합법적인 곱노 인상을 검토합니다.
+    var seventeen = new Bid(17, Trump.NO_TRUMP);
+    return current.equals(FIFTEEN_NO_TRUMP)
+            && ContractChangeRules.canChange(awarded, current, seventeen, phase)
+        ? seventeen
+        : current;
   }
 
   public static Optional<Bid> beforePublicBid(
