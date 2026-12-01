@@ -1,6 +1,7 @@
 package mighty.ai.evaluation;
 
 import java.util.*;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import mighty.ai.play.RulePlayPolicy;
@@ -115,25 +116,24 @@ public final class PreparedRoundEvaluator {
     if (PREPARED_CACHE.size() > 512) {
       PREPARED_CACHE.clear();
     }
-    return PREPARED_CACHE.computeIfAbsent(
-        key,
-        ignored -> {
-          List<Card> unseen =
-              DeckFactory.create().stream().filter(card -> !seen.contains(card)).toList();
-          String seenKey = seen.stream().map(Card::toCode).sorted().toList().toString();
-          Random random = new Random(seenKey.hashCode());
-          List<Outcome> outcomes = new ArrayList<>();
-          for (int sample = 0; sample < samples; sample++) {
-            List<Card> opponents = new ArrayList<>(unseen);
-            Collections.shuffle(opponents, random);
-            RoundState round =
-                createRound(kept, current, preparation.discarded(), opponents, key.auction());
-            round.takeKitty(DECLARER);
-            var outcome = playPrepared(round, preparation);
-            outcomes.add(outcome);
-          }
-          return List.copyOf(outcomes);
-        });
+    var cached = PREPARED_CACHE.get(key);
+    if (cached != null) return cached;
+    List<Card> unseen = DeckFactory.create().stream().filter(card -> !seen.contains(card)).toList();
+    String seenKey = seen.stream().map(Card::toCode).sorted().toList().toString();
+    Random random = new Random(seenKey.hashCode());
+    List<Outcome> outcomes = new ArrayList<>();
+    for (int sample = 0; sample < samples; sample++) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+      List<Card> opponents = new ArrayList<>(unseen);
+      Collections.shuffle(opponents, random);
+      RoundState round =
+          createRound(kept, current, preparation.discarded(), opponents, key.auction());
+      round.takeKitty(DECLARER);
+      outcomes.add(playPrepared(round, preparation));
+    }
+    var completed = List.copyOf(outcomes);
+    var previous = PREPARED_CACHE.putIfAbsent(key, completed);
+    return previous == null ? completed : previous;
   }
 
   public static Outcome playPrepared(RoundState round, PreparationPlan preparation) {

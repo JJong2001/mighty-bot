@@ -2,11 +2,15 @@ package mighty.ai.play.opposition;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import mighty.ai.play.CardLocationInference;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
+import mighty.ai.play.TrickContinuation;
 import mighty.ai.play.TrumpControl;
 import mighty.game.action.Action;
+import mighty.game.action.StandardPlay;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.StandardCard;
@@ -26,7 +30,13 @@ final class OppositionLeadStrategy {
           call.get(),
           outlook.establishesDefense()
               ? "조커를 제거한 뒤 남는 일반 기루 수비를 확립하도록 콜합니다."
-              : "노기루 운영 전제와 공개 위치 근거를 바탕으로 상대 조커를 압박합니다.");
+              : view.contract().trump() == mighty.model.Trump.NO_TRUMP
+                  ? "노기루 운영 전제와 공개 위치 근거를 바탕으로 상대 조커를 압박합니다."
+                  : outlook.enemyJokerSupported()
+                      ? "공개 위치 추론이 여당 조커를 지지해 콜합니다."
+                      : outlook.concedesLead()
+                          ? "조커를 제거해 남은 점수 기루의 간 기회를 살립니다."
+                          : "콜을 내도 선을 지킬 수 있어 조커를 압박합니다.");
     }
     TrumpControl trumps = new TrumpControl(view, facts);
     var stripping =
@@ -71,34 +81,46 @@ final class OppositionLeadStrategy {
       }
     }
     List<Action> ordinary = PlaySupport.ordinary(side, view);
-    var continuation = new mighty.ai.play.TrickContinuation(view, facts);
+    var failurePressure = ContractFailurePressure.lead(view, facts, ordinary);
+    if (failurePressure.isPresent()) {
+      return failurePressure.get();
+    }
+    var pressure = new DeclarerPressure(view, facts);
+    int pointLoad = view.hand().stream().mapToInt(card -> card.points()).sum();
+    var pointLead = leadPointPressure(view, facts, ordinary, pressure, pointLoad);
+    var continuation = new TrickContinuation(view, facts);
     var supported =
         ordinary.stream()
-            .filter(a -> !((mighty.game.action.StandardPlay) a).call())
+            .filter(a -> !((StandardPlay) a).call())
             .filter(a -> continuation.alliedLeadAfter(a).isPresent())
+            .filter(
+                a -> {
+                  var card = (StandardCard) a.card();
+                  // 주공의 운영 문양에 남은 한 점은 추정 간만으로 미리 내주지 않습니다.
+                  return card.points() == 0
+                      || pointLoad > card.points()
+                      || !pressure.operating(card.suit())
+                      || facts.isMasterLead(a);
+                })
             .min(
                 Comparator.comparingInt(
                         (Action a) ->
                             continuation.alliedLeadAfter(a).orElseThrow().counterRisk() ? 1 : 0)
                     .thenComparingInt(a -> a.card().points())
                     .thenComparingInt(a -> ((StandardCard) a.card()).rank().value()));
-    if (supported.isPresent())
+    if (pointLead.isPresent()
+        && !preferAlliedRuffToPointLead(view, continuation, supported, pointLead.get())) {
+      return new PlayDecision(
+          pointLead.get(), "수비에 필요 없는 점수가 많이 남아 한 점을 먼저 걸고 주공의 흘리기와 간 선택을 압박합니다.");
+    }
+    if (supported.isPresent()) {
       return new PlayDecision(
           supported.get(), "공개된 문양 구성과 장수 범위에서 동료의 간 또는 일반 탑 승리를 연결하는 문양으로 공격합니다.");
-    var failurePressure = ContractFailurePressure.lead(view, facts, ordinary);
-    if (failurePressure.isPresent()) {
-      return failurePressure.get();
-    }
-    var pressureLead = leadPointPressure(view, facts, ordinary);
-    if (pressureLead.isPresent()) {
-      return new PlayDecision(
-          pressureLead.get(), "수비에 필요 없는 점수가 많이 남아 한 점을 먼저 걸고 주공의 흘리기와 간 선택을 압박합니다.");
     }
     var development = DevelopmentAttack.choose(view, facts, ordinary);
     if (development.isPresent()) {
       return development.get();
     }
-    DeclarerPressure pressure = new DeclarerPressure(view, facts);
     List<Action> masters =
         ordinary.stream()
             .filter(facts::isMasterLead)
@@ -121,16 +143,26 @@ final class OppositionLeadStrategy {
         PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
   }
 
-  private static java.util.Optional<Action> leadPointPressure(
-      View view, PlayFacts facts, List<Action> ordinary) {
-    int pointLoad = view.hand().stream().mapToInt(card -> card.points()).sum();
+  private static boolean preferAlliedRuffToPointLead(
+      View view, TrickContinuation continuation, Optional<Action> supported, Action pointLead) {
+    var pointSuit = ((StandardCard) pointLead.card()).suit();
+    // 공약 실패선을 직접 위협하는 수가 없다면 주공에게 점수를 간으로 잡힐 위험도 비교합니다.
+    return supported
+        .flatMap(continuation::alliedLeadAfter)
+        .filter(lead -> lead.ruff() && !lead.counterRisk())
+        .filter(lead -> lead.voidEvidence() != CardLocationInference.VoidEvidence.NONE)
+        .isPresent()
+        && continuation.credibleRuff(view.context().declarer(), pointSuit);
+  }
+
+  private static Optional<Action> leadPointPressure(
+      View view, PlayFacts facts, List<Action> ordinary, DeclarerPressure pressure, int pointLoad) {
     if (pointLoad < 2) {
-      return java.util.Optional.empty();
+      return Optional.empty();
     }
-    var pressure = new DeclarerPressure(view, facts);
     return ordinary.stream()
         .filter(action -> action.card().points() > 0)
-        .map(action -> (mighty.game.action.StandardPlay) action)
+        .map(action -> (StandardPlay) action)
         .filter(action -> !action.call() && !pressure.defense(action.card()))
         // AQ처럼 점수가 둘뿐이어도 상위를 남기고 Q로 압박할 수 있습니다.
         // 단독 탑 두 문양을 이 조건으로 먼저 소모하지는 않습니다.
@@ -147,7 +179,7 @@ final class OppositionLeadStrategy {
                                     && higher.rank().value() > action.card().rank().value()))
         // 동료의 승리를 확정해야만 걸 수 있는 점수가 아닙니다. 수비 가치는 별도로 남깁니다.
         .min(
-            Comparator.<mighty.game.action.StandardPlay>comparingInt(
+            Comparator.<StandardPlay>comparingInt(
                     action ->
                         facts.cards().isVoid(view.context().declarer(), action.card().suit())
                             ? 0

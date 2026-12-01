@@ -3,6 +3,9 @@ package mighty.ai.play;
 import java.util.*;
 import mighty.game.Role;
 import mighty.game.Seat;
+import mighty.game.friend.CardFriend;
+import mighty.game.friend.NoFriend;
+import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
 import mighty.model.Joker;
 
@@ -13,6 +16,7 @@ public final class JokerBelief {
   private final View view;
   private final TeamKnowledge teams;
   private final PublicBehaviorInference behavior;
+  private final CardLocationInference locations;
   private final Map<Seat, Double> weights;
   private final boolean forcedResponseEvidence;
   private final boolean normalNoTrumpAssumption;
@@ -29,6 +33,7 @@ public final class JokerBelief {
     this.view = view;
     this.teams = teams;
     this.behavior = behavior;
+    this.locations = locations;
     forcedResponseEvidence = !locations.jokerCallNonHolders().isEmpty();
     Map<Seat, Double> values = new HashMap<>();
     boolean buried =
@@ -81,6 +86,56 @@ public final class JokerBelief {
 
   public Map<Seat, Double> relativeWeights() {
     return weights;
+  }
+
+  enum CallTarget {
+    DECLARER_TEAM_BY_LOCATION,
+    DECLARER_TEAM_LIKELY,
+    OPPOSITION_BY_LOCATION,
+    OPPOSITION_LIKELY,
+    UNRESOLVED
+  }
+
+  /** 조커가 살아 있다면 어느 팀 카드인지 판단하되, 미공개 프렌드의 팀을 확정하지 않습니다. */
+  CallTarget oppositionCallTarget() {
+    var holders = locations.possibleHolders(Joker.INSTANCE);
+    if (holders.isEmpty()) {
+      return CallTarget.UNRESOLVED;
+    }
+    if (view.friendSelection() instanceof CardFriend friend && friend.card() instanceof Joker) {
+      return CallTarget.DECLARER_TEAM_BY_LOCATION;
+    }
+    var declarer = view.context().declarer();
+    Set<Seat> knownGovernment = new HashSet<>();
+    knownGovernment.add(declarer);
+    if (view.context().friendStatus() instanceof RevealedFriend friend) {
+      knownGovernment.add(friend.seat());
+    }
+    Set<Seat> possibleGovernment = new HashSet<>(knownGovernment);
+    if (!(view.context().friendStatus() instanceof RevealedFriend
+        || view.context().friendStatus() instanceof NoFriend)) {
+      if (view.friendSelection() instanceof CardFriend friend) {
+        possibleGovernment.addAll(locations.possibleHolders(friend.card()));
+      } else {
+        possibleGovernment.addAll(view.context().playOrder().seats());
+      }
+      possibleGovernment.remove(view.self());
+    }
+    if (knownGovernment.containsAll(holders)) {
+      return CallTarget.DECLARER_TEAM_BY_LOCATION;
+    }
+    if (Collections.disjoint(possibleGovernment, holders)) {
+      return CallTarget.OPPOSITION_BY_LOCATION;
+    }
+    if (likelyAt(knownGovernment)) {
+      return CallTarget.DECLARER_TEAM_LIKELY;
+    }
+    Set<Seat> knownOpposition = new HashSet<>(holders);
+    knownOpposition.removeAll(possibleGovernment);
+    if (likelyAt(knownOpposition) || likelyHeldByOpposition()) {
+      return CallTarget.OPPOSITION_LIKELY;
+    }
+    return CallTarget.UNRESOLVED;
   }
 
   public boolean likelyAt(Set<Seat> seats) {

@@ -4,6 +4,7 @@ import java.util.*;
 import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
+import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
@@ -137,12 +138,40 @@ public final class ControlRecoveryPlan {
               .filter(a -> a.card().equals(plan.probingCard()))
               .filter(a -> !(a instanceof mighty.game.action.StandardPlay p) || !p.call())
               .findFirst();
-      if (probe.isPresent())
+      if (probe.isPresent()) {
+        if (canDrawTrumpWithReserve(view, facts, top)) return Optional.empty();
         return Optional.of(
             new PlayDecision(
                 probe.get(), "개발 후 사용할 패가 남아 있어 유일한 회수 후보를 먼저 소비하지 않고 방해 카드부터 확인합니다."));
+      }
     }
     return Optional.empty();
+  }
+
+  private static boolean canDrawTrumpWithReserve(View view, PlayFacts facts, StandardCard lead) {
+    var trumps = facts.cards().trumps();
+    if (!view.contract().trump().matches(lead.suit())
+        || trumps.own().stream().noneMatch(card -> !card.equals(lead))
+        || !trumps.enemiesMayHold(facts)) {
+      return false;
+    }
+    if (!(view.context().friendStatus() instanceof RevealedFriend friend)) {
+      return true;
+    }
+    // 돌린 뒤에도 간 수단이 남더라도, 프렌드 쪽에 치우친 기루를 뽑느라 탑을 쓰지는 않습니다.
+    return trumps.outside().stream()
+        .map(card -> trumps.ownerProbabilities(card, facts))
+        .filter(weights -> !weights.isEmpty())
+        .anyMatch(
+            weights -> {
+              double allied = weights.getOrDefault(friend.seat(), 0.0);
+              double opposing =
+                  weights.entrySet().stream()
+                      .filter(entry -> !entry.getKey().equals(friend.seat()))
+                      .mapToDouble(Map.Entry::getValue)
+                      .sum();
+              return opposing >= allied;
+            });
   }
 
   /** 간으로 회수한 바로 다음 선에서도 같은 카운팅을 읽어 조커 소진 계획을 실행합니다. */

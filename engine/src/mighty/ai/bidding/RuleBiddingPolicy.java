@@ -1,11 +1,18 @@
 package mighty.ai.bidding;
 
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import mighty.ai.bidding.BidExpectedScoreEvaluator.ScoreSamples;
 import mighty.ai.planning.HighNoTrumpPlan;
@@ -22,6 +29,7 @@ import mighty.model.Trump;
 /** 자발적 입찰 자격과 강제 첫 공약을 분리하고 운영 가능한 후보만 경쟁시킵니다. */
 public final class RuleBiddingPolicy implements BiddingPolicy {
 
+  private static final Duration BIDDING_LIMIT = Duration.ofSeconds(60);
   private static final Comparator<Candidate> CANDIDATE_ORDER =
       Comparator.comparingInt(Candidate::highestSuccessScore)
           .thenComparingInt(candidate -> candidate.assessment().preference())
@@ -33,6 +41,15 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   private final RuleDealMissPolicy dealMiss = new RuleDealMissPolicy();
   private final BiddingHandEvaluator evaluator = new BiddingHandEvaluator();
   private final BidExpectedScoreEvaluator expectedScores = new BidExpectedScoreEvaluator();
+  private final long biddingLimitNanos;
+
+  public RuleBiddingPolicy() {
+    this(BIDDING_LIMIT);
+  }
+
+  RuleBiddingPolicy(Duration biddingLimit) {
+    biddingLimitNanos = biddingLimit.toNanos();
+  }
 
   private record Candidate(BidOffer offer, BidAssessment assessment) {
 
@@ -56,11 +73,40 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
 
   @Override
   public BiddingAction choose(BiddingView view) {
+    long deadline = System.nanoTime() + biddingLimitNanos;
     Objects.requireNonNull(view);
     if (dealMiss.shouldDeclare(view)) {
       return mighty.game.bidding.DealMiss.INSTANCE;
     }
     BiddingHand hand = BiddingHand.from(view.hand());
+    var fallback =
+        new AtomicReference<BiddingAction>(
+            view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE);
+    if (deadline - System.nanoTime() <= 0) {
+      return fallback.get();
+    }
+    var task = new FutureTask<>(() -> choose(view, hand, fallback));
+    var worker = new Thread(task, "mighty-bidding");
+    worker.setDaemon(true);
+    worker.start();
+    try {
+      return task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+    } catch (TimeoutException expired) {
+      task.cancel(true);
+      return fallback.get();
+    } catch (InterruptedException interrupted) {
+      task.cancel(true);
+      Thread.currentThread().interrupt();
+      throw new CancellationException("입찰 계산이 취소됐습니다.");
+    } catch (ExecutionException failed) {
+      if (failed.getCause() instanceof RuntimeException cause) throw cause;
+      if (failed.getCause() instanceof Error cause) throw cause;
+      throw new IllegalStateException("입찰 계산에 실패했습니다.", failed.getCause());
+    }
+  }
+
+  private BiddingAction choose(
+      BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback) {
     List<BidOffer> legal =
         LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
             .filter(BidOffer.class::isInstance)
@@ -96,7 +142,8 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (contested.isPresent()) {
       return ContestedSuitAuction.evaluate(view, contested.get(), offers).choice();
     }
-    var usual = ordinaryChoice(view, hand, legal, contenders);
+    var usual = ordinaryChoice(view, hand, legal, contenders, fallback);
+    fallback.set(usual);
     if (exploration.isEmpty()) {
       return usual;
     }
@@ -130,7 +177,8 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   }
 
   private BiddingAction ordinaryChoice(
-      BiddingView view, BiddingHand hand, List<BidOffer> legal, List<Candidate> contenders) {
+      BiddingView view, BiddingHand hand, List<BidOffer> legal, List<Candidate> contenders,
+      AtomicReference<BiddingAction> fallback) {
     var route = HighNoTrumpPlan.find(hand);
     if (route.isPresent() && view.hand().size() == 10 && route.get().competitiveShape(hand)) {
       var plan = route.get();
@@ -172,12 +220,16 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       return noTrump.stream().max(CANDIDATE_ORDER).orElseThrow().offer();
     }
     if (!contenders.isEmpty()) {
-      return bestScoringOffer(hand, contenders);
+      return bestScoringOffer(hand, contenders, fallback);
     }
     if (view.bidding().highestBid().isPresent()) {
       return BidPass.INSTANCE;
     }
     // 아무도 입찰하지 않은 첫 차례만 강제로 13을 부릅니다. 경쟁 가능 평가로 재사용하지 않습니다.
+    return forcedOpening(hand);
+  }
+
+  private static BidOffer forcedOpening(BiddingHand hand) {
     Trump longest =
         java.util.Arrays.stream(Trump.values())
             .filter(trump -> trump != Trump.NO_TRUMP)
@@ -259,7 +311,8 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     return trial.mean() > base.mean() && !trial.differenceIsUncertain(base) ? offer : opening;
   }
 
-  private BidOffer bestScoringOffer(BiddingHand hand, List<Candidate> contenders) {
+  private BidOffer bestScoringOffer(
+      BiddingHand hand, List<Candidate> contenders, AtomicReference<BiddingAction> fallback) {
     if (contenders.size() == 1) {
       return contenders.get(0).offer();
     }
@@ -276,6 +329,8 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
             .toList();
     var first = finalists.get(0);
     var second = finalists.get(1);
+    // 표본 수가 같은 후보들의 비교만 제한 시간의 대체 선택으로 사용합니다.
+    fallback.set(first.offer());
     if (!first.samples().differenceIsUncertain(second.samples())) {
       return first.offer();
     }

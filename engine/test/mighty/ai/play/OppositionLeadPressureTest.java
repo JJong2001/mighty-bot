@@ -1,0 +1,108 @@
+package mighty.ai.play;
+
+import static mighty.ai.play.PlayTestFixture.card;
+import static mighty.ai.play.PlayTestFixture.row;
+import static mighty.ai.play.PlayTestFixture.view;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.ArrayList;
+import java.util.List;
+import mighty.data.ActionConverter;
+import mighty.game.Seat;
+import mighty.game.friend.CardFriend;
+import mighty.game.friend.RevealedFriend;
+import mighty.game.trick.PublicPlay;
+import mighty.game.trick.PublicTrick;
+import mighty.model.Trump;
+import org.junit.jupiter.api.Test;
+
+class OppositionLeadPressureTest {
+  private static final String[] SPADE_PRESSURE_HISTORY = {
+    "0=D3 1=DQ 2=D6 3=D5 4=DA",
+    "4=JK:S 0=SJ 1=S9 2=S5 3=S4",
+    "4=SK 0=S2 1=C8 2=C4 3=S6",
+    "4=S8 0=SA 1=C7 2=H2 3=S10",
+    "0=C2 1=CQ 2=CA 3=C6 4=C9",
+    "2=H3 3=HQ 4=H9 0=S3 1=H5"
+  };
+
+  @Test
+  void keepsTheRuffLeadWhenThereIsNoComparablePointPressure() {
+    var trump = Trump.SPADE;
+    var position =
+        view(
+            4, 1, trump, 16, "C3 D7 D5 D2 S10", "",
+            new CardFriend(card("DA")), new RevealedFriend(new Seat(3)),
+            history(
+                trump,
+                "1=CQ 2=C10 3=CA 4=C5 0=S2",
+                "0=H2 1=H8 2=HA 3=DA 4=H4",
+                "3=SK 4=S6 0=JK 1=S5 2=SA",
+                "0=D4 1=HJ 2=DK 3=D8 4=D10",
+                "2=C2 3=C7 4=CK 0=DQ 1=C6"),
+            List.of());
+    assertEquals("C3", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void considersAnAvailablePointAttackEvenWithAnAlliedRuff() {
+    var trump = Trump.HEART;
+    var position =
+        view(
+            0, 1, trump, 15, "SK D4 C9 SQ", "",
+            new CardFriend(card("JK")), new RevealedFriend(new Seat(2)),
+            history(
+                trump,
+                "1=SA 2=S10 3=S5 4=S9 0=S3",
+                "1=H4 2=JK 3=H5 4=H2 0=H7",
+                "2=HJ 3=S8 4=H3 0=HA 1=H9",
+                "0=C10 1=H10 2=CK 3=C5 4=C6",
+                "1=HK 2=H6 3=C7 4=H8 0=C2",
+                "1=D5 2=D3 3=D8 4=CJ 0=DJ"),
+            List.of());
+    assertEquals("SK", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void preservesTheOnlyPointAgainstTheDeclarersOperatingSuit() {
+    var trump = Trump.SPADE;
+    var completed = history(trump, SPADE_PRESSURE_HISTORY);
+    completed.add(row(7, trump, plays("0=D4 1=D7 2=D8 3=HA 4=D2")));
+    var position =
+        view(
+            2, 0, trump, 15, "DK H4 H6", "",
+            new CardFriend(card("DA")), new RevealedFriend(new Seat(4)),
+            completed,
+            List.of());
+    assertEquals("H4", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void favorsPresentPointPressureWhenTheLeadCanBeUsedSafelyAfterward() {
+    var trump = Trump.SPADE;
+    var position =
+        view(
+            1, 0, trump, 15, "HK D7 DJ H10", "",
+            new CardFriend(card("DA")), new RevealedFriend(new Seat(4)),
+            history(trump, SPADE_PRESSURE_HISTORY), List.of(plays("0=D4")));
+    assertEquals("DJ", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  private static List<PublicTrick> history(Trump trump, String... turns) {
+    var result = new ArrayList<PublicTrick>();
+    for (String turn : turns) {
+      result.add(row(result.size() + 1, trump, plays(turn)));
+    }
+    return result;
+  }
+
+  private static PublicPlay[] plays(String turn) {
+    var result = new ArrayList<PublicPlay>();
+    for (String token : turn.split(" ")) {
+      var parts = token.split("=", 2);
+      result.add(
+          new PublicPlay(new Seat(Integer.parseInt(parts[0])), ActionConverter.decode(parts[1])));
+    }
+    return result.toArray(PublicPlay[]::new);
+  }
+}

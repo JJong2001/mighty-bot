@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CancellationException;
 import mighty.ai.evaluation.PairedSettlementComparison;
 import mighty.ai.planning.BidderSupportPlan;
 import mighty.ai.planning.HighNoTrumpPlan;
@@ -221,6 +222,7 @@ public final class ContestedSuitAuction {
     var standing = view.bidding().highestBid().orElseThrow();
     var service = RoundService.strategic();
     for (int sample = 0; sample < DEALS; sample++) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       var pool = draw(unseen, ((BidOffer) signal.action()).bid(), random, inferControls, nextHonor);
       var hands = dealHands(seats, view.self(), view.hand(), signal.seat(), pool);
       for (var entry : results.entrySet()) {
@@ -284,8 +286,12 @@ public final class ContestedSuitAuction {
     if (FRIEND_CACHE.size() >= 256) {
       FRIEND_CACHE.clear();
     }
-    return FRIEND_CACHE.computeIfAbsent(
-        new FriendComparison(view, plan, usual), key -> compareFriends(view, plan, usual, called));
+    var key = new FriendComparison(view, plan, usual);
+    var cached = FRIEND_CACHE.get(key);
+    if (cached != null) return cached;
+    var completed = compareFriends(view, plan, usual, called);
+    var previous = FRIEND_CACHE.putIfAbsent(key, completed);
+    return previous == null ? completed : previous;
   }
 
   private static FriendSelection compareFriends(
@@ -312,6 +318,7 @@ public final class ContestedSuitAuction {
     var usualSettlements = new ArrayList<Integer>();
     var calledSettlements = new ArrayList<Integer>();
     for (int sample = 0; sample < FRIEND_DEALS; sample++) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       var pool =
           draw(unseen, ((BidOffer) plan.signal().action()).bid(), random, true, Optional.of(plan));
       var hands = dealHands(table, view.self(), view.hand(), plan.signal().seat(), pool);
