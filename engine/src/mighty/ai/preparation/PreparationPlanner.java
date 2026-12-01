@@ -30,9 +30,11 @@ public final class PreparationPlanner {
   /** 바닥을 들기 전에 자기 열 장으로 가능한 합법 전환을 점수 기준으로 비교합니다. */
   public Bid beforeKittyContract(List<Card> hand, Bid awarded, Bid current) {
     var cards = BiddingHand.from(hand);
-    var high = highBeforeKitty(cards, awarded, current);
-    if (high.isPresent()) {
-      return high.get();
+    var planned =
+        FifteenSuitDisguise.recover(cards, awarded, current)
+            .or(() -> highBeforeKitty(cards, awarded, current));
+    if (planned.isPresent()) {
+      return planned.get();
     }
     var assessments = bids.assess(cards);
     if (FIFTEEN_NO_TRUMP.equals(awarded) && FIFTEEN_NO_TRUMP.equals(current)) {
@@ -315,6 +317,10 @@ public final class PreparationPlanner {
 
   public static Optional<Bid> beforePublicBid(
       BiddingHand hand, Bid awarded, Bid current, Seat self, List<PublicBid> auction) {
+    var restored = FifteenSuitDisguise.recover(hand, awarded, current);
+    if (restored.isPresent()) {
+      return restored;
+    }
     if (BidderSupportPlan.forContract(hand, self, auction, current).isPresent()) {
       return Optional.of(current);
     }

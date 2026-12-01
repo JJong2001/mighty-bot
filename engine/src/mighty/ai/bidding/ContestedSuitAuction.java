@@ -51,6 +51,9 @@ public final class ContestedSuitAuction {
   private static final int CONTEST_SCREEN_PER_PROFILE = 3;
   private static final int CONTEST_MAX_PER_PROFILE = 6;
   private static final int CONTEST_DRAW_LIMIT = 768;
+  // 기존 15문양 선언 435건에 현재 위장 규칙을 적용해 얻은 비중입니다.
+  private static final int FIFTEEN_GENUINE_WEIGHT = 391;
+  private static final int FIFTEEN_HIDDEN_WEIGHT = 609;
 
   private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual) {}
 
@@ -107,17 +110,24 @@ public final class ContestedSuitAuction {
     var seats = view.bidding().participants().seats();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
     var bid = ((BidOffer) standing.action()).bid();
+    boolean weightedFifteen = bid.points() == 15 && bid.trump() != Trump.NO_TRUMP;
     var pool =
         new ArrayList<>(DeckFactory.create().stream().filter(c -> !view.hand().contains(c)).toList());
     var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
     Map<BidProfile, List<List<Card>>> deals = new EnumMap<>(BidProfile.class);
-    for (var profile : BidProfile.values()) deals.put(profile, new ArrayList<>());
+    for (var profile : BidProfile.values()) {
+      if (!weightedFifteen || profile != BidProfile.WEAK) {
+        deals.put(profile, new ArrayList<>());
+      }
+    }
     for (int attempt = 0; attempt < CONTEST_DRAW_LIMIT && deadline - System.nanoTime() > 0; attempt++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       Collections.shuffle(pool, random);
-      var profile = bidProfile(BiddingHand.from(pool.subList(0, 10)), bid);
-      if (deals.get(profile).size() < CONTEST_MAX_PER_PROFILE) {
-        deals.get(profile).add(List.copyOf(pool));
+      var hand = BiddingHand.from(pool.subList(0, 10));
+      var profile = weightedFifteen ? suitedFifteenProfile(hand, bid) : bidProfile(hand, bid);
+      var samples = deals.get(profile);
+      if (samples != null && samples.size() < CONTEST_MAX_PER_PROFILE) {
+        samples.add(List.copyOf(pool));
       }
       if (deals.values().stream().allMatch(draws -> draws.size() >= CONTEST_MAX_PER_PROFILE)) break;
     }
@@ -136,14 +146,16 @@ public final class ContestedSuitAuction {
         }
       }
     }
-    // 가능한 유형을 균등하게 비교합니다. 실제 상대별 빈도는 저장하거나 사용하지 않습니다.
-    int limit =
-        deals.values().stream().filter(draws -> !draws.isEmpty()).mapToInt(List::size).min().orElse(0);
+    // 15문양은 양쪽 표본이 있어야 합의된 비중으로 비교할 수 있습니다.
+    int limit = deals.values().stream()
+        .filter(draws -> weightedFifteen || !draws.isEmpty())
+        .mapToInt(List::size)
+        .min().orElse(0);
     Map<BidProfile, Map<BiddingAction, Estimate>> byProfile =
         new EnumMap<>(BidProfile.class);
-    for (var profile : BidProfile.values()) {
-      if (!deals.get(profile).isEmpty()) byProfile.put(profile, estimates(alternatives));
-    }
+    deals.forEach((profile, draws) -> {
+      if (!draws.isEmpty()) byProfile.put(profile, estimates(alternatives));
+    });
     var totals = estimates(alternatives);
     var service = RoundService.strategic();
     BiddingAction best = BidPass.INSTANCE;
@@ -173,11 +185,65 @@ public final class ContestedSuitAuction {
           totals.get(action).add(result, outcome.settlement(), allied);
         }
       }
+      if (weightedFifteen) {
+        var scores = weightedFifteenScores(byProfile);
+        best = bestWeightedChoice(scores);
+        fallback.set(best);
+        var winner = scores.get(best);
+        if (i + 1 >= CONTEST_SCREEN_PER_PROFILE
+            && scores.values().stream()
+                .filter(other -> other != winner)
+                .allMatch(other -> PairedSettlementComparison.hasClearGain(other, winner))) {
+          break;
+        }
+        continue;
+      }
       best = bestChoice(totals);
       fallback.set(best);
       if (i + 1 >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
     }
     return new StandingComparison(best, byProfile);
+  }
+
+  private static BidProfile suitedFifteenProfile(BiddingHand hand, Bid advertised) {
+    var assessment = SuitBidEvaluator.assess(CandidateResources.from(hand, advertised.trump()));
+    if (assessment.canCompete() && assessment.ceilingPoints() == 15) {
+      return BidProfile.GENUINE;
+    }
+    return FifteenSuitDisguise.recover(hand, advertised, advertised).isPresent()
+        ? BidProfile.HIDDEN_SUIT
+        : BidProfile.WEAK;
+  }
+
+  static Map<BiddingAction, List<Integer>> weightedFifteenScores(
+      Map<BidProfile, Map<BiddingAction, Estimate>> byProfile) {
+    var genuine = byProfile.get(BidProfile.GENUINE);
+    var hidden = byProfile.get(BidProfile.HIDDEN_SUIT);
+    var scores = new LinkedHashMap<BiddingAction, List<Integer>>();
+    genuine.forEach((action, estimate) -> {
+      var real = estimate.sampleSettlements;
+      var disguised = hidden.get(action).sampleSettlements;
+      // 같은 배분에서 나온 선택 차이를 유형별로 짝지어, 천분율 가중 합으로 보존합니다.
+      var weighted = java.util.stream.IntStream.range(0, real.size())
+          .mapToObj(i -> FIFTEEN_GENUINE_WEIGHT * real.get(i)
+              + FIFTEEN_HIDDEN_WEIGHT * disguised.get(i))
+          .toList();
+      scores.put(action, weighted);
+    });
+    return scores;
+  }
+
+  static BiddingAction bestWeightedChoice(Map<BiddingAction, List<Integer>> scores) {
+    BiddingAction best = BidPass.INSTANCE;
+    int bestTotal = scores.get(best).stream().mapToInt(Integer::intValue).sum();
+    for (var entry : scores.entrySet()) {
+      int total = entry.getValue().stream().mapToInt(Integer::intValue).sum();
+      if (total > bestTotal) {
+        best = entry.getKey();
+        bestTotal = total;
+      }
+    }
+    return best;
   }
 
   private static Map<BiddingAction, Estimate> estimates(List<BidOffer> alternatives) {

@@ -90,10 +90,11 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     worker.setDaemon(true);
     worker.start();
     try {
-      return task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      var selected = task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      return advertiseFifteen(hand, selected);
     } catch (TimeoutException expired) {
       task.cancel(true);
-      return fallback.get();
+      return advertiseFifteen(hand, fallback.get());
     } catch (InterruptedException interrupted) {
       task.cancel(true);
       Thread.currentThread().interrupt();
@@ -103,6 +104,15 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       if (failed.getCause() instanceof Error cause) throw cause;
       throw new IllegalStateException("입찰 계산에 실패했습니다.", failed.getCause());
     }
+  }
+
+  private static BiddingAction advertiseFifteen(BiddingHand hand, BiddingAction selected) {
+    if (selected instanceof BidOffer offer) {
+      return FifteenSuitDisguise.advertise(hand, offer.bid())
+          .<BiddingAction>map(BidOffer::new)
+          .orElse(selected);
+    }
+    return selected;
   }
 
   private BiddingAction choose(
