@@ -57,13 +57,35 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   private final BiddingHandEvaluator evaluator = new BiddingHandEvaluator();
   private final BidExpectedScoreEvaluator expectedScores = new BidExpectedScoreEvaluator();
   private final long biddingLimitNanos;
+  private final int weakFifteenPercent;
 
   public RuleBiddingPolicy() {
     this(BIDDING_LIMIT);
   }
 
   RuleBiddingPolicy(Duration biddingLimit) {
+    this(biddingLimit, -1);
+  }
+
+  private RuleBiddingPolicy(Duration biddingLimit, int weakFifteenPercent) {
     biddingLimitNanos = biddingLimit.toNanos();
+    this.weakFifteenPercent = weakFifteenPercent;
+  }
+
+  /** 실험군은 기존 문양 위장을 모두 끕니다. 일반 생성자의 실전 정책은 그대로 사용합니다. */
+  public static RuleBiddingPolicy experimentalWeakFifteen() {
+    return experimentalWeakFifteen(0);
+  }
+
+  public static RuleBiddingPolicy experimentalWeakFifteen(int percent) {
+    return experimentalWeakFifteen(percent, BIDDING_LIMIT);
+  }
+
+  static RuleBiddingPolicy experimentalWeakFifteen(int percent, Duration limit) {
+    if (percent != 0 && percent != 10 && percent != 20) {
+      throw new IllegalArgumentException("실험 혼합률은 0, 10, 20 중 하나여야 합니다.");
+    }
+    return new RuleBiddingPolicy(limit, percent);
   }
 
   private record Candidate(BidOffer offer, BidAssessment assessment) {
@@ -129,7 +151,17 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     worker.setDaemon(true);
     worker.start();
     try {
-      return task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      var result = task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      if (weakFifteenPercent > 0 && result == BidPass.INSTANCE
+          && !extraExpired.get() && System.nanoTime() < deadline) {
+        var candidate = WeakFifteenExperiment.candidate(view, hand);
+        if (candidate.isPresent()
+            && System.nanoTime() < deadline
+            && WeakFifteenExperiment.accepts(weakFifteenPercent, openingRoll(view))) {
+          return candidate.orElseThrow();
+        }
+      }
+      return result;
     } catch (TimeoutException expired) {
       if (trace != null) trace.stop = AuctionDiagnostics.Stop.HARD_LIMIT;
       task.cancel(true);
@@ -178,7 +210,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           return publicBid == null ? forcedOpening(hand) : BidPass.INSTANCE;
         }
         return ContestedSuitAuction.evaluateFirst(
-            view, candidates, policy, fallback, deadline, shorten);
+            view, candidates, policy, fallback, deadline, shorten, weakFifteenPercent < 0);
       }
       var offers = new LinkedHashSet<>(candidates);
       ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal).stream()
@@ -191,7 +223,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           .forEach(offers::add);
       if (offers.isEmpty()) return BidPass.INSTANCE;
       return ContestedSuitAuction.evaluateFirst(
-          view, List.copyOf(offers), policy, fallback, deadline, shorten);
+          view, List.copyOf(offers), policy, fallback, deadline, shorten, weakFifteenPercent < 0);
     }
     if (publicBid == null || publicBid.points() <= 16) {
       var plan = EarlyAuctionPlan.assess(hand);

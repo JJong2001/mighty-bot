@@ -153,12 +153,13 @@ public final class ContestedSuitAuction {
       return base;
     }
     return compareRebids(view, alternatives, base, completed, order, fallback, deadline, start,
-        shorten, null);
+        shorten, null, false);
   }
 
   static BiddingAction evaluateFirst(
       BiddingView view, List<BidOffer> offers, FirstBidPolicy policy,
-      AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten) {
+      AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten,
+      boolean allowDisguise) {
     long start = System.nanoTime();
     var seats = view.bidding().participants().seats();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
@@ -190,7 +191,7 @@ public final class ContestedSuitAuction {
       return base.choice();
     }
     return compareRebids(view, offers, base, completed, order, fallback, deadline, start,
-        shorten, policy).choice();
+        shorten, policy, allowDisguise).choice();
   }
 
   private static StandingComparison evaluateHigher(
@@ -378,7 +379,7 @@ public final class ContestedSuitAuction {
   private static StandingComparison compareRebids(
       BiddingView view, List<BidOffer> alternatives, StandingComparison base,
       List<CompletedDeal> completed, PlayOrder order, AtomicReference<BiddingAction> fallback,
-      long deadline, long start, LongConsumer shorten, FirstBidPolicy first) {
+      long deadline, long start, LongConsumer shorten, FirstBidPolicy first, boolean allowDisguise) {
     var totals = estimates(alternatives);
     if (view.bidding().history().isEmpty()) totals.remove(BidPass.INSTANCE);
     var disguises = new LinkedHashMap<BidOffer, List<DisguiseTrial>>();
@@ -445,7 +446,8 @@ public final class ContestedSuitAuction {
     if (first != null && best instanceof BidOffer genuine && first.genuine(genuine.bid())) {
       var mixed = evaluateDisguises(view, genuine, completed, contested, disguises,
           order, service, stop);
-      if (mixed.isPresent() && FirstBidPolicy.mix(genuine.bid().points(), RuleBiddingPolicy.openingRoll(view))) {
+      if (allowDisguise && mixed.isPresent()
+          && FirstBidPolicy.mix(genuine.bid().points(), RuleBiddingPolicy.openingRoll(view))) {
         best = mixed.orElseThrow();
         publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
       }
