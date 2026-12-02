@@ -45,6 +45,10 @@ final class FriendLeadStrategy {
     if (cash.isPresent()) {
       return cash.get();
     }
+    var calledReturn = NoTrumpReturn.afterFullFriendCall(view, facts, ordinary);
+    if (calledReturn.isPresent()) {
+      return calledReturn.get();
+    }
     var transition = FriendReturnTransition.choose(view, facts, ordinary);
     if (transition.isPresent()) {
       return transition.get();
