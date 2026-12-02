@@ -117,7 +117,16 @@ final class DeclarerFollowStrategy {
       return Optional.empty();
     }
     Suit primary = position.primarySuit();
-    if (facts.conditions().leadSuit() != primary || !facts.declarerSuits().assess(primary).operating()) {
+    if (facts.conditions().leadSuit() != primary) {
+      return Optional.empty();
+    }
+    // 주공은 자기 패를 아니까 공개 신호가 없어도 가장 긴 일반 문양을 주력으로 평가합니다.
+    long primaryLength = position.initialLength(primary) - (mighty.suit() == primary ? 1 : 0);
+    boolean clearPrimary = Arrays.stream(Suit.values())
+        .filter(suit -> suit != primary)
+        .noneMatch(suit -> position.initialLength(suit) - (mighty.suit() == suit ? 1 : 0)
+            >= primaryLength);
+    if (!clearPrimary && !facts.declarerSuits().assess(primary).operating()) {
       return Optional.empty();
     }
     var mightyAction = facts.winningActions().stream()

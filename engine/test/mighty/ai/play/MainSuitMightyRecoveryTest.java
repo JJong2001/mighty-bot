@@ -1,6 +1,11 @@
 package mighty.ai.play;
 
+import static mighty.ai.play.PlayTestFixture.card;
+import static mighty.ai.play.PlayTestFixture.p;
+import static mighty.ai.play.PlayTestFixture.row;
+import static mighty.ai.play.PlayTestFixture.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
@@ -47,6 +52,29 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 class MainSuitMightyRecoveryTest {
+
+  @Test
+  void usesMightyOnTheClearlyLongestSuitWithoutAPublicSignal() {
+    var view = clubFriendReturn("CQ", "CJ", "D2");
+    assertFalse(new PlayFacts(view).declarerSuits().assess(Suit.CLUB).operating());
+    assertEquals(card("SA"), new RulePlayPolicy().choose(view).card());
+  }
+
+  @Test
+  void keepsMightyWhenTheLongestSuitWouldStillBeBlocked() {
+    var view = clubFriendReturn("C9", "C2", "DQ");
+    assertFalse(new PlayFacts(view).declarerSuits().assess(Suit.CLUB).operating());
+    assertEquals(card("CK"), new RulePlayPolicy().choose(view).card());
+  }
+
+  private static View clubFriendReturn(String secondCard, String thirdCard, String fourthCard) {
+    var trump = Trump.NO_TRUMP;
+    return view(
+        0, 0, trump, 15, "S6 S7 SA DA C3 C6 C7 CK JK", "D6 HJ HQ",
+        new CardFriend(card("CA")), new RevealedFriend(new Seat(1)),
+        List.of(row(1, trump, p(0, "C4"), p(1, "CA"), p(2, "C5"), p(3, "C10"), p(4, "D3"))),
+        List.of(p(1, "C8"), p(2, secondCard), p(3, thirdCard), p(4, fourthCard)));
+  }
 
   @TestFactory
   List<DynamicTest> observedTurns() throws Exception {
