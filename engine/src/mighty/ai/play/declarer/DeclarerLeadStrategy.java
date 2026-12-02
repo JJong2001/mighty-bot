@@ -510,7 +510,7 @@ final class DeclarerLeadStrategy {
               position.sides().stream().filter(a -> !position.facts().isSuitTop(a.card())).toList();
           if (!water.isEmpty()) {
             return decision(
-                position.lowSide(water), "기루는 AKQJ와 장수로 운영하고 조커 프렌드는 사이드 물패를 처리하도록 찾습니다.");
+                position.lowSide(water), "연속 상위 기루와 장수는 소진에 쓰고 조커 프렌드는 사이드 물패로 찾습니다.");
           }
         }
         List<Action> calling = trumps;
