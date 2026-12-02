@@ -6,6 +6,7 @@ import java.util.Optional;
 import mighty.ai.play.friend.FriendWinningSupport;
 import mighty.game.Role;
 import mighty.game.action.Action;
+import mighty.game.action.JokerLead;
 import mighty.game.action.StandardPlay;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.RevealedFriend;
@@ -140,23 +141,29 @@ public final class FollowStrategy {
     var trump = view.contract().trump();
     if (view.role() != Role.DECLARER
         || !facts.allyWinning()
-        || !(winner.action().card() instanceof StandardCard ace)
-        || !trump.matches(ace.suit())
-        || !trump.matches(facts.conditions().leadSuit())
-        || ace.rank() != Rank.ACE) {
+        || !trump.matches(facts.conditions().leadSuit())) {
+      return Optional.empty();
+    }
+    boolean trumpAce =
+        winner.action().card() instanceof StandardCard ace
+            && trump.matches(ace.suit()) && ace.rank() == Rank.ACE;
+    boolean trumpJoker =
+        winner.action() instanceof JokerLead joker && trump.matches(joker.declaredSuit());
+    if (!trumpAce && !trumpJoker) {
       return Optional.empty();
     }
     var trumps = facts.cards().trumps();
     var own = trumps.own();
-    if (own.stream().noneMatch(card -> card.points() > 0 && facts.isSuitTop(card))) {
+    if (trumpAce && own.stream().noneMatch(card -> card.points() > 0 && facts.isSuitTop(card))) {
       return Optional.empty();
     }
-    // 프렌드의 A가 빠졌으므로, 내 상위로 외부 카드를 빼면 살아날 후속 점수 기루를 남깁니다.
+    // 기루 지정 조커도 상위를 끌어내는 한 바퀴입니다. 미출 A 때문에 후속 J를 포기하지 않습니다.
     var promotable = own.stream()
         .filter(card -> card.points() > 0)
         .filter(card -> {
           long higherOwn = higherTrumps(own, card);
-          return higherOwn > 0 && higherTrumps(trumps.outside(), card) <= higherOwn;
+          long clearingRounds = higherOwn + (trumpJoker ? 1 : 0);
+          return higherOwn > 0 && higherTrumps(trumps.outside(), card) <= clearingRounds;
         })
         .toList();
     return choices.stream()
@@ -166,7 +173,7 @@ public final class FollowStrategy {
             && higherTrumps(promotable, card) > 0)
         .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
         .map(action -> new PlayDecision(
-            action, "프렌드의 기루 A에 낮게 따르고, 내 상위로 승격시킬 점수 기루를 남깁니다."));
+            action, "프렌드의 기루 반환에 낮게 따르고, 내 상위로 승격시킬 점수 기루를 남깁니다."));
   }
 
   private static long higherTrumps(List<StandardCard> trumps, StandardCard card) {

@@ -29,7 +29,7 @@ import mighty.model.Trump;
 /** 자발적 입찰 자격과 강제 첫 공약을 분리하고 운영 가능한 후보만 경쟁시킵니다. */
 public final class RuleBiddingPolicy implements BiddingPolicy {
 
-  private static final Duration BIDDING_LIMIT = Duration.ofSeconds(60);
+  private static final Duration BIDDING_LIMIT = Duration.ofSeconds(30);
   private static final Comparator<Candidate> CANDIDATE_ORDER =
       Comparator.comparingInt(Candidate::highestSuccessScore)
           .thenComparingInt(candidate -> candidate.assessment().preference())
@@ -90,11 +90,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     worker.setDaemon(true);
     worker.start();
     try {
-      var selected = task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
-      return advertiseFifteen(hand, selected);
+      return task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
     } catch (TimeoutException expired) {
       task.cancel(true);
-      return advertiseFifteen(hand, fallback.get());
+      return fallback.get();
     } catch (InterruptedException interrupted) {
       task.cancel(true);
       Thread.currentThread().interrupt();
@@ -106,15 +105,6 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     }
   }
 
-  private static BiddingAction advertiseFifteen(BiddingHand hand, BiddingAction selected) {
-    if (selected instanceof BidOffer offer) {
-      return FifteenSuitDisguise.advertise(hand, offer.bid())
-          .<BiddingAction>map(BidOffer::new)
-          .orElse(selected);
-    }
-    return selected;
-  }
-
   private BiddingAction choose(
       BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback, long deadline) {
     List<BidOffer> legal =
@@ -123,6 +113,30 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
             .map(BidOffer.class::cast)
             .toList();
     var standing = view.bidding().highestBid();
+    Bid publicBid = standing.map(entry -> ((BidOffer) entry.action()).bid()).orElse(null);
+    if (publicBid == null || publicBid.points() <= 16) {
+      var plan = EarlyAuctionPlan.assess(hand);
+      if (plan.applies()) {
+        // 카드와 공개 입찰로 같은 국면을 재현하면서 손패 유형의 지정 비율을 유지합니다.
+        var cards = view.hand().stream().map(card -> card.toCode()).sorted().toList();
+        int seed = Objects.hash(cards, view.self().index());
+        for (var entry : view.bidding().history()) {
+          int action = entry.action() instanceof BidOffer bid
+              ? bid.bid().points() * Trump.values().length + bid.bid().trump().ordinal() : 0;
+          seed = 31 * seed + Objects.hash(entry.seat().index(), action);
+        }
+        int roll = new java.util.Random(seed).nextInt(100);
+        var offer = plan.select(publicBid, roll).map(BidOffer::new).filter(legal::contains);
+        if (offer.isEmpty()) {
+          return view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE;
+        }
+        if (publicBid == null || publicBid.points() < 15) {
+          return offer.get();
+        }
+        return ContestedSuitAuction.evaluateStanding(
+            view, standing.orElseThrow(), List.of(offer.get()), fallback, deadline).choice();
+      }
+    }
     if (standing.filter(entry -> !entry.seat().equals(view.self()))
         .filter(entry -> ((BidOffer) entry.action()).bid().points() >= 15)
         .isPresent()) {

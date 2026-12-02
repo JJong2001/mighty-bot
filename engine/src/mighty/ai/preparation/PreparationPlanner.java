@@ -31,7 +31,7 @@ public final class PreparationPlanner {
   public Bid beforeKittyContract(List<Card> hand, Bid awarded, Bid current) {
     var cards = BiddingHand.from(hand);
     var planned =
-        FifteenSuitDisguise.recover(cards, awarded, current)
+        EarlyAuctionPlan.beforeKitty(cards, awarded, current)
             .or(() -> highBeforeKitty(cards, awarded, current));
     if (planned.isPresent()) {
       return planned.get();
@@ -326,7 +326,13 @@ public final class PreparationPlanner {
 
   public static Optional<Bid> beforePublicBid(
       BiddingHand hand, Bid awarded, Bid current, Seat self, List<PublicBid> auction) {
-    var restored = FifteenSuitDisguise.recover(hand, awarded, current);
+    return beforePublicBid(
+        hand, awarded, current, self, auction, EarlyAuctionPlan.beforeKitty(hand, awarded, current));
+  }
+
+  public static Optional<Bid> beforePublicBid(
+      BiddingHand hand, Bid awarded, Bid current, Seat self, List<PublicBid> auction,
+      Optional<Bid> restored) {
     if (restored.isPresent()) {
       return restored;
     }

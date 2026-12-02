@@ -25,6 +25,8 @@ public final class JokerCallPlan {
     if (view.role() != Role.FRIEND
         || !view.trickNumber().isFirst()
         || !view.hand().contains(Joker.INSTANCE)
+        // 마이티도 들고 있다면 콜을 마이티로 받을 수 있어 초구에 조커를 버릴 이유가 없습니다.
+        || view.hand().contains(Rules.mighty(trump))
         || !(view.friendSelection() instanceof CardFriend friend)
         || !(friend.card() instanceof StandardCard target)
         || target.suit() != gun.suit()
