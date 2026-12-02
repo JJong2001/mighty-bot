@@ -25,6 +25,11 @@ public final class RuleFriendPolicy implements FriendPolicy {
   @Override
   public FriendSelection choose(FriendView view) {
     Objects.requireNonNull(view);
+    // 외부 마이티를 부를 수 있으면 별도 지원 후보의 기대값 비교보다 우선합니다.
+    var mighty = Rules.mighty(view.contract().trump());
+    if (!owns(view, mighty)) {
+      return new CardFriend(mighty);
+    }
     if (NoTrumpSoloPlan.find(view.hand(), view.discardedCards(), view.contract()).isPresent()) {
       return SpecialFriend.NONE;
     }
@@ -51,10 +56,6 @@ public final class RuleFriendPolicy implements FriendPolicy {
   }
 
   private FriendSelection chooseUsual(FriendView view, BiddingHand hand) {
-    Card mighty = Rules.mighty(view.contract().trump());
-    if (!owns(view, mighty)) {
-      return new CardFriend(mighty);
-    }
     if (view.contract().trump() == Trump.NO_TRUMP) {
       var tumble = TumbleNoTrumpPlan.find(hand, view.discardedCards(), view.contract());
       if (tumble.isPresent()) {

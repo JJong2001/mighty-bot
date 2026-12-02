@@ -1,6 +1,7 @@
 package mighty.ai.play.friend;
 
 import java.util.*;
+import mighty.ai.play.FriendSupportIntent;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
@@ -9,12 +10,87 @@ import mighty.game.bidding.*;
 import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
 import mighty.game.action.StandardPlay;
+import mighty.game.rule.Rules;
 import mighty.model.*;
 
 /** 프렌드에게 보인 공약과 트릭만으로 주공의 반환 요청을 읽습니다. */
 final class NoTrumpReturn {
 
   private NoTrumpReturn() {}
+
+  static Optional<StandardCard> fullDesignatedCard(View view) {
+    if (view.contract().trump() == Trump.NO_TRUMP
+        && view.contract().points() == Bid.MAX_POINTS
+        && view.friendSelection() instanceof CardFriend friend
+        && friend.card() instanceof StandardCard card
+        && !card.equals(Rules.mighty(Trump.NO_TRUMP))) {
+      return Optional.of(card);
+    }
+    return Optional.empty();
+  }
+
+  /** 공개 주력과 주공 쪽 마이티로 사이드에서 선을 넘기는 의도를 읽습니다. */
+  static Optional<Suit> fullMightyHandoff(
+      View view, PlayFacts facts, StandardCard lead) {
+    if (fullDesignatedCard(view).isEmpty()
+        || (lead.points() != 0
+            && (lead.rank().value() < Rank.JACK.value() || !facts.isSuitTop(lead)))) {
+      return Optional.empty();
+    }
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!facts.cards().outsideCards().contains(mighty)
+        || !facts.locations().possibleHolders(mighty).contains(view.context().declarer())) {
+      return Optional.empty();
+    }
+    return FriendSupportIntent.disclosedPrimary(view)
+        .filter(suit -> suit != lead.suit())
+        .filter(suit -> view.hand().stream().anyMatch(
+            card -> card instanceof StandardCard c && c.suit() == suit && !c.equals(mighty)));
+  }
+
+  static Optional<PlayDecision> afterFullFriendCall(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    var called = fullDesignatedCard(view);
+    var history = view.context().history();
+    if (called.isEmpty() || history.isEmpty()) {
+      return Optional.empty();
+    }
+    // 직접 선을 잡아 탑을 사용하는 동안에는 최초의 지정 프렌드 호출을 계속 기억합니다.
+    int index = history.size() - 1;
+    while (index >= 0
+        && history.get(index).leader().equals(view.self())
+        && history.get(index).winner().equals(view.self())) {
+      index--;
+    }
+    if (index < 0) {
+      return Optional.empty();
+    }
+    var call = history.get(index);
+    if (!call.leader().equals(view.context().declarer())
+        || !call.winner().equals(view.self())
+        || !(call.cards().get(0).action() instanceof StandardPlay lead)) {
+      return Optional.empty();
+    }
+    boolean tookWithDesignated = lead.card().suit() == called.get().suit()
+        && call.cards().stream().anyMatch(play ->
+            play.seat().equals(view.self()) && play.action().card().equals(called.get()));
+    var mightyHandoff = fullMightyHandoff(view, facts, lead.card());
+    if (!tookWithDesignated && mightyHandoff.isEmpty()) {
+      return Optional.empty();
+    }
+    var requested = new LinkedHashSet<Suit>();
+    if (tookWithDesignated) {
+      requested.addAll(fullReturnRequests(view));
+      FriendSupportIntent.disclosedPrimary(view).ifPresent(requested::add);
+    } else {
+      mightyHandoff.ifPresent(requested::add);
+    }
+    return requested.stream()
+        .flatMap(suit -> returning(ordinary, suit).stream())
+        .findFirst()
+        .map(decision -> new PlayDecision(
+            decision.action(), "안전한 승리 카드를 처리한 뒤 주공의 주력 문양을 반환합니다."));
+  }
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> ordinary) {
     var history = view.context().history();

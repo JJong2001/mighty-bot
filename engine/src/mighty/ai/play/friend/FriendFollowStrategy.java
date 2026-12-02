@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.Optional;
 import mighty.ai.play.*;
 import mighty.game.action.Action;
+import mighty.game.action.StandardPlay;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
@@ -19,6 +21,10 @@ import mighty.model.Trump;
 final class FriendFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    var fullResponse = takeFullNoTrumpCall(view, facts, legal);
+    if (fullResponse.isPresent()) {
+      return fullResponse.get();
+    }
     if (view.contract().trump() == Trump.NO_TRUMP
         && view.trickNumber().value() == 2
         && view.trick().get(0).seat().equals(view.context().declarer())
@@ -125,6 +131,67 @@ final class FriendFollowStrategy {
       return passing.get();
     }
     return FollowStrategy.choose(view, facts, legal);
+  }
+
+  /** 풀노에서는 지정 프렌드를 공개하고 주력 반환에 쓸 선을 확보합니다. */
+  private static Optional<PlayDecision> takeFullNoTrumpCall(
+      View view, PlayFacts facts, List<Action> legal) {
+    var called = NoTrumpReturn.fullDesignatedCard(view);
+    var lead = view.trick().get(0);
+    if (called.isEmpty()
+        || !lead.seat().equals(view.context().declarer())
+        || !(lead.action() instanceof StandardPlay opening)
+        || facts.currentWinner().filter(lead::equals).isEmpty()) {
+      return Optional.empty();
+    }
+    boolean unrevealed = view.context().friendStatus() instanceof UnrevealedFriend;
+    if (unrevealed && called.get().suit() != facts.conditions().leadSuit()) {
+      return Optional.empty();
+    }
+    boolean mightyHandoff = NoTrumpReturn.fullMightyHandoff(view, facts, opening.card()).isPresent();
+    if (!unrevealed && !mightyHandoff) {
+      return Optional.empty();
+    }
+    return facts.winningActions().stream()
+        .filter(legal::contains)
+        .filter(action -> unrevealed
+            ? action.card().equals(called.get())
+            : action.card() instanceof StandardCard card && card.suit() == opening.card().suit())
+        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action))
+            || unrevealed && fullOpeningHonorSignal(view, facts, opening.card(), called.get())
+            || mightyHandoff && noEnemyOvertakeExceptMighty(view, facts, action))
+        .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .map(action -> new PlayDecision(
+            action, unrevealed
+                ? "풀노의 지정 카드로 호출 구를 확보하고 주력 문양을 반환합니다."
+                : "주공이 사이드로 넘기는 선을 받고, 마이티로 받을 주력 문양을 반환합니다.", true));
+  }
+
+  private static boolean noEnemyOvertakeExceptMighty(View view, PlayFacts facts, Action action) {
+    int strength = Rules.strength(action.card(), facts.conditions());
+    var mighty = Rules.mighty(view.contract().trump());
+    return facts.cards().outsideCards().stream()
+        .filter(card -> !card.equals(mighty) && Rules.strength(card, facts.conditions()) > strength)
+        .noneMatch(card -> facts.locations().possibleHolders(card).stream()
+            .anyMatch(facts.remainingSeats()::contains));
+  }
+
+  /** 풀노 지정 상위의 바로 아래 숫자로 시작하면, 더 높은 스페이드는 주공 쪽 신호로 읽습니다. */
+  private static boolean fullOpeningHonorSignal(
+      View view, PlayFacts facts, StandardCard opening, StandardCard called) {
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!view.trickNumber().isFirst()
+        || called.suit() != mighty.suit()
+        || called.rank().value() < Rank.QUEEN.value()
+        || called.rank().value() != opening.rank().value() + 1) {
+      return false;
+    }
+    // 자기 패·공개 기록과 맞지 않는 상위 보유 추정은 채택하지 않습니다.
+    return facts.cards().outsideCards(called.suit()).stream()
+        .filter(card -> card.rank().value() > called.rank().value())
+        .map(facts.locations()::possibleHolders)
+        .filter(holders -> facts.remainingSeats().stream().anyMatch(holders::contains))
+        .allMatch(holders -> holders.contains(view.context().declarer()));
   }
 
   /** 조커프 주공의 사이드 초구 신호에 응답합니다. */
