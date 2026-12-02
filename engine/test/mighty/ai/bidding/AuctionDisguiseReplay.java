@@ -70,14 +70,18 @@ public final class AuctionDisguiseReplay {
   }
 
   static Deal deal(long seed) {
+    return deal(seed, OWN);
+  }
+
+  static Deal deal(long seed, List<Card> own) {
     var deck = new ArrayList<>(DeckFactory.create());
-    deck.removeAll(OWN);
+    deck.removeAll(own);
     Collections.shuffle(deck, new Random(seed));
     var hands = new LinkedHashMap<Seat, List<Card>>();
     int offset = 0;
     for (var seat : SEATS) {
       if (seat.equals(SELF)) {
-        hands.put(seat, OWN);
+        hands.put(seat, List.copyOf(own));
       } else {
         hands.put(seat, List.copyOf(deck.subList(offset, offset + 10)));
         offset += 10;

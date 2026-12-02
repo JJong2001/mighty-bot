@@ -18,6 +18,7 @@ final class AuctionDiagnostics {
   volatile Thread worker;
   volatile String baseline = "";
   volatile String additional = "";
+  volatile String disguise = "not completed";
 
   static void enter(AuctionDiagnostics trace) {
     if (trace != null) ACTIVE.set(trace);

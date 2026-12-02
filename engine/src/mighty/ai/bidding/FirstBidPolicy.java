@@ -1,0 +1,132 @@
+package mighty.ai.bidding;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import mighty.ai.evaluation.PairedSettlementComparison;
+import mighty.game.bidding.Bid;
+import mighty.game.bidding.BidOffer;
+import mighty.model.Suit;
+import mighty.model.Trump;
+
+/** 자기의 첫 선언을 평가합니다. 상대의 입찰을 설명하는 빈도표와는 독립입니다. */
+final class FirstBidPolicy {
+
+  private static final int FIFTEEN_DISGUISE_PERCENT = 40;
+  private static final int SIXTEEN_DISGUISE_PERCENT = 15;
+  private static final int SEVENTEEN_DISGUISE_PERCENT = 0;
+  // 명목 정산점 단위입니다. 기본 기루 공약에서 실패 폭 1점의 기본 비용을 넘기지 않습니다.
+  static final double MAX_DISGUISE_LOSS = 2.0;
+  private static final int MAX_DISGUISE_CANDIDATES = 2;
+  private static final int MIN_PAIRED_DEALS = 3;
+
+  private final BiddingHand hand;
+  private final List<BidAssessment> suits;
+  private final BidAssessment noTrump;
+
+  FirstBidPolicy(BiddingHand hand) {
+    this.hand = hand;
+    suits = java.util.Arrays.stream(Trump.values())
+        .filter(trump -> trump != Trump.NO_TRUMP)
+        .map(trump -> SuitBidEvaluator.assess(CandidateResources.from(hand, trump)))
+        .toList();
+    noTrump = NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP), List.of());
+  }
+
+  private BidAssessment assessment(Trump trump) {
+    return trump == Trump.NO_TRUMP ? noTrump
+        : suits.stream().filter(candidate -> candidate.trump() == trump).findFirst().orElseThrow();
+  }
+
+  boolean genuine(Bid bid) {
+    var assessment = assessment(bid.trump());
+    return assessment.canCompete() && bid.points() <= assessment.ceilingPoints();
+  }
+
+  /** 숫자와 문양은 각각 비교합니다. 같은 문양의 더 높은 숫자는 다음 입찰에 남깁니다. */
+  List<BidOffer> genuineOffers(List<BidOffer> legal) {
+    var needsBridge = legal.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP
+        && (offer.bid().points() == 15 || offer.bid().points() == 16) && !genuine(offer.bid()));
+    var early = needsBridge ? EarlyAuctionPlan.assess(hand) : null;
+    var ordered = legal.stream()
+        .filter(offer -> offer.bid().points() >= 15 && offer.bid().points() <= 17)
+        .filter(offer -> genuine(offer.bid())
+            || early != null && offer.bid().trump() == Trump.NO_TRUMP
+                && early.restoration(offer.bid()).isPresent())
+        .sorted(Comparator.comparingInt((BidOffer offer) -> stage(offer.bid()))
+            .thenComparing(Comparator.comparingInt(
+                (BidOffer offer) -> assessment(offer.bid().trump()).preference()).reversed())
+            .thenComparing(Comparator.comparingInt(
+                (BidOffer offer) -> hand.trumpCount(offer.bid().trump())).reversed()))
+        .toList();
+    var seen = java.util.EnumSet.noneOf(Trump.class);
+    return ordered.stream().filter(offer -> seen.add(offer.bid().trump())).toList();
+  }
+
+  static int stage(Bid bid) {
+    return bid.points() * 2 + (bid.trump() == Trump.NO_TRUMP ? 1 : 0);
+  }
+
+  /** 노기루에서도 독립 초구가 있는 두 문양 이상이 남아야 문양을 숨길 후보로 봅니다. */
+  boolean hasNoTrumpExit(int points) {
+    return genuine(new Bid(points, Trump.NO_TRUMP))
+        && java.util.Arrays.stream(Suit.values())
+            .filter(suit -> hand.ordinaryTopRunLength(suit, Trump.NO_TRUMP) > 0)
+            .count() >= 2;
+  }
+
+  boolean hasIndependentBasicBid(Bid bid) {
+    // 강한 자력 승리와 두 특수카드가 함께 있을 때만 정산 전의 응수 기본값을 확보합니다.
+    return genuine(bid) && hasNoTrumpExit(bid.points())
+        && hand.hasMighty(Trump.NO_TRUMP) && hand.hasJoker()
+        && FlexibleNoTrumpOpening.ordinaryWins(hand) >= 4;
+  }
+
+  List<BidOffer> disguises(int points, List<BidOffer> legal) {
+    if (disguisePercent(points) == 0 || !hasNoTrumpExit(points)
+        || legal.stream().noneMatch(offer -> isGenuineSuitAt(offer, points))) {
+      return List.of();
+    }
+    return legal.stream()
+        .filter(offer -> offer.bid().points() == points && offer.bid().trump() != Trump.NO_TRUMP)
+        .filter(offer -> !genuine(offer.bid()))
+        .sorted(Comparator.comparingInt((BidOffer offer) -> hand.trumpCount(offer.bid().trump()))
+            .thenComparingInt(offer -> assessment(offer.bid().trump()).preference()))
+        .limit(MAX_DISGUISE_CANDIDATES)
+        .toList();
+  }
+
+  private boolean isGenuineSuitAt(BidOffer offer, int points) {
+    return offer.bid().points() == points && offer.bid().trump() != Trump.NO_TRUMP
+        && genuine(offer.bid());
+  }
+
+  Optional<Bid> restoreDisguise(Bid awarded) {
+    int points = awarded.points();
+    if (awarded.trump() == Trump.NO_TRUMP || disguisePercent(points) == 0 || genuine(awarded)
+        || !hasNoTrumpExit(points)
+        || suits.stream().noneMatch(suit -> genuine(new Bid(points, suit.trump())))) {
+      return Optional.empty();
+    }
+    return Optional.of(new Bid(points, Trump.NO_TRUMP));
+  }
+
+  static boolean smallLoss(List<Integer> genuine, List<Integer> disguised) {
+    return genuine.size() >= MIN_PAIRED_DEALS
+        && PairedSettlementComparison.lowerGainBound(genuine, disguised) >= -MAX_DISGUISE_LOSS;
+  }
+
+  static boolean mix(int points, int roll) {
+    return roll < disguisePercent(points);
+  }
+
+  private static int disguisePercent(int points) {
+    return switch (points) {
+      case 15 -> FIFTEEN_DISGUISE_PERCENT;
+      case 16 -> SIXTEEN_DISGUISE_PERCENT;
+      case 17 -> SEVENTEEN_DISGUISE_PERCENT;
+      default -> 0;
+    };
+  }
+}

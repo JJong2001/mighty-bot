@@ -149,9 +149,13 @@ public final class EarlyAuctionPlan {
     if (!awarded.equals(current) || awarded.points() < 15 || awarded.points() > 16) {
       return Optional.empty();
     }
-    if (awarded.trump() != Trump.NO_TRUMP
-        && SuitBidEvaluator.assess(CandidateResources.from(hand, awarded.trump())).canCompete()) {
-      return Optional.empty();
+    if (awarded.trump() != Trump.NO_TRUMP) {
+      var assessment = SuitBidEvaluator.assess(CandidateResources.from(hand, awarded.trump()));
+      if (assessment.canCompete() && assessment.ceilingPoints() >= awarded.points()) {
+        return Optional.empty();
+      }
+      return assess(hand).restoration(awarded)
+          .or(() -> new FirstBidPolicy(hand).restoreDisguise(awarded));
     }
     return assess(hand).restoration(awarded);
   }
