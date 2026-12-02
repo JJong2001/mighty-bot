@@ -5,13 +5,61 @@ import java.util.List;
 import java.util.Optional;
 import mighty.ai.play.*;
 import mighty.game.action.Action;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
 import mighty.model.StandardCard;
 
 /** 주공이 흘린 트릭에서는 현재 점수 확보와 부기루의 후속 수비 가치를 비교합니다. */
 final class OppositionPointCapture {
 
   private OppositionPointCapture() {}
+
+  /** 간으로 막을 수 없는 사이드는 주공의 중간 카드를 넘는 최소 상위로 잡습니다. */
+  static Optional<PlayDecision> secureFriendReturn(
+      View view, PlayFacts facts, List<Action> winners, Action usual) {
+    var trumpSuit = PublicContractHistory.suitOf(view.contract().trump());
+    var lead = view.trick().get(0);
+    var declarer = view.context().declarer();
+    var suit = facts.conditions().leadSuit();
+    if (trumpSuit.isEmpty()
+        || facts.teams().friendSeat().filter(lead.seat()::equals).isEmpty()
+        || !facts.remainingSeats().contains(declarer)
+        || !(usual.card() instanceof StandardCard cheap)
+        || cheap.suit() != suit
+        || view.context().playOrder().seats().stream()
+            .filter(facts.teams()::isAlly)
+            .anyMatch(seat -> facts.locations().countRange(seat, trumpSuit.get()).maximum() > 0)) {
+      return Optional.empty();
+    }
+
+    var outside = facts.cards().outsideCards(suit);
+    if (outside.stream()
+        .noneMatch(
+            card -> card.rank().value() > cheap.rank().value()
+                && facts.locations().possibleHolders(card).contains(declarer))) {
+      return Optional.empty();
+    }
+    var mighty = Rules.mighty(view.contract().trump());
+    // 남은 특수 카드도 뒤에서 합법적으로 역전할 수 있으면 사이드 상위를 더 쓰지 않습니다.
+    return winners.stream()
+        .filter(action -> ((StandardCard) action.card()).suit() == suit)
+        .filter(action -> action.card().points() == cheap.points())
+        .filter(
+            action -> {
+              int strength = Rules.strength(action.card(), facts.conditions());
+              return facts.cards().outsideCards().stream()
+                  .filter(card -> card.equals(mighty)
+                      || !(card instanceof StandardCard standard)
+                      || standard.suit() == suit)
+                  .filter(card -> Rules.strength(card, facts.conditions()) > strength)
+                  .noneMatch(
+                      card -> facts.remainingSeats().stream()
+                          .anyMatch(facts.locations().possibleHolders(card)::contains));
+            })
+        .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .map(action -> new PlayDecision(action, "야당 기루가 소진되어 프렌드의 반환을 최소 사이드 상위로 끊습니다.", true));
+  }
 
   /** 주공의 낮은 사이드 리드에는 짧은 점수 묶음의 작은 승리 카드로 압박합니다. */
   static Optional<PlayDecision> attackLowLead(View view, PlayFacts facts) {

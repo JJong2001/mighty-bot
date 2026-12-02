@@ -104,11 +104,11 @@ public final class BiddingHand {
     return ordinary.consecutiveFrom(highestOrdinaryRank);
   }
 
-  /** AKQJ 여섯 장 이상과 마이티로 기루를 자력 장악할 수 있는 핵심 구조입니다. */
+  /** 마이티와 연속 탑이 있는 긴 기루는 사이드에서 조커 프렌드를 찾을 여유가 있습니다. */
   public boolean hasSolidTrumpCore(Trump trump) {
     return hasMighty(trump)
         && java.util.Arrays.stream(Suit.values())
             .filter(trump::matches)
-            .anyMatch(s -> holding(s).size() >= 6 && ordinaryTopRunLength(s, trump) >= 4);
+            .anyMatch(s -> holding(s).size() >= 5 && ordinaryTopRunLength(s, trump) >= 3);
   }
 }

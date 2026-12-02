@@ -90,6 +90,10 @@ final class OppositionFollowStrategy {
         var chosen =
             RuffPlan.choose(view, facts, winners)
                 .orElseGet(() -> PlaySupport.cheapest(winners, view));
+        var securedReturn = OppositionPointCapture.secureFriendReturn(view, facts, winners, chosen);
+        if (securedReturn.isPresent()) {
+          return securedReturn.get();
+        }
         var retained = OppositionRuffTiming.retainTrumpPair(view, facts, legal, winners, chosen);
         if (retained.isPresent()) {
           return retained.get();
@@ -113,6 +117,11 @@ final class OppositionFollowStrategy {
   private static Optional<PlayDecision> chooseSpecialAttack(
       View view, PlayFacts facts, List<Action> legal) {
     var winner = facts.currentWinner().orElseThrow();
+    var mighty = Rules.mighty(view.contract().trump());
+    boolean mightyCanOvertake =
+        view.hand().contains(Joker.INSTANCE)
+            && facts.remainingSeats().stream()
+                .anyMatch(facts.locations().possibleHolders(mighty)::contains);
     if (!facts.allyWinning()) {
       boolean mightyFriend =
           view.friendSelection() instanceof CardFriend f
@@ -150,6 +159,7 @@ final class OppositionFollowStrategy {
       var joker =
           facts.winningActions().stream().filter(a -> a.card() instanceof Joker).findFirst();
       if (joker.isPresent()
+          && !mightyCanOvertake
           && points >= 2
           && new TrumpControl(view, facts).own().size() >= 3
           && !view.contract().trump().matches(facts.conditions().leadSuit())) {
@@ -166,6 +176,7 @@ final class OppositionFollowStrategy {
       var joker =
           facts.winningActions().stream().filter(a -> a.card() instanceof Joker).findFirst();
       if (joker.isPresent()
+          && !mightyCanOvertake
           && own.size() >= 2
           && winner.action().card().points() > 0
           && PlaySupport.ordinary(facts.winningActions(), view).isEmpty()) {
