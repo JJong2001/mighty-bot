@@ -56,6 +56,8 @@ public final class ContestedSuitAuction {
   private static final int CONTEST_MAX_PER_PROFILE = 6;
   private static final int CONTEST_DRAW_LIMIT = 768;
   private static final long EXTRA_MAX_NANOS = 750_000_000L;
+  private static final long FIRST_OPENING_MAX_NANOS = 1_500_000_000L;
+  private static final long FIRST_CONTEST_MAX_NANOS = 6_000_000_000L;
 
   private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual) {}
 
@@ -76,6 +78,8 @@ public final class ContestedSuitAuction {
 
   private record CompletedDeal(
       Map<Seat, List<Card>> hands, List<Card> kitty, Map<BiddingAction, AuctionOutcome> outcomes) {}
+
+  record DisguiseTrial(AuctionOutcome uncontested, AuctionOutcome contested) {}
 
   static List<BidOffer> raiseOffers(
       BiddingView view, BiddingHand hand, PublicBid standing, List<BidOffer> legal) {
@@ -109,22 +113,15 @@ public final class ContestedSuitAuction {
   /** 바닥 전 평가가 같은 높이의 실제 문양과 합법 복원 경로를 가진 위장 문양을 구분합니다. */
   static List<BidOffer> sameHeightDisguiseOffers(
       BiddingHand hand, int points, List<BidOffer> legal) {
-    if (points != 15 && points != 16) return List.of();
-    var genuine = new ArrayList<BidOffer>();
-    var disguised = new ArrayList<BidOffer>();
-    for (var offer : legal) {
-      var bid = offer.bid();
-      if (bid.points() != points || bid.trump() == Trump.NO_TRUMP) continue;
-      var assessment = SuitBidEvaluator.assess(CandidateResources.from(hand, bid.trump()));
-      if (assessment.canCompete() && assessment.ceilingPoints() >= points) {
-        genuine.add(offer);
-      } else if (EarlyAuctionPlan.beforeKitty(hand, bid, bid).isPresent()) {
-        disguised.add(offer);
-      }
-    }
-    if (genuine.isEmpty() || disguised.isEmpty()) return List.of();
-    genuine.addAll(disguised);
-    return List.copyOf(genuine);
+    var policy = new FirstBidPolicy(hand);
+    var disguised = policy.disguises(points, legal);
+    if (disguised.isEmpty()) return List.of();
+    var candidates = new ArrayList<>(legal.stream()
+        .filter(offer -> offer.bid().points() == points && offer.bid().trump() != Trump.NO_TRUMP)
+        .filter(offer -> policy.genuine(offer.bid()))
+        .toList());
+    candidates.addAll(disguised);
+    return List.copyOf(candidates);
   }
 
   static StandingComparison evaluateStanding(
@@ -149,12 +146,52 @@ public final class ContestedSuitAuction {
     var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
     var completed = new ArrayList<CompletedDeal>();
     var base = bid.points() <= 16
-        ? evaluateEarly(view, standing, alternatives, fallback, deadline, order, pool, random, completed)
+        ? evaluateEarly(view, standing, alternatives, fallback, deadline, order, pool, random,
+            completed, false)
         : evaluateHigher(view, standing, alternatives, fallback, deadline, order, pool, random, completed);
     if (completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
       return base;
     }
-    return compareRebids(view, alternatives, base, completed, order, fallback, deadline, start, shorten);
+    return compareRebids(view, alternatives, base, completed, order, fallback, deadline, start,
+        shorten, null, false);
+  }
+
+  static BiddingAction evaluateFirst(
+      BiddingView view, List<BidOffer> offers, FirstBidPolicy policy,
+      AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten,
+      boolean allowDisguise) {
+    long start = System.nanoTime();
+    var seats = view.bidding().participants().seats();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
+    var pool = new ArrayList<>(DeckFactory.create().stream()
+        .filter(card -> !view.hand().contains(card)).toList());
+    var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
+    var legal = LegalBiddingActions.bidAndPassActions(view.bidding());
+    boolean passAllowed = legal.contains(BidPass.INSTANCE);
+    var standing = view.bidding().highestBid().orElse(null);
+    boolean uncontested = standing == null || ((BidOffer) standing.action()).bid().points() < 15;
+    if (uncontested) {
+      var basic = offers.get(0);
+      publish(fallback, basic, AuctionDiagnostics.Choice.BASELINE, Map.of());
+      // 첫 선언은 기존의 즉답을 기본값으로 남긴 뒤 짧은 예산에서만 대국을 더 비교합니다.
+      if (offers.size() == 1) return basic;
+    } else if (policy.hasIndependentBasicBid(offers.get(0).bid())) {
+      // 충분한 자력 경로를 가진 진짜 후보만 기본값으로 남깁니다. 경계 패는 기본 패스를 유지합니다.
+      publish(fallback, offers.get(0), AuctionDiagnostics.Choice.BASELINE, Map.of());
+    }
+    deadline = Math.min(deadline,
+        start + (uncontested ? FIRST_OPENING_MAX_NANOS : FIRST_CONTEST_MAX_NANOS));
+    shorten.accept(deadline);
+    AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_CANDIDATES,
+        offers.size() + (passAllowed ? 1 : 0));
+    var completed = new ArrayList<CompletedDeal>();
+    var base = evaluateEarly(view, standing, offers, fallback, deadline, order, pool, random,
+        completed, true);
+    if (completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
+      return base.choice();
+    }
+    return compareRebids(view, offers, base, completed, order, fallback, deadline, start,
+        shorten, policy, allowDisguise).choice();
   }
 
   private static StandingComparison evaluateHigher(
@@ -269,33 +306,47 @@ public final class ContestedSuitAuction {
   private static StandingComparison evaluateEarly(
       BiddingView view, PublicBid standing, List<BidOffer> alternatives,
       AtomicReference<BiddingAction> fallback, long deadline,
-      PlayOrder order, ArrayList<Card> pool, Random random, List<CompletedDeal> paired) {
-    var observed = modeledHistory(view, standing);
+      PlayOrder order, ArrayList<Card> pool, Random random, List<CompletedDeal> paired,
+      boolean firstDeclaration) {
+    var observed = standing == null ? List.<ObservedBid>of() : modeledHistory(view, standing);
     var totals = estimates(alternatives);
+    if (standing == null) totals.remove(BidPass.INSTANCE);
     Map<BidProfile, Map<BiddingAction, Estimate>> byProfile = new EnumMap<>(BidProfile.class);
     var service = RoundService.strategic();
     var settlements = new LinkedHashMap<BiddingAction, AuctionOutcome>();
-    BiddingAction best = BidPass.INSTANCE;
+    BiddingAction best = fallback.get();
     int completed = 0;
-    var bid = ((BidOffer) standing.action()).bid();
+    var bid = standing == null ? null : ((BidOffer) standing.action()).bid();
     var seats = view.bidding().participants().seats();
+    var rival = standing == null
+        ? seats.stream().filter(seat -> !seat.equals(view.self())).findFirst().orElseThrow()
+        : standing.seat();
+    boolean compatibility = false;
     for (int attempt = 0; attempt < CONTEST_DRAW_LIMIT && completed < CONTEST_MAX_PER_PROFILE
         && deadline - System.nanoTime() > 0; attempt++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.DRAWS, 1);
       long drawStart = AuctionDiagnostics.start();
       Collections.shuffle(pool, random);
-      var plan = EarlyAuctionPlan.assess(BiddingHand.from(pool.subList(0, 10)));
+      var plan = bid == null || bid.points() < 15
+          ? null : EarlyAuctionPlan.assess(BiddingHand.from(pool.subList(0, 10)));
+      if (firstDeclaration && attempt == DRAW_LIMIT && paired.isEmpty()) compatibility = true;
       double likelihood = 1.0;
       for (var entry : observed) {
-        likelihood *= plan.likelihood(entry.previous(), entry.offered());
+        double weight = plan.likelihood(entry.previous(), entry.offered());
+        if (compatibility && weight == 0.0
+            && new FirstBidPolicy(BiddingHand.from(pool.subList(0, 10))).genuine(entry.offered())) {
+          // 옛 관측 모형이 표본을 전혀 받지 못했을 때만 선언을 직접 감당하는 배분으로 대체합니다.
+          weight = 1.0;
+        }
+        likelihood *= weight;
       }
       AuctionDiagnostics.end(AuctionDiagnostics.Phase.DRAW, drawStart);
       // 입찰 확률로 채택한 배분만 끝까지 플레이하므로 정산에 같은 확률을 다시 곱하지 않습니다.
       if (random.nextDouble() >= likelihood) {
         continue;
       }
-      var hands = dealHands(seats, view.self(), view.hand(), standing.seat(), pool);
+      var hands = dealHands(seats, view.self(), view.hand(), rival, pool);
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.ACCEPTED, 1);
       var kitty = List.copyOf(pool.subList(40, 43));
       settlements.clear();
@@ -306,19 +357,19 @@ public final class ContestedSuitAuction {
             action,
             playQuickAward(view, AuctionContinuation.allPass(view, action), order, hands, kitty, service));
       }
-      var profile = plan.disguise().filter(bid.trump()::equals).isPresent()
+      var profile = plan != null && plan.disguise().filter(bid.trump()::equals).isPresent()
           ? BidProfile.HIDDEN_SUIT : BidProfile.GENUINE;
       var estimates = byProfile.computeIfAbsent(profile, key -> estimates(alternatives));
       settlements.forEach((action, outcome) -> {
         var result = outcome.result();
         boolean allied =
-            onDeclarerTeam(result, view.self()) == onDeclarerTeam(result, standing.seat());
+            onDeclarerTeam(result, view.self()) == onDeclarerTeam(result, rival);
         totals.get(action).add(result, outcome.settlement(), allied);
         estimates.get(action).add(result, outcome.settlement(), allied);
       });
-      best = bestChoice(totals);
       paired.add(new CompletedDeal(hands, kitty, Map.copyOf(settlements)));
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
+      best = firstDeclaration ? bestFirstChoice(totals) : bestChoice(totals);
       publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
       if (++completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
     }
@@ -328,32 +379,42 @@ public final class ContestedSuitAuction {
   private static StandingComparison compareRebids(
       BiddingView view, List<BidOffer> alternatives, StandingComparison base,
       List<CompletedDeal> completed, PlayOrder order, AtomicReference<BiddingAction> fallback,
-      long deadline, long start, LongConsumer shorten) {
-    long now = System.nanoTime();
-    // 기존 판단을 반환할 수 있게 된 뒤에만 짧은 추가 예산을 사용합니다.
-    long stop = Math.min(deadline, now + Math.min(EXTRA_MAX_NANOS, (now - start) / 4));
-    shorten.accept(stop);
-    var service = RoundService.strategic();
-    var offers = new LinkedHashSet<>(alternatives);
-    if (alternatives.size() == 1) {
+      long deadline, long start, LongConsumer shorten, FirstBidPolicy first, boolean allowDisguise) {
+    var totals = estimates(alternatives);
+    if (view.bidding().history().isEmpty()) totals.remove(BidPass.INSTANCE);
+    var disguises = new LinkedHashMap<BidOffer, List<DisguiseTrial>>();
+    if (first != null && base.choice() instanceof BidOffer offer
+        && offer.bid().trump() != Trump.NO_TRUMP && first.genuine(offer.bid())) {
       var legal = LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
           .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
-      offers.addAll(sameHeightDisguiseOffers(
-          BiddingHand.from(view.hand()), alternatives.get(0).bid().points(), legal));
+      first.disguises(offer.bid().points(), legal)
+          .forEach(candidate -> disguises.put(candidate, new ArrayList<>()));
     }
-    var totals = estimates(List.copyOf(offers));
-    AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_CANDIDATES, totals.size());
+    var diagnostic = AuctionDiagnostics.active();
+    if (diagnostic != null && disguises.isEmpty()) {
+      diagnostic.disguise = "ineligible: no genuine suited entry with a no-trump exit";
+    }
+    long now = System.nanoTime();
+    // 기존 판단을 확보한 뒤, 거짓도 검증할 때만 추가 비교 시간을 더 배분합니다.
+    long extension = Math.min(EXTRA_MAX_NANOS, (now - start) / 4);
+    if (!disguises.isEmpty()) extension *= 2;
+    long stop = Math.min(deadline, now + extension);
+    shorten.accept(stop);
+    var service = RoundService.strategic();
+    AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_CANDIDATES,
+        totals.size() + disguises.size());
     int pairs = 0;
     BiddingAction best = base.choice();
+    var contested = new ArrayList<Map<BiddingAction, AuctionOutcome>>();
     for (var deal : completed) {
       var batch = new LinkedHashMap<BiddingAction, AuctionOutcome>();
-      var reaction = AuctionContinuation.lightPolicy();
+      var reaction = AuctionContinuation.lightPolicy(view.self());
       for (var action : totals.keySet()) {
         if (Thread.currentThread().isInterrupted()) throw new CancellationException();
         if (System.nanoTime() >= stop) {
           var trace = AuctionDiagnostics.active();
           if (trace != null) {
-            trace.stop = stop == deadline ? AuctionDiagnostics.Stop.HARD_LIMIT : AuctionDiagnostics.Stop.EXTRA_LIMIT;
+            trace.stop = AuctionDiagnostics.Stop.EXTRA_LIMIT;
           }
           return new StandingComparison(best, base.byProfile());
         }
@@ -368,19 +429,92 @@ public final class ContestedSuitAuction {
       }
       batch.forEach((action, outcome) ->
           totals.get(action).add(outcome.result(), outcome.settlement(), false));
+      contested.add(batch);
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_PAIRS, 1);
       var trace = AuctionDiagnostics.active();
       if (trace != null) trace.additional = describe(totals);
       if (++pairs >= CONTEST_SCREEN_PER_PROFILE) {
-        var challenger = bestChoice(totals);
+        var challenger = first == null ? bestChoice(totals) : bestFirstChoice(totals);
         if (!challenger.equals(best)
             && totals.get(challenger).confirmsRaiseOver(totals.get(best))) {
           best = challenger;
           publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
         }
+        if (!disguises.isEmpty()) break;
+      }
+    }
+    if (first != null && best instanceof BidOffer genuine && first.genuine(genuine.bid())) {
+      var mixed = evaluateDisguises(view, genuine, completed, contested, disguises,
+          order, service, stop);
+      if (allowDisguise && mixed.isPresent()
+          && FirstBidPolicy.mix(genuine.bid().points(), RuleBiddingPolicy.openingRoll(view))) {
+        best = mixed.orElseThrow();
+        publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
       }
     }
     return new StandingComparison(best, base.byProfile());
+  }
+
+  private static Optional<BidOffer> evaluateDisguises(
+      BiddingView view, BidOffer genuine, List<CompletedDeal> completed,
+      List<Map<BiddingAction, AuctionOutcome>> contested,
+      Map<BidOffer, List<DisguiseTrial>> disguises, PlayOrder order, RoundService service,
+      long deadline) {
+    if (disguises.isEmpty() || genuine.bid().trump() == Trump.NO_TRUMP) return Optional.empty();
+    var truths = new ArrayList<DisguiseTrial>();
+    for (int i = 0; i < CONTEST_SCREEN_PER_PROFILE; i++) {
+      var deal = completed.get(i);
+      truths.add(new DisguiseTrial(deal.outcomes().get(genuine), contested.get(i).get(genuine)));
+      for (var entry : disguises.entrySet()) {
+        var disguise = entry.getKey();
+        if (disguise.bid().points() != genuine.bid().points()) return Optional.empty();
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+        if (System.nanoTime() >= deadline) return Optional.empty();
+        var alone = AuctionContinuation.allPass(view, disguise);
+        var auction =
+            AuctionContinuation.finish(view, disguise, deal.hands(), AuctionContinuation.lightPolicy(view.self()));
+        var first = playQuickAward(view, alone, order, deal.hands(), deal.kitty(), service);
+        var second = alone.bidding().history().equals(auction.bidding().history())
+            ? first : playQuickAward(view, auction, order, deal.hands(), deal.kitty(), service);
+        entry.getValue().add(new DisguiseTrial(first, second));
+      }
+    }
+    if (Thread.currentThread().isInterrupted() || System.nanoTime() >= deadline) {
+      return Optional.empty();
+    }
+    var qualifies = disguises.entrySet().stream()
+        .filter(entry -> qualifiesDisguise(view.self(), genuine, truths, entry.getValue()))
+        .max(Comparator.comparingInt(entry -> entry.getValue().stream()
+            .mapToInt(trial -> trial.contested().settlement()).sum()))
+        .map(Map.Entry::getKey);
+    var trace = AuctionDiagnostics.active();
+    if (trace != null) trace.disguise = qualifies.map(Object::toString).orElse("ineligible: settled");
+    return qualifies;
+  }
+
+  static boolean qualifiesDisguise(
+      Seat self, BidOffer genuine, List<DisguiseTrial> truths, List<DisguiseTrial> disguised) {
+    if (truths.size() != disguised.size()) return false;
+    for (int i = 0; i < truths.size(); i++) {
+      var truth = truths.get(i);
+      var alternative = disguised.get(i);
+      boolean maintainsContract = truth.uncontested().result().succeeded()
+          && truth.uncontested().result().contract().equals(genuine.bid());
+      if (maintainsContract && alternative.uncontested().settlement()
+          < truth.uncontested().settlement() - FirstBidPolicy.MAX_DISGUISE_LOSS) return false;
+      if (alternative.contested().auction().opponentRaised()
+          && truth.contested().auction().award().declarer().equals(self)
+          && (!alternative.contested().auction().award().declarer().equals(self)
+              || !alternative.contested().result().succeeded())
+          && alternative.contested().settlement()
+              < truth.contested().settlement() - FirstBidPolicy.MAX_DISGUISE_LOSS) return false;
+    }
+    return FirstBidPolicy.smallLoss(
+            truths.stream().map(trial -> trial.uncontested().settlement()).toList(),
+            disguised.stream().map(trial -> trial.uncontested().settlement()).toList())
+        && FirstBidPolicy.smallLoss(
+            truths.stream().map(trial -> trial.contested().settlement()).toList(),
+            disguised.stream().map(trial -> trial.contested().settlement()).toList());
   }
 
   private static void publish(
@@ -671,7 +805,7 @@ public final class ContestedSuitAuction {
     return settleAward(view, service, auction, round);
   }
 
-  private static AuctionOutcome playQuickAward(
+  static AuctionOutcome playQuickAward(
       BiddingView view, AuctionContinuation.Outcome auction, PlayOrder order,
       Map<Seat, List<Card>> hands, List<Card> kitty, RoundService service) {
     var award = auction.award();
@@ -734,6 +868,25 @@ public final class ContestedSuitAuction {
       }
       if (entry.getValue().total() > results.get(best).total()) {
         best = entry.getKey();
+      }
+    }
+    return best;
+  }
+
+  private static BiddingAction bestFirstChoice(Map<BiddingAction, Estimate> results) {
+    BiddingAction best = results.containsKey(BidPass.INSTANCE)
+        ? BidPass.INSTANCE : results.keySet().iterator().next();
+    var ordered = results.entrySet().stream()
+        .filter(entry -> entry.getKey() instanceof BidOffer)
+        .sorted(Comparator.comparingInt(entry -> FirstBidPolicy.stage(((BidOffer) entry.getKey()).bid())))
+        .toList();
+    for (var entry : ordered) {
+      if (!(entry.getKey() instanceof BidOffer offer)
+          || entry.getValue().total() <= results.get(best).total()) continue;
+      boolean higherStage = best instanceof BidOffer lower
+          && FirstBidPolicy.stage(offer.bid()) > FirstBidPolicy.stage(lower.bid());
+      if (!higherStage || entry.getValue().confirmsRaiseOver(results.get(best))) {
+        best = offer;
       }
     }
     return best;

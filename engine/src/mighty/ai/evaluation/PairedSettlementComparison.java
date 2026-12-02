@@ -11,9 +11,14 @@ public final class PairedSettlementComparison {
   private PairedSettlementComparison() {}
 
   public static boolean hasClearGain(List<Integer> baseline, List<Integer> alternative) {
+    return lowerGainBound(baseline, alternative) > 0;
+  }
+
+  /** 기존 두 표준오차 기준으로 구한 후보 개선분의 보수적인 하한입니다. */
+  public static double lowerGainBound(List<Integer> baseline, List<Integer> alternative) {
     int count = baseline.size();
     if (count < 2 || alternative.size() != count) {
-      return false;
+      return Double.NEGATIVE_INFINITY;
     }
     double sum = 0;
     double squares = 0;
@@ -24,6 +29,6 @@ public final class PairedSettlementComparison {
     }
     double mean = sum / count;
     double error = Math.sqrt(Math.max(0, squares - sum * mean) / (count * (count - 1.0)));
-    return mean > REQUIRED_STANDARD_ERRORS * error;
+    return mean - REQUIRED_STANDARD_ERRORS * error;
   }
 }

@@ -67,11 +67,21 @@ final class AuctionContinuation {
   }
 
   static Function<BiddingView, BiddingAction> lightPolicy() {
+    return lightPolicy(null);
+  }
+
+  static Function<BiddingView, BiddingAction> lightPolicy(Seat focus) {
     Map<List<Card>, EarlyAuctionPlan.HandPlan> early = new HashMap<>();
     Map<List<Card>, List<BidAssessment>> full = new HashMap<>();
     var evaluator = new BiddingHandEvaluator();
     return view -> {
       var standing = (BidOffer) view.bidding().highestBid().orElseThrow().action();
+      if (view.self().equals(focus) && standing.bid().points() <= 16) {
+        var legal = LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
+            .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
+        return new FirstBidPolicy(BiddingHand.from(view.hand())).genuineOffers(legal).stream()
+            .<BiddingAction>map(offer -> offer).findFirst().orElse(BidPass.INSTANCE);
+      }
       if (standing.bid().points() <= 16) {
         var plan = early.computeIfAbsent(
             view.hand(), cards -> EarlyAuctionPlan.assess(BiddingHand.from(cards)));

@@ -57,13 +57,35 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   private final BiddingHandEvaluator evaluator = new BiddingHandEvaluator();
   private final BidExpectedScoreEvaluator expectedScores = new BidExpectedScoreEvaluator();
   private final long biddingLimitNanos;
+  private final int weakFifteenPercent;
 
   public RuleBiddingPolicy() {
     this(BIDDING_LIMIT);
   }
 
   RuleBiddingPolicy(Duration biddingLimit) {
+    this(biddingLimit, -1);
+  }
+
+  private RuleBiddingPolicy(Duration biddingLimit, int weakFifteenPercent) {
     biddingLimitNanos = biddingLimit.toNanos();
+    this.weakFifteenPercent = weakFifteenPercent;
+  }
+
+  /** 실험군은 기존 문양 위장을 모두 끕니다. 일반 생성자의 실전 정책은 그대로 사용합니다. */
+  public static RuleBiddingPolicy experimentalWeakFifteen() {
+    return experimentalWeakFifteen(0);
+  }
+
+  public static RuleBiddingPolicy experimentalWeakFifteen(int percent) {
+    return experimentalWeakFifteen(percent, BIDDING_LIMIT);
+  }
+
+  static RuleBiddingPolicy experimentalWeakFifteen(int percent, Duration limit) {
+    if (percent != 0 && percent != 10 && percent != 20) {
+      throw new IllegalArgumentException("실험 혼합률은 0, 10, 20 중 하나여야 합니다.");
+    }
+    return new RuleBiddingPolicy(limit, percent);
   }
 
   private record Candidate(BidOffer offer, BidAssessment assessment) {
@@ -109,10 +131,11 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     var extraExpired = new AtomicBoolean();
     LongConsumer shorten = until -> {
       if (until >= deadline || Thread.currentThread().isInterrupted()) return;
-      extraAlarm.set(EXTRA_TIMER.schedule(() -> {
+      var prior = extraAlarm.getAndSet(EXTRA_TIMER.schedule(() -> {
         extraExpired.set(true);
         job.get().cancel(true);
       }, Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS));
+      if (prior != null) prior.cancel(false);
     };
     var task = new FutureTask<>(() -> {
       AuctionDiagnostics.enter(trace);
@@ -128,7 +151,17 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     worker.setDaemon(true);
     worker.start();
     try {
-      return task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      var result = task.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+      if (weakFifteenPercent > 0 && result == BidPass.INSTANCE
+          && !extraExpired.get() && System.nanoTime() < deadline) {
+        var candidate = WeakFifteenExperiment.candidate(view, hand);
+        if (candidate.isPresent()
+            && System.nanoTime() < deadline
+            && WeakFifteenExperiment.accepts(weakFifteenPercent, openingRoll(view))) {
+          return candidate.orElseThrow();
+        }
+      }
+      return result;
     } catch (TimeoutException expired) {
       if (trace != null) trace.stop = AuctionDiagnostics.Stop.HARD_LIMIT;
       task.cancel(true);
@@ -164,12 +197,38 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (publicBid != null && publicBid.points() >= 15
         && view.bidding().participants().format() == mighty.game.deal.DealFormat.SIX_PLAYER_OPENING) {
       // 첫 육마는 아직 플레이할 다섯 자리와 바닥 세 장이 확정되지 않았습니다.
-      return AuctionContinuation.lightPolicy().apply(view);
+      return AuctionContinuation.lightPolicy(view.self()).apply(view);
+    }
+    boolean first = !view.bidding().hasOffered(view.self());
+    if (first && (publicBid == null || publicBid.points() <= 16)
+        && view.bidding().participants().format()
+            == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING) {
+      var policy = new FirstBidPolicy(hand);
+      var candidates = policy.genuineOffers(legal);
+      if (publicBid == null || publicBid.points() < 15) {
+        if (candidates.isEmpty()) {
+          return publicBid == null ? forcedOpening(hand) : BidPass.INSTANCE;
+        }
+        return ContestedSuitAuction.evaluateFirst(
+            view, candidates, policy, fallback, deadline, shorten, weakFifteenPercent < 0);
+      }
+      var offers = new LinkedHashSet<>(candidates);
+      ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal).stream()
+          .filter(offer -> offer.bid().points() <= 17)
+          .filter(offer -> offer.bid().trump() == Trump.NO_TRUMP
+              || policy.genuine(offer.bid())
+              || offer.bid().points() == 16 && publicBid.points() == 15
+                  && policy.restoreDisguise(offer.bid()).isEmpty())
+          .filter(offer -> offers.stream().noneMatch(bid -> bid.bid().trump() == offer.bid().trump()))
+          .forEach(offers::add);
+      if (offers.isEmpty()) return BidPass.INSTANCE;
+      return ContestedSuitAuction.evaluateFirst(
+          view, List.copyOf(offers), policy, fallback, deadline, shorten, weakFifteenPercent < 0);
     }
     if (publicBid == null || publicBid.points() <= 16) {
       var plan = EarlyAuctionPlan.assess(hand);
       if (plan.applies()) {
-        var offer = plan.select(publicBid, openingRoll(view)).map(BidOffer::new).filter(legal::contains);
+        var offer = new FirstBidPolicy(hand).genuineOffers(legal).stream().findFirst();
         if (offer.isEmpty()) {
           return view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE;
         }
@@ -247,6 +306,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           ? bid.bid().points() * Trump.values().length + bid.bid().trump().ordinal() : 0;
       seed = 31 * seed + Objects.hash(entry.seat().index(), action);
     }
+    return openingRoll(seed);
+  }
+
+  static int openingRoll(int seed) {
     return new java.util.Random(seed).nextInt(100);
   }
 
