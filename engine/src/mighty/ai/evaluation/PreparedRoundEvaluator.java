@@ -4,8 +4,8 @@ import java.util.*;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
-import mighty.ai.play.RulePlayPolicy;
 import mighty.ai.preparation.*;
+import mighty.application.round.RoundPreparation;
 import mighty.application.round.RoundService;
 import mighty.game.*;
 import mighty.game.bidding.*;
@@ -26,14 +26,16 @@ public final class PreparedRoundEvaluator {
   private static final PlayOrder ORDER =
       PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, SEATS), new HashSet<>(SEATS));
   private static final Seat DECLARER = SEATS.get(0);
-  // 준비는 호출자가 확정합니다. 여기서는 PLAY 단계만 실행하므로 준비 정책에 의존하지 않습니다.
-  private static final RoundService ROUND_SERVICE =
-      new RoundService(
-          new BaselineDiscardPolicy(), new BaselineFriendPolicy(), new RulePlayPolicy());
+  private static final RoundService ROUND_SERVICE = RoundService.strategic();
+  private static final RoundPreparation ROUND_PREPARATION =
+      new RoundPreparation(new PreparationPlanner(), new RuleFriendPolicy());
 
   public record Score(double mean, int wins) {}
 
   public record Outcome(int settlement, boolean succeeded) {}
+
+  public record ResolvedPreparation(
+      List<Bid> beforeDiscard, List<Card> discarded, List<Bid> afterDiscard, FriendSelection friend) {}
 
   private record PreparedEvaluationKey(
       Bid current,
@@ -56,8 +58,14 @@ public final class PreparedRoundEvaluator {
   /** 같은 배분의 정산 차가 불확실할 때만 128판으로 확대합니다. */
   public double compare(
       Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline) {
-    var left = preparedSamples(current, seen, candidate, List.of(), KNOWN_KITTY_SAMPLES);
-    var right = preparedSamples(current, seen, baseline, List.of(), KNOWN_KITTY_SAMPLES);
+    return compare(current, seen, candidate, baseline, List.of());
+  }
+
+  public double compare(
+      Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline,
+      List<PublicBid> auction) {
+    var left = preparedSamples(current, seen, candidate, auction, KNOWN_KITTY_SAMPLES);
+    var right = preparedSamples(current, seen, baseline, auction, KNOWN_KITTY_SAMPLES);
     var differences =
         java.util.stream.IntStream.range(0, left.size())
             .map(i -> left.get(i).settlement() - right.get(i).settlement())
@@ -65,7 +73,8 @@ public final class PreparedRoundEvaluator {
             .toList();
     double difference = differences.stream().mapToInt(Integer::intValue).average().orElseThrow();
     if (needsConfirmation(differences)) {
-      return confirmedMean(current, seen, candidate) - confirmedMean(current, seen, baseline);
+      return preparedScore(current, seen, candidate, auction, CONFIRM_KNOWN_KITTY_SAMPLES).mean()
+          - preparedScore(current, seen, baseline, auction, CONFIRM_KNOWN_KITTY_SAMPLES).mean();
     }
     return difference;
   }
@@ -138,21 +147,58 @@ public final class PreparedRoundEvaluator {
 
   public static Outcome playPrepared(RoundState round, PreparationPlan preparation) {
     applyPreparation(round, preparation);
+    return playResolved(round);
+  }
+
+  /** 비교 대상이 특정 프렌드가 아니면 실제 준비 정책이 최종 공약과 프렌드를 확정합니다. */
+  public static ResolvedPreparation resolvePreparation(RoundState round, PreparationPlan preparation) {
+    int first = round.contractHistory().size();
+    discard(round, preparation);
+    int middle = round.contractHistory().size();
+    ROUND_PREPARATION.choosePreparedFriend(
+        round, preparation.contract(), bid -> round.reviseContract(DECLARER, bid),
+        friend -> round.chooseFriend(DECLARER, friend));
+    var history = round.contractHistory();
+    return new ResolvedPreparation(
+        List.copyOf(history.subList(first, middle)), preparation.discarded(),
+        List.copyOf(history.subList(middle, history.size())), round.friendSelection().orElseThrow());
+  }
+
+  public static Outcome playPrepared(RoundState round, ResolvedPreparation preparation) {
+    applyPreparation(round, preparation);
+    return playResolved(round);
+  }
+
+  public static void applyPreparation(RoundState round, ResolvedPreparation preparation) {
+    for (var bid : preparation.beforeDiscard()) round.reviseContract(DECLARER, bid);
+    round.discard(DECLARER, preparation.discarded());
+    for (var bid : preparation.afterDiscard()) round.reviseContract(DECLARER, bid);
+    round.chooseFriend(DECLARER, preparation.friend());
+  }
+
+  private static Outcome playResolved(RoundState round) {
+    boolean declaredSolo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
     RoundResult result = ROUND_SERVICE.playToEnd(round);
-    boolean declaredSolo = preparation.friend() == SpecialFriend.NONE;
     return new Outcome(
         RoundSettlement.nominal(result, declaredSolo).get(DECLARER), result.succeeded());
   }
 
   public static void applyPreparation(RoundState round, PreparationPlan preparation) {
+    discard(round, preparation);
     var history = round.contractHistory();
     for (var bid :
-        PreparationDeclarations.discardDeclarations(
-            round.discardView(DECLARER), history.get(0), history, preparation)) {
+        PreparationDeclarations.declarationSequence(
+            round.friendView(DECLARER), history.get(0), history, preparation.contract(),
+            Optional.of(preparation.friend()))) {
       round.reviseContract(DECLARER, bid);
     }
-    round.discard(DECLARER, preparation.discarded());
     round.chooseFriend(DECLARER, preparation.friend());
+  }
+
+  private static void discard(RoundState round, PreparationPlan preparation) {
+    RoundPreparation.applyDiscardPlan(
+        round, preparation, bid -> round.reviseContract(DECLARER, bid),
+        cards -> round.discard(DECLARER, cards));
   }
 
   public static RoundState createRound(

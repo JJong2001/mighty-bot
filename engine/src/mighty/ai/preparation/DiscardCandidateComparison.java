@@ -60,18 +60,20 @@ final class DiscardCandidateComparison {
     var selection =
         friends.choose(friendView(view, view.contract(), List.of(view.contract()), kept, discarded));
     var plan = new PreparationPlan(view.contract(), discarded, selection, "");
+    return expectedScores.evaluate(
+        view.contract(), view.hand(), plan, relativeAuction(view.self(), view.auction()));
+  }
+
+  static List<PublicBid> relativeAuction(Seat self, List<PublicBid> history) {
     // 평가 대국은 주공을 0번에 둡니다. 오마 공개 입찰도 같은 자리 순서로 옮깁니다.
-    int self = view.self().index();
     int seats = GameMode.PLAYING_PLAYER_COUNT;
-    var auction =
-        self < seats && view.auction().stream().allMatch(b -> b.seat().index() < seats)
-            ? view.auction().stream()
+    return self.index() < seats && history.stream().allMatch(b -> b.seat().index() < seats)
+            ? history.stream()
                 .map(
                     b ->
                         new PublicBid(
-                            new Seat(Math.floorMod(b.seat().index() - self, seats)), b.action()))
+                            new Seat(Math.floorMod(b.seat().index() - self.index(), seats)), b.action()))
                 .toList()
             : List.<PublicBid>of();
-    return expectedScores.evaluate(view.contract(), view.hand(), plan, auction);
   }
 }

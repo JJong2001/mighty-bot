@@ -1,9 +1,14 @@
 package mighty.application.round;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import mighty.ai.preparation.FriendPolicy;
 import mighty.ai.preparation.PreparationPlanner;
 import mighty.ai.preparation.PreparationDeclarations;
+import mighty.ai.preparation.PreparationPlan;
 import mighty.game.bidding.Bid;
 import mighty.game.friend.FriendSelection;
 import mighty.game.round.RoundState;
@@ -14,6 +19,8 @@ public final class RoundPreparation {
 
   private final PreparationPlanner planner;
   private final FriendPolicy friendPolicy;
+  private final Map<RoundState, PreparationPlan> pending =
+      Collections.synchronizedMap(new WeakHashMap<>());
 
   public RoundPreparation(PreparationPlanner planner, FriendPolicy friendPolicy) {
     this.planner = planner;
@@ -44,8 +51,18 @@ public final class RoundPreparation {
     var history = round.contractHistory();
     var view = round.discardView(actor);
     var plan = planner.choose(view, history.get(0), history);
+    applyDiscardPlan(round, plan, revise, submit);
+    pending.put(round, plan);
+  }
+
+  public static <E extends Exception> void applyDiscardPlan(
+      RoundState round, PreparationPlan plan,
+      Submission<Bid, E> revise, Submission<List<Card>, E> submit) throws E {
+    var actor = round.currentSeat().orElseThrow();
+    var history = round.contractHistory();
     for (var bid :
-        PreparationDeclarations.discardDeclarations(view, history.get(0), history, plan)) {
+        PreparationDeclarations.discardDeclarations(
+            round.discardView(actor), history.get(0), history, plan)) {
       revise.apply(bid);
     }
     submit.apply(plan.discarded());
@@ -55,7 +72,36 @@ public final class RoundPreparation {
       RoundState round, Submission<Bid, E> revise, Submission<FriendSelection, E> submit) throws E {
     var actor = round.currentSeat().orElseThrow();
     var history = round.contractHistory();
-    for (var bid : planner.declarations(round.friendView(actor), history.get(0), history)) {
+    var view = round.friendView(actor);
+    var plan = pending.get(round);
+    if (plan != null) {
+      if (!plan.contract().equals(view.contract())
+          || !Set.copyOf(plan.discarded()).equals(Set.copyOf(view.discardedCards()))) {
+        throw new IllegalStateException("선택한 버림과 공약이 실제 준비 상태와 다릅니다.");
+      }
+      choosePreparedFriend(round, plan.contract(), revise, submit);
+    } else {
+      applyFriendDeclarations(
+          round, planner.declarations(view, history.get(0), history), revise, submit);
+    }
+    pending.remove(round);
+  }
+
+  public <E extends Exception> void choosePreparedFriend(
+      RoundState round, Bid selected,
+      Submission<Bid, E> revise, Submission<FriendSelection, E> submit) throws E {
+    var actor = round.currentSeat().orElseThrow();
+    var history = round.contractHistory();
+    var resolved =
+        planner.resolvePreparedContract(round.friendView(actor), history.get(0), history, selected);
+    applyFriendDeclarations(round, resolved.declarations(), revise, submit);
+  }
+
+  private <E extends Exception> void applyFriendDeclarations(
+      RoundState round, List<Bid> declarations,
+      Submission<Bid, E> revise, Submission<FriendSelection, E> submit) throws E {
+    var actor = round.currentSeat().orElseThrow();
+    for (var bid : declarations) {
       revise.apply(bid);
     }
     // 최종 공약을 적용한 뒤의 관측으로 프렌드를 선택합니다.

@@ -31,6 +31,23 @@ public final class NoTrumpDistributionEvaluator {
         NoTrumpOpeningPlanner.forCandidate(hand, excluded, called, 0, List.of()));
   }
 
+  /** 풀 인상에서는 실제로 공개할 초구와 프렌드의 승인 기준을 검사합니다. */
+  public static Optional<NoTrumpDistribution> fullUpgradeEvidence(
+      BiddingHand hand, Collection<? extends Card> excluded, NoTrumpOpeningPlan plan) {
+    if (plan.selection() == SpecialFriend.NONE) {
+      var distribution = evaluateSolo(hand, excluded);
+      return soloCeiling(distribution) == Bid.MAX_POINTS
+          ? Optional.of(distribution) : Optional.empty();
+    }
+    var called =
+        plan.selection() instanceof CardFriend friend
+            ? friend.card()
+            : mighty.game.rule.Rules.mighty(Trump.NO_TRUMP);
+    var distribution = evaluate(hand, excluded, called, plan);
+    return qualifyingContract(hand, new Support(called, distribution, plan)) == Bid.MAX_POINTS
+        ? Optional.of(distribution) : Optional.empty();
+  }
+
   private static NoTrumpDistribution evaluate(
       BiddingHand hand, Collection<? extends Card> excluded, Card called, NoTrumpOpeningPlan plan) {
     List<Card> own = DeckFactory.create().stream().filter(hand::contains).toList();

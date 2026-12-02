@@ -46,6 +46,8 @@ public final class BotBridge {
   private static final RuleBiddingPolicy BID = POLICIES.bidding();
   private static final RulePlayPolicy PLAY = POLICIES.play();
   private static final RuleFriendPolicy FRIEND = POLICIES.friend();
+  private static final BridgePreparationPlans PREPARATIONS =
+      new BridgePreparationPlans(POLICIES.preparation());
 
   private static Map<String, Object> obj(Object x) {
     return mighty.data.Json.object(x);
@@ -234,14 +236,17 @@ public final class BotBridge {
       case "discard" -> {
         List<Bid> declarations = contractHistory(req);
         out.put("type", "discard");
-        var plan =
-            POLICIES
-                .preparation()
-                .choose(
-                    new DiscardView(self, contract(req.get("contract")), hand, auction(req, order)),
-                    declarations.get(0),
-                    declarations);
+        var view = new DiscardView(self, contract(req.get("contract")), hand, auction(req, order));
+        var plan = POLICIES.preparation().choose(view, declarations.get(0), declarations);
+        var beforeDiscard =
+            PreparationDeclarations.discardDeclarations(view, declarations.get(0), declarations, plan);
+        PREPARATIONS.remember(str(req, "roundId"), order, view, declarations, plan, beforeDiscard);
         out.put("cards", plan.discarded().stream().map(Card::toCode).toList());
+        out.put(
+            "declarations",
+            beforeDiscard.stream()
+                .map(b -> Map.of("points", b.points(), "trump", trump(b.trump())))
+                .toList());
         out.put(
             "plannedContract",
             Map.of("points", plan.contract().points(), "trump", trump(plan.contract().trump())));
@@ -249,19 +254,11 @@ public final class BotBridge {
       case "after" -> {
         Bid current = contract(req.get("contract"));
         List<Bid> declarations = contractHistory(req);
+        var view = new FriendView(
+            self, current, hand, cards(req.get("discarded")), declarations, auction(req, order));
         var resolution =
-            POLICIES
-                .preparation()
-                .resolveContract(
-                    new FriendView(
-                        self,
-                        current,
-                        hand,
-                        cards(req.get("discarded")),
-                        declarations,
-                        auction(req, order)),
-                    declarations.get(0),
-                    declarations);
+            PREPARATIONS.resume(str(req, "roundId"), order, view).orElseGet(
+                () -> POLICIES.preparation().resolveContract(view, declarations.get(0), declarations));
         Bid selected = resolution.contract();
         out.put(
             "declarations",
@@ -273,15 +270,14 @@ public final class BotBridge {
         out.put("trump", trump(selected.trump()));
       }
       case "friend" -> {
-        FriendSelection f =
-            FRIEND.choose(
-                new FriendView(
-                    self,
-                    contract(req.get("contract")),
-                    hand,
-                    cards(req.get("discarded")),
-                    contractHistory(req),
-                    auction(req, order)));
+        var view = new FriendView(
+            self, contract(req.get("contract")), hand, cards(req.get("discarded")),
+            contractHistory(req), auction(req, order));
+        var pending = PREPARATIONS.resume(str(req, "roundId"), order, view);
+        if (pending.isPresent() && !pending.get().declarations().isEmpty()) {
+          throw new IllegalArgumentException("프렌드를 정하기 전에 준비 계획의 공약을 적용해야 합니다.");
+        }
+        FriendSelection f = FRIEND.choose(view);
         out.put("type", "friend");
         out.put(
             "friend",
