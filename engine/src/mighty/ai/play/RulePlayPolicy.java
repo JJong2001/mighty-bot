@@ -11,9 +11,13 @@ import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
 import mighty.game.action.StandardPlay;
+import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
+import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
+import mighty.model.Rank;
+import mighty.model.StandardCard;
 import mighty.model.Trump;
 
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
@@ -45,6 +49,13 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
+    var openingResponse = openingMightyResponse(view, facts, legal);
+    if (openingResponse.isPresent()) {
+      if (!openingResponse.get().action().card().equals(Rules.mighty(view.contract().trump()))) {
+        return openingResponse.get();
+      }
+      return HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this);
+    }
     var usual = usualDecision(view, facts, legal);
     var top = spreadTopLead(view, facts, legal);
     if (top.isPresent() && !top.get().action().equals(usual.action())) {
@@ -61,14 +72,51 @@ public final class RulePlayPolicy implements PlayPolicy {
   PlayDecision usualDecision(View view) {
     checkCancellation();
     var facts = new PlayFacts(view);
-    return usualDecision(view, facts, policyCandidates(view, facts));
+    var legal = policyCandidates(view, facts);
+    return openingMightyResponse(view, facts, legal).orElseGet(() -> usualDecision(view, facts, legal));
   }
 
   PlayDecision spreadTopContinuation(View view) {
     checkCancellation();
     var facts = new PlayFacts(view);
     var legal = policyCandidates(view, facts);
-    return spreadTopLead(view, facts, legal).orElseGet(() -> usualDecision(view, facts, legal));
+    return openingMightyResponse(view, facts, legal)
+        .or(() -> spreadTopLead(view, facts, legal))
+        .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  /** 주공이 초구 물패로 지정한 마이티를 부르면 탐색 전에 그 구를 확보합니다. */
+  private static Optional<PlayDecision> openingMightyResponse(
+      View view, PlayFacts facts, List<Action> legal) {
+    if (view.role() != Role.FRIEND
+        || !view.trickNumber().isFirst()
+        || view.trick().isEmpty()
+        || !view.trick().get(0).seat().equals(view.context().declarer())
+        || !(view.trick().get(0).action() instanceof StandardPlay lead)
+        || lead.card().points() != 0
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !friend.card().equals(Rules.mighty(view.contract().trump()))) {
+      return Optional.empty();
+    }
+    var mighty = legal.stream()
+        .filter(action -> action.card().equals(friend.card()))
+        .findFirst();
+    if (mighty.isEmpty()) {
+      return Optional.empty();
+    }
+    var ordinaryAce = facts.winningActions().stream()
+        .filter(legal::contains)
+        .filter(action -> action.card() instanceof StandardCard card
+            && card.rank() == Rank.ACE
+            && card.suit() == lead.card().suit()
+            && !card.equals(friend.card()))
+        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+        .findFirst();
+    if (ordinaryAce.isPresent()) {
+      return Optional.of(new PlayDecision(
+          ordinaryAce.get(), "일반 A로 초구 승리가 확보되어 마이티는 다음 구에 남깁니다."));
+    }
+    return mighty.map(action -> new PlayDecision(action, "주공의 초구 마이티 호출에 응답해 선을 확보합니다."));
   }
 
   private Optional<PlayDecision> spreadTopLead(View view, PlayFacts facts, List<Action> legal) {

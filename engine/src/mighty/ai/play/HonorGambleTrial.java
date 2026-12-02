@@ -164,6 +164,31 @@ final class HonorGambleTrial {
     if (usual.action().equals(gamble)) {
       return usual;
     }
+    return evidence(view, facts, usual, gamble, policy)
+        .map(results -> gambleDecision(gamble, results))
+        .orElse(usual);
+  }
+
+  static PlayDecision compareOpeningHonors(
+      View view, PlayFacts facts, PlayDecision mighty, List<Action> honors, RulePlayPolicy policy) {
+    PlayDecision best = mighty;
+    double bestGain = 0;
+    for (Action honor : honors) {
+      var results = evidence(view, facts, mighty, honor, policy);
+      if (results.isPresent()) {
+        var qualifying = results.get();
+        double gain = (double) qualifying.gain / qualifying.samples;
+        if (gain > bestGain) {
+          best = gambleDecision(honor, qualifying);
+          bestGain = gain;
+        }
+      }
+    }
+    return best;
+  }
+
+  private static Optional<Results> evidence(
+      View view, PlayFacts facts, PlayDecision usual, Action gamble, RulePlayPolicy policy) {
     var past = new ArrayList<PublicPlay>();
     view.context().history().forEach(t -> past.addAll(t.cards()));
     past.addAll(view.trick());
@@ -171,7 +196,7 @@ final class HonorGambleTrial {
     Results results = run(view, facts, past, usual.action(), gamble, policy, seed, SCREEN_DEALS);
     if (!HonorGamble.improvesHardContract(
         results.samples, results.usualWins, results.gambleWins, results.gain)) {
-      return usual;
+      return Optional.empty();
     }
 
     // 물기루로 흘릴 때와 달리, 지금 선을 보장하는 조커나 마이티가 있으면 그 수와도 비교합니다.
@@ -185,9 +210,13 @@ final class HonorGambleTrial {
       results =
           run(view, facts, past, safe, gamble, policy, seed ^ 0xFD27E1B648A9L, CONFIRMATION_DEALS);
       if (!results.confirms()) {
-        return usual;
+        return Optional.empty();
       }
     }
+    return Optional.of(results);
+  }
+
+  private static PlayDecision gambleDecision(Action gamble, Results results) {
     String reason =
         String.format(
             "같은 가상 배분 %d개에서 비교 수 성공 %d회, %s 성공 %d회, 평균 정산점 차이 %+.2f점으로 선을 노립니다.",

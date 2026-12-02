@@ -4,16 +4,31 @@ import java.util.List;
 import java.util.Optional;
 import mighty.game.Role;
 import mighty.game.action.Action;
-import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
 
 final class HonorGamble {
 
   private HonorGamble() {}
+
+  static PlayDecision compareOpeningResponse(
+      View view, PlayFacts facts, List<Action> legal, PlayDecision mighty, RulePlayPolicy policy) {
+    return HonorGambleTrial.compareOpeningHonors(
+        view, facts, mighty, openingHonorCandidates(facts, legal), policy);
+  }
+
+  static List<Action> openingHonorCandidates(PlayFacts facts, List<Action> legal) {
+    return facts.winningActions().stream()
+        .filter(legal::contains)
+        .filter(action -> action.card() instanceof StandardCard card
+            && card.suit() == facts.conditions().leadSuit()
+            && (card.rank() == Rank.KING || card.rank() == Rank.QUEEN))
+        .toList();
+  }
 
   static PlayDecision choose(
       View view, PlayFacts facts, List<Action> legal, PlayDecision usual, RulePlayPolicy policy) {
@@ -33,33 +48,10 @@ final class HonorGamble {
       return new PlayDecision(
           candidate.get(), "상위의 가능한 보유 자리와 행동 순서상 이번 일반 승리를 확보하고 특수카드는 남깁니다.", true);
     }
-    PlayDecision control = usual;
-    if (openingMightyFriend(view)) {
-      if (ordinaryCanTakeOpening(view, facts, usual.action())) {
-        return usual;
-      }
-      control = mightyResponse(view, legal);
-    } else if (candidate.get().equals(usual.action())) {
+    if (candidate.get().equals(usual.action())) {
       return usual;
     }
-    return HonorGambleTrial.compare(view, facts, control, candidate.get(), policy);
-  }
-
-  private static boolean ordinaryCanTakeOpening(View view, PlayFacts facts, Action action) {
-    if (!(action.card() instanceof StandardCard card)
-        || card.equals(Rules.mighty(view.contract().trump()))
-        || !facts.winningActions().contains(action)) {
-      return false;
-    }
-    if (facts.isSecured(new PublicPlay(view.self(), action))) {
-      return true;
-    }
-    var continuation = new TrickContinuation(view, facts);
-    return card.suit() == facts.conditions().leadSuit()
-        && facts.isSuitTop(card)
-        && facts.remainingSeats().stream()
-            .filter(seat -> !facts.teams().isAlly(seat))
-            .noneMatch(seat -> continuation.credibleRuff(seat, card.suit()));
+    return HonorGambleTrial.compare(view, facts, usual, candidate.get(), policy);
   }
 
   private static boolean preserveDeclarerDuck(
@@ -84,23 +76,6 @@ final class HonorGamble {
     var trumps = facts.cards().trumps();
     double retainedTrumps = trumps.expectedCount(declarer, facts);
     return retainedTrumps > trumps.remainingHand(declarer) - retainedTrumps;
-  }
-
-  private static boolean openingMightyFriend(View view) {
-    return view.role() == Role.FRIEND
-        && view.trickNumber().isFirst()
-        && view.trick().get(0).action().card() instanceof StandardCard lead
-        && lead.points() == 0
-        && view.friendSelection() instanceof CardFriend friend
-        && friend.card().equals(Rules.mighty(view.contract().trump()))
-        && view.hand().contains(friend.card());
-  }
-
-  private static PlayDecision mightyResponse(View view, List<Action> legal) {
-    var mighty = Rules.mighty(view.contract().trump());
-    return new PlayDecision(
-        legal.stream().filter(a -> a.card().equals(mighty)).findFirst().orElseThrow(),
-        "초구를 마이티로 받아 확실하게 선을 잡습니다.");
   }
 
   public record AttemptOutlook(int upperAlreadyActed, int upperBehind, boolean clearsOnFollow) {}
