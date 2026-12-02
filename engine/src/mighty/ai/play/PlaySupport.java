@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import mighty.game.bidding.Bid;
 import mighty.game.bidding.BidOffer;
 import mighty.game.bidding.PublicContractHistory;
 import mighty.game.action.Action;
@@ -56,10 +57,13 @@ public final class PlaySupport {
 
   /** 공개 공약 문양을 최근 순서로, 이어서 주공이 선으로 낸 문양을 반환 후보로 구합니다. */
   public static List<Suit> returnSuits(View view) {
-    List<Suit> suits =
-        new ArrayList<>(
-            mighty.game.bidding.PublicContractHistory.suitsMostRecentFirst(
-                view.context().contractHistory()));
+    var contracts = view.context().contractHistory();
+    var full = view.contract().points() == Bid.MAX_POINTS
+            && view.contract().trump() == mighty.model.Trump.NO_TRUMP
+        ? PublicContractHistory.fullNoTrumpReturns(contracts)
+        : List.<Suit>of();
+    List<Suit> suits = new ArrayList<>(full.isEmpty()
+        ? PublicContractHistory.suitsMostRecentFirst(contracts) : full);
     for (var trick : view.context().history()) {
       if (trick.leader().equals(view.context().declarer())) {
         Suit suit =
@@ -92,7 +96,12 @@ public final class PlaySupport {
 
   /** 주공 본인의 낙찰 후 선언을 먼저 보고, 없으면 경매에서 마지막으로 부른 문양을 읽습니다. */
   public static Optional<Suit> announcedReturnSuit(View view) {
-    var announced = PublicContractHistory.latestSuit(view.context().contractHistory());
+    var history = view.context().contractHistory();
+    var announced = view.contract().points() == Bid.MAX_POINTS
+            && view.contract().trump() == mighty.model.Trump.NO_TRUMP
+        ? PublicContractHistory.fullNoTrumpReturns(history).stream().findFirst()
+            .or(() -> PublicContractHistory.latestSuit(history))
+        : PublicContractHistory.latestSuit(history);
     if (announced.isPresent()) {
       return announced;
     }

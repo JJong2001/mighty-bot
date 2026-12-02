@@ -17,8 +17,11 @@ public final class FriendSupportIntent {
     if (view.contract().trump() != Trump.NO_TRUMP) {
       return mighty.game.bidding.PublicContractHistory.suitOf(view.contract().trump());
     }
-    var declared =
-        mighty.game.bidding.PublicContractHistory.latestSuit(view.context().contractHistory());
+    var history = view.context().contractHistory();
+    var declared = view.contract().points() == mighty.game.bidding.Bid.MAX_POINTS
+        ? mighty.game.bidding.PublicContractHistory.fullNoTrumpReturns(history).stream().findFirst()
+            .or(() -> mighty.game.bidding.PublicContractHistory.latestSuit(history))
+        : mighty.game.bidding.PublicContractHistory.latestSuit(history);
     if (declared.isPresent()) {
       return declared;
     }

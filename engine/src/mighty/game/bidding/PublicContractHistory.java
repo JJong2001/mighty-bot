@@ -30,6 +30,28 @@ public final class PublicContractHistory {
     return List.copyOf(suits);
   }
 
+  /** 풀노 직전 18·20에서 함께 선언한 문양을 우선하고, 마지막 풀 문양을 예비로 둡니다. */
+  public static List<Suit> fullNoTrumpReturns(List<Bid> history) {
+    var primary = Optional.<Suit>empty();
+    var last = Optional.<Suit>empty();
+    var atEighteen = new LinkedHashSet<Suit>();
+    for (var bid : history) {
+      var suit = suitOf(bid.trump());
+      if (bid.points() == 18) {
+        suit.ifPresent(atEighteen::add);
+      } else if (bid.points() == Bid.MAX_POINTS && suit.isPresent()) {
+        last = suit;
+        if (atEighteen.contains(suit.orElseThrow())) {
+          primary = suit;
+        }
+      }
+    }
+    var requested = new LinkedHashSet<Suit>();
+    primary.ifPresent(requested::add);
+    last.ifPresent(requested::add);
+    return List.copyOf(requested);
+  }
+
   public static Optional<Suit> suitOf(Trump trump) {
     return Arrays.stream(Suit.values()).filter(trump::matches).findFirst();
   }

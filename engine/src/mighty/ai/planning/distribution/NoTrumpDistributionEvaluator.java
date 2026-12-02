@@ -334,6 +334,9 @@ public final class NoTrumpDistributionEvaluator {
     Suit main = mighty.ai.planning.NoTrumpPlanner.signallingSuit(hand);
     var control = mighty.ai.planning.NoTrumpControlPlan.analyze(own, excluded, main);
     for (int index = 0; index < SAMPLES; index++) {
+      if (Thread.currentThread().isInterrupted()) {
+        throw new java.util.concurrent.CancellationException();
+      }
       var deal =
           excluded.size() == 3
               ? ConditionalDeal.sampleKnownBuried(own, excluded, selection, random)

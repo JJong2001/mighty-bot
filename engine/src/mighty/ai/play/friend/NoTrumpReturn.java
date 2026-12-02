@@ -42,17 +42,24 @@ final class NoTrumpReturn {
         || !facts.locations().possibleHolders(mighty).contains(view.context().declarer())) {
       return Optional.empty();
     }
-    return FriendSupportIntent.disclosedPrimary(view)
+    var requests = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
+    var requested = requests.isEmpty()
+        ? FriendSupportIntent.disclosedPrimary(view).stream() : requests.stream();
+    return requested
         .filter(suit -> suit != lead.suit())
         .filter(suit -> view.hand().stream().anyMatch(
-            card -> card instanceof StandardCard c && c.suit() == suit && !c.equals(mighty)));
+            card -> card instanceof StandardCard c && c.suit() == suit && !c.equals(mighty)))
+        .findFirst();
   }
 
   static Optional<PlayDecision> afterFullFriendCall(
       View view, PlayFacts facts, List<Action> ordinary) {
     var called = fullDesignatedCard(view);
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    boolean mightyFriend = view.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))
+        && view.friendSelection().equals(new CardFriend(mighty));
     var history = view.context().history();
-    if (called.isEmpty() || history.isEmpty()) {
+    if ((called.isEmpty() && !mightyFriend) || history.isEmpty()) {
       return Optional.empty();
     }
     // 직접 선을 잡아 탑을 사용하는 동안에는 최초의 지정 프렌드 호출을 계속 기억합니다.
@@ -70,6 +77,17 @@ final class NoTrumpReturn {
         || !call.winner().equals(view.self())
         || !(call.cards().get(0).action() instanceof StandardPlay lead)) {
       return Optional.empty();
+    }
+    if (mightyFriend) {
+      // 낮은 사이드로 마이티를 부른 문양과, 선을 돌려줄 문양은 서로 다를 수 있습니다.
+      if (!call.number().isFirst() || lead.call() || lead.card().points() != 0
+          || call.cards().stream().noneMatch(play ->
+              play.seat().equals(view.self()) && play.action().card().equals(mighty))) {
+        return Optional.empty();
+      }
+      return PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()).stream()
+          .flatMap(suit -> returning(ordinary, suit).stream())
+          .findFirst();
     }
     boolean tookWithDesignated = lead.card().suit() == called.get().suit()
         && call.cards().stream().anyMatch(play ->
@@ -234,6 +252,12 @@ final class NoTrumpReturn {
     }
     var full = view.context().contractHistory().stream().filter(bid -> bid.points() == 20).toList();
     var declarations = PublicContractHistory.suitsMostRecentFirst(full);
+    var requested = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
+    boolean repeatedAtEighteen = !requested.isEmpty() && view.context().contractHistory().stream()
+        .anyMatch(bid -> bid.points() == 18 && bid.trump().matches(requested.get(0)));
+    if (repeatedAtEighteen) {
+      return requested;
+    }
     // 두 문양을 알렸다면 프렌드를 찾은 초구 문양을 먼저 돌립니다.
     var suits = new LinkedHashSet<Suit>();
     if (declarations.contains(lead.suit())) {

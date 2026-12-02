@@ -92,6 +92,19 @@ public final class NoTrumpOpeningPlanner {
       var main = NoTrumpPlanner.withFriend(hand, buried, called.card()).primary();
       var holding = HoldingControl.analyze(own, List.copyOf(buried), Trump.NO_TRUMP, main);
       var control = NoTrumpControlPlan.analyze(own, buried, main);
+      if (points == Bid.MAX_POINTS && buried.size() == 3) {
+        var requested = PublicContractHistory.fullNoTrumpReturns(history);
+        Suit receiving = requested.isEmpty() ? main : requested.get(0);
+        var handoff = fullMightyHandoff(own, List.copyOf(buried), receiving);
+        if (handoff.isEmpty() && receiving != main) {
+          receiving = main;
+          handoff = fullMightyHandoff(own, List.copyOf(buried), receiving);
+        }
+        if (handoff.isPresent()) {
+          return new NoTrumpOpeningPlan(
+              selection, handoff, Optional.of(receiving), true, false, MIGHTY_HANDOFF);
+        }
+      }
       if (control.runBeforeSupport()) {
         var opening =
             own.stream()
@@ -100,7 +113,8 @@ public final class NoTrumpOpeningPlanner {
                 .filter(card -> card.suit() == main)
                 .max(Comparator.comparingInt(card -> card.rank().value()));
         return new NoTrumpOpeningPlan(
-            selection, opening, Optional.empty(), buried.size() == 3, false, RUN_PRIMARY);
+            selection, opening, Optional.empty(), buried.size() == 3, false,
+            points == Bid.MAX_POINTS ? RUN_TO_PROMOTE_PARTNER : RUN_PRIMARY);
       }
       if (holding.length() >= 5) {
         boolean hasEntry =
@@ -160,7 +174,8 @@ public final class NoTrumpOpeningPlanner {
     if (selection == SpecialFriend.FIRST_TRICK) {
       Optional<Suit> returned =
           points == 0 || points == Bid.MAX_POINTS
-              ? PublicContractHistory.latestSuit(history)
+              ? PublicContractHistory.fullNoTrumpReturns(history).stream().findFirst()
+                  .or(() -> PublicContractHistory.latestSuit(history))
                   .or(() -> NoTrumpPlanner.openingFriendReturn(hand))
               : Optional.empty();
       // 풀노에서 앞으로 공개할 반환 문양도 같은 계획이 정합니다.
@@ -242,6 +257,25 @@ public final class NoTrumpOpeningPlanner {
     }
     return new NoTrumpOpeningPlan(
         selection, Optional.empty(), Optional.empty(), buried.size() == 3, false, DEFER);
+  }
+
+  /** 한 구의 사이드 손실을 넘겨도 자기 탑과 조커로 주력을 이어갈 수 있는 패를 구분합니다. */
+  private static Optional<StandardCard> fullMightyHandoff(
+      List<Card> own, List<Card> buried, Suit main) {
+    var control = NoTrumpControlPlan.analyze(own, buried, main);
+    if (!control.runBeforeSupport()) {
+      return Optional.empty();
+    }
+    var sideLosses = own.stream()
+        .filter(StandardCard.class::isInstance)
+        .map(StandardCard.class::cast)
+        .filter(card -> card.suit() != main && !isTop(card, own, buried))
+        .toList();
+    if (sideLosses.size() != 1) {
+      return Optional.empty();
+    }
+    var probe = sideLosses.get(0);
+    return probe.points() == 0 ? Optional.of(probe) : Optional.empty();
   }
 
   private static Optional<StandardCard> sideAce(BiddingHand hand, List<Card> own, Suit main) {
