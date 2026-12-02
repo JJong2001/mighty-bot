@@ -243,35 +243,49 @@ final class NoTrumpOperations {
       }
       return Optional.empty();
     }
-    if (!position.calls(Rules.mighty(Trump.NO_TRUMP))) {
+    boolean handoff = plan.purpose() == NoTrumpOpeningPlan.Purpose.MIGHTY_HANDOFF;
+    boolean promotion = plan.purpose() == NoTrumpOpeningPlan.Purpose.RUN_TO_PROMOTE_PARTNER;
+    if (handoff) {
+      var history = view.context().history();
+      if (history.isEmpty()
+          || !history.get(0).cards().get(0).action().card().equals(plan.opening().orElseThrow())
+          || !history.get(0).cards().stream().anyMatch(play ->
+              play.seat().equals(history.get(0).winner())
+                  && play.action().card().equals(Rules.mighty(Trump.NO_TRUMP)))) {
+        return Optional.empty();
+      }
+    } else if (!position.calls(Rules.mighty(Trump.NO_TRUMP))
+        || (!promotion && plan.purpose() != NoTrumpOpeningPlan.Purpose.RUN_PRIMARY)) {
       return Optional.empty();
     }
-    if (plan.purpose() != NoTrumpOpeningPlan.Purpose.RUN_PRIMARY) {
-      return Optional.empty();
-    }
-    var initial =
+    Suit primary = plan.returnSuit().orElseGet(() ->
         NoTrumpControlPlan.analyze(
-            initialCards(position), ((DeclarerInfo) view.privateInfo()).discardedCards());
-    var main = position.inSuit(initial.primary());
+            initialCards(position), ((DeclarerInfo) view.privateInfo()).discardedCards()).primary());
+    var main = position.inSuit(primary);
     var outside =
-        position.facts().cards().outsideCards(initial.primary()).stream()
+        position.facts().cards().outsideCards(primary).stream()
             .filter(c -> !c.equals(Rules.mighty(Trump.NO_TRUMP)))
             .toList();
     var tops = main.stream().filter(a -> position.facts().isSuitTop(a.card())).toList();
     if (!tops.isEmpty() && !outside.isEmpty()) {
       return Optional.of(
           new mighty.ai.play.PlayDecision(
-              PlaySupport.highest(tops), NoTrumpOpeningPlan.Purpose.RUN_PRIMARY.explanation()));
+              PlaySupport.highest(tops), handoff
+                  ? "프렌드에게 선을 돌려받아 주력 탑카를 이어갑니다."
+                  : plan.purpose().explanation()));
     }
     if (!main.isEmpty() && !outside.isEmpty()) {
       return position.legal().stream()
-          .filter(a -> a instanceof JokerLead lead && lead.declaredSuit() == initial.primary())
+          .filter(a -> a instanceof JokerLead lead && lead.declaredSuit() == primary)
           .findFirst()
           .map(a -> new mighty.ai.play.PlayDecision(a, "주력 탑카 뒤 남은 외부 상위를 조커로 소모하고 사이드 지원을 남깁니다."));
     }
+    if (handoff) {
+      return Optional.empty();
+    }
     var sides =
         position.ordinary().stream()
-            .filter(a -> ((StandardCard) a.card()).suit() != initial.primary())
+            .filter(a -> ((StandardCard) a.card()).suit() != primary)
             .toList();
     var sideTops = sides.stream().filter(a -> position.facts().isSuitTop(a.card())).toList();
     if (!sideTops.isEmpty()) {
@@ -284,7 +298,9 @@ final class NoTrumpOperations {
         .max(
             Comparator.comparingInt((Action a) -> a.card().points())
                 .thenComparingInt(a -> -((StandardCard) a.card()).rank().value()))
-        .map(a -> new mighty.ai.play.PlayDecision(a, "자력 주력은 남기고 사이드에서 마이티 지원을 요청합니다."));
+        .map(a -> new mighty.ai.play.PlayDecision(a, promotion
+            ? "내 탑을 소모한 뒤 프렌드가 추가 승리를 맡을 수 있도록 선을 넘깁니다."
+            : "자력 주력은 남기고 사이드에서 마이티 지원을 요청합니다."));
   }
 
   private static NoTrumpPlan initialPlan(DeclarerPosition position) {

@@ -1,8 +1,11 @@
 package mighty.ai.preparation;
 
 import java.util.*;
+import mighty.ai.analysis.HoldingControl;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.HighNoTrumpPlan;
+import mighty.ai.planning.NoTrumpOpeningPlan;
+import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.observation.*;
@@ -28,11 +31,16 @@ public final class PreparationDeclarations {
 
   public static List<Bid> discardDeclarations(
       DiscardView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
-    if (plan.contract().equals(new Bid(20, Trump.NO_TRUMP))
-        && (awarded.points() == 16 || awarded.points() == 17)) {
+    if (plan.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
       var kept = new ArrayList<>(view.hand());
       kept.removeAll(plan.discarded());
       var hand = BiddingHand.from(kept);
+      var opening = NoTrumpOpeningPlanner.plan(
+          hand, plan.discarded(), plan.friend(), Bid.MAX_POINTS, history);
+      if (opening.purpose() == NoTrumpOpeningPlan.Purpose.MIGHTY_HANDOFF) {
+        return handoffDeclarations(
+            kept, plan.discarded(), opening, awarded, view.contract(), history, GamePhase.DISCARD);
+      }
       if (highRoute(hand, awarded).filter(route -> route.canRun(hand)).isPresent()) {
         var exposed =
             new FriendView(
@@ -49,6 +57,12 @@ public final class PreparationDeclarations {
       BiddingHand hand = BiddingHand.from(view.hand());
       var route = highRoute(hand, awarded).filter(plan -> plan.canRun(hand));
       if (route.isPresent()) {
+        Suit primary = Suit.valueOf(route.get().suited().name());
+        if (history.contains(new Bid(18, route.get().suited()))) {
+          return fullDeclarations(awarded, view.contract(), history, GamePhase.FRIEND, primary,
+              hand.holding(Suit.SPADE).size() >= 5 && primary != Suit.SPADE
+                  ? Optional.of(Suit.SPADE) : Optional.empty());
+        }
         var signals = new ArrayList<Bid>();
         if (hand.holding(Suit.SPADE).size() >= 5) {
           signals.add(new Bid(20, Trump.SPADE));
@@ -67,8 +81,13 @@ public final class PreparationDeclarations {
                   new FriendView(
                       view.self(), selected, view.hand(), view.discardedCards(), history));
       var opening =
-          mighty.ai.planning.NoTrumpOpeningPlanner.plan(
+          NoTrumpOpeningPlanner.plan(
               hand, view.discardedCards(), selection, selected.points(), history);
+      if (opening.purpose() == NoTrumpOpeningPlan.Purpose.MIGHTY_HANDOFF) {
+        return handoffDeclarations(
+            view.hand(), view.discardedCards(), opening, awarded, view.contract(), history,
+            GamePhase.FRIEND);
+      }
       Suit primary =
           opening
               .returnSuit()
@@ -76,6 +95,10 @@ public final class PreparationDeclarations {
       Trump signal =
           Arrays.stream(Trump.values()).filter(t -> t.matches(primary)).findFirst().orElseThrow();
       Bid signalBid = new Bid(Bid.MAX_POINTS, signal);
+      if (history.contains(new Bid(18, signal))) {
+        return fullDeclarations(
+            awarded, view.contract(), history, GamePhase.FRIEND, primary, Optional.empty());
+      }
       if (!PublicContractHistory.latestSuit(history).filter(primary::equals).isPresent()
           && ContractChangeRules.canChange(awarded, view.contract(), signalBid, GamePhase.FRIEND)
           && ContractChangeRules.canChange(awarded, signalBid, selected, GamePhase.FRIEND)) {
@@ -83,5 +106,51 @@ public final class PreparationDeclarations {
       }
     }
     return selected.equals(view.contract()) ? List.of() : List.of(selected);
+  }
+
+  private static List<Bid> handoffDeclarations(
+      List<Card> kept, List<Card> buried, NoTrumpOpeningPlan opening, Bid awarded, Bid current,
+      List<Bid> history, GamePhase phase) {
+    Suit primary = opening.returnSuit().orElseThrow();
+    // 첫 호출로 지운 문양은 예비로 삼지 않고, 따로 선을 회수할 수 있는 탑을 공개합니다.
+    var fallback = Arrays.stream(Suit.values())
+        .filter(suit -> suit != primary && suit != opening.opening().orElseThrow().suit())
+        .map(suit -> Map.entry(suit,
+            HoldingControl.analyze(kept, buried, Trump.NO_TRUMP, suit).topRun()))
+        .filter(entry -> entry.getValue() > 0)
+        .max(Map.Entry.comparingByValue())
+        .map(Map.Entry::getKey);
+    return fullDeclarations(awarded, current, history, phase, primary, fallback);
+  }
+
+  private static List<Bid> fullDeclarations(
+      Bid awarded, Bid current, List<Bid> history, GamePhase phase, Suit primary,
+      Optional<Suit> fallback) {
+    var full = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
+    var published = PublicContractHistory.fullNoTrumpReturns(history);
+    if (current.equals(full) && !published.isEmpty() && published.get(0) == primary) {
+      return List.of();
+    }
+    Trump main = Trump.valueOf(primary.name());
+    var first = new Bid(18, main);
+    var signal = new Bid(Bid.MAX_POINTS, main);
+    var signals = new ArrayList<Bid>();
+    // 바닥을 본 뒤 풀노 확정이 끝난 패에서만 합법적인 중간 선언을 사용합니다.
+    if (!current.equals(first) && ContractChangeRules.canChange(awarded, current, first, phase)) {
+      signals.add(first);
+      current = first;
+    }
+    if (!ContractChangeRules.canChange(awarded, current, signal, phase)) {
+      return current.equals(full) ? List.of() : List.of(full);
+    }
+    if (!current.equals(signal)) {
+      signals.add(signal);
+    }
+    if (history.contains(first) || signals.contains(first)) {
+      fallback.map(suit -> new Bid(Bid.MAX_POINTS, Trump.valueOf(suit.name())))
+          .ifPresent(signals::add);
+    }
+    signals.add(full);
+    return List.copyOf(signals);
   }
 }

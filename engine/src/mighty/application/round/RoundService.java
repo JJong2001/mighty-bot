@@ -110,6 +110,9 @@ public final class RoundService {
     Objects.requireNonNull(round, "진행할 판이 필요합니다.");
     int maximumSteps = 3 + GameMode.PLAYING_PLAYER_COUNT * TrickNumber.LAST;
     for (int step = 0; round.phase() != GamePhase.FINISHED; step++) {
+      if (Thread.currentThread().isInterrupted()) {
+        throw new java.util.concurrent.CancellationException();
+      }
       if (step >= maximumSteps) {
         throw new IllegalStateException("한 판의 최대 진행 횟수를 초과했습니다.");
       }
