@@ -6,6 +6,7 @@ import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.HighNoTrumpPlan;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
+import mighty.ai.planning.NoTrumpPlanner;
 import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.observation.*;
@@ -41,6 +42,17 @@ public final class PreparationDeclarations {
         return handoffDeclarations(
             kept, plan.discarded(), opening, awarded, view.contract(), history, GamePhase.DISCARD);
       }
+      var primary = NoTrumpPlanner.signallingSuit(hand);
+      if (opening.purpose() == NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND
+          && opening.connectionBeforeRun()
+          && opening.opening().filter(card -> card.suit() != primary).isPresent()) {
+        var signal = new Bid(Bid.MAX_POINTS, Trump.valueOf(primary.name()));
+        if (!view.contract().equals(signal)
+            && ContractChangeRules.canChange(awarded, view.contract(), signal, GamePhase.DISCARD)
+            && ContractChangeRules.canChange(awarded, signal, plan.contract(), GamePhase.DISCARD)) {
+          return List.of(signal, plan.contract());
+        }
+      }
       if (highRoute(hand, awarded).filter(route -> route.canRun(hand)).isPresent()) {
         var exposed =
             new FriendView(
@@ -53,6 +65,13 @@ public final class PreparationDeclarations {
 
   static List<Bid> declarationSequence(
       FriendView view, Bid awarded, List<Bid> history, Bid selected) {
+    return declarationSequence(view, awarded, history, selected, Optional.empty());
+  }
+
+  /** 명시적으로 프렌드를 비교하는 대국은 그 후보를 기준으로 반환을 공개합니다. */
+  public static List<Bid> declarationSequence(
+      FriendView view, Bid awarded, List<Bid> history, Bid selected,
+      Optional<mighty.game.friend.FriendSelection> candidateFriend) {
     if (selected.points() == Bid.MAX_POINTS && selected.trump() == Trump.NO_TRUMP) {
       BiddingHand hand = BiddingHand.from(view.hand());
       var route = highRoute(hand, awarded).filter(plan -> plan.canRun(hand));
@@ -76,10 +95,10 @@ public final class PreparationDeclarations {
         return List.copyOf(signals);
       }
       var selection =
-          new RuleFriendPolicy()
-              .choose(
+          candidateFriend.orElseGet(
+              () -> new RuleFriendPolicy().choose(
                   new FriendView(
-                      view.self(), selected, view.hand(), view.discardedCards(), history));
+                      view.self(), selected, view.hand(), view.discardedCards(), history, view.auction())));
       var opening =
           NoTrumpOpeningPlanner.plan(
               hand, view.discardedCards(), selection, selected.points(), history);

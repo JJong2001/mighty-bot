@@ -156,7 +156,8 @@ public final class BidExpectedScoreEvaluator {
       List<List<Card>> opponentDeals) {
     RoundState preparationRound = createRound(own, contract, kitty, opponentPool);
     Bid before = sampledBeforeKitty(own, contract);
-    PreparationPlan preparation = sampledPreparation(preparationRound, contract, before);
+    var preparation = PreparedRoundEvaluator.resolvePreparation(
+        preparationRound, sampledPreparation(preparationRound, contract, before));
     int totalSettlement = 0;
     for (List<Card> opponents : opponentDeals) {
       RoundState round = createRound(own, contract, kitty, opponents);
@@ -170,7 +171,8 @@ public final class BidExpectedScoreEvaluator {
   }
 
   static Bid sampledBeforeKitty(List<Card> own, Bid contract) {
-    return PreparationPlanner.highBeforeKitty(BiddingHand.from(own), contract, contract)
+    return PreparationPlanner.beforePublicBid(
+            BiddingHand.from(own), contract, contract, DECLARER, List.of())
         .orElse(contract);
   }
 
@@ -179,6 +181,6 @@ public final class BidExpectedScoreEvaluator {
       round.reviseContract(DECLARER, before);
     }
     round.takeKitty(DECLARER);
-    return PREPARATION_PLANNER.choose(round.discardView(DECLARER), contract);
+    return PREPARATION_PLANNER.choose(round.discardView(DECLARER), contract, round.contractHistory());
   }
 }

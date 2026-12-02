@@ -5,7 +5,8 @@ plugins {
 sourceSets {
     main.java {
         srcDirs = ['.']
-        include 'BotBridge.java', 'BridgeRecords.java', 'BridgeHttpServer.java', 'BridgeBuildIdentity.java', 'BridgeDecisions.java'
+        include 'BotBridge.java', 'BridgeRecords.java', 'BridgeHttpServer.java',
+                'BridgeBuildIdentity.java', 'BridgeDecisions.java', 'BridgePreparationPlans.java'
     }
     parity {
         java.srcDirs = ['tests']

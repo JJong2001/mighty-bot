@@ -3,6 +3,7 @@ package mighty.bridge;
 import java.util.*;
 import java.util.stream.IntStream;
 import mighty.ai.AiPolicies;
+import mighty.ai.preparation.PreparationPlan;
 import mighty.data.CardParser;
 import mighty.game.*;
 import mighty.game.action.*;
@@ -66,6 +67,7 @@ public final class PolicyParityCheck {
   }
 
   public static void main(String[] args) {
+    verifyPreparedContractHandoff();
     verifyNoTrumpConnectionPlan();
     verifyDiscardContractContext();
     var contested = request("before", "JK SK S5 S3 D10 HA HK HQ H2 CK");
@@ -378,6 +380,55 @@ public final class PolicyParityCheck {
     require(BotBridge.choose(req).get("card").equals("D10"));
     System.out.println(
         "PASS: shared bidding/discard/friend/play policies, current declarer opening, public contract history");
+  }
+
+  private static void verifyPreparedContractHandoff() {
+    var self = new Seat(0);
+    var order = List.of("Red", "Blue", "White", "Green", "Yellow");
+    var hand = cards("SA S7 S8 D5 D7 DA H6 H7 H8 HJ HQ CA C4");
+    var buried = cards("S7 S8 D5");
+    var kept = new ArrayList<>(hand);
+    kept.removeAll(buried);
+    var plans = new BridgePreparationPlans(LOCAL.preparation());
+    var fifteen = new Bid(15, Trump.NO_TRUMP);
+    var hearts = new Bid(17, Trump.HEART);
+    var spades = new Bid(20, Trump.SPADE);
+    var full = new Bid(20, Trump.NO_TRUMP);
+    var clubs = new Bid(16, Trump.CLUB);
+    for (var sequence : List.of(List.of(fifteen, hearts), List.of(fifteen, spades, full),
+        List.of(clubs), List.of(clubs, new Bid(18, Trump.DIAMOND)))) {
+      var award = sequence.get(0);
+      var chosen = sequence.get(sequence.size() - 1);
+      var remaining = sequence.subList(1, sequence.size());
+      var plan = new PreparationPlan(chosen, buried, SpecialFriend.FIRST_TRICK, "");
+      var shown = List.of(award);
+      var after = new FriendView(self, award, kept, buried, shown);
+      plans.remember("table-1", order, new DiscardView(self, award, hand), shown, plan, remaining);
+      var resumed = plans.resume("table-1", order, after).orElseThrow();
+      require(resumed.contract().equals(chosen));
+      require(resumed.declarations().stream().limit(remaining.size()).toList().equals(remaining));
+      require(plans.resume("table-1", order, after).orElseThrow().equals(resumed));
+      require(plans.resume("other-table", order, after).isEmpty());
+      var published = new ArrayList<>(shown);
+      published.addAll(resumed.declarations());
+      var alreadyApplied = new FriendView(self, chosen, kept, buried, published);
+      require(plans.resume("table-1", order, alreadyApplied).orElseThrow().declarations().isEmpty());
+      if (remaining.size() > 1) {
+        var halfway = new FriendView(self, remaining.get(0), kept, buried,
+            List.of(award, remaining.get(0)));
+        require(plans.resume("table-1", order, halfway).orElseThrow().declarations()
+            .equals(resumed.declarations().subList(1, resumed.declarations().size())));
+      }
+      var otherBuried = cards("S7 S8 D7");
+      var otherKept = new ArrayList<>(hand);
+      otherKept.removeAll(otherBuried);
+      try {
+        plans.resume("table-1", order, new FriendView(self, award, otherKept, otherBuried, shown));
+        throw new AssertionError("계획과 다른 버림을 허용했습니다.");
+      } catch (IllegalArgumentException expected) {
+        require(expected.getMessage().contains("버림"));
+      }
+    }
   }
 
   /** 같은 공개 공약에서 프렌드 지정과 초구가 공통 계획을 따르는지 확인합니다. */
