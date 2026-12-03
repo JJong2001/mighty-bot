@@ -1,4 +1,5 @@
 package mighty.ai.bidding;
+import mighty.game.round.ChipEvaluation;
 
 import java.time.Duration;
 import java.util.Comparator;
@@ -137,9 +138,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       }, Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS));
       if (prior != null) prior.cancel(false);
     };
+    var chipFrame = ChipEvaluation.current();
     var task = new FutureTask<>(() -> {
       AuctionDiagnostics.enter(trace);
-      try {
+      try (var scoring = ChipEvaluation.bind(chipFrame)) {
         return choose(view, hand, fallback, deadline, shorten);
       } finally {
         AuctionDiagnostics.exit();

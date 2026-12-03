@@ -36,7 +36,7 @@ import mighty.game.friend.FriendSelection;
 import mighty.game.observation.FriendView;
 import mighty.game.observation.BiddingView;
 import mighty.game.round.RoundResult;
-import mighty.game.round.RoundSettlement;
+import mighty.game.round.ChipEvaluation;
 import mighty.game.round.RoundState;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
@@ -59,7 +59,7 @@ public final class ContestedSuitAuction {
   private static final long FIRST_OPENING_MAX_NANOS = 1_500_000_000L;
   private static final long FIRST_CONTEST_MAX_NANOS = 6_000_000_000L;
 
-  private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual) {}
+  private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual, ChipEvaluation.Frame scoring) {}
 
   // 준비 단계와 실제 지정 단계가 동일한 관측을 사용하면 짝지은 대국을 다시 열지 않습니다.
   private static final Map<FriendComparison, FriendSelection> FRIEND_CACHE =
@@ -802,7 +802,9 @@ public final class ContestedSuitAuction {
       List<Card> kitty, RoundService service, Function<BiddingView, BiddingAction> reaction) {
     var auction = AuctionContinuation.finish(view, action, hands, reaction);
     var round = RoundState.start(order, auction.award(), hands, kitty, auction.bidding().history());
-    return settleAward(view, service, auction, round);
+    try (var draw = ChipEvaluation.withDraw(hands, kitty)) {
+      return settleAward(view, service, auction, round);
+    }
   }
 
   static AuctionOutcome playQuickAward(
@@ -823,15 +825,20 @@ public final class ContestedSuitAuction {
     } finally {
       AuctionDiagnostics.end(AuctionDiagnostics.Phase.BEFORE_KITTY, start);
     }
-    return settleAward(view, service, auction, round);
+    try (var draw = ChipEvaluation.withDraw(hands, kitty)) {
+      return settleAward(view, service, auction, round);
+    }
   }
 
   private static AuctionOutcome settleAward(
       BiddingView view, RoundService service, AuctionContinuation.Outcome auction, RoundState round) {
-    var result = settleRound(round, service);
-    var settlement = RoundSettlement.nominal(
-        result, round.friendSelection().orElseThrow() == SpecialFriend.NONE);
-    return new AuctionOutcome(result, settlement.get(view.self()), auction, round.contractHistory());
+    final RoundResult result;
+    try (var preparation = ChipEvaluation.preparing(round.declarer())) {
+      result = settleRound(round, service);
+    }
+    var settlement = ChipEvaluation.score(
+        result, round.friendSelection().orElseThrow() == SpecialFriend.NONE, view.self());
+    return new AuctionOutcome(result, settlement, auction, round.contractHistory());
   }
 
   private static RoundResult settleRound(RoundState round, RoundService service) {
@@ -902,7 +909,7 @@ public final class ContestedSuitAuction {
     if (FRIEND_CACHE.size() >= 256) {
       FRIEND_CACHE.clear();
     }
-    var key = new FriendComparison(view, plan, usual);
+    var key = new FriendComparison(view, plan, usual, ChipEvaluation.cacheKey());
     var cached = FRIEND_CACHE.get(key);
     if (cached != null) return cached;
     var completed = compareFriends(view, plan, usual, called);
@@ -925,8 +932,17 @@ public final class ContestedSuitAuction {
     }
     // 전체 입찰 이력이면 첫 입찰자부터의 원형 순서가 그대로 복원됩니다.
     // 일부 자리만 기록한 입력에서는 나머지 가상 자리를 보충합니다.
-    for (int i = 0; seats.size() < GameMode.PLAYING_PLAYER_COUNT; i++) {
-      seats.add(new Seat(i));
+    var scoring = ChipEvaluation.current();
+    if (scoring != null && scoring.table().active().size() == GameMode.PLAYING_PLAYER_COUNT) {
+      var active = scoring.numbering().isEmpty() ? scoring.table().active()
+          : java.util.stream.IntStream.range(0, GameMode.PLAYING_PLAYER_COUNT)
+              .mapToObj(Seat::new).toList();
+      if (!active.containsAll(seats)) return usual;
+      seats.addAll(active);
+    } else {
+      for (int i = 0; seats.size() < GameMode.PLAYING_PLAYER_COUNT; i++) {
+        seats.add(new Seat(i));
+      }
     }
     var table = List.copyOf(seats);
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, table), seats);
@@ -950,9 +966,10 @@ public final class ContestedSuitAuction {
         round.takeKitty(view.self());
         round.discard(view.self(), view.discardedCards());
         round.chooseFriend(view.self(), friend);
-        int net =
-            RoundSettlement.nominal(service.playToEnd(round), friend == SpecialFriend.NONE)
-                .get(view.self());
+        int net;
+        try (var allocation = ChipEvaluation.withDraw(hands, view.discardedCards())) {
+          net = ChipEvaluation.score(service.playToEnd(round), friend == SpecialFriend.NONE, view.self());
+        }
         (friend.equals(called) ? calledSettlements : usualSettlements).add(net);
       }
     }

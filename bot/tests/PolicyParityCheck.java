@@ -67,6 +67,7 @@ public final class PolicyParityCheck {
   }
 
   public static void main(String[] args) {
+    verifyPublicChipSnapshot();
     verifyPreparedContractHandoff();
     verifyNoTrumpConnectionPlan();
     verifyDiscardContractContext();
@@ -380,6 +381,26 @@ public final class PolicyParityCheck {
     require(BotBridge.choose(req).get("card").equals("D10"));
     System.out.println(
         "PASS: shared bidding/discard/friend/play policies, current declarer opening, public contract history");
+  }
+
+  private static void verifyPublicChipSnapshot() {
+    var req = request("bidding", "SA SJ S8 S3 DJ D5 D4 D2 H10 C4");
+    var order = List.of("Red", "Blue", "White", "Green", "Yellow");
+    req.put("opening", "Red");
+    req.put("balances", Map.of("Red", 40, "Blue", 2, "White", 36, "Green", 70, "Yellow", 42));
+    req.put("pot", 10);
+    var table = BotBridge.publicChips(req, order);
+    require(table.balances().get(new Seat(1)) == 2 && table.pot() == 10);
+    require("bid".equals(BotBridge.choose(req).get("type")));
+    require(mighty.game.round.ChipEvaluation.current() == null);
+    req.remove("pot");
+    try {
+      BotBridge.choose(req);
+      throw new AssertionError("Missing deal-miss pot was accepted");
+    } catch (IllegalArgumentException expected) {
+      require(expected.getMessage().equals("Invalid public balance snapshot"));
+    }
+    System.out.println("Public chip snapshot: 1 passed.");
   }
 
   private static void verifyPreparedContractHandoff() {

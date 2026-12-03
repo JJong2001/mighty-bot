@@ -29,6 +29,7 @@ import mighty.game.friend.FriendSelection;
 import mighty.game.observation.BiddingView;
 import mighty.game.observation.View;
 import mighty.game.round.RoundResult;
+import mighty.game.round.ChipEvaluation;
 import mighty.game.round.RoundState;
 import mighty.game.rule.LegalActionContext;
 import mighty.game.rule.LegalActions;
@@ -57,6 +58,7 @@ public final class MatchSession {
   private final RulePlayPolicy playPolicy = policies.play();
   private List<Card> kitty = List.of();
   private BiddingState bidding;
+  private int practicePot;
   private Optional<RoundState> round = Optional.empty();
 
   public MatchSession(long seed, Journal journal) throws IOException {
@@ -175,6 +177,12 @@ public final class MatchSession {
     if (!currentSeat().filter(HUMAN::equals).isPresent()) {
       return "현재는 다른 참가자의 차례입니다.";
     }
+    try (var scoring = valuation()) {
+      return hintInPhase();
+    }
+  }
+
+  private String hintInPhase() {
     return switch (phase()) {
       case BIDDING -> "추천: " + biddingLabel(biddingPolicy.choose(biddingView()));
       case BEFORE_KITTY -> {
@@ -233,7 +241,22 @@ public final class MatchSession {
   }
 
   /** 현재 AI에게 자기 정보만 전달하고 현행 정책의 선택을 제출합니다. */
+  private ChipEvaluation.Scope valuation() {
+    return ChipEvaluation.bind(new ChipEvaluation.Table(seats, practiceScores, practicePot),
+        currentSeat().orElseThrow());
+  }
+
   public void advanceAi() throws IOException {
+    if (currentSeat().isEmpty() || phase() == GamePhase.PLAY) {
+      advanceWithValuation();
+      return;
+    }
+    try (var scoring = valuation()) {
+      advanceWithValuation();
+    }
+  }
+
+  private void advanceWithValuation() throws IOException {
     switch (phase()) {
       case BIDDING -> bid(biddingPolicy.choose(biddingView()), "bot");
       case BEFORE_KITTY -> {
@@ -308,6 +331,7 @@ public final class MatchSession {
       BiddingOutcome outcome = bidding.result().orElseThrow();
       if (outcome instanceof DealMissResult miss) {
         practiceScores.merge(miss.declaredBy(), -5, Integer::sum);
+        practicePot += 5;
         journal.gameEvent(id, "deal-miss", "seat=" + miss.declaredBy().index());
         messages.add("딜미스 · 선언자 5점 차감 후 같은 자리부터 재배분합니다.");
         deal(miss.declaredBy());
