@@ -27,6 +27,10 @@ final class DeclarerLeadStrategy {
     if (solo.isPresent()) {
       return solo.get();
     }
+    var sideReturnSignal = NoTrumpOperations.prepareJokerSideReturn(position);
+    if (sideReturnSignal.isPresent()) {
+      return sideReturnSignal.get();
+    }
     var longSuit = NoTrumpOperations.jokerFriendLongSuitLead(position);
     if (longSuit.isPresent()) {
       return longSuit.get();

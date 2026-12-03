@@ -4,6 +4,7 @@ import java.util.*;
 import mighty.ai.analysis.HoldingControl;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.*;
+import mighty.ai.play.FriendSupportIntent;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
 import mighty.ai.play.SpecialCardPlan;
@@ -59,6 +60,57 @@ final class NoTrumpOperations {
     var tops = position.ordinary().stream().filter(position.facts()::isMasterLead).toList();
     return tops.isEmpty() ? Optional.empty() : Optional.of(new PlayDecision(
         PlaySupport.highest(tops), "솔에서 선을 되찾은 뒤 남은 확정 탑을 순회합니다."));
+  }
+
+  /** 마이티 문양의 두 일반 탑을 보여 주고, 더 긴 옆 문양에서 조커와 반환을 요청합니다. */
+  static Optional<PlayDecision> prepareJokerSideReturn(DeclarerPosition position) {
+    var view = position.view();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var history = view.context().history();
+    if (history.isEmpty() || history.size() > 3
+        || !position.calls(Joker.INSTANCE)
+        || !view.hand().contains(mighty)
+        || FriendSupportIntent.jokerNoTrumpPriorSuit(view).filter(mighty.suit()::equals).isEmpty()) {
+      return Optional.empty();
+    }
+
+    var primary = position.primarySuit();
+    var initial = BiddingHand.from(initialCards(position));
+    if (primary == mighty.suit()
+        || position.initialLength(primary) < 4
+        || initial.ordinaryHolding(mighty.suit(), Trump.NO_TRUMP).size() != 2
+        || initial.ordinaryTopRunLength(mighty.suit(), Trump.NO_TRUMP) != 2
+        || initial.ordinaryTopRunLength(primary, Trump.NO_TRUMP) == 0
+        || history.stream().anyMatch(trick ->
+            !trick.leader().equals(view.self()) || !trick.winner().equals(view.self()))) {
+      return Optional.empty();
+    }
+    if (!(history.get(0).cards().get(0).action() instanceof StandardPlay opening)
+        || opening.card().rank() != Rank.ACE
+        || opening.card().suit() == primary
+        || opening.card().suit() == mighty.suit()
+        || position.initialLength(opening.card().suit()) != 1
+        || history.stream().skip(1).anyMatch(trick ->
+            !(trick.cards().get(0).action() instanceof StandardPlay lead)
+                || lead.card().suit() != mighty.suit()
+                || lead.card().rank().value() <= Rank.JACK.value())) {
+      return Optional.empty();
+    }
+    var request = position.inSuit(primary).stream()
+        .filter(action -> action.card().points() == 0 && !position.facts().isSuitTop(action.card()))
+        .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
+    if (request.isEmpty()) {
+      return Optional.empty();
+    }
+    var honors = position.inSuit(mighty.suit());
+    if (honors.isEmpty()) {
+      return request.map(action -> new PlayDecision(
+          action, "마이티 문양의 일반 탑을 보여 준 뒤 긴 문양의 물패로 조커와 반환을 요청합니다."));
+    }
+    var top = PlaySupport.highest(honors);
+    return position.facts().isSuitTop(top.card())
+        ? Optional.of(new PlayDecision(top, "마이티를 남기고 일반 탑을 먼저 보여 반환 요청 문양을 구분합니다."))
+        : Optional.empty();
   }
 
   /** 긴 주력과 반환을 받을 일반 카드를 함께 갖춘 17노기루 조커프 운영입니다. */

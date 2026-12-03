@@ -18,6 +18,33 @@ final class NoTrumpReturn {
 
   private NoTrumpReturn() {}
 
+  /** 조커로 선을 받은 직후 공개 공약과 주공이 낸 호출 카드로 반환 문양을 읽습니다. */
+  static Optional<PlayDecision> afterJokerConversionCall(View view, List<Action> ordinary) {
+    var announced = FriendSupportIntent.jokerNoTrumpPriorSuit(view);
+    var history = view.context().history();
+    if (announced.isEmpty() || history.isEmpty()) {
+      return Optional.empty();
+    }
+    var request = history.get(history.size() - 1);
+    if (!request.leader().equals(view.context().declarer())
+        || !request.winner().equals(view.self())
+        || !(request.cards().get(0).action() instanceof StandardPlay lead)
+        || lead.call()
+        || request.cards().stream().noneMatch(
+            play -> play.seat().equals(view.self()) && play.action().card() instanceof Joker)) {
+      return Optional.empty();
+    }
+    var suit = announced.get();
+    if (suit == Rules.mighty(Trump.NO_TRUMP).suit()
+        && lead.card().suit() != suit
+        && lead.card().points() == 0) {
+      return returning(ordinary, lead.card().suit())
+          .map(decision -> new PlayDecision(
+              decision.action(), "마이티 문양을 공개한 뒤 다른 문양의 물패로 조커를 찾아 그 문양으로 반환합니다."));
+    }
+    return returning(ordinary, suit);
+  }
+
   static Optional<StandardCard> fullDesignatedCard(View view) {
     if (view.contract().trump() == Trump.NO_TRUMP
         && view.contract().points() == Bid.MAX_POINTS
