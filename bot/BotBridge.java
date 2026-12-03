@@ -12,6 +12,7 @@ import mighty.game.bidding.*;
 import mighty.game.deal.*;
 import mighty.game.friend.*;
 import mighty.game.observation.*;
+import mighty.game.round.ChipEvaluation;
 import mighty.game.trick.*;
 import mighty.model.*;
 
@@ -25,6 +26,7 @@ public final class BotBridge {
           "self",
           "hand",
           "score",
+          "balances",
           "order",
           "active",
           "auction",
@@ -172,6 +174,48 @@ public final class BotBridge {
       throw new IllegalArgumentException("Too many cards");
     }
     String phase = str(req, "phase");
+    var chips = publicChips(req, order);
+    try (var scoring = chips == null
+        ? ChipEvaluation.bind((ChipEvaluation.Frame) null)
+        : ChipEvaluation.bind(chips, self)) {
+      return choose(req, order, self, hand, phase);
+    }
+  }
+
+  static ChipEvaluation.Table publicChips(Map<String, Object> req, List<String> order) {
+    if (!req.containsKey("balances")) return null;
+    var raw = obj(req.get("balances"));
+    if (!raw.keySet().equals(Set.copyOf(order)) || !req.containsKey("pot")) {
+      throw new IllegalArgumentException("Invalid public balance snapshot");
+    }
+    var balances = new LinkedHashMap<Seat, Integer>();
+    for (String color : order) {
+      balances.put(seat(color, order), publicChipCount(raw, color));
+    }
+    if (balances.get(seat(str(req, "self"), order)) != publicChipCount(req, "score")) {
+      throw new IllegalArgumentException("Invalid acting seat score or pot");
+    }
+    var active = strings(req.get("active"));
+    var activeSet = Set.copyOf(active);
+    if (activeSet.size() != active.size() || !order.containsAll(activeSet)
+        || !activeSet.contains(str(req, "self"))) {
+      throw new IllegalArgumentException("Invalid active balances");
+    }
+    return new ChipEvaluation.Table(
+        order.stream().filter(activeSet::contains).map(color -> seat(color, order)).toList(),
+        balances, publicChipCount(req, "pot"));
+  }
+
+  private static int publicChipCount(Map<String, Object> values, String key) {
+    if (!(values.get(key) instanceof Number number) || number.intValue() < 0
+        || number.doubleValue() != number.intValue()) {
+      throw new IllegalArgumentException("Invalid public chip count: " + key);
+    }
+    return number.intValue();
+  }
+
+  private static Map<String, Object> choose(
+      Map<String, Object> req, List<String> order, Seat self, List<Card> hand, String phase) {
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("requestId", str(req, "requestId"));
     switch (phase) {
@@ -352,7 +396,7 @@ public final class BotBridge {
       }
       case "bonus" -> {
         out.put("type", "bonus");
-        out.put("amount", num(req, "pot"));
+        out.put("amount", num(req, "pot") - mighty.game.round.RoundSettlement.friendPotShare(num(req, "pot")));
       }
       default -> throw new IllegalArgumentException("Unsupported phase");
     }

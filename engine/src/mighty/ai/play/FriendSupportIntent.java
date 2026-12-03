@@ -3,6 +3,9 @@ package mighty.ai.play;
 import java.util.*;
 import mighty.game.Role;
 import mighty.game.action.*;
+import mighty.game.bidding.Bid;
+import mighty.game.bidding.BidOffer;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
@@ -12,6 +15,42 @@ import mighty.model.*;
 public final class FriendSupportIntent {
 
   private FriendSupportIntent() {}
+
+  /** 17~19노에서 조커를 부르기 전 주공이 마지막으로 공개한 기루 공약입니다. */
+  public static Optional<Suit> jokerNoTrumpPriorSuit(View view) {
+    var current = view.contract();
+    if (current.trump() != Trump.NO_TRUMP
+        || current.points() < 17
+        || current.points() >= Bid.MAX_POINTS
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !(friend.card() instanceof Joker)) {
+      return Optional.empty();
+    }
+    var history = view.context().contractHistory();
+    for (int index = history.size() - 1; index >= 0; index--) {
+      var declared = history.get(index);
+      if (!declared.equals(current)) {
+        return conversionSuit(declared, current);
+      }
+    }
+    // 준비 이력이 생략된 테이블에서는 주공 자신의 직전 공개 입찰을 읽습니다.
+    var auction = view.context().auction();
+    for (int index = auction.size() - 1; index >= 0; index--) {
+      var entry = auction.get(index);
+      if (entry.seat().equals(view.context().declarer())
+          && entry.action() instanceof BidOffer offer
+          && !offer.bid().equals(current)) {
+        return conversionSuit(offer.bid(), current);
+      }
+    }
+    return Optional.empty();
+  }
+
+  private static Optional<Suit> conversionSuit(Bid prior, Bid current) {
+    return prior.points() >= 16 && prior.points() < current.points()
+        ? PublicContractHistory.suitOf(prior.trump())
+        : Optional.empty();
+  }
 
   public static Optional<Suit> disclosedPrimary(View view) {
     if (view.contract().trump() != Trump.NO_TRUMP) {

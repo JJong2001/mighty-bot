@@ -1,4 +1,5 @@
 package mighty.ai.evaluation;
+import mighty.game.round.ChipEvaluation;
 
 import java.util.*;
 import java.util.concurrent.CancellationException;
@@ -44,7 +45,7 @@ public final class PreparedRoundEvaluator {
       FriendSelection friend,
       Set<Card> discarded,
       List<PublicBid> auction,
-      int samples) {}
+      int samples, ChipEvaluation.Frame scoring) {}
 
   public Score evaluate(
       Bid current, List<Card> seen, PreparationPlan preparation, List<PublicBid> auction) {
@@ -121,7 +122,7 @@ public final class PreparedRoundEvaluator {
             preparation.friend(),
             Set.copyOf(preparation.discarded()),
             List.copyOf(auction),
-            samples);
+            samples, ChipEvaluation.cacheKey());
     if (PREPARED_CACHE.size() > 512) {
       PREPARED_CACHE.clear();
     }
@@ -138,7 +139,10 @@ public final class PreparedRoundEvaluator {
       RoundState round =
           createRound(kept, current, preparation.discarded(), opponents, key.auction());
       round.takeKitty(DECLARER);
-      outcomes.add(playPrepared(round, preparation));
+      try (var seats = ChipEvaluation.synthetic();
+           var allocation = ChipEvaluation.withDraw(opponents, seenKey)) {
+        outcomes.add(playPrepared(round, preparation));
+      }
     }
     var completed = List.copyOf(outcomes);
     var previous = PREPARED_CACHE.putIfAbsent(key, completed);
@@ -180,7 +184,7 @@ public final class PreparedRoundEvaluator {
     boolean declaredSolo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
     RoundResult result = ROUND_SERVICE.playToEnd(round);
     return new Outcome(
-        RoundSettlement.nominal(result, declaredSolo).get(DECLARER), result.succeeded());
+        ChipEvaluation.score(result, declaredSolo, DECLARER), result.succeeded());
   }
 
   public static void applyPreparation(RoundState round, PreparationPlan preparation) {

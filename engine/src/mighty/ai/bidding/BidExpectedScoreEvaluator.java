@@ -18,9 +18,10 @@ import mighty.game.Seat;
 import mighty.game.bidding.Bid;
 import mighty.game.deal.DeckFactory;
 import mighty.game.round.RoundState;
+import mighty.game.round.ChipEvaluation;
 import mighty.model.Card;
 
-/** 후보 공약의 명목 정산 점수를 규칙 봇의 한 판 운영으로 추정합니다. 같은 손패에서 공약 후보에 같은 가상 배분을 사용합니다. */
+/** 같은 손패의 공약 후보에 동일한 가상 배분을 사용해 한 판의 정산을 추정합니다. */
 public final class BidExpectedScoreEvaluator {
 
   private static final int INITIAL_BIDDING_KITTIES = 10;
@@ -33,7 +34,7 @@ public final class BidExpectedScoreEvaluator {
   private static final Seat DECLARER = new Seat(0);
   private static final PreparationPlanner PREPARATION_PLANNER = new PreparationPlanner();
 
-  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty) {}
+  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty, ChipEvaluation.Frame scoring) {}
 
   record ScoreSamples(List<Integer> kittySettlements, int dealsPerKitty) {
 
@@ -105,7 +106,7 @@ public final class BidExpectedScoreEvaluator {
       return new ScoreSamples(List.of(), dealsPerKitty);
     }
     String handKey = own.stream().map(Card::toCode).sorted().toList().toString();
-    var key = new EvaluationKey(handKey, contract, dealsPerKitty);
+    var key = new EvaluationKey(handKey, contract, dealsPerKitty, ChipEvaluation.cacheKey());
     if (CACHE.size() > 512) {
       CACHE.clear();
     }
@@ -142,7 +143,9 @@ public final class BidExpectedScoreEvaluator {
       }
       // 이미 계산한 바닥의 난수 순서만 재현하고 대국은 새 바닥부터 이어갑니다.
       if (kittySample >= previous.size()) {
-        totals.add(evaluateKitty(own, contract, kitty, opponentPool, opponentDeals));
+        try (var scoring = ChipEvaluation.synthetic()) {
+          totals.add(evaluateKitty(own, contract, kitty, opponentPool, opponentDeals));
+        }
       }
     }
     return List.copyOf(totals);
@@ -165,7 +168,9 @@ public final class BidExpectedScoreEvaluator {
         round.reviseContract(DECLARER, before);
       }
       round.takeKitty(DECLARER);
-      totalSettlement += playPrepared(round, preparation).settlement();
+      try (var draw = ChipEvaluation.withDraw(opponents, kitty)) {
+        totalSettlement += playPrepared(round, preparation).settlement();
+      }
     }
     return totalSettlement;
   }
