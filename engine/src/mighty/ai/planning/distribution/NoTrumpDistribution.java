@@ -8,7 +8,8 @@ public record NoTrumpDistribution(
     int twentyWins,
     double meanPoints,
     int eighteenWins,
-    int nineteenWins) {
+    int nineteenWins,
+    int fifteenWins) {
 
   public double sixteenRate() {
     return samples == 0 ? 0 : (double) sixteenWins / samples;

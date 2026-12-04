@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import mighty.ai.evaluation.PreparedRoundEvaluator;
 
 import static mighty.ai.evaluation.PreparedRoundEvaluator.createRound;
-import static mighty.ai.evaluation.PreparedRoundEvaluator.playPrepared;
+import static mighty.ai.evaluation.PreparedRoundEvaluator.scorePreparedBid;
 
 import mighty.ai.preparation.PreparationPlan;
 import mighty.ai.preparation.PreparationPlanner;
@@ -29,22 +29,33 @@ public final class BidExpectedScoreEvaluator {
   private static final int BIDDING_DEALS_PER_KITTY = 10;
   // 첫 바닥 10묶음으로 계산한 평균 차의 95% 구간에 쓰는 t 임계값입니다.
   private static final double INITIAL_BIDDING_T_CRITICAL = 2.262;
-  private static final Map<EvaluationKey, List<Integer>> CACHE = new ConcurrentHashMap<>();
+  private static final Map<EvaluationKey, List<Double>> CACHE = new ConcurrentHashMap<>();
   private static final PreparedRoundEvaluator PREPARED = new PreparedRoundEvaluator();
   private static final Seat DECLARER = new Seat(0);
   private static final PreparationPlanner PREPARATION_PLANNER = new PreparationPlanner();
 
   private record EvaluationKey(String hand, Bid contract, int dealsPerKitty, ChipEvaluation.Frame scoring) {}
 
-  record ScoreSamples(List<Integer> kittySettlements, int dealsPerKitty) {
+  static final class ScoreSamples {
+    private final List<Double> kittySettlements;
+    private final int dealsPerKitty;
 
-    ScoreSamples {
-      kittySettlements = List.copyOf(kittySettlements);
+    ScoreSamples(List<? extends Number> kittySettlements, int dealsPerKitty) {
+      this.kittySettlements = kittySettlements.stream().map(Number::doubleValue).toList();
+      this.dealsPerKitty = dealsPerKitty;
+    }
+
+    List<Double> kittySettlements() {
+      return kittySettlements;
+    }
+
+    int dealsPerKitty() {
+      return dealsPerKitty;
     }
 
     double mean() {
       return kittySettlements.stream()
-              .mapToInt(Integer::intValue)
+              .mapToDouble(Number::doubleValue)
               .average()
               .orElse(Double.NEGATIVE_INFINITY)
           / dealsPerKitty;
@@ -61,7 +72,7 @@ public final class BidExpectedScoreEvaluator {
       double sum = 0;
       double squares = 0;
       for (int i = 0; i < count; i++) {
-        double difference = kittySettlements.get(i) - other.kittySettlements.get(i);
+        double difference = kittySettlements.get(i).doubleValue() - other.kittySettlements.get(i).doubleValue();
         sum += difference;
         squares += difference * difference;
       }
@@ -73,7 +84,9 @@ public final class BidExpectedScoreEvaluator {
   }
 
   public double expectedDeclarerScore(BiddingHand hand, Bid contract) {
-    return samples(hand, contract, 4, 8).mean();
+    try (var scoring = ChipEvaluation.roundOnly()) {
+      return samples(hand, contract, 4, 8).mean();
+    }
   }
 
   ScoreSamples initialBiddingSamples(BiddingHand hand, Bid contract) {
@@ -110,7 +123,7 @@ public final class BidExpectedScoreEvaluator {
     if (CACHE.size() > 512) {
       CACHE.clear();
     }
-    List<Integer> totals = CACHE.getOrDefault(key, List.of());
+    List<Double> totals = CACHE.getOrDefault(key, List.of());
     if (totals.size() < kittyCount) {
       // 장시간 가상 대국 중에는 다른 입찰 계산이 같은 캐시 키에서 대기하지 않게 합니다.
       var completed = evaluate(own, contract, handKey.hashCode(), kittyCount, dealsPerKitty, totals);
@@ -119,16 +132,16 @@ public final class BidExpectedScoreEvaluator {
     return new ScoreSamples(totals.subList(0, kittyCount), dealsPerKitty);
   }
 
-  private static List<Integer> evaluate(
+  private static List<Double> evaluate(
       List<Card> own,
       Bid contract,
       long seed,
       int kittyCount,
       int dealsPerKitty,
-      List<Integer> previous) {
+      List<Double> previous) {
     Random random = new Random(seed);
     List<Card> unseen = DeckFactory.create().stream().filter(card -> !own.contains(card)).toList();
-    List<Integer> totals = new ArrayList<>(previous);
+    List<Double> totals = new ArrayList<>(previous);
     for (int kittySample = 0; kittySample < kittyCount; kittySample++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       List<Card> pool = new ArrayList<>(unseen);
@@ -151,17 +164,21 @@ public final class BidExpectedScoreEvaluator {
     return List.copyOf(totals);
   }
 
-  private static int evaluateKitty(
+  private static double evaluateKitty(
       List<Card> own,
       Bid contract,
       List<Card> kitty,
       List<Card> opponentPool,
       List<List<Card>> opponentDeals) {
     RoundState preparationRound = createRound(own, contract, kitty, opponentPool);
-    Bid before = sampledBeforeKitty(own, contract);
-    var preparation = PreparedRoundEvaluator.resolvePreparation(
-        preparationRound, sampledPreparation(preparationRound, contract, before));
-    int totalSettlement = 0;
+    Bid before;
+    PreparedRoundEvaluator.ResolvedPreparation preparation;
+    try (var immediate = ChipEvaluation.roundOnly()) {
+      before = sampledBeforeKitty(own, contract);
+      preparation = PreparedRoundEvaluator.resolvePreparation(
+          preparationRound, sampledPreparation(preparationRound, contract, before));
+    }
+    double totalSettlement = 0;
     for (List<Card> opponents : opponentDeals) {
       RoundState round = createRound(own, contract, kitty, opponents);
       if (!before.equals(contract)) {
@@ -169,7 +186,7 @@ public final class BidExpectedScoreEvaluator {
       }
       round.takeKitty(DECLARER);
       try (var draw = ChipEvaluation.withDraw(opponents, kitty)) {
-        totalSettlement += playPrepared(round, preparation).settlement();
+        totalSettlement += scorePreparedBid(round, preparation);
       }
     }
     return totalSettlement;

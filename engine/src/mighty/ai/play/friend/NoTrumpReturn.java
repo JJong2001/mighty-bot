@@ -140,9 +140,7 @@ final class NoTrumpReturn {
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> ordinary) {
     var history = view.context().history();
     int points = view.contract().points();
-    if (view.contract().trump() != Trump.NO_TRUMP
-        || history.isEmpty()
-        || (points != 16 && points != 17 && points != 20)) {
+    if (view.contract().trump() != Trump.NO_TRUMP || history.isEmpty()) {
       return Optional.empty();
     }
     var declarer = view.context().declarer();
@@ -150,6 +148,9 @@ final class NoTrumpReturn {
     var longSuit = jokerFriendInitialReturn(view, facts, ordinary);
     if (longSuit.isPresent()) {
       return longSuit;
+    }
+    if (points != 16 && points != 17 && points != 20) {
+      return Optional.empty();
     }
     var requested = new LinkedHashSet<Suit>();
     var first = history.get(0).cards().get(0).action().card();
@@ -226,7 +227,7 @@ final class NoTrumpReturn {
   private static Optional<PlayDecision> jokerFriendInitialReturn(
       View view, PlayFacts facts, List<Action> ordinary) {
     var history = view.context().history();
-    if (view.contract().points() != 17
+    if (view.contract().points() < 17 || view.contract().points() >= Bid.MAX_POINTS
         || history.size() < 2
         || !(view.friendSelection() instanceof CardFriend friend)
         || !(friend.card() instanceof Joker)) {

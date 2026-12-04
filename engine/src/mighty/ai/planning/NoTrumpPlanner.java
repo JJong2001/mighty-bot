@@ -249,6 +249,43 @@ public final class NoTrumpPlanner {
         .max(Comparator.comparingInt(suit -> hand.ordinaryHolding(suit, Trump.NO_TRUMP).size()));
   }
 
+  /** 초구로 선을 넘겨도 주력의 일반 탑과 별도 마이티 회수가 모두 남는 운영입니다. */
+  public static Optional<Suit> lowOpeningFriendReturn(
+      BiddingHand hand, Collection<? extends Card> buried) {
+    if (!hand.hasMighty(Trump.NO_TRUMP) || !hand.hasJoker()) {
+      return Optional.empty();
+    }
+    var own = DeckFactory.create().stream().filter(hand::contains).map(Card.class::cast).toList();
+    List<Card> removed = new ArrayList<>(buried);
+    return Arrays.stream(Suit.values())
+        .filter(suit -> {
+          var ranks = hand.ordinaryHolding(suit, Trump.NO_TRUMP).ranks();
+          int top = mighty.ai.analysis.HoldingControl.analyze(own, removed, Trump.NO_TRUMP, suit).topRun();
+          return top >= 2 && ranks.stream().skip(top).anyMatch(rank -> rank.value() >= Rank.TEN.value())
+              && ranks.stream().anyMatch(rank -> rank.value() < Rank.TEN.value());
+        })
+        .max(Comparator.comparingInt(suit -> hand.ordinaryHolding(suit, Trump.NO_TRUMP).size()));
+  }
+
+  /** 주력 물패로 조커를 찾고, 주력 반환이 안 되면 K를 낸 문양의 A로 받습니다. */
+  public static Optional<StandardCard> jokerLongSuitOpening(
+      BiddingHand hand, Collection<? extends Card> buried, Suit main) {
+    if (!hand.hasMighty(Trump.NO_TRUMP) || hand.hasJoker()
+        || hand.holding(main).size() < 5
+        || hand.ordinaryTopRunLength(main, Trump.NO_TRUMP) == 0
+        || hand.ordinaryHolding(main, Trump.NO_TRUMP).ranks().stream()
+            .noneMatch(rank -> rank.value() < Rank.TEN.value())) {
+      return Optional.empty();
+    }
+    return Arrays.stream(Suit.values())
+        .filter(suit -> suit != main)
+        .filter(suit -> hand.ordinaryTopRunLength(suit, Trump.NO_TRUMP) >= 2)
+        .map(suit -> new StandardCard(suit, Rank.KING))
+        .filter(hand::contains)
+        .filter(card -> !buried.contains(card))
+        .findFirst();
+  }
+
   public static Suit signallingSuit(BiddingHand hand) {
     Suit connected =
         Arrays.stream(Suit.values())

@@ -14,6 +14,7 @@ import mighty.game.action.StandardPlay;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.StandardCard;
+import mighty.model.Trump;
 
 /** 야당의 기루 리드는 주공의 마지막 기루를 이겨 빼는 공개 근거가 있을 때만 선택합니다. */
 final class OppositionLeadStrategy {
@@ -87,8 +88,12 @@ final class OppositionLeadStrategy {
     }
     var pressure = new DeclarerPressure(view, facts);
     int pointLoad = view.hand().stream().mapToInt(card -> card.points()).sum();
-    var pointLead = leadPointPressure(view, facts, ordinary, pressure, pointLoad);
     var continuation = new TrickContinuation(view, facts);
+    var openingRuff = openingSuitRuff(view, facts, ordinary, continuation);
+    if (openingRuff.isPresent()) {
+      return openingRuff.get();
+    }
+    var pointLead = leadPointPressure(view, facts, ordinary, pressure, pointLoad);
     var supported =
         ordinary.stream()
             .filter(a -> !((StandardPlay) a).call())
@@ -141,6 +146,53 @@ final class OppositionLeadStrategy {
         !attacking.isEmpty() ? attacking : ordinary.isEmpty() ? side : ordinary;
     return new PlayDecision(
         PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
+  }
+
+  private static Optional<PlayDecision> openingSuitRuff(
+      View view, PlayFacts facts, List<Action> ordinary, TrickContinuation continuation) {
+    var history = view.context().history();
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || history.size() < 2) {
+      return Optional.empty();
+    }
+    var first = history.get(0);
+    var last = history.get(history.size() - 1);
+    if (!first.leader().equals(view.context().declarer())
+        || !(first.cards().get(0).action() instanceof StandardPlay opening)
+        || !facts.teams().isAlly(last.winner())) {
+      return Optional.empty();
+    }
+    var suit = opening.card().suit();
+    var lastSuit = Rules.conditionsFor(trump, last.number(), last.cards().get(0).action()).leadSuit();
+    boolean tookTrumpLead = view.context().declarer().equals(last.leader()) && trump.matches(lastSuit);
+    boolean alliedRuff =
+        lastSuit == suit && last.cards().stream()
+            .anyMatch(play -> play.seat().equals(last.winner())
+                && play.action().card() instanceof StandardCard card
+                && !card.equals(Rules.mighty(trump)) && trump.matches(card.suit()));
+    if (trump.matches(suit) || (!tookTrumpLead && !alliedRuff)) {
+      return Optional.empty();
+    }
+    var seats = view.context().playOrder().seats();
+    boolean allyCanRuff = seats.stream().filter(seat -> !seat.equals(view.self()))
+        .anyMatch(seat -> facts.teams().isAlly(seat) && continuation.credibleRuff(seat, suit));
+    if (!allyCanRuff) {
+      return Optional.empty();
+    }
+    boolean enemyShort = seats.stream().filter(seat -> !facts.teams().isAlly(seat))
+        .anyMatch(seat -> facts.locations().voidEvidence(seat, suit) != CardLocationInference.VoidEvidence.NONE
+            && continuation.credibleRuff(seat, suit));
+    return ordinary.stream()
+        .map(action -> (StandardPlay) action)
+        .filter(action -> !action.call() && action.card().suit() == suit && !facts.isSuitTop(action.card()))
+        .filter(action -> !enemyShort || continuation.alliedLeadAfter(action)
+            .filter(lead -> lead.ruff() && !lead.counterRisk()).isPresent())
+        .min(Comparator.<StandardPlay>comparingInt(action -> -action.card().points())
+            .thenComparingInt(action -> action.card().rank().value()))
+        .map(action -> new PlayDecision(action,
+            action.card().points() > 0
+                ? "주공의 초구 문양에 탑이 아닌 점수를 걸어 야당의 간을 유도합니다."
+                : "주공의 초구 문양을 물패로 다시 열어 야당의 간을 유도합니다."));
   }
 
   private static boolean preferAlliedRuffToPointLead(

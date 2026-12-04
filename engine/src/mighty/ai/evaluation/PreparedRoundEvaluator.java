@@ -173,6 +173,12 @@ public final class PreparedRoundEvaluator {
     return playResolved(round);
   }
 
+  public static double scorePreparedBid(RoundState round, ResolvedPreparation preparation) {
+    applyPreparation(round, preparation);
+    boolean solo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
+    return ChipEvaluation.bidScore(ROUND_SERVICE.playToEnd(round), solo, DECLARER);
+  }
+
   public static void applyPreparation(RoundState round, ResolvedPreparation preparation) {
     for (var bid : preparation.beforeDiscard()) round.reviseContract(DECLARER, bid);
     round.discard(DECLARER, preparation.discarded());

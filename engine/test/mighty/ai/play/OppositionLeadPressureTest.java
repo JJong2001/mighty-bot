@@ -17,6 +17,58 @@ import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
 class OppositionLeadPressureTest {
+  @Test
+  void returnsTheDeclarersOpeningSuitAfterTakingTheTrumpLead() {
+    var trump = Trump.SPADE;
+    var position = view(2, 0, trump, 15, "H2 CA CK CQ D7 S2 S9 C3", "",
+        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
+        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=S7 4=S8"),
+        List.of());
+    assertEquals("H2", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void usesANonTopPointCardBeforeTheTopOrTheWaterCard() {
+    var trump = Trump.SPADE;
+    var position = view(2, 0, trump, 15, "H2 HK H10 CA CK S2 S9 C3", "",
+        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
+        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=S7 4=S8"),
+        List.of());
+    assertEquals("H10", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void keepsTheOtherAttackWhenAlliesHaveShownTheyAreOutOfTrump() {
+    var trump = Trump.SPADE;
+    var position = view(2, 0, trump, 15, "H2 CA CK CQ D7 S2 S9 C3", "",
+        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
+        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=D3 4=D4"),
+        List.of());
+    assertEquals("CA", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void repeatsTheOpeningSuitAfterAnotherOpponentsRuff() {
+    var trump = Trump.SPADE;
+    var position = view(4, 0, trump, 15, "H3 H10 CA CK CQ D7 S2", "",
+        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
+        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=S7 4=S8",
+            "2=H2 3=D5 4=S9 0=H9 1=HJ"),
+        List.of());
+    assertEquals("H10", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  @Test
+  void doesNotOfferThePointCardWhenAnEnemyCanRuff() {
+    var trump = Trump.SPADE;
+    var position = view(4, 0, trump, 15, "H3 H10 CA C2 D7 S2 C3", "",
+        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
+        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=S7 4=S8",
+            "2=H2 3=D5 4=S9 0=H9 1=C5"),
+        List.of());
+    assertEquals("H3", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
   private static final String[] SPADE_PRESSURE_HISTORY = {
     "0=D3 1=DQ 2=D6 3=D5 4=DA",
     "4=JK:S 0=SJ 1=S9 2=S5 3=S4",

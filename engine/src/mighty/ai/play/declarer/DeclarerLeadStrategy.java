@@ -70,6 +70,14 @@ final class DeclarerLeadStrategy {
       return tumble.get();
     }
     var view = position.view();
+    if (view.contract().points() <= 16) {
+      var leadAfterReturn = NoTrumpOperations.openingReturnSuit(position)
+          .flatMap(suit -> NoTrumpOperations.continueOpeningReturn(position,
+              position.legal().stream().filter(JokerLead.class::isInstance).toList(), suit));
+      if (leadAfterReturn.isPresent()) {
+        return leadAfterReturn.get();
+      }
+    }
     List<Action> jokers =
         position.legal().stream().filter(action -> action instanceof JokerLead).toList();
     var bidder = HighNoTrumpPlay.leadToBidder(position);

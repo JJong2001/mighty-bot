@@ -54,10 +54,10 @@ public final class NoTrumpDistributionEvaluator {
     if (!hand.hasMighty(Trump.NO_TRUMP)
         && !hand.hasJoker()
         && !mighty.ai.planning.NoTrumpPlanner.withFriend(hand, excluded, called).available()) {
-      return new NoTrumpDistribution(SAMPLES, 0, 0, 0, 0, 0, 0);
+      return new NoTrumpDistribution(SAMPLES, 0, 0, 0, 0, 0, 0, 0);
     }
     if (own.size() != 10 || excluded.size() > 3 || excluded.contains(called)) {
-      return new NoTrumpDistribution(0, 0, 0, 0, 0, 0, 0);
+      return new NoTrumpDistribution(0, 0, 0, 0, 0, 0, 0, 0);
     }
     String dealKey =
         own.stream().map(Card::toCode).toList()
@@ -77,7 +77,7 @@ public final class NoTrumpDistributionEvaluator {
       BiddingHand hand, Collection<? extends Card> excluded) {
     List<Card> own = DeckFactory.create().stream().filter(hand::contains).toList();
     if (own.size() != 10 || excluded.size() > 3) {
-      return new NoTrumpDistribution(0, 0, 0, 0, 0, 0, 0);
+      return new NoTrumpDistribution(0, 0, 0, 0, 0, 0, 0, 0);
     }
     if (CACHE.size() > 512) {
       CACHE.clear();
@@ -197,13 +197,18 @@ public final class NoTrumpDistributionEvaluator {
       return retained;
     }
     var promotions = NoTrumpPlanner.clubCallPromotions(hand, excluded);
-    if (promotions.isEmpty()) {
+    boolean lowFirstTrick = contract.points() >= 15 && contract.points() <= 16
+        && NoTrumpPlanner.lowOpeningFriendReturn(hand, excluded).isPresent();
+    if (promotions.isEmpty() && !lowFirstTrick) {
       return retained;
     }
     var matching = new HashMap<Card, NoTrumpPlanner.ClubCallPromotion>();
     promotions.forEach(promotion -> matching.put(promotion.friend(), promotion));
     Set<FriendSelection> candidates = new LinkedHashSet<>();
     candidates.add(retained);
+    if (lowFirstTrick) {
+      candidates.add(SpecialFriend.FIRST_TRICK);
+    }
     NoTrumpPlanner.supportCandidates(hand, excluded, promotions).stream()
         .filter(matching::containsKey)
         .map(CardFriend::new)
@@ -325,13 +330,14 @@ public final class NoTrumpDistributionEvaluator {
   }
 
   private static int winsAt(NoTrumpDistribution distribution, int points) {
-    if (points == 20) {
-      return distribution.twentyWins();
-    }
-    if (points == 16) {
-      return distribution.sixteenWins();
-    }
-    return distribution.seventeenWins();
+    return switch (points) {
+      case 15 -> distribution.fifteenWins();
+      case 16 -> distribution.sixteenWins();
+      case 18 -> distribution.eighteenWins();
+      case 19 -> distribution.nineteenWins();
+      case 20 -> distribution.twentyWins();
+      default -> distribution.seventeenWins();
+    };
   }
 
   private static NoTrumpDistribution evaluate(
@@ -341,12 +347,12 @@ public final class NoTrumpDistributionEvaluator {
       long seed,
       NoTrumpOpeningPlan plan) {
     Random random = new Random(seed);
-    int sixteen = 0, seventeen = 0, eighteen = 0, nineteen = 0, twenty = 0, total = 0;
+    int fifteen = 0, sixteen = 0, seventeen = 0, eighteen = 0, nineteen = 0, twenty = 0, total = 0;
     Card called = selection instanceof CardFriend friend ? friend.card() : own.get(0);
     var hand = BiddingHand.from(own);
     var returnSuit = plan.returnSuit();
     if (selection == SpecialFriend.FIRST_TRICK && plan.opening().isEmpty()) {
-      return new NoTrumpDistribution(0, 0, 0, 0, 0, 0, 0);
+      return new NoTrumpDistribution(0, 0, 0, 0, 0, 0, 0, 0);
     }
     Suit main = mighty.ai.planning.NoTrumpPlanner.signallingSuit(hand);
     var control = mighty.ai.planning.NoTrumpControlPlan.analyze(own, excluded, main);
@@ -372,6 +378,9 @@ public final class NoTrumpDistributionEvaluator {
               : ControlRoute.pointsLost(deal, called, plan, control);
       int points = Math.max(0, 20 - lost);
       total += points;
+      if (lost <= 5) {
+        fifteen++;
+      }
       if (lost <= 4) {
         sixteen++;
       }
@@ -389,6 +398,6 @@ public final class NoTrumpDistributionEvaluator {
       }
     }
     return new NoTrumpDistribution(
-        SAMPLES, sixteen, seventeen, twenty, (double) total / SAMPLES, eighteen, nineteen);
+        SAMPLES, sixteen, seventeen, twenty, (double) total / SAMPLES, eighteen, nineteen, fifteen);
   }
 }

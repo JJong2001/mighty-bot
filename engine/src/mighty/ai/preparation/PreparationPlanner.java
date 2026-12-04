@@ -491,7 +491,8 @@ public final class PreparationPlanner {
         }
       }
     }
-    if (bestFull != null) {
+    if (bestFull != null && !hasLongJokerRoute(bestFull.friend(), retained(seen, bestFull.discarded()),
+        bestFull.discarded())) {
       return bestFull;
     }
     var noTrump = bestRetained(noTrumpHands, FIFTEEN_NO_TRUMP);
@@ -512,6 +513,19 @@ public final class PreparationPlanner {
       }
     }
     PreparationPlan best = prepare(context, noTrump, FIFTEEN_NO_TRUMP);
+    var baselineBuried = noTrump.buried();
+    var earlyReturn = noTrumpHands.stream()
+        .filter(hand -> !hand.buried().equals(baselineBuried))
+        .filter(hand -> NoTrumpPlanner.lowOpeningFriendReturn(hand.cards(), hand.buried()).isPresent())
+        .max(Comparator.comparingInt(hand -> hand.buried().stream().mapToInt(Card::points).sum()));
+    if (earlyReturn.isPresent()) {
+      var candidate = prepare(context, earlyReturn.get(), FIFTEEN_NO_TRUMP);
+      if (candidate.friend() == mighty.game.friend.SpecialFriend.FIRST_TRICK
+          && preparedScores.compare(context.current(), seen, candidate, best,
+              DiscardCandidateComparison.relativeAuction(context.self(), context.auction())) > 0) {
+        best = candidate;
+      }
+    }
     for (Trump trump : Trump.values()) {
       // 닷노로 낙찰받았어도 바닥 이후 곱노가 가능하면 같은 배분에서 비교합니다.
       // 문양 전환만 후보로 만들면 노기루 상향은 평가 전에 탈락합니다.
@@ -533,7 +547,58 @@ public final class PreparationPlanner {
         best = candidate;
       }
     }
+    var longJokerDiscards = fixedDiscards.isEmpty() ? longJokerDiscards(seen) : Optional.<List<Card>>empty();
+    var seventeenNoTrump = new Bid(17, Trump.NO_TRUMP);
+    if (longJokerDiscards.isPresent()
+        && ContractChangeRules.canChange(context.awarded(), context.current(), seventeenNoTrump, context.phase())) {
+      var buried = longJokerDiscards.get();
+      var candidate = prepare(context, evaluate(retained(seen, buried), buried), seventeenNoTrump);
+      if (!candidate.equals(best) && hasLongJokerRoute(candidate.friend(), retained(seen, buried), buried)
+          && preparedScores.compare(context.current(), seen, candidate, best,
+              DiscardCandidateComparison.relativeAuction(context.self(), context.auction())) > 0) {
+        best = candidate;
+      }
+    }
+    if (bestFull != null
+        && preparedScores.compare(context.current(), seen, bestFull, best,
+            DiscardCandidateComparison.relativeAuction(context.self(), context.auction())) > 0) {
+      return bestFull;
+    }
     return best;
+  }
+
+  private static boolean hasLongJokerRoute(
+      mighty.game.friend.FriendSelection friend, List<Card> kept, List<Card> buried) {
+    if (!(friend instanceof mighty.game.friend.CardFriend called) || !(called.card() instanceof Joker)) {
+      return false;
+    }
+    var hand = BiddingHand.from(kept);
+    return NoTrumpPlanner.jokerLongSuitOpening(hand, buried, NoTrumpPlanner.signallingSuit(hand)).isPresent();
+  }
+
+  private static Optional<List<Card>> longJokerDiscards(List<Card> seen) {
+    var hand = BiddingHand.from(seen);
+    var main = NoTrumpPlanner.signallingSuit(hand);
+    var opening = NoTrumpPlanner.jokerLongSuitOpening(hand, List.of(), main);
+    if (opening.isEmpty()) {
+      return Optional.empty();
+    }
+    var keptLoss = seen.stream()
+        .filter(card -> card instanceof StandardCard c && c.suit() != main && card.points() == 0
+            && hand.ordinaryHolding(c.suit(), Trump.NO_TRUMP).size() == 1)
+        .findFirst();
+    if (keptLoss.isEmpty()) {
+      return Optional.empty();
+    }
+    var bury = seen.stream()
+        .filter(card -> card instanceof StandardCard c && c.suit() != main
+            && !card.equals(keptLoss.get())
+            && hand.ordinaryHolding(c.suit(), Trump.NO_TRUMP).ranks().indexOf(c.rank())
+                >= hand.ordinaryTopRunLength(c.suit(), Trump.NO_TRUMP))
+        .sorted(Comparator.comparingInt(Card::points).reversed())
+        .limit(3)
+        .toList();
+    return bury.size() == 3 ? Optional.of(bury) : Optional.empty();
   }
 
   private List<EvaluatedHand> handsFor(
@@ -566,6 +631,18 @@ public final class PreparationPlanner {
           .toList();
       if (water.size() == 3) alternatives.add(water);
     }
+    NoTrumpPlanner.lowOpeningFriendReturn(hand, List.of()).ifPresent(suit -> {
+      var sideLosses = seen.stream()
+          .filter(card -> card instanceof StandardCard c && c.suit() != suit
+              && !c.equals(Rules.mighty(Trump.NO_TRUMP)))
+          .map(StandardCard.class::cast)
+          .filter(card -> hand.ordinaryHolding(card.suit(), Trump.NO_TRUMP).ranks()
+              .indexOf(card.rank()) >= hand.ordinaryTopRunLength(card.suit(), Trump.NO_TRUMP))
+          .sorted(Comparator.comparingInt(StandardCard::points).reversed()
+              .thenComparingInt(card -> card.rank().value()))
+          .limit(3).map(Card.class::cast).toList();
+      if (sideLosses.size() == 3) alternatives.add(sideLosses);
+    });
     return List.copyOf(alternatives);
   }
 
