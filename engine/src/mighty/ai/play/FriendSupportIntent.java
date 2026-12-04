@@ -242,8 +242,9 @@ public final class FriendSupportIntent {
         .findFirst()
         .map(
             trick ->
-                mighty.game.bidding.PublicContractHistory.latestSuit(
-                        view.context().contractHistory())
+                (view.contract().points() > 16
+                    ? mighty.game.bidding.PublicContractHistory.latestSuit(view.context().contractHistory())
+                    : Optional.<Suit>empty())
                     .orElseGet(
                         () ->
                             Rules.conditionsFor(

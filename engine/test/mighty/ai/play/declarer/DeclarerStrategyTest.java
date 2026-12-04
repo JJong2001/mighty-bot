@@ -25,6 +25,75 @@ class DeclarerStrategyTest {
 
   private final RulePlayPolicy policy = new RulePlayPolicy();
 
+  @Test
+  void opensFirstTrickFriendInTheSuitWithTopHonorsAndPromotion() {
+    View view = view(Trump.NO_TRUMP, 15, SpecialFriend.FIRST_TRICK, UnrevealedFriend.INSTANCE,
+        "SA S8 DA DK D10 D4 HA H8 C3 JK", "S2 H10 CQ", List.of(), List.of());
+    assertEquals(card("D4"), policy.choose(view).card());
+    var first = completed(1, 0, Trump.NO_TRUMP, "D4 D5 D8 D9 DQ");
+    var second = completed(2, 4, Trump.NO_TRUMP, "D2 DA DJ D3 D6");
+    View afterReturn = view(Trump.NO_TRUMP, 15, SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(4)),
+        "SA S8 DK D10 HA H8 C3 JK", "S2 H10 CQ", List.of(first, second), List.of());
+    assertEquals(card("DK"), policy.choose(afterReturn).card());
+  }
+
+  @Test
+  void callsMightyBeforeSpendingTheTopNeededForTheReturn() {
+    View view = view(Trump.NO_TRUMP, 15, new CardFriend(card("SA")), UnrevealedFriend.INSTANCE,
+        "SK S7 DA DJ D10 D9 D6 D2 H7 JK", "S10 H9 H5", List.of(), List.of());
+    assertEquals(card("D2"), policy.choose(view).card());
+  }
+
+  @Test
+  void takesTheSideAceBeforeCallingForAHeartReturn() {
+    var friend = new CardFriend(card("SA"));
+    View opening = view(Trump.NO_TRUMP, 15, friend, UnrevealedFriend.INSTANCE,
+        "SK S8 S2 HA HQ H8 H7 CA C3 JK", "DJ D10 C2", List.of(), List.of());
+    assertEquals(card("CA"), policy.choose(opening).card());
+    var first = completed(1, 0, Trump.NO_TRUMP, "CA C4 C5 C6 C7");
+    View request = view(Trump.NO_TRUMP, 15, friend, UnrevealedFriend.INSTANCE,
+        "SK S8 S2 HA HQ H8 H7 C3 JK", "DJ D10 C2", List.of(first), List.of());
+    assertEquals(card("H7"), policy.choose(request).card());
+  }
+
+  @Test
+  void preservesTopCardsOnAnUnbeatableClubKingReturn() {
+    var first = completed(1, 0, Trump.NO_TRUMP, "HA H2 H3 H4 H5");
+    var second = completed(2, 0, Trump.NO_TRUMP, "C2 JK C3 C7 C8");
+    View view = view(Trump.NO_TRUMP, 15, new CardFriend(card("JK")), new RevealedFriend(new Seat(1)),
+        "CA CQ C10 C6 C4 SA D5 H7", "S2 D2 H8",
+        List.of(first, second), current(1, "CK C9 CJ H6"));
+    assertNotEquals(card("CA"), policy.choose(view).card());
+  }
+
+  @Test
+  void longSpadeRunCallsJokerInSpadesForSeventeenAndHeartsForTwenty() {
+    var jokerFriend = new CardFriend(card("JK"));
+    String initial = "SA SK S10 S9 S7 S6 DA H6 CA CK";
+    String afterOpening = "SA SK S10 S9 S7 S6 DA H6 CA";
+    String buried = "D5 D3 D2";
+    var first = completed(1, 0, Trump.NO_TRUMP, "CK C2 C3 C4 C5");
+    for (int points : List.of(17, 20)) {
+      View opening = view(Trump.NO_TRUMP, points, jokerFriend, UnrevealedFriend.INSTANCE,
+          initial, buried, List.of(), List.of());
+      View second = view(Trump.NO_TRUMP, points, jokerFriend, UnrevealedFriend.INSTANCE,
+          afterOpening, buried, List.of(first), List.of());
+      if (points == 20) {
+        opening = withSpadeReturnSignal(opening);
+        second = withSpadeReturnSignal(second);
+      }
+      assertEquals(card("CK"), policy.choose(opening).card(), "opening " + points);
+      assertEquals(card(points == 17 ? "S6" : "H6"), policy.choose(second).card(), "request " + points);
+    }
+  }
+
+  private static View withSpadeReturnSignal(View view) {
+    var context = view.context();
+    return ObservationFactory.create(view.self(), view.privateInfo(), view.contract(), view.friendSelection(),
+        new Context(context.playOrder(), context.declarer(), context.friendStatus(), context.history(),
+            List.of(new Bid(20, Trump.SPADE), view.contract())), view.trick());
+  }
+
   private static Card card(String text) {
     return CardParser.parse(text);
   }

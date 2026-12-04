@@ -10,12 +10,12 @@ public final class PairedSettlementComparison {
 
   private PairedSettlementComparison() {}
 
-  public static boolean hasClearGain(List<Integer> baseline, List<Integer> alternative) {
+  public static boolean hasClearGain(List<? extends Number> baseline, List<? extends Number> alternative) {
     return lowerGainBound(baseline, alternative) > 0;
   }
 
   /** 기존 두 표준오차 기준으로 구한 후보 개선분의 보수적인 하한입니다. */
-  public static double lowerGainBound(List<Integer> baseline, List<Integer> alternative) {
+  public static double lowerGainBound(List<? extends Number> baseline, List<? extends Number> alternative) {
     int count = baseline.size();
     if (count < 2 || alternative.size() != count) {
       return Double.NEGATIVE_INFINITY;
@@ -23,7 +23,7 @@ public final class PairedSettlementComparison {
     double sum = 0;
     double squares = 0;
     for (int i = 0; i < count; i++) {
-      double difference = (double) alternative.get(i) - baseline.get(i);
+      double difference = alternative.get(i).doubleValue() - baseline.get(i).doubleValue();
       sum += difference;
       squares += difference * difference;
     }

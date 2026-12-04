@@ -105,6 +105,20 @@ public final class NoTrumpOpeningPlanner {
               selection, handoff, Optional.of(receiving), true, false, MIGHTY_HANDOFF);
         }
       }
+      if (points >= 15 && points <= 16 && hand.hasJoker()
+          && holding.topRun() > 0 && holding.length() > holding.topRun()
+          && !control.runBeforeSupport()) {
+        var low = lowest(hand, own.stream()
+            .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+            .filter(card -> card.suit() == main && card.points() == 0)
+            .filter(card -> !isTop(card, own, buried)).toList());
+        if (low.isPresent()) {
+          var safeSide = sideAce(hand, own, main)
+              .filter(card -> !card.equals(Rules.mighty(Trump.NO_TRUMP)));
+          return new NoTrumpOpeningPlan(selection, safeSide.or(() -> low), Optional.of(main),
+              buried.size() == 3, true, MIGHTY_HANDOFF);
+        }
+      }
       if (control.runBeforeSupport()) {
         var opening =
             own.stream()
@@ -150,6 +164,25 @@ public final class NoTrumpOpeningPlanner {
         && hand.hasMighty(Trump.NO_TRUMP)) {
       var main = NoTrumpPlanner.withFriend(hand, buried, called.card()).primary();
       var holding = HoldingControl.analyze(own, List.copyOf(buried), Trump.NO_TRUMP, main);
+      if (points == Bid.MAX_POINTS
+          && PublicContractHistory.fullNoTrumpReturns(history).stream().findFirst().filter(main::equals).isPresent()
+          && holding.topRun() > 0) {
+        var sideLosers = own.stream()
+            .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+            .filter(card -> card.suit() != main && !isTop(card, own, buried))
+            .toList();
+        var sideKing = sideLosers.size() == 1 && sideLosers.get(0).points() == 0
+            ? own.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+                .filter(card -> card.suit() != main && card.rank() == Rank.KING)
+                .filter(card -> own.contains(new StandardCard(card.suit(), Rank.ACE)))
+                .filter(card -> !card.suit().equals(Rules.mighty(Trump.NO_TRUMP).suit()))
+                .findFirst()
+            : Optional.<StandardCard>empty();
+        if (sideKing.isPresent()) {
+          return new NoTrumpOpeningPlan(selection, sideKing, Optional.of(main),
+              buried.size() == 3, true, JOKER_SIDE_HANDOFF);
+        }
+      }
       boolean blockedSide =
           Arrays.stream(Suit.values())
               .filter(suit -> suit != main)
@@ -177,7 +210,8 @@ public final class NoTrumpOpeningPlanner {
               ? PublicContractHistory.fullNoTrumpReturns(history).stream().findFirst()
                   .or(() -> PublicContractHistory.latestSuit(history))
                   .or(() -> NoTrumpPlanner.openingFriendReturn(hand))
-              : Optional.empty();
+              : points >= 15 && points <= 16
+                  ? NoTrumpPlanner.lowOpeningFriendReturn(hand, buried) : Optional.empty();
       // 풀노에서 앞으로 공개할 반환 문양도 같은 계획이 정합니다.
       if (points == Bid.MAX_POINTS && returned.isEmpty()) {
         returned = Optional.of(NoTrumpPlanner.signallingSuit(hand));

@@ -217,9 +217,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       var offers = new LinkedHashSet<>(candidates);
       ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal).stream()
           .filter(offer -> offer.bid().points() <= 17)
-          .filter(offer -> offer.bid().trump() == Trump.NO_TRUMP
-              || policy.genuine(offer.bid())
-              || offer.bid().points() == 16 && publicBid.points() == 15
+          .filter(offer -> policy.genuine(offer.bid())
+              || offer.bid().trump() == Trump.NO_TRUMP && offer.bid().points() >= 17
+              || offer.bid().trump() != Trump.NO_TRUMP
+                  && offer.bid().points() == 16 && publicBid.points() == 15
                   && policy.restoreDisguise(offer.bid()).isEmpty())
           .filter(offer -> offers.stream().noneMatch(bid -> bid.bid().trump() == offer.bid().trump()))
           .forEach(offers::add);

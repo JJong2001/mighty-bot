@@ -484,8 +484,8 @@ public final class ContestedSuitAuction {
     }
     var qualifies = disguises.entrySet().stream()
         .filter(entry -> qualifiesDisguise(view.self(), genuine, truths, entry.getValue()))
-        .max(Comparator.comparingInt(entry -> entry.getValue().stream()
-            .mapToInt(trial -> trial.contested().settlement()).sum()))
+        .max(Comparator.comparingDouble(entry -> entry.getValue().stream()
+            .mapToDouble(trial -> trial.contested().settlement()).sum()))
         .map(Map.Entry::getKey);
     var trace = AuctionDiagnostics.active();
     if (trace != null) trace.disguise = qualifies.map(Object::toString).orElse("ineligible: settled");
@@ -716,9 +716,9 @@ public final class ContestedSuitAuction {
     int deals;
     int successes;
     int backRuns;
-    int settlement;
+    double settlement;
 
-    void add(RoundResult result, int amount) {
+    void add(RoundResult result, double amount) {
       deals++;
       successes += result.succeeded() ? 1 : 0;
       backRuns += result.teamPoints() <= result.contract().points() - 10 ? 1 : 0;
@@ -731,7 +731,7 @@ public final class ContestedSuitAuction {
 
     private final Outcomes bidderIsAlly = new Outcomes();
     private final Outcomes bidderIsOpponent = new Outcomes();
-    final List<Integer> sampleSettlements = new ArrayList<>();
+    final List<Number> sampleSettlements = new ArrayList<>();
 
     Outcomes bidderIsAlly() {
       return bidderIsAlly;
@@ -741,11 +741,11 @@ public final class ContestedSuitAuction {
       return bidderIsOpponent;
     }
 
-    int total() {
+    double total() {
       return bidderIsAlly.settlement + bidderIsOpponent.settlement;
     }
 
-    void add(RoundResult result, int settlement, boolean allied) {
+    void add(RoundResult result, double settlement, boolean allied) {
       (allied ? bidderIsAlly : bidderIsOpponent).add(result, settlement);
       sampleSettlements.add(settlement);
     }
@@ -794,7 +794,7 @@ public final class ContestedSuitAuction {
   }
 
   record AuctionOutcome(
-      RoundResult result, int settlement, AuctionContinuation.Outcome auction,
+      RoundResult result, double settlement, AuctionContinuation.Outcome auction,
       List<Bid> contractHistory) {}
 
   static AuctionOutcome playAward(
@@ -833,10 +833,11 @@ public final class ContestedSuitAuction {
   private static AuctionOutcome settleAward(
       BiddingView view, RoundService service, AuctionContinuation.Outcome auction, RoundState round) {
     final RoundResult result;
-    try (var preparation = ChipEvaluation.preparing(round.declarer())) {
+    try (var immediate = ChipEvaluation.roundOnly();
+        var preparation = ChipEvaluation.preparing(round.declarer())) {
       result = settleRound(round, service);
     }
-    var settlement = ChipEvaluation.score(
+    var settlement = ChipEvaluation.bidScore(
         result, round.friendSelection().orElseThrow() == SpecialFriend.NONE, view.self());
     return new AuctionOutcome(result, settlement, auction, round.contractHistory());
   }
