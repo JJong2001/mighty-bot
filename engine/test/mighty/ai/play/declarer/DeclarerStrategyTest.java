@@ -87,6 +87,72 @@ class DeclarerStrategyTest {
     }
   }
 
+  @Test
+  void extraSupportCandidateKeepsMainAndUsesSideTopsBeforeRequest() {
+    var friend = new CardFriend(card("JK"));
+    var status = UnrevealedFriend.INSTANCE;
+    var strategy = new DeclarerStrategy();
+    var first = completed(1, 0, Trump.NO_TRUMP, "CA C2 C3 C4 C5");
+    var second = completed(2, 0, Trump.NO_TRUMP, "CK C6 C7 C8 C9");
+    var opening = withReturnSignal(view(Trump.NO_TRUMP, 17, friend, status,
+        "DA DK DQ D9 CA CK H8 S3 S4 SA", "D2 D3 H2", List.of(), List.of()), new Bid(16, Trump.DIAMOND));
+    var afterOpening = withReturnSignal(view(Trump.NO_TRUMP, 17, friend, status,
+        "DA DK DQ D9 CK H8 S3 S4 SA", "D2 D3 H2", List.of(first), List.of()), new Bid(16, Trump.DIAMOND));
+    var afterSideTops = withReturnSignal(view(Trump.NO_TRUMP, 17, friend, status,
+        "DA DK DQ D9 H8 S3 S4 SA", "D2 D3 H2", List.of(first, second), List.of()), new Bid(16, Trump.DIAMOND));
+    assertEquals(card("CA"), extraSupport(strategy, opening).orElseThrow().action().card());
+    assertEquals(card("CK"), extraSupport(strategy, afterOpening).orElseThrow().action().card());
+    assertEquals(card("H8"), extraSupport(strategy, afterSideTops).orElseThrow().action().card());
+  }
+
+  @Test
+  void extraSupportCallsMightyAndShedsTheRemainingSideLoserOnFriendsWinner() {
+    var nt = Trump.NO_TRUMP;
+    var friend = new CardFriend(card("SA"));
+    var first = completed(1, 0, nt, "CA C2 C3 C4 C5");
+    var second = completed(2, 0, nt, "CK C6 C7 C8 C9");
+    var prior = new Bid(16, Trump.DIAMOND);
+    var opening = withReturnSignal(view(nt, 17, friend, UnrevealedFriend.INSTANCE,
+        "DA DK DQ D9 CA CK H8 S3 S4 JK", "D2 D3 H2", List.of(), List.of()), prior);
+    var call = withReturnSignal(view(nt, 17, friend, UnrevealedFriend.INSTANCE,
+        "DA DK DQ D9 H8 S3 S4 JK", "D2 D3 H2", List.of(first, second), List.of()), prior);
+    var strategy = new DeclarerStrategy();
+    assertEquals(card("CA"), extraSupport(strategy, opening).orElseThrow().action().card());
+    assertEquals(card("H8"), extraSupport(strategy, call).orElseThrow().action().card());
+
+    var third = completed(3, 0, nt, "H8 SA H3 H4 H5");
+    var support = withReturnSignal(view(nt, 17, friend, new RevealedFriend(new Seat(1)),
+        "DA DK DQ D9 S3 S4 JK", "D2 D3 H2", List.of(first, second, third),
+        current(1, "CQ CJ C10 H6")), prior);
+    var chosen = policy.recommend(support);
+    assertTrue(Set.of(card("S3"), card("S4")).contains(chosen.action().card()));
+    assertTrue(chosen.reason().contains("확보된 별도 승구"));
+  }
+
+  @Test
+  void extraSupportCandidateIsNotOfferedWhenOneConcessionIsEnoughOrMainHasNoEntry() {
+    var friend = new CardFriend(card("JK"));
+    var strategy = new DeclarerStrategy();
+    for (String hand : List.of("DA DK DQ D9 CA CK HA S3 S4 SA", "D10 D9 D8 D7 CA CK H8 S3 S4 SA")) {
+      var state = withReturnSignal(view(Trump.NO_TRUMP, 17, friend, UnrevealedFriend.INSTANCE,
+          hand, "D2 D3 H2", List.of(), List.of()), new Bid(16, Trump.DIAMOND));
+      assertTrue(extraSupport(strategy, state).isEmpty(), hand);
+    }
+  }
+
+  private static java.util.Optional<mighty.ai.play.PlayDecision> extraSupport(
+      DeclarerStrategy strategy, View view) {
+    var facts = new PlayFacts(view);
+    return strategy.spreadTopLead(view, facts, facts.legalActions());
+  }
+
+  private static View withReturnSignal(View view, Bid prior) {
+    var context = view.context();
+    return ObservationFactory.create(view.self(), view.privateInfo(), view.contract(), view.friendSelection(),
+        new Context(context.playOrder(), context.declarer(), context.friendStatus(), context.history(),
+            List.of(prior, view.contract())), view.trick());
+  }
+
   private static View withSpadeReturnSignal(View view) {
     var context = view.context();
     return ObservationFactory.create(view.self(), view.privateInfo(), view.contract(), view.friendSelection(),
