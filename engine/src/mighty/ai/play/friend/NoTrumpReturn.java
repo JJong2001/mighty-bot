@@ -2,6 +2,8 @@ package mighty.ai.play.friend;
 
 import java.util.*;
 import mighty.ai.play.FriendSupportIntent;
+import mighty.ai.play.FollowStrategy;
+import mighty.ai.play.NoTrumpExtraSupport;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
@@ -17,6 +19,54 @@ import mighty.model.*;
 final class NoTrumpReturn {
 
   private NoTrumpReturn() {}
+
+  static Optional<PlayDecision> preservePromotedTop(View view, PlayFacts facts, List<Action> legal) {
+    if (NoTrumpExtraSupport.specialFriend(view).filter(view.hand()::contains).isEmpty()) {
+      return Optional.empty();
+    }
+    var primary = PlaySupport.announcedReturnSuit(view);
+    var winner = facts.currentWinner().orElseThrow();
+    if (primary.isEmpty()
+        || !winner.seat().equals(view.context().declarer())
+        || !facts.isSecured(winner)
+        || !facts.isSuitTop(winner.action().card())) {
+      return Optional.empty();
+    }
+    var passing = facts.passingActions(PlaySupport.ordinary(legal, view));
+    var declarer = view.context().declarer();
+    var history = view.context().history();
+    var expendable = passing.stream().filter(action -> {
+      var card = (StandardCard) action.card();
+      return card.suit() == primary.get() || !facts.isSuitTop(card)
+          || history.stream().noneMatch(trick ->
+              trick.leader().equals(declarer) && trick.winner().equals(declarer)
+                  && trick.cards().get(0).action().card() instanceof StandardCard led
+                  && led.suit() == card.suit() && !led.equals(Rules.mighty(Trump.NO_TRUMP))
+                  && led.rank().value() > card.rank().value());
+    }).toList();
+    if (expendable.isEmpty() || expendable.size() == passing.size()) {
+      return Optional.empty();
+    }
+    return FollowStrategy.protectAlly(view, facts, expendable).map(decision ->
+        new PlayDecision(decision.action(), "주공이 승격시킨 사이드 탑을 별도 승구로 남깁니다."));
+  }
+
+  static Optional<PlayDecision> afterExtraSupportCall(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    return NoTrumpExtraSupport.takenCall(view, view.self()).flatMap(call -> {
+      var requested = NoTrumpExtraSupport.returnSuits(view, call);
+      // 반환에 쓸 문양은 승구를 먼저 처리하는 동안에도 손에 남깁니다.
+      var returning = requested.stream().flatMap(suit -> returning(ordinary, suit).stream()).findFirst();
+      if (returning.isEmpty()) {
+        return Optional.empty();
+      }
+      var returnSuit = ((StandardCard) returning.get().action().card()).suit();
+      var side = ordinary.stream()
+          .filter(action -> ((StandardCard) action.card()).suit() != returnSuit)
+          .toList();
+      return FriendSideCash.choose(view, facts, side).or(() -> returning);
+    });
+  }
 
   /** 조커로 선을 받은 직후 공개 공약과 주공이 낸 호출 카드로 반환 문양을 읽습니다. */
   static Optional<PlayDecision> afterJokerConversionCall(View view, List<Action> ordinary) {
