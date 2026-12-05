@@ -343,15 +343,12 @@ public final class TrumpOwnership {
 
   /** 모든 역할이 같은 공개 무문양과 짧은 기루 신호를 참조합니다. */
   public boolean enemiesMayHold(PlayFacts facts) {
-    if (avoidExchange(facts)) {
-      return false;
-    }
     return outside().stream()
         .anyMatch(
             card ->
                 view.context().playOrder().seats().stream()
                     .filter(seat -> !facts.teams().isAlly(seat))
-                    .anyMatch(seat -> !cards.isVoid(seat, card.suit())));
+                    .anyMatch(seat -> facts.locations().possibleHolders(card).contains(seat)));
   }
 
   private static void observe(List<PublicPlay> plays, View view, Set<Seat> seats, Set<Card> spent) {

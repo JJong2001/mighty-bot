@@ -15,7 +15,8 @@ final class ConnectedCardSignal {
   private ConnectedCardSignal() {}
 
   static PlayDecision apply(PlayDecision decision, View view, PlayFacts facts, List<Action> legal) {
-    if (decision.keepSelectedRank() || !(decision.action() instanceof StandardPlay selected)
+    if (decision.keepSelectedRank()
+        || !(decision.action() instanceof StandardPlay selected)
         || selected.call()
         || selected.card().equals(Rules.mighty(view.contract().trump()))) {
       return decision;
@@ -33,6 +34,15 @@ final class ConnectedCardSignal {
     }
     if (leading && preservesOpeningSignal(view, selected.card())) {
       return decision;
+    }
+    if (!leading
+        && view.role() == Role.FRIEND
+        && facts.winningActions().contains(selected)
+        && facts.isSuitTop(selected.card())
+        && selected.card().suit() == facts.conditions().leadSuit()
+        && facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), selected))) {
+      return new PlayDecision(
+          selected, decision.reason() + " 낮은 연결 탑으로 승리를 확보하고 남은 상위 보유 신호를 유지합니다.", true);
     }
     if (leading
         && view.role() == Role.FRIEND

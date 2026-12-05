@@ -168,7 +168,7 @@ public final class PlayFacts {
     int strength = Rules.strength(winner.action().card(), conditions());
     for (Seat seat : remainingSeats()) {
       for (Card card : board.cards().outsideCards()) {
-        if (!board.locations().possibleHolders(card).contains(seat)) {
+        if (!board.locations().mayPlay(seat, card, conditions())) {
           continue;
         }
         if (Rules.strength(card, conditions()) > strength) {

@@ -4,13 +4,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import mighty.game.Role;
-import mighty.game.Seat;
-import mighty.game.friend.NoFriend;
-import mighty.game.friend.CardFriend;
-import mighty.game.rule.Rules;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
+import mighty.game.friend.CardFriend;
+import mighty.game.friend.NoFriend;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
 import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
@@ -195,7 +194,8 @@ public final class TrumpControl {
 
   /** 주공이 점수 기루로 요청한 상위를 이미 확인했다면 추가 특수카드 지원은 남깁니다. */
   public boolean needsSpecialSweep() {
-    if (!facts.cards().trumps().enemiesMayHold(facts)) {
+    if (!facts.cards().trumps().enemiesMayHold(facts)
+        || facts.cards().trumps().avoidExchange(facts)) {
       return false;
     }
     var history = view.context().history();

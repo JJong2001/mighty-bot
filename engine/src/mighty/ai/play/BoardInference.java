@@ -75,6 +75,51 @@ public final class BoardInference {
     }
   }
 
+  /** 낮은 연결 탑으로 선을 잡는 공개 행동은 상위 보유의 신호이며 확정 소유는 아닙니다. */
+  static void observeConnectedSupport(
+      View view, List<PublicPlay> plays, mighty.game.TrickNumber number, List<HoldingHint> hints) {
+    if (plays.isEmpty() || !(view.context().friendStatus() instanceof RevealedFriend friend))
+      return;
+    var mighty = Rules.mighty(view.contract().trump());
+    Set<Card> spent = new HashSet<>();
+    view.context().history().stream()
+        .filter(t -> t.number().value() < number.value())
+        .forEach(t -> t.cards().forEach(p -> spent.add(p.action().card())));
+    for (int index = 1; index < plays.size(); index++) {
+      var actor = plays.get(index);
+      if (!actor.seat().equals(friend.seat())
+          || !(actor.action() instanceof StandardPlay action)
+          || action.call()
+          || action.card().points() == 0
+          || action.card().equals(mighty)
+          || action.card().equals(Rules.gun(view.contract().trump()))) continue;
+      var prefix = plays.subList(0, index);
+      var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
+      var previous = Rules.currentWinner(view.contract().trump(), number, prefix).orElseThrow();
+      if (action.card().suit() != conditions.leadSuit()
+          || Rules.strength(action.card(), conditions)
+              <= Rules.strength(previous.action().card(), conditions)) continue;
+      int through = index + 1;
+      var upper =
+          java.util.Arrays.stream(Rank.values())
+              .filter(rank -> rank.value() > action.card().rank().value())
+              .map(rank -> new StandardCard(action.card().suit(), rank))
+              .filter(
+                  card ->
+                      !spent.contains(card)
+                          && plays.subList(0, through).stream()
+                              .noneMatch(p -> p.action().card().equals(card)))
+              .min(Comparator.comparingInt(card -> card.rank().value()));
+      if (upper.isPresent() && !upper.get().equals(mighty))
+        hints.add(
+            new HoldingHint(
+                actor.seat(),
+                upper.get(),
+                HoldingEvidence.CONNECTED_SUPPORT_HONOR,
+                HoldingAssessment.HINT));
+    }
+  }
+
   private final CardKnowledge cards;
   private final PublicBehaviorInference behavior;
   private final CardLocationInference locations;
@@ -270,7 +315,8 @@ public final class BoardInference {
               .filter(other -> Rules.strength(other, conditions) > strength)
               .filter(
                   other ->
-                      locations.possibleHolders(other).stream().anyMatch(opponentsBehind::contains))
+                      opponentsBehind.stream()
+                          .anyMatch(seat -> locations.mayPlay(seat, other, conditions)))
               .toList();
       if (overtakes.equals(List.of(outsideTrump))) {
         // 마지막 외부 기루가 이기면 한 자리가 그 기루를 써야 합니다.
@@ -358,7 +404,7 @@ public final class BoardInference {
       boolean canOvertake =
           cards.outsideCards().stream()
               .filter(card -> Rules.strength(card, conditions) > strength)
-              .anyMatch(card -> locations.possibleHolders(card).contains(remainingSeat));
+              .anyMatch(card -> locations.mayPlay(remainingSeat, card, conditions));
       if (canOvertake) {
         return LeadProspect.UNRESOLVED;
       }

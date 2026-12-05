@@ -14,6 +14,15 @@ import mighty.model.*;
 
 /** 자기 패와 공개 제약으로 가능한 보유자를 구합니다. 미확인 묻은 패도 있으므로 존재를 확정하지 않습니다. */
 public final class CardLocationInference {
+  /** 현재 리드의 강제 따라내기를 반영한 보유 가능성입니다. 추정 신호는 확정 제약으로 쓰지 않습니다. */
+  public boolean mayPlay(Seat seat, Card card, mighty.game.rule.TrickConditions conditions) {
+    if (!possibleHolders(card).contains(seat)) return false;
+    if (!(card instanceof StandardCard ordinary)
+        || card.equals(Rules.mighty(view.contract().trump()))
+        || ordinary.suit() == conditions.leadSuit()) return true;
+    return countRange(seat, conditions.leadSuit()).minimum() == 0;
+  }
+
   private final View view;
   private final CardKnowledge cards;
   private final PublicBehaviorInference behavior;

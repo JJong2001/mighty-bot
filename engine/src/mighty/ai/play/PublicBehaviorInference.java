@@ -20,6 +20,7 @@ public final class PublicBehaviorInference {
 
   public enum HoldingEvidence {
     INDEPENDENT_FRIEND_OPENING_HONOR,
+    CONNECTED_SUPPORT_HONOR,
     DECLARER_GUN_LEAD
   }
 
@@ -54,8 +55,10 @@ public final class PublicBehaviorInference {
     List<HoldingHint> hints = new ArrayList<>();
     for (var trick : view.context().history()) {
       BoardInference.observeLead(view, trick.cards(), trick.number(), hints);
+      BoardInference.observeConnectedSupport(view, trick.cards(), trick.number(), hints);
     }
     BoardInference.observeLead(view, view.trick(), view.trickNumber(), hints);
+    BoardInference.observeConnectedSupport(view, view.trick(), view.trickNumber(), hints);
     holdingHints = List.copyOf(hints);
     consumption = observeConsumption(view);
     Map<Seat, EnumSet<SupportEvidence>> observed = new HashMap<>();
@@ -142,7 +145,8 @@ public final class PublicBehaviorInference {
     Set<Card> publicSpent = new HashSet<>();
     boolean bypassedAce = false;
     for (var trick : view.context().history()) {
-      bypassedAce |= observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
+      bypassedAce |=
+          observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
       trick.cards().forEach(play -> publicSpent.add(play.action().card()));
     }
     observeBypassedControl(view, view.trick(), view.trickNumber(), publicSpent, bypassed);
