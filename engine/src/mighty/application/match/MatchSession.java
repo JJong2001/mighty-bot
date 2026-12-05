@@ -13,11 +13,11 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import mighty.ai.AiPolicies;
-import mighty.application.round.RoundPreparation;
 import mighty.ai.bidding.RuleBiddingPolicy;
 import mighty.ai.play.RulePlayPolicy;
 import mighty.ai.preparation.RuleDiscardPolicy;
 import mighty.ai.preparation.RuleFriendPolicy;
+import mighty.application.round.RoundPreparation;
 import mighty.data.ActionConverter;
 import mighty.data.Journal;
 import mighty.data.ObservationSnapshot;
@@ -28,8 +28,8 @@ import mighty.game.deal.*;
 import mighty.game.friend.FriendSelection;
 import mighty.game.observation.BiddingView;
 import mighty.game.observation.View;
-import mighty.game.round.RoundResult;
 import mighty.game.round.ChipEvaluation;
+import mighty.game.round.RoundResult;
 import mighty.game.round.RoundState;
 import mighty.game.rule.LegalActionContext;
 import mighty.game.rule.LegalActions;
@@ -242,8 +242,8 @@ public final class MatchSession {
 
   /** 현재 AI에게 자기 정보만 전달하고 현행 정책의 선택을 제출합니다. */
   private ChipEvaluation.Scope valuation() {
-    return ChipEvaluation.bind(new ChipEvaluation.Table(seats, practiceScores, practicePot),
-        currentSeat().orElseThrow());
+    return ChipEvaluation.bind(
+        new ChipEvaluation.Table(seats, practiceScores, practicePot), currentSeat().orElseThrow());
   }
 
   public void advanceAi() throws IOException {
@@ -406,6 +406,38 @@ public final class MatchSession {
             trace -> {
               snapshot.put("recommendedAction", ActionConverter.encode(trace.selected()));
               snapshot.put("selectionBranch", trace.branch());
+              snapshot.put(
+                  "selectionRevisions",
+                  trace.revisions().stream()
+                      .map(
+                          r ->
+                              Map.of(
+                                  "stage",
+                                  r.stage(),
+                                  "before",
+                                  ActionConverter.encode(r.before()),
+                                  "after",
+                                  ActionConverter.encode(r.after()),
+                                  "reason",
+                                  r.reason()))
+                      .toList());
+              snapshot.put(
+                  "candidateResources",
+                  trace.resources().stream()
+                      .map(
+                          r ->
+                              Map.of(
+                                  "action",
+                                  ActionConverter.encode(r.action()),
+                                  "winsNow",
+                                  r.winsNow(),
+                                  "secured",
+                                  r.secured(),
+                                  "controlLoss",
+                                  r.controlLoss(),
+                                  "forcedPointExposure",
+                                  r.forcedPointExposure()))
+                      .toList());
               snapshot.put(
                   "eliminated",
                   trace.eliminated().stream()

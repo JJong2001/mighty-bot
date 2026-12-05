@@ -11,32 +11,6 @@ final class DeclarerShedding {
 
   private DeclarerShedding() {}
 
-  static Optional<PlayDecision> keepSideCover(DeclarerPosition position) {
-    var facts = position.facts();
-    var view = position.view();
-    if (!facts.allyWinning() || !facts.isSecured(facts.currentWinner().orElseThrow())) {
-      return Optional.empty();
-    }
-    return position.ordinary().stream()
-        .filter(action -> action.card().points() > 0)
-        .filter(action -> !facts.winningActions().contains(action))
-        .filter(
-            action -> {
-              var card = (StandardCard) action.card();
-              if (card.suit() == facts.conditions().leadSuit()
-                  || view.contract().trump().matches(card.suit())) {
-                return false;
-              }
-              var side = SuitDevelopment.analyze(view, facts, card.suit());
-              return side.held().size() == 2
-                  && side.held().get(0).equals(card)
-                  && side.held().get(1).points() == 0
-                  && !side.blockers().isEmpty();
-            })
-        .findFirst()
-        .map(action -> new PlayDecision(action, "보호 숫자를 버려 막힌 점수를 남기기 전에 확보된 프렌드 승리에 점수를 처리합니다."));
-  }
-
   static Optional<PlayDecision> preventLargeLoss(DeclarerPosition position) {
     var facts = position.facts();
     var view = position.view();
@@ -114,32 +88,37 @@ final class DeclarerShedding {
                     .contains(mighty.game.rule.Rules.mighty(view.contract().trump()))
                 ? 1
                 : 0);
-    var shed = position.ordinary().stream()
-        .filter(a -> water.contains(a.card()))
-        .filter(a -> ((StandardCard) a.card()).suit() != facts.conditions().leadSuit())
-        .filter(
-            a -> {
-              if (points == 0 && behind == 0) {
-                return true;
-              }
-              double loss = points + a.card().points() + behind;
-              if (a.card().points() == 0 && !plan.developments().isEmpty()) {
-                return false;
-              }
-              if (a.card().points() == 0) {
-                double budget =
-                    plan.remainingMastersAfter(a.card())
-                        ? plan.lossAllowance()
-                        : plan.lossAllowance() / Math.max(1, water.size() + specialLosses);
-                return loss <= budget;
-              }
-              return points < 2
-                  && loss < a.card().points() + 3
-                  && (!plan.remainingMastersAfter(a.card()) || loss <= plan.lossAllowance());
-            })
-        .min(
-            Comparator.<Action>comparingDouble(a -> points + a.card().points() + behind)
-                .thenComparingInt(a -> -((StandardCard) a.card()).rank().value()));
+    var resources = new CardResources(view, facts);
+    var shed =
+        position.ordinary().stream()
+            .filter(a -> water.contains(a.card()))
+            .filter(a -> ((StandardCard) a.card()).suit() != facts.conditions().leadSuit())
+            .filter(
+                a -> {
+                  if (points == 0 && behind == 0) {
+                    return true;
+                  }
+                  double loss = points + a.card().points() + behind;
+                  if (a.card().points() == 0 && !plan.developments().isEmpty()) {
+                    return false;
+                  }
+                  if (a.card().points() == 0) {
+                    double budget =
+                        plan.remainingMastersAfter(a.card())
+                            ? plan.lossAllowance()
+                            : plan.lossAllowance() / Math.max(1, water.size() + specialLosses);
+                    return loss <= budget;
+                  }
+                  return points < 2
+                      && loss < a.card().points() + 3
+                      && (!plan.remainingMastersAfter(a.card()) || loss <= plan.lossAllowance());
+                })
+            .min(
+                Comparator.<Action>comparingDouble(
+                        a -> points + a.card().points() + behind + resources.forcedPointExposure(a))
+                    .thenComparingInt(a -> resources.controlLoss(a))
+                    .thenComparingInt(a -> -a.card().points())
+                    .thenComparingInt(a -> -((StandardCard) a.card()).rank().value()));
     if (shed.isPresent()
         && shed.get().card().points() > 0
         && view.trick().size() == 1
@@ -148,13 +127,15 @@ final class DeclarerShedding {
         && plan.lossAllowance() >= 0
         && points + shed.get().card().points() > plan.lossAllowance()) {
       // 이미 보이는 실점만으로 여유를 넘기면 점수를 쓰지 않는 최저 간을 먼저 비교합니다.
-      var lowRuffs = position.trumps().stream()
-          .filter(action -> action.card().points() == 0)
-          .filter(facts.winningActions()::contains)
-          .toList();
+      var lowRuffs =
+          position.trumps().stream()
+              .filter(action -> action.card().points() == 0)
+              .filter(facts.winningActions()::contains)
+              .toList();
       if (!lowRuffs.isEmpty()) {
-        return Optional.of(new PlayDecision(
-            PlaySupport.cheapest(lowRuffs, view), "점수를 얹어 흘리면 실점 여유를 넘어 낮은 기루로 간을 칩니다."));
+        return Optional.of(
+            new PlayDecision(
+                PlaySupport.cheapest(lowRuffs, view), "점수를 얹어 흘리면 실점 여유를 넘어 낮은 기루로 간을 칩니다."));
       }
     }
     var sideRuff = shed.flatMap(action -> ruffToDevelopSide(position, plan, action));
@@ -162,12 +143,12 @@ final class DeclarerShedding {
       return sideRuff;
     }
     return shed.map(
-            a ->
-                new PlayDecision(
-                    a,
-                    "현재 자기 카드까지 손실 "
-                        + (points + a.card().points())
-                        + "점과 뒤의 점수 위험을 추정해 나중의 집중 실점과 기루 소모를 줄입니다."));
+        a ->
+            new PlayDecision(
+                a,
+                "현재 자기 카드까지 손실 "
+                    + (points + a.card().points())
+                    + "점과 뒤의 점수 위험을 추정해 나중의 집중 실점과 기루 소모를 줄입니다."));
   }
 
   private static Optional<PlayDecision> ruffToDevelopSide(
@@ -181,10 +162,11 @@ final class DeclarerShedding {
         || allowance < 0) {
       return Optional.empty();
     }
-    var candidates = position.trumps().stream()
-        .filter(action -> action.card().points() == 0)
-        .filter(facts.winningActions()::contains)
-        .toList();
+    var candidates =
+        position.trumps().stream()
+            .filter(action -> action.card().points() == 0)
+            .filter(facts.winningActions()::contains)
+            .toList();
     if (candidates.isEmpty()) {
       return Optional.empty();
     }

@@ -20,15 +20,11 @@ final class OppositionSupport {
         || !view.publicCardHistory().cards().contains(Rules.mighty(view.contract().trump()))) {
       return Optional.empty();
     }
-    var trumps = facts.cards().trumps().own();
-    if (trumps.size() > 2) {
-      return Optional.empty();
-    }
+    var resources = new CardResources(view, facts);
     return PlaySupport.ordinary(legal, view).stream()
-        .filter(action -> trumps.contains(action.card()) && action.card().points() > 0)
-        .filter(action -> !facts.isSuitTop(action.card()))
-        .min(Comparator.comparingInt(action -> supportCost((StandardCard) action.card())))
-        .map(action -> new PlayDecision(action, "마이티가 빠져 야당 조커가 확보한 구에 짧은 점수 기루를 싣습니다."));
+        .filter(action -> action.card().points() > 0)
+        .min(resources.supportOrder())
+        .map(action -> new PlayDecision(action, "확보된 야당 조커 승리에 지원하되 행동 후 탑과 받침 손실이 작은 점수를 고릅니다."));
   }
 
   /** K를 조커로 잡은 주공이 다시 기루를 돌릴 때 야당 A에 점수를 싣습니다. */
@@ -55,18 +51,20 @@ final class OppositionSupport {
       if (strength <= Rules.strength(winner.action().card(), facts.conditions())
           || facts.cards().outsideCards().stream()
               .filter(card -> Rules.strength(card, facts.conditions()) > strength)
-              .anyMatch(card -> facts.locations().possibleHolders(card).stream()
-                  .anyMatch(facts.remainingSeats()::contains))) {
+              .anyMatch(
+                  card ->
+                      facts.locations().possibleHolders(card).stream()
+                          .anyMatch(facts.remainingSeats()::contains))) {
         return Optional.empty();
       }
       var holders = facts.locations().possibleHolders(ace);
       // 주공에게 없다는 신호만으로 뒤 야당 보유를 확정하지 않습니다.
-      var supported = holders.stream()
-          .filter(seat -> facts.locations().supportedHolder(seat, ace))
-          .toList();
+      var supported =
+          holders.stream().filter(seat -> facts.locations().supportedHolder(seat, ace)).toList();
       if (supported.isEmpty()
-          || !supported.stream().allMatch(
-              seat -> facts.remainingSeats().contains(seat) && facts.teams().isAlly(seat))) {
+          || !supported.stream()
+              .allMatch(
+                  seat -> facts.remainingSeats().contains(seat) && facts.teams().isAlly(seat))) {
         return Optional.empty();
       }
     }
