@@ -6,6 +6,8 @@ import java.util.Optional;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.HighNoTrumpPlan;
 import mighty.ai.planning.BidderSupportPlan;
+import mighty.ai.play.FriendSupportIntent;
+import mighty.ai.play.NoTrumpExtraSupport;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
 import mighty.game.action.Action;
@@ -77,10 +79,102 @@ final class HighNoTrumpPlay {
     return Optional.empty();
   }
 
-  /** 한 구 지원이 필요한 고공약에서만 기존 운영과 비교할 선을 제시합니다. */
+  /** 주력 반환만으로 공약을 지키기 어려울 때 선택할 별도 운영입니다. */
   static Optional<PlayDecision> prepareExtraWinner(DeclarerPosition position) {
     var view = position.view();
-    if (view.contract().points() < 17 || !position.needsFriendCall()) {
+    var facts = position.facts();
+    var requested = PlaySupport.announcedReturnSuit(view);
+    var called = NoTrumpExtraSupport.specialFriend(view);
+    if (requested.isEmpty() || called.isEmpty() || !position.needsFriendCall()) {
+      return Optional.empty();
+    }
+    Suit primary = requested.get();
+    var main = position.inSuit(primary);
+    long entries = main.stream().filter(a -> facts.isSuitTop(a.card())).count();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    boolean spareRecovery =
+        view.hand().contains(Joker.INSTANCE) || view.hand().contains(mighty);
+    long mainBlockers = facts.cards().outsideCards(primary).stream()
+        .filter(card -> !card.equals(mighty))
+        .filter(card -> main.stream().anyMatch(a ->
+            ((StandardCard) a.card()).rank().value() < card.rank().value()))
+        .count();
+    if (entries == 0 || (mainBlockers > 0 && (!spareRecovery || mainBlockers > entries))) {
+      return Optional.empty();
+    }
+
+    var side = position.ordinary().stream()
+        .filter(a -> ((StandardCard) a.card()).suit() != primary)
+        .toList();
+    var losers = side.stream().filter(a -> !facts.isSuitTop(a.card())).toList();
+    int allowance = new DeclarerPlan(position).lossAllowance();
+    // 호출 한 구와, 실점 여유가 있을 때 일반 양보 한 구까지 해도 물패가 남아야 합니다.
+    if (allowance < 0 || losers.size() <= 1 + (allowance > 0 ? 1 : 0)) {
+      return Optional.empty();
+    }
+    // 마이티 문양에서 조커를 찾아야 프렌드가 다른 문양의 반환 요청으로 읽지 않습니다.
+    var transfers = primary == mighty.suit()
+            && FriendSupportIntent.jokerNoTrumpPriorSuit(view).isPresent()
+        ? main.stream().filter(a -> !facts.isSuitTop(a.card())).toList()
+        : losers;
+    var lowTransfers = transfers.stream().filter(a -> a.card().points() == 0).toList();
+    if (lowTransfers.isEmpty()) {
+      return Optional.empty();
+    }
+    var holders = facts.locations().possibleHolders(called.get());
+    var cash = side.stream()
+        .filter(a -> facts.isSuitTop(a.card()))
+        .filter(a -> {
+          var top = (StandardCard) a.card();
+          // 외부의 차상위 카드가 호출 프렌드에게 있을 수 있어야 승격을 시도합니다.
+          return facts.cards().outsideCards(top.suit()).stream()
+              .filter(card -> !card.equals(mighty))
+              .max(Comparator.comparingInt(card -> card.rank().value()))
+              .filter(card -> facts.locations().possibleHolders(card).stream().anyMatch(holders::contains))
+              .isPresent();
+        })
+        .toList();
+    if (!cash.isEmpty()) {
+      return Optional.of(new PlayDecision(
+          PlaySupport.highest(cash), "주력을 남기고 사이드 탑으로 프렌드의 별도 승구를 준비합니다."));
+    }
+    if (!NoTrumpExtraSupport.preparedSide(view, primary)
+        || (view.trickNumber().isFirst() && called.get() instanceof Joker)) {
+      return Optional.empty();
+    }
+    return Optional.of(new PlayDecision(
+        position.lowSide(lowTransfers), "물패로 프렌드를 찾아 추가 승리와 주력 반환을 요청합니다."));
+  }
+
+  static Optional<PlayDecision> shedOnExtraWinner(DeclarerPosition position) {
+    var view = position.view();
+    if (NoTrumpExtraSupport.specialFriend(view).isEmpty()) {
+      return Optional.empty();
+    }
+    var facts = position.facts();
+    var winner = facts.currentWinner().orElseThrow();
+    if (!facts.allyWinning() || !facts.isSecured(winner)
+        || !winner.seat().equals(view.trick().get(0).seat())) {
+      return Optional.empty();
+    }
+    return NoTrumpExtraSupport.takenCall(view, winner.seat()).flatMap(call -> {
+      var primary = NoTrumpExtraSupport.returnSuits(view, call).stream().findFirst();
+      if (primary.isEmpty() || facts.conditions().leadSuit() == primary.get()) {
+        return Optional.empty();
+      }
+      return facts.passingActions(position.ordinary()).stream()
+          .filter(a -> ((StandardCard) a.card()).suit() != primary.get())
+          .filter(a -> !facts.isSuitTop(a.card()))
+          .max(Comparator.comparingInt(a -> a.card().points()))
+          .map(a -> new PlayDecision(a, "프렌드의 확보된 별도 승구에 남은 사이드 물패를 처리합니다."));
+    });
+  }
+
+  /** 일반 카드 지정 프렌드의 기존 연결입니다. */
+  static Optional<PlayDecision> prepareDesignatedWinner(DeclarerPosition position) {
+    var view = position.view();
+    if (view.contract().points() < 17 || !position.needsFriendCall()
+        || NoTrumpExtraSupport.specialFriend(view).isPresent()) {
       return Optional.empty();
     }
     var primary = PlaySupport.announcedReturnSuit(view).orElse(position.primarySuit());
@@ -102,7 +196,7 @@ final class HighNoTrumpPlay {
     if (losers.size() < 2) {
       return Optional.empty();
     }
-    var called = ((CardFriend) view.friendSelection()).card();
+    var called = (StandardCard) ((CardFriend) view.friendSelection()).card();
     // 지정 카드가 빠지는 순간 같은 문양의 내 카드가 승격되면 먼저 친구를 찾는 연결을 지킵니다.
     if (callingPromotesOwnCard(position, called)) {
       return Optional.empty();
@@ -111,9 +205,7 @@ final class HighNoTrumpPlay {
         losers.stream()
             .filter(
                 a ->
-                    called instanceof Joker
-                        || called.equals(Rules.mighty(Trump.NO_TRUMP))
-                        || ((StandardCard) called).suit() == ((StandardCard) a.card()).suit())
+                    called.suit() == ((StandardCard) a.card()).suit())
             .toList();
     if (transfers.isEmpty()) {
       return Optional.empty();
@@ -141,9 +233,6 @@ final class HighNoTrumpPlay {
     if (losers.size() > 2 && (mainTops > 1 || (mainTops == 1 && main.size() == 1 && recovery))) {
       return Optional.of(
           new PlayDecision(PlaySupport.highest(main), "남은 주력 탑을 현금화해 추가 지원을 준비합니다."));
-    }
-    if (view.trickNumber().isFirst() && called instanceof Joker) {
-      return Optional.empty();
     }
     return Optional.of(
         new PlayDecision(position.lowSide(transfers), "남은 약한 문양에서 지정 프렌드에게 선을 넘깁니다."));

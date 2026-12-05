@@ -20,13 +20,19 @@ public final class DeclarerStrategy implements RoleStrategy {
       return Optional.empty();
     }
     var position = new DeclarerPosition(view, facts, legal);
-    if (NoTrumpOperations.jokerFriendLongSuitLead(position).isPresent()
-        || HighNoTrumpPlay.leadToBidder(position).isPresent()) {
+    if (HighNoTrumpPlay.leadToBidder(position).isPresent()) {
       return Optional.empty();
     }
     var support = HighNoTrumpPlay.prepareExtraWinner(position);
-    if (support.isPresent() || view.contract().points() > 17) {
+    if (support.isPresent()) {
       return support;
+    }
+    if (NoTrumpOperations.jokerFriendLongSuitLead(position).isPresent()) {
+      return Optional.empty();
+    }
+    var designated = HighNoTrumpPlay.prepareDesignatedWinner(position);
+    if (designated.isPresent() || view.contract().points() > 17) {
+      return designated;
     }
     return SpreadNoTrumpPlay.cashSideTopsBeforeFriend(position);
   }

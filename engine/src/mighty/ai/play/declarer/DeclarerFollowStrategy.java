@@ -32,6 +32,10 @@ final class DeclarerFollowStrategy {
     var view = position.view();
     var facts = position.facts();
     var legal = position.legal();
+    var extraWinner = HighNoTrumpPlay.shedOnExtraWinner(position);
+    if (extraWinner.isPresent()) {
+      return extraWinner.get();
+    }
     var longSuitReturn = NoTrumpOperations.recoverLongSuitJokerReturn(position);
     if (longSuitReturn.isPresent()) {
       return longSuitReturn.get();

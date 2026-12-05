@@ -33,6 +33,10 @@ final class FriendLeadStrategy {
     }
     List<Action> ordinary =
         PlaySupport.ordinary(legal, view).stream().filter(a -> !((StandardPlay) a).call()).toList();
+    var extraSupport = NoTrumpReturn.afterExtraSupportCall(view, facts, ordinary);
+    if (extraSupport.isPresent()) {
+      return extraSupport.get();
+    }
     var conversionReturn = NoTrumpReturn.afterJokerConversionCall(view, ordinary);
     if (conversionReturn.isPresent()) {
       return conversionReturn.get();

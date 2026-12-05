@@ -21,6 +21,10 @@ import mighty.model.Trump;
 final class FriendFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    var preserved = NoTrumpReturn.preservePromotedTop(view, facts, legal);
+    if (preserved.isPresent()) {
+      return preserved.get();
+    }
     var fullResponse = takeFullNoTrumpCall(view, facts, legal);
     if (fullResponse.isPresent()) {
       return fullResponse.get();
