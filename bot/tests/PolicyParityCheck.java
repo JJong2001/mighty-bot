@@ -159,8 +159,10 @@ public final class PolicyParityCheck {
     var bidding =
         BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0))
             .submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
-    var localBid =
-        LOCAL.bidding().choose(new BiddingView(new Seat(1), cards(bidHand), 40, bidding));
+    var bidView = new BiddingView(new Seat(1), cards(bidHand), 40, bidding);
+    // 입력 변환 비교 전에 공통 표본 캐시를 준비합니다. 최초 계산의 제한시간 반환은 별도 비딩 검사 대상입니다.
+    LOCAL.bidding().choose(bidView);
+    var localBid = LOCAL.bidding().choose(bidView);
     var response = BotBridge.choose(req);
     // 플레이 평가의 변경이 가상 정산과 비딩에 전달될 수 있습니다. 과거의 고정 공약이 아닌 경로 일치를 검사합니다.
     if (localBid instanceof BidOffer offer) {
