@@ -1,0 +1,53 @@
+package mighty.ai.evaluation;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class PreparedEndingPreferenceTest {
+  @Test
+  void endingByTheDeclarersOwnBankruptcyIsNotAnAdvantage() {
+    var bankrupt =
+        Collections.nCopies(
+            32, new PreparedRoundEvaluator.Outcome(-40, false, -40, Optional.of(true)));
+    assertFalse(
+        PreparedRoundEvaluator.prefersEnding(
+            bankrupt, Collections.nCopies(32, outcome(-40, false))));
+  }
+
+  private PreparedRoundEvaluator.Outcome outcome(int payment, boolean end) {
+    return new PreparedRoundEvaluator.Outcome(payment, true, payment, Optional.of(end));
+  }
+
+  @Test
+  void establishedEndingCanBeatMoreMoneyWithoutTakingMoreDownside() {
+    var end = Collections.nCopies(32, outcome(50, true));
+    var money = Collections.nCopies(32, outcome(70, false));
+    assertTrue(PreparedRoundEvaluator.prefersEnding(end, money));
+  }
+
+  @Test
+  void rareEndingDoesNotJustifySacrificingIncome() {
+    var gamble = new ArrayList<>(Collections.nCopies(32, outcome(50, false)));
+    gamble.set(0, outcome(50, true));
+    assertFalse(
+        PreparedRoundEvaluator.prefersEnding(gamble, Collections.nCopies(32, outcome(70, false))));
+  }
+
+  @Test
+  void largerPossibleLossBlocksTheEndingPreference() {
+    var gamble = new ArrayList<>(Collections.nCopies(32, outcome(50, true)));
+    gamble.set(0, outcome(-100, false));
+    assertFalse(
+        PreparedRoundEvaluator.prefersEnding(gamble, Collections.nCopies(32, outcome(70, false))));
+  }
+
+  @Test
+  void unknownPublicBalancesDoNotProvideEndingEvidence() {
+    assertFalse(
+        PreparedRoundEvaluator.prefersEnding(
+            Collections.nCopies(32, new PreparedRoundEvaluator.Outcome(50, true)),
+            Collections.nCopies(32, outcome(70, false))));
+  }
+}
