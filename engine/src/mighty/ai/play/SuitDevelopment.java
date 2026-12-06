@@ -9,7 +9,6 @@ import mighty.game.Seat;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.Joker;
-import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 
@@ -53,10 +52,7 @@ public record SuitDevelopment(Suit suit, List<StandardCard> held, List<StandardC
 
   /** 외부 상위를 빼는 동안 남길 길이가 있는지 확인합니다. 상대 소유·분산은 확정하지 않습니다. */
   public boolean canDevelop() {
-    return held.size() >= 2
-        && !blockers.isEmpty()
-        && blockers.size() < held.size()
-        && (held.get(0).rank().value() >= Rank.TEN.value() || held.size() >= 4);
+    return held.size() >= 2 && !blockers.isEmpty() && blockers.size() < held.size();
   }
 
   public StandardCard probingCard() {

@@ -7,7 +7,6 @@ import mighty.game.action.Action;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
-import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
 
@@ -18,17 +17,30 @@ final class HonorGamble {
   static PlayDecision compareOpeningResponse(
       View view, PlayFacts facts, List<Action> legal, PlayDecision mighty, RulePlayPolicy policy) {
     return HonorGambleTrial.compareOpeningHonors(
-        view, facts, mighty, openingHonorCandidates(facts, legal), policy);
+        view, facts, mighty, openingHonorCandidates(view, facts, legal), policy);
   }
 
-  static List<Action> openingHonorCandidates(PlayFacts facts, List<Action> legal) {
-    return facts.winningActions().stream()
+  static List<Action> openingHonorCandidates(View view, PlayFacts facts, List<Action> legal) {
+    return ordinaryAttempts(view, facts, legal);
+  }
+
+  /** 절대 순위 대신 미공개 상위와 합법적인 뒷자리 위협으로 후보를 비교합니다. */
+  private static List<Action> ordinaryAttempts(View view, PlayFacts facts, List<Action> legal) {
+    var resources = facts.resources();
+    return PlaySupport.ordinary(facts.winningActions(), view).stream()
         .filter(legal::contains)
+        .filter(a -> ((StandardCard) a.card()).suit() == facts.conditions().leadSuit())
+        .filter(a -> !a.card().equals(Rules.mighty(view.contract().trump())))
         .filter(
-            action ->
-                action.card() instanceof StandardCard card
-                    && card.suit() == facts.conditions().leadSuit()
-                    && (card.rank() == Rank.KING || card.rank() == Rank.QUEEN))
+            a -> {
+              var relation = outlook(view, facts, a);
+              return facts.isSecured(new PublicPlay(view.self(), a))
+                  || relation.upperAlreadyActed() > 0
+                  || relation.clearsOnFollow();
+            })
+        .sorted(
+            java.util.Comparator.comparingInt((Action a) -> outlook(view, facts, a).upperBehind())
+                .thenComparingInt(a -> resources.preservationCost(a.card())))
         .toList();
   }
 
@@ -105,7 +117,10 @@ final class HonorGamble {
                 .filter(
                     c ->
                         facts.locations().possibleHolders(c).stream()
-                            .anyMatch(facts.remainingSeats()::contains))
+                            .anyMatch(
+                                seat ->
+                                    facts.remainingSeats().contains(seat)
+                                        && facts.locations().mayPlay(seat, c, facts.conditions())))
                 .count();
     boolean clears =
         !higher.isEmpty()
@@ -130,15 +145,9 @@ final class HonorGamble {
   static Optional<Action> candidate(View view, PlayFacts facts, List<Action> legal) {
     if (view.trick().isEmpty() || facts.allyWinning() || view.role() == Role.UNDETERMINED)
       return Optional.empty();
-    var resources = facts.resources();
-    return PlaySupport.ordinary(facts.winningActions(), view).stream()
-        .filter(legal::contains)
-        .filter(a -> !a.card().equals(Rules.mighty(view.contract().trump())))
-        .filter(a -> ((StandardCard) a.card()).suit() == facts.conditions().leadSuit())
+    return ordinaryAttempts(view, facts, legal).stream()
         .filter(a -> !facts.isSuitTop(a.card()))
-        .min(
-            java.util.Comparator.comparingInt((Action a) -> outlook(view, facts, a).upperBehind())
-                .thenComparingInt(a -> resources.preservationCost(a.card())));
+        .findFirst();
   }
 
   static boolean improvesHardContract(int samples, int usualWins, int gambleWins, int netGain) {

@@ -36,7 +36,7 @@ public final class FollowStrategy {
         && declarerLeading
         && view.trick().get(0).action().card() instanceof StandardCard lead
         && view.contract().trump().matches(lead.suit())) {
-      if (lead.rank().value() < Rank.KING.value() && !secured && ally) {
+      if (!isControlProbe(view, facts, lead) && !secured && ally) {
         if (view.friendSelection() instanceof CardFriend friend
             && friend.card().equals(Rules.mighty(view.contract().trump()))) {
           var mighty =
@@ -55,11 +55,11 @@ public final class FollowStrategy {
         var jokerSupport = winning.stream().filter(a -> a.card() instanceof Joker).findFirst();
         if (jokerSupport.isPresent()
             && winningTrumps.stream().noneMatch(a -> facts.isSuitTop(a.card()))) {
-          return new PlayDecision(jokerSupport.get(), "낮은 기루 호출을 불확실한 Q로 대체하지 않고 조커로 확보합니다.");
+          return new PlayDecision(jokerSupport.get(), "일반 승리가 확보되지 않는 기루 호출을 조커로 확보합니다.");
         }
         if (!winningTrumps.isEmpty()) {
           return new PlayDecision(
-              PlaySupport.highest(winningTrumps), "낮은 기루의 지원 요청에는 A 등 높은 기루로 확실히 응답합니다.");
+              PlaySupport.highest(winningTrumps), "기루의 지원 요청에는 현재 상위 기루로 응답합니다.");
         }
       }
     }
@@ -90,6 +90,21 @@ public final class FollowStrategy {
     }
     return support(
         view, facts, ordinary.isEmpty() ? legal : ordinary, "역전 가치가 불확실하면 회수 카드와 수비 문양을 보존합니다.");
+  }
+
+  /** 점수 리드 위의 마지막 일반 상위만 찾는 요청은 특수카드 지원과 구분합니다. */
+  private static boolean isControlProbe(View view, PlayFacts facts, StandardCard lead) {
+    return lead.points() > 0
+        && java.util.stream.Stream.concat(
+                    facts.cards().outsideCards(lead.suit()).stream(),
+                    view.hand().stream()
+                        .filter(StandardCard.class::isInstance)
+                        .map(StandardCard.class::cast)
+                        .filter(c -> c.suit() == lead.suit()))
+                .filter(c -> !c.equals(Rules.mighty(view.contract().trump())))
+                .filter(c -> c.rank().value() > lead.rank().value())
+                .count()
+            == 1;
   }
 
   /** 역할별 회수 계획보다 먼저 동료 마이티·확보된 승리·문양 탑카를 보호합니다. */

@@ -1,17 +1,17 @@
 package mighty.ai.play.friend;
 
 import java.util.*;
-import mighty.ai.play.FriendSupportIntent;
 import mighty.ai.play.FollowStrategy;
+import mighty.ai.play.FriendSupportIntent;
 import mighty.ai.play.NoTrumpExtraSupport;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
 import mighty.game.action.Action;
+import mighty.game.action.StandardPlay;
 import mighty.game.bidding.*;
 import mighty.game.friend.CardFriend;
 import mighty.game.observation.View;
-import mighty.game.action.StandardPlay;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
@@ -20,7 +20,8 @@ final class NoTrumpReturn {
 
   private NoTrumpReturn() {}
 
-  static Optional<PlayDecision> preservePromotedTop(View view, PlayFacts facts, List<Action> legal) {
+  static Optional<PlayDecision> preservePromotedTop(
+      View view, PlayFacts facts, List<Action> legal) {
     if (NoTrumpExtraSupport.specialFriend(view).filter(view.hand()::contains).isEmpty()) {
       return Optional.empty();
     }
@@ -35,37 +36,53 @@ final class NoTrumpReturn {
     var passing = facts.passingActions(PlaySupport.ordinary(legal, view));
     var declarer = view.context().declarer();
     var history = view.context().history();
-    var expendable = passing.stream().filter(action -> {
-      var card = (StandardCard) action.card();
-      return card.suit() == primary.get() || !facts.isSuitTop(card)
-          || history.stream().noneMatch(trick ->
-              trick.leader().equals(declarer) && trick.winner().equals(declarer)
-                  && trick.cards().get(0).action().card() instanceof StandardCard led
-                  && led.suit() == card.suit() && !led.equals(Rules.mighty(Trump.NO_TRUMP))
-                  && led.rank().value() > card.rank().value());
-    }).toList();
+    var expendable =
+        passing.stream()
+            .filter(
+                action -> {
+                  var card = (StandardCard) action.card();
+                  return card.suit() == primary.get()
+                      || !facts.isSuitTop(card)
+                      || history.stream()
+                          .noneMatch(
+                              trick ->
+                                  trick.leader().equals(declarer)
+                                      && trick.winner().equals(declarer)
+                                      && trick.cards().get(0).action().card()
+                                          instanceof StandardCard led
+                                      && led.suit() == card.suit()
+                                      && !led.equals(Rules.mighty(Trump.NO_TRUMP))
+                                      && led.rank().value() > card.rank().value());
+                })
+            .toList();
     if (expendable.isEmpty() || expendable.size() == passing.size()) {
       return Optional.empty();
     }
-    return FollowStrategy.protectAlly(view, facts, expendable).map(decision ->
-        new PlayDecision(decision.action(), "주공이 승격시킨 사이드 탑을 별도 승구로 남깁니다."));
+    return FollowStrategy.protectAlly(view, facts, expendable)
+        .map(decision -> new PlayDecision(decision.action(), "주공이 승격시킨 사이드 탑을 별도 승구로 남깁니다."));
   }
 
   static Optional<PlayDecision> afterExtraSupportCall(
       View view, PlayFacts facts, List<Action> ordinary) {
-    return NoTrumpExtraSupport.takenCall(view, view.self()).flatMap(call -> {
-      var requested = NoTrumpExtraSupport.returnSuits(view, call);
-      // 반환에 쓸 문양은 승구를 먼저 처리하는 동안에도 손에 남깁니다.
-      var returning = requested.stream().flatMap(suit -> returning(ordinary, suit).stream()).findFirst();
-      if (returning.isEmpty()) {
-        return Optional.empty();
-      }
-      var returnSuit = ((StandardCard) returning.get().action().card()).suit();
-      var side = ordinary.stream()
-          .filter(action -> ((StandardCard) action.card()).suit() != returnSuit)
-          .toList();
-      return FriendSideCash.choose(view, facts, side).or(() -> returning);
-    });
+    return NoTrumpExtraSupport.takenCall(view, view.self())
+        .flatMap(
+            call -> {
+              var requested = NoTrumpExtraSupport.returnSuits(view, call);
+              // 반환에 쓸 문양은 승구를 먼저 처리하는 동안에도 손에 남깁니다.
+              var returning =
+                  requested.stream()
+                      .flatMap(suit -> returning(ordinary, suit).stream())
+                      .findFirst();
+              if (returning.isEmpty()) {
+                return Optional.empty();
+              }
+              var returnSuit = ((StandardCard) returning.get().action().card()).suit();
+              var side =
+                  ordinary.stream()
+                      .filter(action -> ((StandardCard) action.card()).suit() != returnSuit)
+                      .toList();
+              return FriendSideCash.choose(view, facts, side).or(() -> returning);
+            });
   }
 
   /** 조커로 선을 받은 직후 공개 공약과 주공이 낸 호출 카드로 반환 문양을 읽습니다. */
@@ -80,8 +97,9 @@ final class NoTrumpReturn {
         || !request.winner().equals(view.self())
         || !(request.cards().get(0).action() instanceof StandardPlay lead)
         || lead.call()
-        || request.cards().stream().noneMatch(
-            play -> play.seat().equals(view.self()) && play.action().card() instanceof Joker)) {
+        || request.cards().stream()
+            .noneMatch(
+                play -> play.seat().equals(view.self()) && play.action().card() instanceof Joker)) {
       return Optional.empty();
     }
     var suit = announced.get();
@@ -89,8 +107,10 @@ final class NoTrumpReturn {
         && lead.card().suit() != suit
         && lead.card().points() == 0) {
       return returning(ordinary, lead.card().suit())
-          .map(decision -> new PlayDecision(
-              decision.action(), "마이티 문양을 공개한 뒤 다른 문양의 물패로 조커를 찾아 그 문양으로 반환합니다."));
+          .map(
+              decision ->
+                  new PlayDecision(
+                      decision.action(), "마이티 문양을 공개한 뒤 다른 문양의 물패로 조커를 찾아 그 문양으로 반환합니다."));
     }
     return returning(ordinary, suit);
   }
@@ -107,8 +127,7 @@ final class NoTrumpReturn {
   }
 
   /** 공개 주력과 주공 쪽 마이티로 사이드에서 선을 넘기는 의도를 읽습니다. */
-  static Optional<Suit> fullMightyHandoff(
-      View view, PlayFacts facts, StandardCard lead) {
+  static Optional<Suit> fullMightyHandoff(View view, PlayFacts facts, StandardCard lead) {
     if (fullDesignatedCard(view).isEmpty()
         || (lead.points() != 0
             && (lead.rank().value() < Rank.JACK.value() || !facts.isSuitTop(lead)))) {
@@ -120,12 +139,20 @@ final class NoTrumpReturn {
       return Optional.empty();
     }
     var requests = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
-    var requested = requests.isEmpty()
-        ? FriendSupportIntent.disclosedPrimary(view).stream() : requests.stream();
+    var requested =
+        requests.isEmpty()
+            ? FriendSupportIntent.disclosedPrimary(view).stream()
+            : requests.stream();
     return requested
         .filter(suit -> suit != lead.suit())
-        .filter(suit -> view.hand().stream().anyMatch(
-            card -> card instanceof StandardCard c && c.suit() == suit && !c.equals(mighty)))
+        .filter(
+            suit ->
+                view.hand().stream()
+                    .anyMatch(
+                        card ->
+                            card instanceof StandardCard c
+                                && c.suit() == suit
+                                && !c.equals(mighty)))
         .findFirst();
   }
 
@@ -133,8 +160,9 @@ final class NoTrumpReturn {
       View view, PlayFacts facts, List<Action> ordinary) {
     var called = fullDesignatedCard(view);
     var mighty = Rules.mighty(Trump.NO_TRUMP);
-    boolean mightyFriend = view.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))
-        && view.friendSelection().equals(new CardFriend(mighty));
+    boolean mightyFriend =
+        view.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))
+            && view.friendSelection().equals(new CardFriend(mighty));
     var history = view.context().history();
     if ((called.isEmpty() && !mightyFriend) || history.isEmpty()) {
       return Optional.empty();
@@ -157,18 +185,25 @@ final class NoTrumpReturn {
     }
     if (mightyFriend) {
       // 낮은 사이드로 마이티를 부른 문양과, 선을 돌려줄 문양은 서로 다를 수 있습니다.
-      if (!call.number().isFirst() || lead.call() || lead.card().points() != 0
-          || call.cards().stream().noneMatch(play ->
-              play.seat().equals(view.self()) && play.action().card().equals(mighty))) {
+      if (!call.number().isFirst()
+          || lead.call()
+          || lead.card().points() != 0
+          || call.cards().stream()
+              .noneMatch(
+                  play -> play.seat().equals(view.self()) && play.action().card().equals(mighty))) {
         return Optional.empty();
       }
       return PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()).stream()
           .flatMap(suit -> returning(ordinary, suit).stream())
           .findFirst();
     }
-    boolean tookWithDesignated = lead.card().suit() == called.get().suit()
-        && call.cards().stream().anyMatch(play ->
-            play.seat().equals(view.self()) && play.action().card().equals(called.get()));
+    boolean tookWithDesignated =
+        lead.card().suit() == called.get().suit()
+            && call.cards().stream()
+                .anyMatch(
+                    play ->
+                        play.seat().equals(view.self())
+                            && play.action().card().equals(called.get()));
     var mightyHandoff = fullMightyHandoff(view, facts, lead.card());
     if (!tookWithDesignated && mightyHandoff.isEmpty()) {
       return Optional.empty();
@@ -183,8 +218,7 @@ final class NoTrumpReturn {
     return requested.stream()
         .flatMap(suit -> returning(ordinary, suit).stream())
         .findFirst()
-        .map(decision -> new PlayDecision(
-            decision.action(), "안전한 승리 카드를 처리한 뒤 주공의 주력 문양을 반환합니다."));
+        .map(decision -> new PlayDecision(decision.action(), "안전한 승리 카드를 처리한 뒤 주공의 주력 문양을 반환합니다."));
   }
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> ordinary) {
@@ -273,11 +307,12 @@ final class NoTrumpReturn {
     return Optional.empty();
   }
 
-  /** 조커로 받은 낮은 주력 요청을 우선하고, 그 문양이 없으면 초구 K의 A 신호를 읽습니다. */
+  /** 조커로 받은 낮은 주력 요청을 우선하고, 그 문양이 없으면 초구의 연결 상위 신호를 읽습니다. */
   private static Optional<PlayDecision> jokerFriendInitialReturn(
       View view, PlayFacts facts, List<Action> ordinary) {
     var history = view.context().history();
-    if (view.contract().points() < 17 || view.contract().points() >= Bid.MAX_POINTS
+    if (view.contract().points() < 17
+        || view.contract().points() >= Bid.MAX_POINTS
         || history.size() < 2
         || !(view.friendSelection() instanceof CardFriend friend)
         || !(friend.card() instanceof Joker)) {
@@ -289,32 +324,50 @@ final class NoTrumpReturn {
     if (!opening.winner().equals(declarer)
         || !opening.leader().equals(declarer)
         || !(opening.cards().get(0).action() instanceof StandardPlay first)
-        || first.card().rank() != Rank.KING
+        || first.card().points() == 0
+        || first.card().equals(Rules.mighty(Trump.NO_TRUMP))
         || !request.leader().equals(declarer)
         || !request.winner().equals(view.self())
         || !(request.cards().get(0).action() instanceof StandardPlay probe)
         || probe.call()
         || probe.card().points() > 0
         || probe.card().suit() == first.card().suit()
-        || request.cards().stream().noneMatch(play ->
-            play.seat().equals(view.self()) && play.action().card() instanceof Joker)) {
+        || request.cards().stream()
+            .noneMatch(
+                play -> play.seat().equals(view.self()) && play.action().card() instanceof Joker)) {
       return Optional.empty();
     }
-    var ace = new StandardCard(first.card().suit(), Rank.ACE);
+    var openingSuit = first.card().suit();
     var primary = probe.card().suit();
-    if (history.stream().skip(2).anyMatch(trick ->
-        !trick.leader().equals(view.self())
-            || !trick.winner().equals(view.self())
-            || trick.cards().get(0).action().card() instanceof StandardCard returned
-                && (returned.suit() == primary || returned.suit() == ace.suit()))) {
+    if (history.stream()
+        .skip(2)
+        .anyMatch(
+            trick ->
+                !trick.leader().equals(view.self())
+                    || !trick.winner().equals(view.self())
+                    || trick.cards().get(0).action().card() instanceof StandardCard returned
+                        && (returned.suit() == primary || returned.suit() == openingSuit))) {
       return Optional.empty();
     }
-    return returning(ordinary, primary).or(() ->
-        facts.locations().suggestedHolders(ace).contains(declarer)
-            ? returning(ordinary, ace.suit())
-                .map(decision -> new PlayDecision(
-                    decision.action(), "주력 반환 카드가 없어 초구 K가 알린 A 문양으로 선을 돌립니다."))
-            : Optional.empty());
+    return returning(ordinary, primary)
+        .or(
+            () ->
+                facts.behavior().holdingHints().stream()
+                        .filter(
+                            h ->
+                                h.seat().equals(declarer)
+                                    && h.card() instanceof StandardCard upper
+                                    && upper.suit() == first.card().suit()
+                                    && upper.rank().value() > first.card().rank().value())
+                        .anyMatch(
+                            h -> facts.locations().suggestedHolders(h.card()).contains(declarer))
+                    ? returning(ordinary, openingSuit)
+                        .map(
+                            decision ->
+                                new PlayDecision(
+                                    decision.action(),
+                                    "주력 반환 카드가 없어 초구의 연결 상위 보유 신호 문양으로 선을 돌립니다."))
+                    : Optional.empty());
   }
 
   private static List<Suit> fullReturnRequests(View view) {
@@ -331,8 +384,10 @@ final class NoTrumpReturn {
     var full = view.context().contractHistory().stream().filter(bid -> bid.points() == 20).toList();
     var declarations = PublicContractHistory.suitsMostRecentFirst(full);
     var requested = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
-    boolean repeatedAtEighteen = !requested.isEmpty() && view.context().contractHistory().stream()
-        .anyMatch(bid -> bid.points() == 18 && bid.trump().matches(requested.get(0)));
+    boolean repeatedAtEighteen =
+        !requested.isEmpty()
+            && view.context().contractHistory().stream()
+                .anyMatch(bid -> bid.points() == 18 && bid.trump().matches(requested.get(0)));
     if (repeatedAtEighteen) {
       return requested;
     }

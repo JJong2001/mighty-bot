@@ -15,7 +15,6 @@ import mighty.game.Seat;
 import mighty.game.TrickNumber;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
-import mighty.game.friend.CardFriend;
 import mighty.game.friend.NoFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
@@ -43,26 +42,15 @@ public final class BoardInference {
     if (!lead.seat().equals(view.context().declarer())
         || !(lead.action().card() instanceof StandardCard card)) return;
     if (number.isFirst()) {
-      if (card.rank() == Rank.KING
-          && view.friendSelection() instanceof CardFriend friend
-          && friend.card() instanceof Joker) {
-        hints.add(
-            new HoldingHint(
-                lead.seat(),
-                new StandardCard(card.suit(), Rank.ACE),
-                HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
-                HoldingAssessment.CONFIRMED));
-      } else {
-        DeclarerOpeningSignal.retainedHonors(view, lead)
-            .forEach(
-                higher ->
-                    hints.add(
-                        new HoldingHint(
-                            lead.seat(),
-                            higher,
-                            HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
-                            HoldingAssessment.HINT)));
-      }
+      DeclarerOpeningSignal.retainedHonors(view, lead)
+          .forEach(
+              higher ->
+                  hints.add(
+                      new HoldingHint(
+                          lead.seat(),
+                          higher,
+                          HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
+                          HoldingAssessment.HINT)));
     }
     if (card.equals(Rules.gun(view.contract().trump()))) {
       // 초구도 보유 신호다. 마지막 카드를 제출한 자리에는 남은 조커가 없다.

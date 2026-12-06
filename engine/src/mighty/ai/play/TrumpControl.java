@@ -167,14 +167,7 @@ public final class TrumpControl {
         || Arrays.stream(Suit.values())
             .filter(suit -> !view.contract().trump().matches(suit))
             .map(suit -> SuitDevelopment.analyze(view, facts, suit))
-            .anyMatch(
-                plan ->
-                    !plan.held().isEmpty()
-                        && plan.blockers().isEmpty()
-                        && ((plan.held().get(0).rank() == Rank.ACE
-                                && plan.held().stream().anyMatch(card -> card.rank() == Rank.KING))
-                            || (plan.held().get(0).rank() != Rank.ACE
-                                && plan.held().get(0).rank().value() >= Rank.TEN.value())))
+            .anyMatch(plan -> plan.held().size() >= 2 && plan.blockers().isEmpty())
         || Arrays.stream(Suit.values())
             .filter(suit -> !view.contract().trump().matches(suit))
             .map(suit -> SuitDevelopment.analyze(view, facts, suit))
