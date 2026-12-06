@@ -18,6 +18,14 @@ final class FlexibleNoTrumpOpening {
     if ((hand.hasMighty(Trump.NO_TRUMP) || hand.hasJoker()) && ordinaryWins(hand) >= 5) {
       return true;
     }
+    // 일반 탑의 분산 회수와 콜 제어가 함께 있으면 조커 미보유도 기본 진입만 검토합니다.
+    if (hand.hasMighty(Trump.NO_TRUMP)
+        && hand.hasGun(Trump.NO_TRUMP)
+        && ordinaryWins(hand) >= 4
+        && Arrays.stream(Suit.values())
+                .filter(suit -> hand.ordinaryTopRunLength(suit, Trump.NO_TRUMP) > 0)
+                .count()
+            >= 2) return true;
     if (!hand.hasMighty(Trump.NO_TRUMP) || !hand.hasJoker()) {
       return false;
     }
