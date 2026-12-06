@@ -163,6 +163,16 @@ public final class TrickContinuation {
   }
 
   private Optional<LeadOpportunity> computeAlliedLeadAfter(mighty.game.action.Action lead) {
+    return computeLeadAfter(lead, true);
+  }
+
+  /** 같은 공개 근거로 상대의 일반 승리·간 연결도 검토합니다. 실제 보유 확정은 아닙니다. */
+  public Optional<LeadOpportunity> opposingLeadAfter(mighty.game.action.Action lead) {
+    return computeLeadAfter(lead, false);
+  }
+
+  private Optional<LeadOpportunity> computeLeadAfter(
+      mighty.game.action.Action lead, boolean allied) {
     if (!view.trick().isEmpty() || !(lead.card() instanceof StandardCard ordinary))
       return Optional.empty();
     var conditions = Rules.conditionsFor(view.contract().trump(), view.trickNumber(), lead);
@@ -172,7 +182,7 @@ public final class TrickContinuation {
         seat = view.context().playOrder().nextAfter(seat)) after.add(seat);
     List<LeadOpportunity> options = new ArrayList<>();
     for (Seat ally : after) {
-      if (!facts.teams().isAlly(ally)) continue;
+      if (facts.teams().isAlly(ally) != allied) continue;
       boolean signal = facts.locations().cheapAlternativeUnlikely(ally, ordinary.suit());
       var evidence = facts.locations().voidEvidence(ally, ordinary.suit());
       for (Card candidate : facts.cards().outsideCards()) {
@@ -185,20 +195,17 @@ public final class TrickContinuation {
         boolean follow = control.suit() == ordinary.suit() && facts.isSuitTop(control);
         if (!(ruff && credibleRuff(ally, ordinary.suit())
             || follow
-                && (signal || facts.locations().possibleHolders(control).equals(Set.of(ally)))))
-          continue;
+                && (signal
+                    || facts.locations().possibleHolders(control).equals(Set.of(ally))
+                    || facts.locations().suggestedHolders(control).contains(ally)))) continue;
         if (Rules.strength(control, conditions) <= Rules.strength(lead.card(), conditions))
           continue;
         boolean counter = false;
-        for (Seat enemy : after) {
-          if (facts.teams().isAlly(enemy)) continue;
+        for (Seat enemy : after.subList(after.indexOf(ally) + 1, after.size())) {
+          if (facts.teams().isAlly(enemy) == allied) continue;
           for (Card higher : facts.cards().outsideCards()) {
             if (Rules.strength(higher, conditions) <= Rules.strength(control, conditions)
-                || !facts.locations().possibleHolders(higher).contains(enemy)) continue;
-            if (higher instanceof StandardCard h
-                && view.contract().trump().matches(h.suit())
-                && !view.contract().trump().matches(ordinary.suit())
-                && facts.locations().countRange(enemy, ordinary.suit()).minimum() > 0) continue;
+                || !facts.locations().mayPlay(enemy, higher, conditions)) continue;
             counter = true;
           }
         }
@@ -212,10 +219,7 @@ public final class TrickContinuation {
   }
 
   private boolean canFollowOrRuff(Seat seat, Card card, Suit lead) {
-    if (!(card instanceof StandardCard ordinary)
-        || card.equals(Rules.mighty(view.contract().trump()))
-        || ordinary.suit() == lead) return true;
-    return facts.locations().countRange(seat, lead).minimum() == 0;
+    return facts.locations().mayPlay(seat, card, facts.conditions());
   }
 
   private boolean enemyCanOvertakeAfter(Seat actor, Card card) {

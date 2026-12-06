@@ -36,7 +36,7 @@ public final class FollowStrategy {
         && declarerLeading
         && view.trick().get(0).action().card() instanceof StandardCard lead
         && view.contract().trump().matches(lead.suit())) {
-      if (lead.rank().value() < Rank.KING.value() && !secured && ally) {
+      if (!isControlProbe(view, facts, lead) && !secured && ally) {
         if (view.friendSelection() instanceof CardFriend friend
             && friend.card().equals(Rules.mighty(view.contract().trump()))) {
           var mighty =
@@ -55,11 +55,11 @@ public final class FollowStrategy {
         var jokerSupport = winning.stream().filter(a -> a.card() instanceof Joker).findFirst();
         if (jokerSupport.isPresent()
             && winningTrumps.stream().noneMatch(a -> facts.isSuitTop(a.card()))) {
-          return new PlayDecision(jokerSupport.get(), "낮은 기루 호출을 불확실한 Q로 대체하지 않고 조커로 확보합니다.");
+          return new PlayDecision(jokerSupport.get(), "일반 승리가 확보되지 않는 기루 호출을 조커로 확보합니다.");
         }
         if (!winningTrumps.isEmpty()) {
           return new PlayDecision(
-              PlaySupport.highest(winningTrumps), "낮은 기루의 지원 요청에는 A 등 높은 기루로 확실히 응답합니다.");
+              PlaySupport.highest(winningTrumps), "기루의 지원 요청에는 현재 상위 기루로 응답합니다.");
         }
       }
     }
@@ -92,9 +92,40 @@ public final class FollowStrategy {
         view, facts, ordinary.isEmpty() ? legal : ordinary, "역전 가치가 불확실하면 회수 카드와 수비 문양을 보존합니다.");
   }
 
+  /** 점수 리드 위의 마지막 일반 상위만 찾는 요청은 특수카드 지원과 구분합니다. */
+  private static boolean isControlProbe(View view, PlayFacts facts, StandardCard lead) {
+    return lead.points() > 0
+        && java.util.stream.Stream.concat(
+                    facts.cards().outsideCards(lead.suit()).stream(),
+                    view.hand().stream()
+                        .filter(StandardCard.class::isInstance)
+                        .map(StandardCard.class::cast)
+                        .filter(c -> c.suit() == lead.suit()))
+                .filter(c -> !c.equals(Rules.mighty(view.contract().trump())))
+                .filter(c -> c.rank().value() > lead.rank().value())
+                .count()
+            == 1;
+  }
+
   /** 역할별 회수 계획보다 먼저 동료 마이티·확보된 승리·문양 탑카를 보호합니다. */
   public static Optional<PlayDecision> protectAlly(View view, PlayFacts facts, List<Action> legal) {
     var winner = facts.currentWinner().orElseThrow();
+    if (!facts.allyWinning()
+        && facts.trickPoints() == 0
+        && new TrickContinuation(view, facts)
+            .alliedFollowBehind()
+            .filter(r -> r.onlyAlliedCandidates() || r.alliedEvidenceDominates())
+            .isPresent()) {
+      var resources = facts.resources();
+      var waiting =
+          facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
+              .filter(a -> a.card().points() == 0 && !resources.reserved(a.card()))
+              .min(java.util.Comparator.comparingInt(a -> resources.preservationCost(a.card())));
+      if (waiting.isPresent())
+        return Optional.of(
+            new PlayDecision(
+                waiting.get(), "공개 상위 보유 근거가 우세한 뒤 아군의 지원을 기다리며 무점수 구에 회수 자원을 중복 소비하지 않습니다."));
+    }
     if (!facts.allyWinning()
         && !(facts.teams().isLikelyAlly(winner.seat())
             && facts.isSuitTop(winner.action().card()))) {
@@ -146,7 +177,8 @@ public final class FollowStrategy {
     }
     boolean trumpAce =
         winner.action().card() instanceof StandardCard ace
-            && trump.matches(ace.suit()) && ace.rank() == Rank.ACE;
+            && trump.matches(ace.suit())
+            && ace.rank() == Rank.ACE;
     boolean trumpJoker =
         winner.action() instanceof JokerLead joker && trump.matches(joker.declaredSuit());
     if (!trumpAce && !trumpJoker) {
@@ -158,22 +190,25 @@ public final class FollowStrategy {
       return Optional.empty();
     }
     // 기루 지정 조커도 상위를 끌어내는 한 바퀴입니다. 미출 A 때문에 후속 J를 포기하지 않습니다.
-    var promotable = own.stream()
-        .filter(card -> card.points() > 0)
-        .filter(card -> {
-          long higherOwn = higherTrumps(own, card);
-          long clearingRounds = higherOwn + (trumpJoker ? 1 : 0);
-          return higherOwn > 0 && higherTrumps(trumps.outside(), card) <= clearingRounds;
-        })
-        .toList();
+    var promotable =
+        own.stream()
+            .filter(card -> card.points() > 0)
+            .filter(
+                card -> {
+                  long higherOwn = higherTrumps(own, card);
+                  long clearingRounds = higherOwn + (trumpJoker ? 1 : 0);
+                  return higherOwn > 0 && higherTrumps(trumps.outside(), card) <= clearingRounds;
+                })
+            .toList();
     return choices.stream()
-        .filter(action -> action.card() instanceof StandardCard card
-            && trump.matches(card.suit())
-            && card.points() == 0
-            && higherTrumps(promotable, card) > 0)
+        .filter(
+            action ->
+                action.card() instanceof StandardCard card
+                    && trump.matches(card.suit())
+                    && card.points() == 0
+                    && higherTrumps(promotable, card) > 0)
         .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
-        .map(action -> new PlayDecision(
-            action, "프렌드의 기루 반환에 낮게 따르고, 내 상위로 승격시킬 점수 기루를 남깁니다."));
+        .map(action -> new PlayDecision(action, "프렌드의 기루 반환에 낮게 따르고, 내 상위로 승격시킬 점수 기루를 남깁니다."));
   }
 
   private static long higherTrumps(List<StandardCard> trumps, StandardCard card) {
@@ -190,7 +225,7 @@ public final class FollowStrategy {
     if (facts.allyWinning()
         && (facts.isSecured(facts.currentWinner().orElseThrow())
             || facts.isSuitTop(facts.currentWinner().orElseThrow().action().card()))) {
-      CardResources resources = new CardResources(view, facts);
+      CardResources resources = facts.resources();
       List<Action> points =
           actions.stream()
               .filter(
@@ -210,7 +245,7 @@ public final class FollowStrategy {
             reason + " 살리기 어려운 짧은 문양 점수부터 처리합니다.");
       }
     }
-    CardResources resources = new CardResources(view, facts);
+    CardResources resources = facts.resources();
     int priority =
         actions.stream()
             .mapToInt(action -> resources.discardTier(action.card()))
@@ -240,7 +275,6 @@ public final class FollowStrategy {
             .orElseThrow(),
         reason + " 강제 제출에서는 회수 자원 손실을 최소화합니다.");
   }
-
 
   /** 확보된 야당 구에는 상위 제거에 필요한 기회가 부족한 점수를 지원합니다. */
   private static boolean feedWeakOppositionPoint(View view, PlayFacts facts, Action action) {
@@ -292,18 +326,22 @@ public final class FollowStrategy {
     boolean developed =
         view.context().history().stream()
             .map(trick -> trick.cards().get(0))
-            .anyMatch(lead -> lead.seat().equals(view.self())
-                && lead.action().card() instanceof StandardCard earlier
-                && !earlier.equals(mighty)
-                && earlier.suit() == card.suit()
-                && earlier.rank().value() > card.rank().value());
+            .anyMatch(
+                lead ->
+                    lead.seat().equals(view.self())
+                        && lead.action().card() instanceof StandardCard earlier
+                        && !earlier.equals(mighty)
+                        && earlier.suit() == card.suit()
+                        && earlier.rank().value() > card.rank().value());
     if (!developed) {
       return false;
     }
 
     // 낮은 외부 카드로 상위를 숨길 수 있으므로 한 번 돌릴 때 한 장씩만 빠진다고 봅니다.
     long roundsToClear =
-        facts.cards().outsideCards(card.suit()).stream().filter(other -> !other.equals(mighty)).count();
+        facts.cards().outsideCards(card.suit()).stream()
+            .filter(other -> !other.equals(mighty))
+            .count();
     if (development.held().size() - 1 < roundsToClear) {
       return true;
     }

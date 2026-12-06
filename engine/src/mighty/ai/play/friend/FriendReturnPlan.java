@@ -102,7 +102,7 @@ final class FriendReturnPlan {
             && !lastDeclarerTrump
             && FriendSupportIntent.sideRequest(view).isEmpty()
             && opponents.values().stream().anyMatch(upper -> upper >= OPPONENT_TRUMP_CONTINUE_MIN);
-    if (trumps.exchangeOutlook(facts).wastesAlliedControl()) {
+    if (trumps.avoidExchange(facts) || trumps.exchangeOutlook(facts).wastesAlliedControl()) {
       continues = false;
     }
     return new TrumpReturn(outside, Map.copyOf(opponents), lastDeclarerTrump, continues);

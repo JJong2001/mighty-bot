@@ -17,7 +17,6 @@ final class FriendReturnTransition {
     if (view.contract().trump() != Trump.NO_TRUMP
         || !(view.friendSelection() instanceof CardFriend friend)
         || !(friend.card() instanceof StandardCard called)
-        || called.rank() != Rank.ACE
         || called.equals(Rules.mighty(Trump.NO_TRUMP))
         || !facts.cards().outsideCards().contains(Rules.mighty(Trump.NO_TRUMP))) {
       return Optional.empty();
@@ -30,40 +29,20 @@ final class FriendReturnTransition {
     if (!last.leader().equals(view.self())
         || !last.winner().equals(view.self())
         || !(last.cards().get(0).action() instanceof StandardPlay returned)
-        || returned.card().suit() != called.suit()
-        || returned.card().rank().value() >= Rank.KING.value()) {
+        || returned.card().suit() != called.suit()) {
       return Optional.empty();
     }
-    long rounds =
-        history.stream()
-            .filter(
-                t ->
-                    facts.teams().isAlly(t.winner())
-                        && t.cards().get(0).action() instanceof StandardPlay lead
-                        && lead.card().suit() == called.suit()
-                        && t.cards().stream()
-                            .anyMatch(
-                                p ->
-                                    p.seat().equals(t.winner())
-                                        && p.action().card() instanceof StandardCard c
-                                        && c.suit() == called.suit()
-                                        && !c.equals(Rules.mighty(Trump.NO_TRUMP))))
-            .count();
-    if (rounds < 3 || !facts.cards().publicHistory().cards().contains(called)) {
+    // 회전 횟수 대신 반환 카드보다 높은 적 일반 카드가 실제로 남을 수 있는지 봅니다.
+    boolean enemyBlocker =
+        facts.cards().outsideCards(called.suit()).stream()
+            .filter(c -> !c.equals(Rules.mighty(Trump.NO_TRUMP)))
+            .filter(c -> c.rank().value() > returned.card().rank().value())
+            .anyMatch(
+                c ->
+                    facts.locations().possibleHolders(c).stream()
+                        .anyMatch(seat -> !facts.teams().isAlly(seat)));
+    if (enemyBlocker || !facts.cards().publicHistory().cards().contains(called))
       return Optional.empty();
-    }
-    var possibleDefenders =
-        view.context().playOrder().seats().stream()
-            .filter(
-                seat -> !facts.teams().isAlly(seat) && !facts.cards().isVoid(seat, called.suit()))
-            .toList();
-    var outside = facts.cards().outsideCards(called.suit());
-    // Q가 긴 한 집에 남은 관측이라면 세 번의 승리만으로 정리가 끝났다고 보지 않습니다.
-    if (possibleDefenders.size() == 1
-        && outside.size() >= 2
-        && outside.stream().anyMatch(c -> c.rank().value() > returned.card().rank().value())) {
-      return Optional.empty();
-    }
     var declarer = view.context().declarer();
     Optional<Suit> discarded = Optional.empty();
     for (var trick : history) {

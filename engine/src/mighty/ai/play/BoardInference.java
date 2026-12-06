@@ -15,7 +15,6 @@ import mighty.game.Seat;
 import mighty.game.TrickNumber;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
-import mighty.game.friend.CardFriend;
 import mighty.game.friend.NoFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
@@ -43,26 +42,15 @@ public final class BoardInference {
     if (!lead.seat().equals(view.context().declarer())
         || !(lead.action().card() instanceof StandardCard card)) return;
     if (number.isFirst()) {
-      if (card.rank() == Rank.KING
-          && view.friendSelection() instanceof CardFriend friend
-          && friend.card() instanceof Joker) {
-        hints.add(
-            new HoldingHint(
-                lead.seat(),
-                new StandardCard(card.suit(), Rank.ACE),
-                HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
-                HoldingAssessment.CONFIRMED));
-      } else {
-        DeclarerOpeningSignal.retainedHonors(view, lead)
-            .forEach(
-                higher ->
-                    hints.add(
-                        new HoldingHint(
-                            lead.seat(),
-                            higher,
-                            HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
-                            HoldingAssessment.HINT)));
-      }
+      DeclarerOpeningSignal.retainedHonors(view, lead)
+          .forEach(
+              higher ->
+                  hints.add(
+                      new HoldingHint(
+                          lead.seat(),
+                          higher,
+                          HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
+                          HoldingAssessment.HINT)));
     }
     if (card.equals(Rules.gun(view.contract().trump()))) {
       // 초구도 보유 신호다. 마지막 카드를 제출한 자리에는 남은 조커가 없다.
@@ -72,6 +60,51 @@ public final class BoardInference {
               Joker.INSTANCE,
               HoldingEvidence.DECLARER_GUN_LEAD,
               number.value() == 10 ? HoldingAssessment.HINT : HoldingAssessment.CONFIRMED));
+    }
+  }
+
+  /** 낮은 연결 탑으로 선을 잡는 공개 행동은 상위 보유의 신호이며 확정 소유는 아닙니다. */
+  static void observeConnectedSupport(
+      View view,
+      List<PublicPlay> plays,
+      mighty.game.TrickNumber number,
+      List<HoldingHint> hints,
+      Set<Card> spent) {
+    if (plays.isEmpty() || !(view.context().friendStatus() instanceof RevealedFriend friend))
+      return;
+    var mighty = Rules.mighty(view.contract().trump());
+    for (int index = 1; index < plays.size(); index++) {
+      var actor = plays.get(index);
+      if (!actor.seat().equals(friend.seat())
+          || !(actor.action() instanceof StandardPlay action)
+          || action.call()
+          || action.card().points() == 0
+          || action.card().equals(mighty)
+          || action.card().equals(Rules.gun(view.contract().trump()))) continue;
+      var prefix = plays.subList(0, index);
+      var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
+      var previous = Rules.currentWinner(view.contract().trump(), number, prefix).orElseThrow();
+      if (action.card().suit() != conditions.leadSuit()
+          || Rules.strength(action.card(), conditions)
+              <= Rules.strength(previous.action().card(), conditions)) continue;
+      int through = index + 1;
+      var upper =
+          java.util.Arrays.stream(Rank.values())
+              .filter(rank -> rank.value() > action.card().rank().value())
+              .map(rank -> new StandardCard(action.card().suit(), rank))
+              .filter(
+                  card ->
+                      !spent.contains(card)
+                          && plays.subList(0, through).stream()
+                              .noneMatch(p -> p.action().card().equals(card)))
+              .min(Comparator.comparingInt(card -> card.rank().value()));
+      if (upper.isPresent() && !upper.get().equals(mighty))
+        hints.add(
+            new HoldingHint(
+                actor.seat(),
+                upper.get(),
+                HoldingEvidence.CONNECTED_SUPPORT_HONOR,
+                HoldingAssessment.HINT));
     }
   }
 
@@ -270,7 +303,8 @@ public final class BoardInference {
               .filter(other -> Rules.strength(other, conditions) > strength)
               .filter(
                   other ->
-                      locations.possibleHolders(other).stream().anyMatch(opponentsBehind::contains))
+                      opponentsBehind.stream()
+                          .anyMatch(seat -> locations.mayPlay(seat, other, conditions)))
               .toList();
       if (overtakes.equals(List.of(outsideTrump))) {
         // 마지막 외부 기루가 이기면 한 자리가 그 기루를 써야 합니다.
@@ -358,7 +392,7 @@ public final class BoardInference {
       boolean canOvertake =
           cards.outsideCards().stream()
               .filter(card -> Rules.strength(card, conditions) > strength)
-              .anyMatch(card -> locations.possibleHolders(card).contains(remainingSeat));
+              .anyMatch(card -> locations.mayPlay(remainingSeat, card, conditions));
       if (canOvertake) {
         return LeadProspect.UNRESOLVED;
       }

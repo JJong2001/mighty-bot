@@ -1,20 +1,19 @@
 package mighty.ai.preparation;
 
-import java.util.*;
-
-import static mighty.ai.preparation.PreparationDeclarations.highRoute;
 import static mighty.ai.preparation.PreparationDeclarations.declarationSequence;
+import static mighty.ai.preparation.PreparationDeclarations.highRoute;
 
+import java.util.*;
 import mighty.ai.bidding.*;
-import mighty.ai.planning.HighNoTrumpPlan;
-import mighty.ai.planning.SpreadNoTrumpPlan;
-import mighty.ai.planning.BidderSupportPlan;
-import mighty.ai.planning.NoTrumpPlanner;
-import mighty.ai.planning.NoTrumpOpeningPlanner;
-import mighty.ai.planning.NoTrumpSoloPlan;
-import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
-import mighty.ai.planning.distribution.NoTrumpDistribution;
 import mighty.ai.evaluation.PreparedRoundEvaluator;
+import mighty.ai.planning.BidderSupportPlan;
+import mighty.ai.planning.HighNoTrumpPlan;
+import mighty.ai.planning.NoTrumpOpeningPlanner;
+import mighty.ai.planning.NoTrumpPlanner;
+import mighty.ai.planning.NoTrumpSoloPlan;
+import mighty.ai.planning.SpreadNoTrumpPlan;
+import mighty.ai.planning.distribution.NoTrumpDistribution;
+import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
 import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.observation.*;
@@ -80,11 +79,6 @@ public final class PreparationPlanner {
   }
 
   public PreparationPlan choose(DiscardView view, Bid awarded, List<Bid> history) {
-    var soloContract = oneLossSoloContract(awarded, view.contract(), GamePhase.DISCARD);
-    var solo = NoTrumpSoloPlan.discard(view.hand(), soloContract);
-    if (solo.isPresent()) {
-      return plan(soloContract, solo.get(), mighty.game.friend.SpecialFriend.NONE);
-    }
     var selected = chooseWithJokerControl(view, awarded, history);
     return keepClubCallPromotion(view, awarded, history, selected);
   }
@@ -167,10 +161,12 @@ public final class PreparationPlanner {
   private FriendView afterDeclarations(
       DiscardView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
     var published = new ArrayList<>(history);
-    appendDeclarations(published, PreparationDeclarations.discardDeclarations(view, awarded, history, plan));
+    appendDeclarations(
+        published, PreparationDeclarations.discardDeclarations(view, awarded, history, plan));
     var kept = retained(view.hand(), plan.discarded());
     var afterDiscard =
-        DiscardCandidateComparison.friendView(view, plan.contract(), published, kept, plan.discarded());
+        DiscardCandidateComparison.friendView(
+            view, plan.contract(), published, kept, plan.discarded());
     var friendDeclarations = declarations(afterDiscard, awarded, published);
     appendDeclarations(published, friendDeclarations);
     var finalBid =
@@ -191,7 +187,8 @@ public final class PreparationPlanner {
 
   private PreparationPlan chooseUnrestricted(DiscardView view, Bid awarded, List<Bid> history) {
     var context =
-        new ContractContext(view.self(), awarded, view.contract(), history, GamePhase.DISCARD, view.auction());
+        new ContractContext(
+            view.self(), awarded, view.contract(), history, GamePhase.DISCARD, view.auction());
     if (isFifteenNoTrump(context)) {
       return compareAfterFifteenNoTrump(context, view.hand(), Optional.empty());
     }
@@ -229,22 +226,24 @@ public final class PreparationPlanner {
       }
     }
     var high = highPreparation(view, awarded, history);
-    if (high.isPresent()) {
-      return high.get();
-    }
-    var initialBuried = discard.choose(view);
+    var initialBuried = high.map(PreparationPlan::discarded).orElseGet(() -> discard.choose(view));
     var initial = evaluate(retained(view.hand(), initialBuried), initialBuried);
     PreparationPlan best =
-        plan(
-            context.current(),
-            initialBuried,
-            friend.choose(context.friendView(context.current(), initial.kept(), initialBuried)));
+        high.orElseGet(
+            () ->
+                plan(
+                    context.current(),
+                    initialBuried,
+                    friend.choose(
+                        context.friendView(context.current(), initial.kept(), initialBuried))));
     double bestValue =
         value(
             initial,
-            initial.assessment(context.current().trump()),
-            context.current(),
+            initial.assessment(best.contract().trump()),
+            best.contract(),
             context.current());
+    var supportAlternatives = new LinkedHashMap<SupportPurpose, CandidatePlan>();
+    var soloAlternatives = new LinkedHashSet<PreparationPlan>();
     for (Trump trump : Trump.values()) {
       var draft =
           new DiscardView(view.self(), new Bid(view.contract().points(), trump), view.hand());
@@ -254,19 +253,102 @@ public final class PreparationPlanner {
       var choices = discard.ranked(draft, noTrumpOpening ? 8 : 1);
       if (trump == Trump.NO_TRUMP) {
         choices = addSideWaterDiscards(view.hand(), choices);
+        choices = addDevelopmentDiscards(draft, choices);
+        var expanded = new LinkedHashSet<>(choices);
+        for (int points : List.of(16, 17)) {
+          var soloBid = new Bid(points, Trump.NO_TRUMP);
+          if (ContractChangeRules.canChange(awarded, view.contract(), soloBid, GamePhase.DISCARD))
+            NoTrumpSoloPlan.discard(view.hand(), soloBid).ifPresent(expanded::add);
+        }
+        choices = List.copyOf(expanded);
       }
       for (var buried : choices) {
         var hand =
             buried.equals(initialBuried)
                 ? initial
                 : evaluate(retained(view.hand(), buried), buried);
-        var candidate = candidate(context, hand, hand.assessment(trump), unresolvedDisguise);
-        if (candidate.isPresent() && candidate.get().value() > bestValue) {
-          var selected = candidate.get();
-          best = plan(selected.bid(), buried, selected.friend());
-          bestValue = selected.value();
+        if (trump == Trump.NO_TRUMP) {
+          for (int soloPoints : List.of(16, 17)) {
+            var soloBid = new Bid(soloPoints, Trump.NO_TRUMP);
+            if (ContractChangeRules.canChange(
+                    context.awarded(), context.current(), soloBid, context.phase())
+                && NoTrumpSoloPlan.find(hand.kept(), buried, soloBid).isPresent())
+              soloAlternatives.add(plan(soloBid, buried, mighty.game.friend.SpecialFriend.NONE));
+          }
+        }
+        var alternatives = new ArrayList<Candidate>();
+        candidate(context, hand, hand.assessment(trump), unresolvedDisguise)
+            .ifPresent(alternatives::add);
+        if (trump == Trump.NO_TRUMP && hand.assessment(trump).ceilingPoints() == Bid.MAX_POINTS)
+          candidateFrom(context, hand, hand.assessment(trump), unresolvedDisguise, Bid.MAX_POINTS)
+              .filter(c -> alternatives.stream().noneMatch(a -> a.bid().equals(c.bid())))
+              .ifPresent(alternatives::add);
+        if (trump != Trump.NO_TRUMP) {
+          var developed =
+              mighty.ai.planning.SuitFriendPlan.choose(hand.cards(), buried, trump)
+                  .filter(
+                      route ->
+                          trump.matches(route.openingSuit())
+                              && route.selection() instanceof mighty.game.friend.CardFriend);
+          var full = new Bid(Bid.MAX_POINTS, trump);
+          if (developed.isPresent()
+              && ContractChangeRules.canChange(
+                  context.awarded(), context.current(), full, context.phase()))
+            alternatives.add(
+                new Candidate(
+                    full,
+                    developed.get().selection(),
+                    value(hand, hand.assessment(trump), full, context.current())));
+        }
+        for (var next : alternatives) {
+          if (trump == Trump.NO_TRUMP || next.bid().points() == Bid.MAX_POINTS) {
+            var nextPlan = plan(next.bid(), buried, next.friend());
+            var purpose =
+                new SupportPurpose(
+                    next.bid(),
+                    next.friend(),
+                    trump != Trump.NO_TRUMP
+                        ? PublicContractHistory.suitOf(trump).orElseThrow()
+                        : NoTrumpPlanner.withFriend(
+                                hand.cards(),
+                                buried,
+                                next.friend() instanceof mighty.game.friend.CardFriend called
+                                    ? called.card()
+                                    : Rules.mighty(Trump.NO_TRUMP))
+                            .primary());
+            var previous = supportAlternatives.get(purpose);
+            if (previous == null || next.value() > previous.value())
+              supportAlternatives.put(purpose, new CandidatePlan(nextPlan, next.value()));
+          }
+          if (next.value() > bestValue) {
+            best = plan(next.bid(), buried, next.friend());
+            bestValue = next.value();
+          }
         }
       }
+    }
+    for (var alternative : supportAlternatives.values()) {
+      var next = alternative.plan();
+      if (!next.equals(best)
+          && preparedScores.prefers(
+              context.current(),
+              view.hand(),
+              next,
+              best,
+              DiscardCandidateComparison.relativeAuction(context.self(), context.auction()))) {
+        best = next;
+      }
+    }
+    // 솔도 같은 배분의 실제 정책과 정산으로 비교하며 명목상 두 배를 단순 가산하지 않습니다.
+    for (var solo : soloAlternatives) {
+      if (!solo.equals(best)
+          && preparedScores.prefers(
+              context.current(),
+              view.hand(),
+              solo,
+              best,
+              DiscardCandidateComparison.relativeAuction(context.self(), context.auction())))
+        best = solo;
     }
     return best;
   }
@@ -282,7 +364,8 @@ public final class PreparationPlanner {
       return soloContract;
     }
     var context =
-        new ContractContext(view.self(), awarded, view.contract(), history, GamePhase.FRIEND, view.auction());
+        new ContractContext(
+            view.self(), awarded, view.contract(), history, GamePhase.FRIEND, view.auction());
     if (isFifteenNoTrump(context)) {
       List<Card> seen = new ArrayList<>(view.hand());
       seen.addAll(view.discardedCards());
@@ -310,9 +393,13 @@ public final class PreparationPlanner {
     }
     var route = highRoute(kept, awarded);
     if (route.isPresent()) {
-      var selected = retainedContract(route.get(), kept, awarded, view.contract(), GamePhase.FRIEND);
-      if (!selected.equals(FULL_NO_TRUMP) || view.contract().points() == Bid.MAX_POINTS
-          || approvedFullUpgrade(context, evaluate(view.hand(), view.discardedCards()),
+      var selected =
+          retainedContract(route.get(), kept, awarded, view.contract(), GamePhase.FRIEND);
+      if (!selected.equals(FULL_NO_TRUMP)
+          || view.contract().points() == Bid.MAX_POINTS
+          || approvedFullUpgrade(
+              context,
+              evaluate(view.hand(), view.discardedCards()),
               friend.choose(context.friendView(selected, view.hand(), view.discardedCards())))) {
         return selected;
       }
@@ -342,11 +429,20 @@ public final class PreparationPlanner {
   public static Optional<Bid> beforePublicBid(
       BiddingHand hand, Bid awarded, Bid current, Seat self, List<PublicBid> auction) {
     return beforePublicBid(
-        hand, awarded, current, self, auction, EarlyAuctionPlan.beforeKitty(hand, awarded, current));
+        hand,
+        awarded,
+        current,
+        self,
+        auction,
+        EarlyAuctionPlan.beforeKitty(hand, awarded, current));
   }
 
   public static Optional<Bid> beforePublicBid(
-      BiddingHand hand, Bid awarded, Bid current, Seat self, List<PublicBid> auction,
+      BiddingHand hand,
+      Bid awarded,
+      Bid current,
+      Seat self,
+      List<PublicBid> auction,
       Optional<Bid> restored) {
     if (restored.isPresent()) {
       return restored;
@@ -428,8 +524,9 @@ public final class PreparationPlanner {
     var called =
         friend.choose(new FriendView(view.self(), bid, kept, buried, history, view.auction()));
     if (bid.equals(FULL_NO_TRUMP) && view.contract().points() < Bid.MAX_POINTS) {
-      var context = new ContractContext(
-          view.self(), awarded, view.contract(), history, GamePhase.DISCARD, view.auction());
+      var context =
+          new ContractContext(
+              view.self(), awarded, view.contract(), history, GamePhase.DISCARD, view.auction());
       if (!approvedFullUpgrade(context, evaluate(kept, buried), called)) {
         return Optional.empty();
       }
@@ -473,8 +570,9 @@ public final class PreparationPlanner {
     var noTrumpHands = handsFor(context, seen, fixedDiscards, FIFTEEN_NO_TRUMP);
     PreparationPlan bestFull = null;
     NoTrumpDistribution bestFullEvidence = null;
-    var fullOrder = Comparator.comparingInt(NoTrumpDistribution::twentyWins)
-        .thenComparingDouble(NoTrumpDistribution::meanPoints);
+    var fullOrder =
+        Comparator.comparingInt(NoTrumpDistribution::twentyWins)
+            .thenComparingDouble(NoTrumpDistribution::meanPoints);
     for (var hand : noTrumpHands) {
       var assessment = hand.assessment(Trump.NO_TRUMP);
       // 실제 바닥으로 풀노 운영이 완성된 경우의 기존 준비 경로는 별도로 유지합니다.
@@ -485,14 +583,16 @@ public final class PreparationPlanner {
         var candidate = prepare(context, hand, FULL_NO_TRUMP);
         var evidence = fullUpgradeEvidence(context, hand, candidate.friend());
         if (evidence.isPresent()
-            && (bestFullEvidence == null || fullOrder.compare(evidence.get(), bestFullEvidence) > 0)) {
+            && (bestFullEvidence == null
+                || fullOrder.compare(evidence.get(), bestFullEvidence) > 0)) {
           bestFull = candidate;
           bestFullEvidence = evidence.get();
         }
       }
     }
-    if (bestFull != null && !hasLongJokerRoute(bestFull.friend(), retained(seen, bestFull.discarded()),
-        bestFull.discarded())) {
+    if (bestFull != null
+        && !hasLongJokerRoute(
+            bestFull.friend(), retained(seen, bestFull.discarded()), bestFull.discarded())) {
       return bestFull;
     }
     var noTrump = bestRetained(noTrumpHands, FIFTEEN_NO_TRUMP);
@@ -514,15 +614,24 @@ public final class PreparationPlanner {
     }
     PreparationPlan best = prepare(context, noTrump, FIFTEEN_NO_TRUMP);
     var baselineBuried = noTrump.buried();
-    var earlyReturn = noTrumpHands.stream()
-        .filter(hand -> !hand.buried().equals(baselineBuried))
-        .filter(hand -> NoTrumpPlanner.lowOpeningFriendReturn(hand.cards(), hand.buried()).isPresent())
-        .max(Comparator.comparingInt(hand -> hand.buried().stream().mapToInt(Card::points).sum()));
+    var earlyReturn =
+        noTrumpHands.stream()
+            .filter(hand -> !hand.buried().equals(baselineBuried))
+            .filter(
+                hand ->
+                    NoTrumpPlanner.lowOpeningFriendReturn(hand.cards(), hand.buried()).isPresent())
+            .max(
+                Comparator.comparingInt(
+                    hand -> hand.buried().stream().mapToInt(Card::points).sum()));
     if (earlyReturn.isPresent()) {
       var candidate = prepare(context, earlyReturn.get(), FIFTEEN_NO_TRUMP);
       if (candidate.friend() == mighty.game.friend.SpecialFriend.FIRST_TRICK
-          && preparedScores.compare(context.current(), seen, candidate, best,
-              DiscardCandidateComparison.relativeAuction(context.self(), context.auction())) > 0) {
+          && preparedScores.prefers(
+              context.current(),
+              seen,
+              candidate,
+              best,
+              DiscardCandidateComparison.relativeAuction(context.self(), context.auction()))) {
         best = candidate;
       }
     }
@@ -539,29 +648,43 @@ public final class PreparationPlanner {
         continue;
       }
       var candidate = prepare(context, suited, bid);
-      double difference =
-          preparedScores.compare(
-              context.current(), seen, candidate, best,
+      boolean preferred =
+          preparedScores.prefers(
+              context.current(),
+              seen,
+              candidate,
+              best,
               DiscardCandidateComparison.relativeAuction(context.self(), context.auction()));
-      if (difference > 0) {
+      if (preferred) {
         best = candidate;
       }
     }
-    var longJokerDiscards = fixedDiscards.isEmpty() ? longJokerDiscards(seen) : Optional.<List<Card>>empty();
+    var longJokerDiscards =
+        fixedDiscards.isEmpty() ? longJokerDiscards(seen) : Optional.<List<Card>>empty();
     var seventeenNoTrump = new Bid(17, Trump.NO_TRUMP);
     if (longJokerDiscards.isPresent()
-        && ContractChangeRules.canChange(context.awarded(), context.current(), seventeenNoTrump, context.phase())) {
+        && ContractChangeRules.canChange(
+            context.awarded(), context.current(), seventeenNoTrump, context.phase())) {
       var buried = longJokerDiscards.get();
       var candidate = prepare(context, evaluate(retained(seen, buried), buried), seventeenNoTrump);
-      if (!candidate.equals(best) && hasLongJokerRoute(candidate.friend(), retained(seen, buried), buried)
-          && preparedScores.compare(context.current(), seen, candidate, best,
-              DiscardCandidateComparison.relativeAuction(context.self(), context.auction())) > 0) {
+      if (!candidate.equals(best)
+          && hasLongJokerRoute(candidate.friend(), retained(seen, buried), buried)
+          && preparedScores.prefers(
+              context.current(),
+              seen,
+              candidate,
+              best,
+              DiscardCandidateComparison.relativeAuction(context.self(), context.auction()))) {
         best = candidate;
       }
     }
     if (bestFull != null
-        && preparedScores.compare(context.current(), seen, bestFull, best,
-            DiscardCandidateComparison.relativeAuction(context.self(), context.auction())) > 0) {
+        && preparedScores.prefers(
+            context.current(),
+            seen,
+            bestFull,
+            best,
+            DiscardCandidateComparison.relativeAuction(context.self(), context.auction()))) {
       return bestFull;
     }
     return best;
@@ -569,11 +692,13 @@ public final class PreparationPlanner {
 
   private static boolean hasLongJokerRoute(
       mighty.game.friend.FriendSelection friend, List<Card> kept, List<Card> buried) {
-    if (!(friend instanceof mighty.game.friend.CardFriend called) || !(called.card() instanceof Joker)) {
+    if (!(friend instanceof mighty.game.friend.CardFriend called)
+        || !(called.card() instanceof Joker)) {
       return false;
     }
     var hand = BiddingHand.from(kept);
-    return NoTrumpPlanner.jokerLongSuitOpening(hand, buried, NoTrumpPlanner.signallingSuit(hand)).isPresent();
+    return NoTrumpPlanner.jokerLongSuitOpening(hand, buried, NoTrumpPlanner.signallingSuit(hand))
+        .isPresent();
   }
 
   private static Optional<List<Card>> longJokerDiscards(List<Card> seen) {
@@ -583,21 +708,30 @@ public final class PreparationPlanner {
     if (opening.isEmpty()) {
       return Optional.empty();
     }
-    var keptLoss = seen.stream()
-        .filter(card -> card instanceof StandardCard c && c.suit() != main && card.points() == 0
-            && hand.ordinaryHolding(c.suit(), Trump.NO_TRUMP).size() == 1)
-        .findFirst();
+    var keptLoss =
+        seen.stream()
+            .filter(
+                card ->
+                    card instanceof StandardCard c
+                        && c.suit() != main
+                        && card.points() == 0
+                        && hand.ordinaryHolding(c.suit(), Trump.NO_TRUMP).size() == 1)
+            .findFirst();
     if (keptLoss.isEmpty()) {
       return Optional.empty();
     }
-    var bury = seen.stream()
-        .filter(card -> card instanceof StandardCard c && c.suit() != main
-            && !card.equals(keptLoss.get())
-            && hand.ordinaryHolding(c.suit(), Trump.NO_TRUMP).ranks().indexOf(c.rank())
-                >= hand.ordinaryTopRunLength(c.suit(), Trump.NO_TRUMP))
-        .sorted(Comparator.comparingInt(Card::points).reversed())
-        .limit(3)
-        .toList();
+    var bury =
+        seen.stream()
+            .filter(
+                card ->
+                    card instanceof StandardCard c
+                        && c.suit() != main
+                        && !card.equals(keptLoss.get())
+                        && hand.ordinaryHolding(c.suit(), Trump.NO_TRUMP).ranks().indexOf(c.rank())
+                            >= hand.ordinaryTopRunLength(c.suit(), Trump.NO_TRUMP))
+            .sorted(Comparator.comparingInt(Card::points).reversed())
+            .limit(3)
+            .toList();
     return bury.size() == 3 ? Optional.of(bury) : Optional.empty();
   }
 
@@ -612,8 +746,45 @@ public final class PreparationPlanner {
                         context.discardView(bid, seen), bid.trump() == Trump.NO_TRUMP ? 8 : 1));
     if (bid.trump() == Trump.NO_TRUMP && fixedDiscards.isEmpty()) {
       discardChoices = addSideWaterDiscards(seen, discardChoices);
+      discardChoices = addDevelopmentDiscards(context.discardView(bid, seen), discardChoices);
     }
     return discardChoices.stream().map(buried -> evaluate(retained(seen, buried), buried)).toList();
+  }
+
+  /** 각 문양의 상위 지원으로 개발할 길이를 보존하는 후보를 정적 순위 밖에서도 남깁니다. */
+  private List<List<Card>> addDevelopmentDiscards(DiscardView view, List<List<Card>> choices) {
+    var all = discard.ranked(view, Integer.MAX_VALUE);
+    var result = new LinkedHashSet<>(choices);
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    for (Suit suit : Suit.values()) {
+      var line =
+          view.hand().stream()
+              .filter(c -> c instanceof StandardCard s && s.suit() == suit && !c.equals(mighty))
+              .toList();
+      if (line.size() < 2 || line.stream().noneMatch(c -> c.points() > 0)) continue;
+      // 보존 목적이 다른 문양별 대표 하나만 추가합니다. 전체 조합에 대국을 돌리지 않습니다.
+      all.stream()
+          .filter(buried -> Collections.disjoint(buried, line))
+          .filter(buried -> !buried.contains(mighty) && !buried.contains(Joker.INSTANCE))
+          .findFirst()
+          .ifPresent(result::add);
+      for (Suit supporting : Suit.values()) {
+        if (supporting.ordinal() <= suit.ordinal()) continue;
+        var other =
+            view.hand().stream()
+                .filter(
+                    c -> c instanceof StandardCard s && s.suit() == supporting && !c.equals(mighty))
+                .toList();
+        if (other.size() < 2 || other.stream().noneMatch(c -> c.points() > 0)) continue;
+        all.stream()
+            .filter(
+                buried -> Collections.disjoint(buried, line) && Collections.disjoint(buried, other))
+            .filter(buried -> !buried.contains(mighty) && !buried.contains(Joker.INSTANCE))
+            .findFirst()
+            .ifPresent(result::add);
+      }
+    }
+    return List.copyOf(result);
   }
 
   /** 특수카드 둘이 있으면 사이드 탑을 남기고 같은 문양의 물패를 모두 비워 보는 대안도 평가합니다. */
@@ -626,23 +797,38 @@ public final class PreparationPlanner {
     var alternatives = new LinkedHashSet<>(choices);
     for (Suit side : Suit.values()) {
       if (side == primary || hand.ordinaryTopRunLength(side, Trump.NO_TRUMP) == 0) continue;
-      List<Card> water = seen.stream()
-          .filter(card -> card instanceof StandardCard c && c.suit() == side && c.points() == 0)
-          .toList();
+      List<Card> water =
+          seen.stream()
+              .filter(card -> card instanceof StandardCard c && c.suit() == side && c.points() == 0)
+              .toList();
       if (water.size() == 3) alternatives.add(water);
     }
-    NoTrumpPlanner.lowOpeningFriendReturn(hand, List.of()).ifPresent(suit -> {
-      var sideLosses = seen.stream()
-          .filter(card -> card instanceof StandardCard c && c.suit() != suit
-              && !c.equals(Rules.mighty(Trump.NO_TRUMP)))
-          .map(StandardCard.class::cast)
-          .filter(card -> hand.ordinaryHolding(card.suit(), Trump.NO_TRUMP).ranks()
-              .indexOf(card.rank()) >= hand.ordinaryTopRunLength(card.suit(), Trump.NO_TRUMP))
-          .sorted(Comparator.comparingInt(StandardCard::points).reversed()
-              .thenComparingInt(card -> card.rank().value()))
-          .limit(3).map(Card.class::cast).toList();
-      if (sideLosses.size() == 3) alternatives.add(sideLosses);
-    });
+    NoTrumpPlanner.lowOpeningFriendReturn(hand, List.of())
+        .ifPresent(
+            suit -> {
+              var sideLosses =
+                  seen.stream()
+                      .filter(
+                          card ->
+                              card instanceof StandardCard c
+                                  && c.suit() != suit
+                                  && !c.equals(Rules.mighty(Trump.NO_TRUMP)))
+                      .map(StandardCard.class::cast)
+                      .filter(
+                          card ->
+                              hand.ordinaryHolding(card.suit(), Trump.NO_TRUMP)
+                                      .ranks()
+                                      .indexOf(card.rank())
+                                  >= hand.ordinaryTopRunLength(card.suit(), Trump.NO_TRUMP))
+                      .sorted(
+                          Comparator.comparingInt(StandardCard::points)
+                              .reversed()
+                              .thenComparingInt(card -> card.rank().value()))
+                      .limit(3)
+                      .map(Card.class::cast)
+                      .toList();
+              if (sideLosses.size() == 3) alternatives.add(sideLosses);
+            });
     return List.copyOf(alternatives);
   }
 
@@ -662,22 +848,32 @@ public final class PreparationPlanner {
   }
 
   private boolean approvedFullUpgrade(
-      ContractContext context, EvaluatedHand hand, mighty.game.friend.FriendSelection proposedFriend) {
+      ContractContext context,
+      EvaluatedHand hand,
+      mighty.game.friend.FriendSelection proposedFriend) {
     return context.current().points() == Bid.MAX_POINTS
         || fullUpgradeEvidence(context, hand, proposedFriend).isPresent();
   }
 
   private Optional<NoTrumpDistribution> fullUpgradeEvidence(
-      ContractContext context, EvaluatedHand hand, mighty.game.friend.FriendSelection proposedFriend) {
+      ContractContext context,
+      EvaluatedHand hand,
+      mighty.game.friend.FriendSelection proposedFriend) {
     var published = publishedCandidate(context, hand, FULL_NO_TRUMP, proposedFriend);
-    var opening = NoTrumpOpeningPlanner.plan(
-        hand.cards(), hand.buried(), friend.choose(published), Bid.MAX_POINTS,
-        published.contractHistory());
+    var opening =
+        NoTrumpOpeningPlanner.plan(
+            hand.cards(),
+            hand.buried(),
+            friend.choose(published),
+            Bid.MAX_POINTS,
+            published.contractHistory());
     return NoTrumpDistributionEvaluator.fullUpgradeEvidence(hand.cards(), hand.buried(), opening);
   }
 
   private FriendView publishedCandidate(
-      ContractContext context, EvaluatedHand hand, Bid bid,
+      ContractContext context,
+      EvaluatedHand hand,
+      Bid bid,
       mighty.game.friend.FriendSelection proposedFriend) {
     var history = new ArrayList<>(context.history());
     var current = context.current();
@@ -691,16 +887,28 @@ public final class PreparationPlanner {
       appendDeclarations(history, declarations);
       current = bid;
     }
-    var before = new FriendView(
-        context.self(), current, hand.kept(), hand.buried(), history, context.auction());
+    var before =
+        new FriendView(
+            context.self(), current, hand.kept(), hand.buried(), history, context.auction());
     appendDeclarations(history, declarationSequence(before, context.awarded(), history, bid));
     return new FriendView(
         context.self(), bid, hand.kept(), hand.buried(), history, context.auction());
   }
 
   private Optional<Candidate> candidate(
-      ContractContext context, EvaluatedHand hand, BidAssessment assessment,
+      ContractContext context,
+      EvaluatedHand hand,
+      BidAssessment assessment,
       boolean unresolvedDisguise) {
+    return candidateFrom(context, hand, assessment, unresolvedDisguise, 0);
+  }
+
+  private Optional<Candidate> candidateFrom(
+      ContractContext context,
+      EvaluatedHand hand,
+      BidAssessment assessment,
+      boolean unresolvedDisguise,
+      int minimum) {
     if (!assessment.canCompete()) {
       return Optional.empty();
     }
@@ -710,8 +918,12 @@ public final class PreparationPlanner {
         && abandonsTrump(context.current().trump(), trump, hand)) {
       return Optional.empty();
     }
-    int start = Math.max(context.current().points(), assessment.openingPoints());
-    for (int points = start; points <= assessment.ceilingPoints(); points++) {
+    // 신규 진입 기본값이 현재 공약보다 높아도 이미 낙찰된 합법 공약의 운영은 비교합니다.
+    int start =
+        context.current().trump() == trump
+            ? context.current().points()
+            : Math.max(context.current().points(), assessment.openingPoints());
+    for (int points = Math.max(start, minimum); points <= assessment.ceilingPoints(); points++) {
       var bid = new Bid(points, trump);
       if (!ContractChangeRules.canChange(
           context.awarded(), context.current(), bid, context.phase())) {
@@ -722,10 +934,6 @@ public final class PreparationPlanner {
         selection = friend.choose(publishedCandidate(context, hand, bid, selection));
       }
       if (bid.equals(FULL_NO_TRUMP) && !approvedFullUpgrade(context, hand, selection)) {
-        continue;
-      }
-      if (!unresolvedDisguise
-          && !returnMatches(context.current(), trump, selection, context.history())) {
         continue;
       }
       // 문양별로 조건을 충족한 첫 공약의 점수를 사용합니다.
@@ -776,24 +984,6 @@ public final class PreparationPlanner {
     return new ContractResolution(selected, declarationSequence(view, awarded, history, selected));
   }
 
-  /** 앞서 공개한 기루와 지정 프렌드의 반환 문양이 어긋나는 변경 후보를 제외합니다. */
-  private static boolean returnMatches(
-      Bid current,
-      Trump candidate,
-      mighty.game.friend.FriendSelection selection,
-      List<Bid> history) {
-    if (current.trump() == Trump.NO_TRUMP
-        || candidate != Trump.NO_TRUMP
-        || !(selection instanceof mighty.game.friend.CardFriend called)
-        || !(called.card() instanceof StandardCard card)
-        || card.equals(mighty.game.rule.Rules.mighty(Trump.NO_TRUMP))) {
-      return true;
-    }
-    return PublicContractHistory.latestSuit(history)
-        .map(card.suit()::equals)
-        .orElseGet(() -> current.trump().matches(card.suit()));
-  }
-
   private static PreparationPlan plan(
       Bid bid, List<Card> buried, mighty.game.friend.FriendSelection selection) {
     return new PreparationPlan(bid, buried, selection, "자기 패의 회수·상위 연결과 합법 변경 비용을 비교했습니다.");
@@ -828,7 +1018,12 @@ public final class PreparationPlanner {
   }
 
   private record ContractContext(
-      Seat self, Bid awarded, Bid current, List<Bid> history, GamePhase phase, List<PublicBid> auction) {
+      Seat self,
+      Bid awarded,
+      Bid current,
+      List<Bid> history,
+      GamePhase phase,
+      List<PublicBid> auction) {
 
     DiscardView discardView(Bid bid, List<Card> cards) {
       return new DiscardView(self, bid, cards, auction);
@@ -848,4 +1043,9 @@ public final class PreparationPlanner {
   }
 
   private record Candidate(Bid bid, mighty.game.friend.FriendSelection friend, double value) {}
+
+  private record CandidatePlan(PreparationPlan plan, double value) {}
+
+  private record SupportPurpose(
+      Bid contract, mighty.game.friend.FriendSelection friend, Suit main) {}
 }

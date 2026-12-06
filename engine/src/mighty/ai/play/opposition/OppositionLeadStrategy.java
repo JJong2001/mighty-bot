@@ -144,6 +144,11 @@ final class OppositionLeadStrategy {
     }
     List<Action> candidates =
         !attacking.isEmpty() ? attacking : ordinary.isEmpty() ? side : ordinary;
+    var withoutSupportedEnemyControl =
+        candidates.stream()
+            .filter(a -> continuation.opposingLeadAfter(a).filter(o -> !o.counterRisk()).isEmpty())
+            .toList();
+    if (!withoutSupportedEnemyControl.isEmpty()) candidates = withoutSupportedEnemyControl;
     return new PlayDecision(
         PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
   }
@@ -163,36 +168,60 @@ final class OppositionLeadStrategy {
       return Optional.empty();
     }
     var suit = opening.card().suit();
-    var lastSuit = Rules.conditionsFor(trump, last.number(), last.cards().get(0).action()).leadSuit();
-    boolean tookTrumpLead = view.context().declarer().equals(last.leader()) && trump.matches(lastSuit);
+    var lastSuit =
+        Rules.conditionsFor(trump, last.number(), last.cards().get(0).action()).leadSuit();
+    boolean tookTrumpLead =
+        view.context().declarer().equals(last.leader()) && trump.matches(lastSuit);
     boolean alliedRuff =
-        lastSuit == suit && last.cards().stream()
-            .anyMatch(play -> play.seat().equals(last.winner())
-                && play.action().card() instanceof StandardCard card
-                && !card.equals(Rules.mighty(trump)) && trump.matches(card.suit()));
+        lastSuit == suit
+            && last.cards().stream()
+                .anyMatch(
+                    play ->
+                        play.seat().equals(last.winner())
+                            && play.action().card() instanceof StandardCard card
+                            && !card.equals(Rules.mighty(trump))
+                            && trump.matches(card.suit()));
     if (trump.matches(suit) || (!tookTrumpLead && !alliedRuff)) {
       return Optional.empty();
     }
     var seats = view.context().playOrder().seats();
-    boolean allyCanRuff = seats.stream().filter(seat -> !seat.equals(view.self()))
-        .anyMatch(seat -> facts.teams().isAlly(seat) && continuation.credibleRuff(seat, suit));
+    boolean allyCanRuff =
+        seats.stream()
+            .filter(seat -> !seat.equals(view.self()))
+            .anyMatch(seat -> facts.teams().isAlly(seat) && continuation.credibleRuff(seat, suit));
     if (!allyCanRuff) {
       return Optional.empty();
     }
-    boolean enemyShort = seats.stream().filter(seat -> !facts.teams().isAlly(seat))
-        .anyMatch(seat -> facts.locations().voidEvidence(seat, suit) != CardLocationInference.VoidEvidence.NONE
-            && continuation.credibleRuff(seat, suit));
+    boolean enemyShort =
+        seats.stream()
+            .filter(seat -> !facts.teams().isAlly(seat))
+            .anyMatch(
+                seat ->
+                    facts.locations().voidEvidence(seat, suit)
+                            != CardLocationInference.VoidEvidence.NONE
+                        && continuation.credibleRuff(seat, suit));
     return ordinary.stream()
         .map(action -> (StandardPlay) action)
-        .filter(action -> !action.call() && action.card().suit() == suit && !facts.isSuitTop(action.card()))
-        .filter(action -> !enemyShort || continuation.alliedLeadAfter(action)
-            .filter(lead -> lead.ruff() && !lead.counterRisk()).isPresent())
-        .min(Comparator.<StandardPlay>comparingInt(action -> -action.card().points())
-            .thenComparingInt(action -> action.card().rank().value()))
-        .map(action -> new PlayDecision(action,
-            action.card().points() > 0
-                ? "주공의 초구 문양에 탑이 아닌 점수를 걸어 야당의 간을 유도합니다."
-                : "주공의 초구 문양을 물패로 다시 열어 야당의 간을 유도합니다."));
+        .filter(
+            action ->
+                !action.call() && action.card().suit() == suit && !facts.isSuitTop(action.card()))
+        .filter(
+            action ->
+                !enemyShort
+                    || continuation
+                        .alliedLeadAfter(action)
+                        .filter(lead -> lead.ruff() && !lead.counterRisk())
+                        .isPresent())
+        .min(
+            Comparator.<StandardPlay>comparingInt(action -> -action.card().points())
+                .thenComparingInt(action -> action.card().rank().value()))
+        .map(
+            action ->
+                new PlayDecision(
+                    action,
+                    action.card().points() > 0
+                        ? "주공의 초구 문양에 탑이 아닌 점수를 걸어 야당의 간을 유도합니다."
+                        : "주공의 초구 문양을 물패로 다시 열어 야당의 간을 유도합니다."));
   }
 
   private static boolean preferAlliedRuffToPointLead(
@@ -200,10 +229,10 @@ final class OppositionLeadStrategy {
     var pointSuit = ((StandardCard) pointLead.card()).suit();
     // 공약 실패선을 직접 위협하는 수가 없다면 주공에게 점수를 간으로 잡힐 위험도 비교합니다.
     return supported
-        .flatMap(continuation::alliedLeadAfter)
-        .filter(lead -> lead.ruff() && !lead.counterRisk())
-        .filter(lead -> lead.voidEvidence() != CardLocationInference.VoidEvidence.NONE)
-        .isPresent()
+            .flatMap(continuation::alliedLeadAfter)
+            .filter(lead -> lead.ruff() && !lead.counterRisk())
+            .filter(lead -> lead.voidEvidence() != CardLocationInference.VoidEvidence.NONE)
+            .isPresent()
         && continuation.credibleRuff(view.context().declarer(), pointSuit);
   }
 

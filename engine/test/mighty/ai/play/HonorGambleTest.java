@@ -66,8 +66,8 @@ class HonorGambleTest {
   @Test
   void recommendsInsuredHonorsInDifficultConvertedContract() {
     assertChosenHonor("SA SQ HK D6 C3 C4 C7 DQ C6 D8", "SA");
-    // 새 지원 정책에서는 24개 배분 중 K의 추가 성공이 한 번뿐이라 기존 +2 확인 기준을 통과하지 않습니다.
-    assertChosenHonor("SA SQ HK S9 S3 C5 C4 C10 CJ DA", "SA");
+    // 일반화된 정책에서는 같은 배분의 추가 확인에서 K의 성공·정산 우위가 확인됩니다.
+    assertChosenHonor("SA SQ HK S9 S3 C5 C4 C10 CJ DA", "HK");
     assertChosenHonor("SA SQ HQ D5 S7 C3 C5 S4 CQ S5", "HQ");
     assertEquals(card("SA"), new RulePlayPolicy().choose(opening("HK S7", List.of())).card());
   }
@@ -84,7 +84,8 @@ class HonorGambleTest {
             template.friendSelection(),
             template.context(),
             template.trick());
-    assertEquals(card(expected), new RulePlayPolicy().choose(v).card());
+    var result = new RulePlayPolicy().recommend(v);
+    assertEquals(card(expected), result.action().card(), result.reason());
   }
 
   @Test
