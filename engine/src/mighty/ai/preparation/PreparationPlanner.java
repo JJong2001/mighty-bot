@@ -283,20 +283,39 @@ public final class PreparationPlanner {
           candidateFrom(context, hand, hand.assessment(trump), unresolvedDisguise, Bid.MAX_POINTS)
               .filter(c -> alternatives.stream().noneMatch(a -> a.bid().equals(c.bid())))
               .ifPresent(alternatives::add);
+        if (trump != Trump.NO_TRUMP) {
+          var developed =
+              mighty.ai.planning.SuitFriendPlan.choose(hand.cards(), buried, trump)
+                  .filter(
+                      route ->
+                          trump.matches(route.openingSuit())
+                              && route.selection() instanceof mighty.game.friend.CardFriend);
+          var full = new Bid(Bid.MAX_POINTS, trump);
+          if (developed.isPresent()
+              && ContractChangeRules.canChange(
+                  context.awarded(), context.current(), full, context.phase()))
+            alternatives.add(
+                new Candidate(
+                    full,
+                    developed.get().selection(),
+                    value(hand, hand.assessment(trump), full, context.current())));
+        }
         for (var next : alternatives) {
-          if (trump == Trump.NO_TRUMP) {
+          if (trump == Trump.NO_TRUMP || next.bid().points() == Bid.MAX_POINTS) {
             var nextPlan = plan(next.bid(), buried, next.friend());
             var purpose =
                 new SupportPurpose(
                     next.bid(),
                     next.friend(),
-                    NoTrumpPlanner.withFriend(
-                            hand.cards(),
-                            buried,
-                            next.friend() instanceof mighty.game.friend.CardFriend called
-                                ? called.card()
-                                : Rules.mighty(Trump.NO_TRUMP))
-                        .primary());
+                    trump != Trump.NO_TRUMP
+                        ? PublicContractHistory.suitOf(trump).orElseThrow()
+                        : NoTrumpPlanner.withFriend(
+                                hand.cards(),
+                                buried,
+                                next.friend() instanceof mighty.game.friend.CardFriend called
+                                    ? called.card()
+                                    : Rules.mighty(Trump.NO_TRUMP))
+                            .primary());
             var previous = supportAlternatives.get(purpose);
             if (previous == null || next.value() > previous.value())
               supportAlternatives.put(purpose, new CandidatePlan(nextPlan, next.value()));

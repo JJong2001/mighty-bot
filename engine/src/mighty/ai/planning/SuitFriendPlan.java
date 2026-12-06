@@ -16,15 +16,12 @@ import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
-/** 조커를 총으로 처리할 수 있을 때 부기루에서 얻을 지원을 조커프와 비교합니다. */
+/** 기루·부기루의 막힌 상위 제거와 반환 지원을 실제 패의 통제 자원으로 설계합니다. */
 public record SuitFriendPlan(FriendSelection selection, Suit openingSuit, int connectedWinners) {
 
   public static Optional<SuitFriendPlan> choose(
       BiddingHand hand, Collection<? extends Card> buried, Trump trump) {
-    if (trump == Trump.NO_TRUMP
-        || !hand.hasMighty(trump)
-        || hand.hasJoker()
-        || !hand.hasGun(trump)) {
+    if (trump == Trump.NO_TRUMP || !hand.hasMighty(trump)) {
       return Optional.empty();
     }
     List<Card> owned = new ArrayList<>();
@@ -33,6 +30,26 @@ public record SuitFriendPlan(FriendSelection selection, Suit openingSuit, int co
         owned.add(new StandardCard(suit, rank));
       }
     }
+    if (hand.hasJoker()) {
+      Suit primary =
+          java.util.Arrays.stream(Suit.values()).filter(trump::matches).findFirst().orElseThrow();
+      var control = HoldingControl.analyze(owned, List.copyOf(buried), trump, primary);
+      boolean sideControlled =
+          java.util.Arrays.stream(Suit.values())
+              .filter(suit -> suit != primary)
+              .allMatch(
+                  suit ->
+                      hand.ordinaryTopRunLength(suit, trump)
+                          == hand.ordinaryHolding(suit, trump).size());
+      // 마쪼만으로 제거할 수 있는 상위라면 별도 지정 프렌드를 낭비하지 않습니다.
+      if (control.blockers() <= 2 || control.length() <= control.blockers() || !sideControlled)
+        return Optional.empty();
+      return highestMissing(owned, buried, trump, primary)
+          .map(
+              top ->
+                  new SuitFriendPlan(new CardFriend(top), primary, control.possibleWinners() + 2));
+    }
+    if (!hand.hasGun(trump)) return Optional.empty();
     List<SuitFriendPlan> candidates = new ArrayList<>();
     for (Suit suit : Suit.values()) {
       if (trump.matches(suit)) {

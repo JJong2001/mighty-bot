@@ -71,9 +71,14 @@ final class DeclarerLeadStrategy {
     }
     var view = position.view();
     if (view.contract().points() <= 16) {
-      var leadAfterReturn = NoTrumpOperations.openingReturnSuit(position)
-          .flatMap(suit -> NoTrumpOperations.continueOpeningReturn(position,
-              position.legal().stream().filter(JokerLead.class::isInstance).toList(), suit));
+      var leadAfterReturn =
+          NoTrumpOperations.openingReturnSuit(position)
+              .flatMap(
+                  suit ->
+                      NoTrumpOperations.continueOpeningReturn(
+                          position,
+                          position.legal().stream().filter(JokerLead.class::isInstance).toList(),
+                          suit));
       if (leadAfterReturn.isPresent()) {
         return leadAfterReturn.get();
       }
@@ -174,6 +179,14 @@ final class DeclarerLeadStrategy {
     var sweepWithReserve = NoTrumpOperations.sweepPrimaryWithMightyReserve(position);
     if (sweepWithReserve.isPresent()) {
       return sweepWithReserve.get();
+    }
+    if (view.contract().trump() != Trump.NO_TRUMP && position.needsFriendCall()) {
+      var buried = ((mighty.game.observation.DeclarerInfo) view.privateInfo()).discardedCards();
+      var support =
+          mighty.ai.planning.SuitFriendPlan.choose(
+              mighty.ai.bidding.BiddingHand.from(view.hand()), buried, view.contract().trump());
+      if (support.isPresent() && support.get().selection().equals(view.friendSelection()))
+        return opening(position);
     }
     var mightyFirst = SpecialCardPlan.leadMighty(position.legal(), view, position.facts());
     if (mightyFirst.isPresent()) {
@@ -521,8 +534,7 @@ final class DeclarerLeadStrategy {
           List<Action> water =
               position.sides().stream().filter(a -> !position.facts().isSuitTop(a.card())).toList();
           if (!water.isEmpty()) {
-            return decision(
-                position.lowSide(water), "연속 상위 기루와 장수는 소진에 쓰고 조커 프렌드는 사이드 물패로 찾습니다.");
+            return decision(position.lowSide(water), "연속 상위 기루와 장수는 소진에 쓰고 조커 프렌드는 사이드 물패로 찾습니다.");
           }
         }
         List<Action> calling = trumps;
