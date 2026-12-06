@@ -259,7 +259,7 @@ final class OppositionRuffTiming {
     if (now.pointsNeededToSet().orElseThrow() == 0 || now.securedNow() > pointsInTrumpLine) {
       return Optional.empty();
     }
-    var resources = new CardResources(view, facts);
+    var resources = facts.resources();
     return facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
         .filter(action -> action.card().points() == 0)
         .filter(action -> !trump.matches(((StandardCard) action.card()).suit()))

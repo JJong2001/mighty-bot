@@ -14,10 +14,29 @@ public final class CardResources {
 
   private final View view;
   private final PlayFacts facts;
+  private final boolean reuse;
+  private final java.util.Map<mighty.game.action.Action, java.util.Map<Suit, ProtectionOutlook>>
+      protection = new java.util.HashMap<>();
+  private final java.util.Map<mighty.game.action.Action, Integer> losses =
+      new java.util.HashMap<>();
+  private final java.util.Map<mighty.game.action.Action, Integer> exposures =
+      new java.util.HashMap<>();
+  private final java.util.Map<Card, Integer> costs = new java.util.HashMap<>();
+  private int protectionComputations;
+  private int exposureComputations;
+
+  int protectionComputations() {
+    return protectionComputations;
+  }
+
+  int exposureComputations() {
+    return exposureComputations;
+  }
 
   public CardResources(View view, PlayFacts facts) {
     this.view = view;
     this.facts = facts;
+    this.reuse = facts.reusesCalculations();
   }
 
   public record ProtectionOutlook(
@@ -33,6 +52,14 @@ public final class CardResources {
 
   /** 현재 구의 소비와 이후 일반 상위 회전을 분리한 공통 자원 계산입니다. */
   public ProtectionOutlook after(mighty.game.action.Action action, mighty.model.Suit suit) {
+    if (!reuse) return computeProtection(action, suit);
+    return protection
+        .computeIfAbsent(action, ignored -> new java.util.EnumMap<>(Suit.class))
+        .computeIfAbsent(suit, ignored -> computeProtection(action, suit));
+  }
+
+  private ProtectionOutlook computeProtection(mighty.game.action.Action action, Suit suit) {
+    protectionComputations++;
     var mighty = Rules.mighty(view.contract().trump());
     var held =
         view.hand().stream()
@@ -191,6 +218,12 @@ public final class CardResources {
 
   /** 같은 점수를 지원해도 남은 기루 수비와 독립 탑의 손실은 다릅니다. */
   public int controlLoss(mighty.game.action.Action action) {
+    return reuse
+        ? losses.computeIfAbsent(action, this::computeControlLoss)
+        : computeControlLoss(action);
+  }
+
+  private int computeControlLoss(mighty.game.action.Action action) {
     int loss = 0;
     for (Suit suit : Suit.values()) {
       var before = after(null, suit);
@@ -206,6 +239,13 @@ public final class CardResources {
 
   /** 물패를 버린 뒤 비탑 점수만 남아 강제로 노출되는 양입니다. 승격 가능성과는 구분합니다. */
   public int forcedPointExposure(mighty.game.action.Action action) {
+    return reuse
+        ? exposures.computeIfAbsent(action, this::computeExposure)
+        : computeExposure(action);
+  }
+
+  private int computeExposure(mighty.game.action.Action action) {
+    exposureComputations++;
     int exposed = 0;
     var mighty = Rules.mighty(view.contract().trump());
     for (Suit suit : Suit.values()) {
@@ -408,6 +448,12 @@ public final class CardResources {
 
   /** 강제 따라내기 등 보존할 수 없는 경우에는 손실이 작은 자원부터 선택합니다. */
   public int preservationCost(Card card) {
+    return reuse
+        ? costs.computeIfAbsent(card, this::computePreservationCost)
+        : computePreservationCost(card);
+  }
+
+  private int computePreservationCost(Card card) {
     if (card.equals(Rules.mighty(view.contract().trump()))) {
       return 2100;
     }

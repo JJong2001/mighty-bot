@@ -24,9 +24,11 @@ final class HonorGamble {
   static List<Action> openingHonorCandidates(PlayFacts facts, List<Action> legal) {
     return facts.winningActions().stream()
         .filter(legal::contains)
-        .filter(action -> action.card() instanceof StandardCard card
-            && card.suit() == facts.conditions().leadSuit()
-            && (card.rank() == Rank.KING || card.rank() == Rank.QUEEN))
+        .filter(
+            action ->
+                action.card() instanceof StandardCard card
+                    && card.suit() == facts.conditions().leadSuit()
+                    && (card.rank() == Rank.KING || card.rank() == Rank.QUEEN))
         .toList();
   }
 
@@ -128,7 +130,7 @@ final class HonorGamble {
   static Optional<Action> candidate(View view, PlayFacts facts, List<Action> legal) {
     if (view.trick().isEmpty() || facts.allyWinning() || view.role() == Role.UNDETERMINED)
       return Optional.empty();
-    var resources = new CardResources(view, facts);
+    var resources = facts.resources();
     return PlaySupport.ordinary(facts.winningActions(), view).stream()
         .filter(legal::contains)
         .filter(a -> !a.card().equals(Rules.mighty(view.contract().trump())))

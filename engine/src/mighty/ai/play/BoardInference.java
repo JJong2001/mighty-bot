@@ -77,14 +77,14 @@ public final class BoardInference {
 
   /** 낮은 연결 탑으로 선을 잡는 공개 행동은 상위 보유의 신호이며 확정 소유는 아닙니다. */
   static void observeConnectedSupport(
-      View view, List<PublicPlay> plays, mighty.game.TrickNumber number, List<HoldingHint> hints) {
+      View view,
+      List<PublicPlay> plays,
+      mighty.game.TrickNumber number,
+      List<HoldingHint> hints,
+      Set<Card> spent) {
     if (plays.isEmpty() || !(view.context().friendStatus() instanceof RevealedFriend friend))
       return;
     var mighty = Rules.mighty(view.contract().trump());
-    Set<Card> spent = new HashSet<>();
-    view.context().history().stream()
-        .filter(t -> t.number().value() < number.value())
-        .forEach(t -> t.cards().forEach(p -> spent.add(p.action().card())));
     for (int index = 1; index < plays.size(); index++) {
       var actor = plays.get(index);
       if (!actor.seat().equals(friend.seat())

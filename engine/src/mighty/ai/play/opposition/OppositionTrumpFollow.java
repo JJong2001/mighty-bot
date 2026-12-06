@@ -245,7 +245,7 @@ final class OppositionTrumpFollow {
             .filter(seat -> !facts.teams().isAlly(seat))
             .toList();
     var behind = facts.remainingSeats().stream().filter(opponents::contains).toList();
-    var resources = new CardResources(view, facts);
+    var resources = facts.resources();
     int certainCost = resources.preservationCost(certain.card());
     double certainFutureRisk = overtakeExposure(view, facts, certain, opponents);
     return winners.stream()

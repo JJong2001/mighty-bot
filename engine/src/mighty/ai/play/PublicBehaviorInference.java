@@ -53,12 +53,16 @@ public final class PublicBehaviorInference {
 
   public PublicBehaviorInference(View view) {
     List<HoldingHint> hints = new ArrayList<>();
+    Set<Card> earlierSignals = new HashSet<>();
     for (var trick : view.context().history()) {
       BoardInference.observeLead(view, trick.cards(), trick.number(), hints);
-      BoardInference.observeConnectedSupport(view, trick.cards(), trick.number(), hints);
+      BoardInference.observeConnectedSupport(
+          view, trick.cards(), trick.number(), hints, earlierSignals);
+      trick.cards().forEach(play -> earlierSignals.add(play.action().card()));
     }
     BoardInference.observeLead(view, view.trick(), view.trickNumber(), hints);
-    BoardInference.observeConnectedSupport(view, view.trick(), view.trickNumber(), hints);
+    BoardInference.observeConnectedSupport(
+        view, view.trick(), view.trickNumber(), hints, earlierSignals);
     holdingHints = List.copyOf(hints);
     consumption = observeConsumption(view);
     Map<Seat, EnumSet<SupportEvidence>> observed = new HashMap<>();

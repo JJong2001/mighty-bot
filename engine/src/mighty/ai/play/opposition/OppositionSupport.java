@@ -20,7 +20,7 @@ final class OppositionSupport {
         || !view.publicCardHistory().cards().contains(Rules.mighty(view.contract().trump()))) {
       return Optional.empty();
     }
-    var resources = new CardResources(view, facts);
+    var resources = facts.resources();
     return PlaySupport.ordinary(legal, view).stream()
         .filter(action -> action.card().points() > 0)
         .min(resources.supportOrder())

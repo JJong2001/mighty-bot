@@ -101,7 +101,7 @@ public final class FollowStrategy {
             .alliedFollowBehind()
             .filter(r -> r.onlyAlliedCandidates() || r.alliedEvidenceDominates())
             .isPresent()) {
-      var resources = new CardResources(view, facts);
+      var resources = facts.resources();
       var waiting =
           facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
               .filter(a -> a.card().points() == 0 && !resources.reserved(a.card()))
@@ -210,7 +210,7 @@ public final class FollowStrategy {
     if (facts.allyWinning()
         && (facts.isSecured(facts.currentWinner().orElseThrow())
             || facts.isSuitTop(facts.currentWinner().orElseThrow().action().card()))) {
-      CardResources resources = new CardResources(view, facts);
+      CardResources resources = facts.resources();
       List<Action> points =
           actions.stream()
               .filter(
@@ -230,7 +230,7 @@ public final class FollowStrategy {
             reason + " 살리기 어려운 짧은 문양 점수부터 처리합니다.");
       }
     }
-    CardResources resources = new CardResources(view, facts);
+    CardResources resources = facts.resources();
     int priority =
         actions.stream()
             .mapToInt(action -> resources.discardTier(action.card()))

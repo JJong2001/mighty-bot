@@ -68,6 +68,7 @@ public record TurnTrace(
 
   static PlayDecision collect(
       mighty.game.observation.View view,
+      PlayFacts facts,
       List<Action> legal,
       List<Action> policy,
       Supplier<PlayDecision> choose,
@@ -93,8 +94,7 @@ public record TurnTrace(
                               ? "검토 가능한 후보 중 미선택: " + branch
                               : "RulePlayPolicy.policyCandidates"))
               .toList();
-      var facts = new PlayFacts(view);
-      var resources = new CardResources(view, facts);
+      var resources = facts.resources();
       var compared =
           PlaySupport.ordinary(policy, view).stream()
               .map(

@@ -88,7 +88,7 @@ final class DeclarerShedding {
                     .contains(mighty.game.rule.Rules.mighty(view.contract().trump()))
                 ? 1
                 : 0);
-    var resources = new CardResources(view, facts);
+    var resources = facts.resources();
     var shed =
         position.ordinary().stream()
             .filter(a -> water.contains(a.card()))

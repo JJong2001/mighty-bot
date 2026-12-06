@@ -22,6 +22,16 @@ import mighty.model.Trump;
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
 public final class RulePlayPolicy implements PlayPolicy {
 
+  private final boolean reuse;
+
+  public RulePlayPolicy() {
+    this(true);
+  }
+
+  RulePlayPolicy(boolean reuse) {
+    this.reuse = reuse;
+  }
+
   private final DeclarerStrategy declarerStrategy = new DeclarerStrategy();
   private final RoleStrategy friendStrategy = new FriendStrategy();
   private final RoleStrategy oppositionStrategy = new OppositionStrategy();
@@ -40,11 +50,16 @@ public final class RulePlayPolicy implements PlayPolicy {
   public PlayDecision recommend(View view, java.util.function.Consumer<TurnTrace> observer) {
     checkCancellation();
     Objects.requireNonNull(view);
-    PlayFacts facts = new PlayFacts(view);
+    PlayFacts facts = new PlayFacts(view, reuse);
     List<Action> legal = policyCandidates(view, facts);
     if (observer == null) return compareDecisions(view, facts, legal);
     return TurnTrace.collect(
-        view, facts.legalActions(), legal, () -> compareDecisions(view, facts, legal), observer);
+        view,
+        facts,
+        facts.legalActions(),
+        legal,
+        () -> compareDecisions(view, facts, legal),
+        observer);
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
@@ -71,7 +86,7 @@ public final class RulePlayPolicy implements PlayPolicy {
   // 비교 대국은 각 자리의 관측만 사용하고 평가 중 다시 가상 대국을 열지 않습니다.
   PlayDecision usualDecision(View view) {
     checkCancellation();
-    var facts = new PlayFacts(view);
+    var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return openingMightyResponse(view, facts, legal)
         .orElseGet(() -> usualDecision(view, facts, legal));
@@ -79,7 +94,7 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   PlayDecision spreadTopContinuation(View view) {
     checkCancellation();
-    var facts = new PlayFacts(view);
+    var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return openingMightyResponse(view, facts, legal)
         .or(() -> spreadTopLead(view, facts, legal))
@@ -115,7 +130,8 @@ public final class RulePlayPolicy implements PlayPolicy {
             .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
     if (ordinaryAce.isPresent()) {
       var ordinary =
-          new CardResources(view, facts)
+          facts
+              .resources()
               .collectEquivalentPoint(
                   new PlayDecision(ordinaryAce.get(), "일반 카드로 요청한 초구 승리가 확보되어 마이티는 다음 구에 남깁니다."),
                   legal);
@@ -171,10 +187,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     var decision = chooseRole(view, facts, legal);
     decision =
         TurnTrace.changed(
-            view,
-            "조커 자원 보호",
-            decision,
-            new CardResources(view, facts).protectiveJoker(legal).orElse(decision));
+            view, "조커 자원 보호", decision, facts.resources().protectiveJoker(legal).orElse(decision));
     var recovery = ControlRecoveryPlan.choose(view, facts, legal);
     if (recovery.isPresent() && !recovery.get().action().equals(decision.action())) {
       decision = TurnTrace.changed(view, "회수 계획", decision, recovery.get());
@@ -239,7 +252,7 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal));
     }
-    var resources = new CardResources(view, facts);
+    var resources = facts.resources();
     decision =
         TurnTrace.changed(
             view, "점수 받침 보존", decision, resources.preservePointCover(decision, legal));
