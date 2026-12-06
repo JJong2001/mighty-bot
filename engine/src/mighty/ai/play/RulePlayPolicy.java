@@ -52,13 +52,13 @@ public final class RulePlayPolicy implements PlayPolicy {
     Objects.requireNonNull(view);
     PlayFacts facts = new PlayFacts(view, reuse);
     List<Action> legal = policyCandidates(view, facts);
-    if (observer == null) return compareDecisions(view, facts, legal);
+    if (observer == null) return validate(facts, compareDecisions(view, facts, legal));
     return TurnTrace.collect(
         view,
         facts,
         facts.legalActions(),
         legal,
-        () -> compareDecisions(view, facts, legal),
+        () -> validate(facts, compareDecisions(view, facts, legal)),
         observer);
   }
 
@@ -66,18 +66,30 @@ public final class RulePlayPolicy implements PlayPolicy {
     var openingResponse = openingMightyResponse(view, facts, legal);
     if (openingResponse.isPresent()) {
       if (!openingResponse.get().action().card().equals(Rules.mighty(view.contract().trump()))) {
-        return openingResponse.get();
+        return finishDecision(openingResponse.get(), view, facts, legal);
       }
-      return HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this);
+      return TurnTrace.changed(
+          view,
+          "초구 일반 지원 비교",
+          openingResponse.get(),
+          HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this));
     }
     var usual = usualDecision(view, facts, legal);
     var top = spreadTopLead(view, facts, legal);
     if (top.isPresent() && !top.get().action().equals(usual.action())) {
-      return HonorGambleTrial.compareSpreadLead(view, facts, usual, top.get(), this);
+      return TurnTrace.changed(
+          view,
+          "연결 탑 선출 비교",
+          usual,
+          HonorGambleTrial.compareSpreadLead(view, facts, usual, top.get(), this));
     }
     var ruffLeads = LastTrumpSupport.candidates(view, facts, legal, usual.action());
     if (!ruffLeads.isEmpty()) {
-      return HonorGambleTrial.compareRuffLeads(view, facts, usual, ruffLeads, this);
+      return TurnTrace.changed(
+          view,
+          "프렌드 간 전개 비교",
+          usual,
+          HonorGambleTrial.compareRuffLeads(view, facts, usual, ruffLeads, this));
     }
     return TurnTrace.changed(
         view, "일반 승리 시도 비교", usual, HonorGamble.choose(view, facts, legal, usual, this));
@@ -171,7 +183,7 @@ public final class RulePlayPolicy implements PlayPolicy {
       if (!withoutMighty.isEmpty()) {
         var protectedLead = FollowStrategy.protectAlly(view, facts, withoutMighty);
         if (protectedLead.isPresent()) {
-          return protectedLead.get();
+          return finishDecision(protectedLead.get(), view, facts, legal);
         }
       }
     }
@@ -182,7 +194,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     var firstFriend = FirstFriendStrategy.choose(view, facts, legal);
     if (firstFriend.isPresent()) {
-      return firstFriend.get();
+      return finishDecision(firstFriend.get(), view, facts, legal);
     }
     var decision = chooseRole(view, facts, legal);
     decision =
@@ -193,6 +205,13 @@ public final class RulePlayPolicy implements PlayPolicy {
       decision = TurnTrace.changed(view, "회수 계획", decision, recovery.get());
     }
     return finishDecision(decision, view, facts, legal);
+  }
+
+  /** 전략 응답의 우선순위와 관계없이 모든 실제 반환은 규칙상 합법이어야 합니다. */
+  private static PlayDecision validate(PlayFacts facts, PlayDecision decision) {
+    if (!facts.legalActions().contains(decision.action()))
+      throw new IllegalStateException("정책이 규칙상 불법 행동을 반환했습니다.");
+    return decision;
   }
 
   /** 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다. */
@@ -265,6 +284,14 @@ public final class RulePlayPolicy implements PlayPolicy {
     decision =
         TurnTrace.changed(
             view, "동등 서열 점수 확보", decision, resources.collectEquivalentPoint(decision, legal));
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
+      decision =
+          TurnTrace.changed(
+              view,
+              "야당 다음 구 자리",
+              decision,
+              mighty.ai.play.opposition.OppositionStrategy.refine(view, facts, legal, decision));
+    }
     if (!legal.contains(decision.action())) {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }

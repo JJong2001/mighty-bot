@@ -73,7 +73,7 @@ final class OppositionFollowStrategy {
     if (declarerDiscarded) {
       var support = OppositionSupport.choose(view, facts, legal);
       if (support.isPresent()) {
-        return OppositionNextPosition.prefer(view, facts, legal, support.get());
+        return support.get();
       }
     }
     var pointCapture = OppositionPointCapture.choose(view, facts, legal);
@@ -105,13 +105,12 @@ final class OppositionFollowStrategy {
     }
     var feed = OppositionSupport.choose(view, facts, legal);
     if (feed.isPresent()) {
-      return OppositionNextPosition.prefer(view, facts, legal, feed.get());
+      return feed.get();
     }
     if (view.contract().trump().matches(facts.conditions().leadSuit())) {
       return OppositionTrumpFollow.choose(view, facts, legal);
     }
-    return OppositionNextPosition.prefer(
-        view, facts, legal, FollowStrategy.choose(view, facts, legal));
+    return FollowStrategy.choose(view, facts, legal);
   }
 
   /** 공통 기한 판단을 통과한 뒤 마이티 소모와 조커 공격의 가치를 판단합니다. */
