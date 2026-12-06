@@ -6,18 +6,17 @@ import java.util.List;
 import java.util.Optional;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
-import mighty.ai.play.SuitDevelopment;
 import mighty.ai.play.SpecialCardPlan;
-import mighty.game.friend.NoFriend;
-import mighty.game.trick.PublicPlay;
+import mighty.ai.play.SuitDevelopment;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
+import mighty.game.friend.NoFriend;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
-import mighty.model.Trump;
 import mighty.model.Suit;
+import mighty.model.Trump;
 
 /** 매 차례 자기 관측으로 재구성하는 부기루 육성·손실 예산·간 회수 계획입니다. */
 final class DeclarerPlan {
@@ -61,8 +60,8 @@ final class DeclarerPlan {
                     && !(position.view().contract().trump() == Trump.NO_TRUMP
                         && standard.suit() == position.primarySuit())
                     && !position.facts().isSuitTop(card)
-                    && !SuitDevelopment.analyze(position.view(), position.facts(), standard.suit())
-                        .canDevelop()
+                    && !new mighty.ai.play.CardResources(position.view(), position.facts())
+                        .independentDevelopment(standard.suit(), standard)
                     && !SideOpeningPlan.continuing(
                         position,
                         SuitDevelopment.analyze(

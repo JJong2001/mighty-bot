@@ -18,7 +18,7 @@ public final class DeclarerOpeningSignal {
     if (!lead.seat().equals(view.context().declarer())
         || !(lead.action().card() instanceof StandardCard card)
         || card.equals(Rules.mighty(view.contract().trump()))
-        || card.rank().value() < Rank.JACK.value()
+        || card.points() == 0
         || !independentFriend(view, card)) {
       return java.util.List.of();
     }

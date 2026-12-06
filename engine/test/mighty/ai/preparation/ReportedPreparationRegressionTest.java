@@ -1,0 +1,47 @@
+package mighty.ai.preparation;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.*;
+import mighty.ai.bidding.BiddingHand;
+import mighty.ai.planning.SuitFriendPlan;
+import mighty.data.CardParser;
+import mighty.game.*;
+import mighty.game.bidding.Bid;
+import mighty.game.friend.CardFriend;
+import mighty.game.observation.DiscardView;
+import mighty.model.*;
+import org.junit.jupiter.api.Test;
+
+class ReportedPreparationRegressionTest {
+  @Test
+  void comparesAFullSuitedDevelopmentPlanAfterTheKnownKitty() {
+    var seen = CardParser.parseList("S5 S8 S9 S10 DK DA HK C3 C6 JK HA HJ S3");
+    var awarded = new Bid(15, Trump.SPADE); // 원본 낙찰 미제공: 닷삽 낙찰을 가정합니다.
+    var plan =
+        new PreparationPlanner()
+            .choose(new DiscardView(new Seat(0), awarded, seen), awarded, List.of(awarded));
+    assertEquals(new Bid(20, Trump.SPADE), plan.contract());
+    assertEquals(new CardFriend(CardParser.parse("SA")), plan.friend());
+    assertEquals(Set.copyOf(CardParser.parseList("C3 C6 HJ")), Set.copyOf(plan.discarded()));
+  }
+
+  @Test
+  void independentSideSuitNamesDoNotDefineTheTrumpDevelopmentPlan() {
+    for (String kept :
+        List.of("S3 S5 S8 S9 S10 DK DA HA HK JK", "S3 S5 S8 S9 S10 DK DA CA CK JK")) {
+      var plan =
+          SuitFriendPlan.choose(
+                  BiddingHand.from(CardParser.parseList(kept)), List.of(), Trump.SPADE)
+              .orElseThrow();
+      assertEquals(new CardFriend(CardParser.parse("SA")), plan.selection());
+      assertEquals(Suit.SPADE, plan.openingSuit());
+    }
+  }
+
+  @Test
+  void missingSideRecoveryDoesNotCreateTheSameFullControlPlan() {
+    var hand = BiddingHand.from(CardParser.parseList("S3 S5 S8 S9 S10 DK DA H4 HK JK"));
+    assertTrue(SuitFriendPlan.choose(hand, List.of(), Trump.SPADE).isEmpty());
+  }
+}

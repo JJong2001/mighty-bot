@@ -1,5 +1,4 @@
 package mighty.ai.evaluation;
-import mighty.game.round.ChipEvaluation;
 
 import java.util.*;
 import java.util.concurrent.CancellationException;
@@ -13,6 +12,7 @@ import mighty.game.bidding.*;
 import mighty.game.deal.DeckFactory;
 import mighty.game.friend.*;
 import mighty.game.round.*;
+import mighty.game.round.ChipEvaluation;
 import mighty.model.*;
 
 /** 준비를 확정한 후보의 대국 평가를 공유합니다. 배분 순서·표본 수·정산 기준을 보존합니다. */
@@ -33,10 +33,56 @@ public final class PreparedRoundEvaluator {
 
   public record Score(double mean, int wins) {}
 
-  public record Outcome(int settlement, boolean succeeded) {}
+  public record Outcome(
+      int settlement, boolean succeeded, int nominal, Optional<Boolean> gameEnds) {
+    public Outcome(int settlement, boolean succeeded) {
+      this(settlement, succeeded, settlement, Optional.empty());
+    }
+  }
+
+  public record Report(
+      int samples,
+      double nominalMean,
+      OptionalDouble actualMean,
+      int successes,
+      int knownLedgerSamples,
+      OptionalDouble endingRate,
+      OptionalDouble successfulEndingRate,
+      int worstSettlement) {}
+
+  /** 기존과 같은 배분·실행 정책의 표본을 요약합니다. 내부 통제 모델의 달성률과 다릅니다. */
+  public Report report(
+      Bid current, List<Card> seen, PreparationPlan plan, List<PublicBid> auction) {
+    var samples = preparedSamples(current, seen, plan, auction, KNOWN_KITTY_SAMPLES);
+    int known = (int) samples.stream().filter(o -> o.gameEnds().isPresent()).count();
+    int ended = (int) samples.stream().filter(o -> o.gameEnds().orElse(false)).count();
+    int successfulEnds =
+        (int)
+            samples.stream()
+                .filter(o -> o.succeeded() && o.settlement() >= 0 && o.gameEnds().orElse(false))
+                .count();
+    return new Report(
+        samples.size(),
+        samples.stream().mapToInt(Outcome::nominal).average().orElseThrow(),
+        known == samples.size()
+            ? samples.stream().mapToInt(Outcome::settlement).average()
+            : OptionalDouble.empty(),
+        (int) samples.stream().filter(Outcome::succeeded).count(),
+        known,
+        known == samples.size()
+            ? OptionalDouble.of((double) ended / known)
+            : OptionalDouble.empty(),
+        known == samples.size()
+            ? OptionalDouble.of((double) successfulEnds / known)
+            : OptionalDouble.empty(),
+        samples.stream().mapToInt(Outcome::settlement).min().orElseThrow());
+  }
 
   public record ResolvedPreparation(
-      List<Bid> beforeDiscard, List<Card> discarded, List<Bid> afterDiscard, FriendSelection friend) {}
+      List<Bid> beforeDiscard,
+      List<Card> discarded,
+      List<Bid> afterDiscard,
+      FriendSelection friend) {}
 
   private record PreparedEvaluationKey(
       Bid current,
@@ -45,7 +91,8 @@ public final class PreparedRoundEvaluator {
       FriendSelection friend,
       Set<Card> discarded,
       List<PublicBid> auction,
-      int samples, ChipEvaluation.Frame scoring) {}
+      int samples,
+      ChipEvaluation.Frame scoring) {}
 
   public Score evaluate(
       Bid current, List<Card> seen, PreparationPlan preparation, List<PublicBid> auction) {
@@ -56,6 +103,46 @@ public final class PreparedRoundEvaluator {
     return preparedScore(current, seen, preparation, List.of(), CONFIRM_KNOWN_KITTY_SAMPLES).mean();
   }
 
+  /** 종료 근거와 손실을 함께 비교합니다. 다음 판의 수익을 추정한 값은 아닙니다. */
+  public boolean prefers(
+      Bid current,
+      List<Card> seen,
+      PreparationPlan candidate,
+      PreparationPlan baseline,
+      List<PublicBid> auction) {
+    double gain = compare(current, seen, candidate, baseline, auction);
+    if (ChipEvaluation.current() == null) return gain > 0;
+    var left = preparedSamples(current, seen, baseline, auction, CONFIRM_KNOWN_KITTY_SAMPLES);
+    var right = preparedSamples(current, seen, candidate, auction, CONFIRM_KNOWN_KITTY_SAMPLES);
+    if (prefersEnding(right, left)) return true;
+    if (prefersEnding(left, right)) return false;
+    return gain > 0;
+  }
+
+  static boolean prefersEnding(List<Outcome> candidate, List<Outcome> baseline) {
+    if (candidate.size() != baseline.size()
+        || candidate.size() < 2
+        || candidate.stream().anyMatch(o -> o.gameEnds().isEmpty())
+        || baseline.stream().anyMatch(o -> o.gameEnds().isEmpty())) return false;
+    var ends =
+        candidate.stream()
+            .map(o -> o.succeeded() && o.settlement() >= 0 && o.gameEnds().orElseThrow() ? 1 : 0)
+            .toList();
+    var before =
+        baseline.stream()
+            .map(o -> o.succeeded() && o.settlement() >= 0 && o.gameEnds().orElseThrow() ? 1 : 0)
+            .toList();
+    // 희박한 종료 한 번은 수익을 뒤집는 이유가 아닙니다. 과반 종료와 우위를 따로 확인합니다.
+    boolean established =
+        PairedSettlementComparison.lowerGainBound(Collections.nCopies(ends.size(), 0), ends) > 0.5
+            && PairedSettlementComparison.hasClearGain(before, ends);
+    long losses = candidate.stream().filter(o -> o.settlement() < 0).count();
+    long oldLosses = baseline.stream().filter(o -> o.settlement() < 0).count();
+    int worst = Math.min(0, candidate.stream().mapToInt(Outcome::settlement).min().orElseThrow());
+    int oldWorst = Math.min(0, baseline.stream().mapToInt(Outcome::settlement).min().orElseThrow());
+    return established && losses <= oldLosses && worst >= oldWorst;
+  }
+
   /** 같은 배분의 정산 차가 불확실할 때만 128판으로 확대합니다. */
   public double compare(
       Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline) {
@@ -63,7 +150,10 @@ public final class PreparedRoundEvaluator {
   }
 
   public double compare(
-      Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline,
+      Bid current,
+      List<Card> seen,
+      PreparationPlan candidate,
+      PreparationPlan baseline,
       List<PublicBid> auction) {
     var left = preparedSamples(current, seen, candidate, auction, KNOWN_KITTY_SAMPLES);
     var right = preparedSamples(current, seen, baseline, auction, KNOWN_KITTY_SAMPLES);
@@ -122,7 +212,8 @@ public final class PreparedRoundEvaluator {
             preparation.friend(),
             Set.copyOf(preparation.discarded()),
             List.copyOf(auction),
-            samples, ChipEvaluation.cacheKey());
+            samples,
+            ChipEvaluation.cacheKey());
     if (PREPARED_CACHE.size() > 512) {
       PREPARED_CACHE.clear();
     }
@@ -140,7 +231,7 @@ public final class PreparedRoundEvaluator {
           createRound(kept, current, preparation.discarded(), opponents, key.auction());
       round.takeKitty(DECLARER);
       try (var seats = ChipEvaluation.synthetic();
-           var allocation = ChipEvaluation.withDraw(opponents, seenKey)) {
+          var allocation = ChipEvaluation.withDraw(opponents, seenKey)) {
         outcomes.add(playPrepared(round, preparation));
       }
     }
@@ -155,17 +246,21 @@ public final class PreparedRoundEvaluator {
   }
 
   /** 비교 대상이 특정 프렌드가 아니면 실제 준비 정책이 최종 공약과 프렌드를 확정합니다. */
-  public static ResolvedPreparation resolvePreparation(RoundState round, PreparationPlan preparation) {
+  public static ResolvedPreparation resolvePreparation(
+      RoundState round, PreparationPlan preparation) {
     int first = round.contractHistory().size();
     discard(round, preparation);
     int middle = round.contractHistory().size();
     ROUND_PREPARATION.choosePreparedFriend(
-        round, preparation.contract(), bid -> round.reviseContract(DECLARER, bid),
+        round,
+        preparation.contract(),
+        bid -> round.reviseContract(DECLARER, bid),
         friend -> round.chooseFriend(DECLARER, friend));
     var history = round.contractHistory();
     return new ResolvedPreparation(
         List.copyOf(history.subList(first, middle)), preparation.discarded(),
-        List.copyOf(history.subList(middle, history.size())), round.friendSelection().orElseThrow());
+        List.copyOf(history.subList(middle, history.size())),
+            round.friendSelection().orElseThrow());
   }
 
   public static Outcome playPrepared(RoundState round, ResolvedPreparation preparation) {
@@ -189,8 +284,9 @@ public final class PreparedRoundEvaluator {
   private static Outcome playResolved(RoundState round) {
     boolean declaredSolo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
     RoundResult result = ROUND_SERVICE.playToEnd(round);
+    var projection = ChipEvaluation.projection(result, declaredSolo, DECLARER);
     return new Outcome(
-        ChipEvaluation.score(result, declaredSolo, DECLARER), result.succeeded());
+        projection.immediate(), result.succeeded(), projection.nominal(), projection.gameEnds());
   }
 
   public static void applyPreparation(RoundState round, PreparationPlan preparation) {
@@ -198,7 +294,10 @@ public final class PreparedRoundEvaluator {
     var history = round.contractHistory();
     for (var bid :
         PreparationDeclarations.declarationSequence(
-            round.friendView(DECLARER), history.get(0), history, preparation.contract(),
+            round.friendView(DECLARER),
+            history.get(0),
+            history,
+            preparation.contract(),
             Optional.of(preparation.friend()))) {
       round.reviseContract(DECLARER, bid);
     }
@@ -207,7 +306,9 @@ public final class PreparedRoundEvaluator {
 
   private static void discard(RoundState round, PreparationPlan preparation) {
     RoundPreparation.applyDiscardPlan(
-        round, preparation, bid -> round.reviseContract(DECLARER, bid),
+        round,
+        preparation,
+        bid -> round.reviseContract(DECLARER, bid),
         cards -> round.discard(DECLARER, cards));
   }
 

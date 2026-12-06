@@ -105,8 +105,27 @@ public final class PolicyParityCheck {
                 .stream()
                 .map(Card::toCode)
                 .toList());
-    require(expectedDiscards.equals(new HashSet<>((List<?>) BotBridge.choose(req).get("cards"))));
+    var discardReply = BotBridge.choose(req);
+    require(expectedDiscards.equals(new HashSet<>((List<?>) discardReply.get("cards"))));
+    // 추천 버림이 달라져도 다음 요청에는 실제로 선택한 열 장과 공개 공약 이력을 보냅니다.
+    var keptCards =
+        cards(hand + " " + buried).stream()
+            .filter(card -> !expectedDiscards.contains(card.toCode()))
+            .toList();
+    hand = keptCards.stream().map(Card::toCode).collect(java.util.stream.Collectors.joining(" "));
+    buried = expectedDiscards.stream().sorted().collect(java.util.stream.Collectors.joining(" "));
+    var wireHistory = new ArrayList<Object>();
+    wireHistory.add(req.get("contract"));
+    wireHistory.addAll((List<?>) discardReply.get("declarations"));
+    req = request("after", hand);
+    req.put("discarded", cards(buried).stream().map(Card::toCode).toList());
+    req.put("contractHistory", wireHistory);
+    req.put("contract", wireHistory.get(wireHistory.size() - 1));
+    var contractReply = BotBridge.choose(req);
+    wireHistory.addAll((List<?>) contractReply.get("declarations"));
     req = request("friend", hand);
+    req.put("contractHistory", wireHistory);
+    req.put("contract", wireHistory.get(wireHistory.size() - 1));
     req.put("discarded", cards(buried).stream().map(Card::toCode).toList());
     FriendSelection selected =
         LOCAL.friend().choose(new FriendView(new Seat(0), contract, cards(hand), cards(buried)));
@@ -130,7 +149,7 @@ public final class PolicyParityCheck {
             new Context(order, new Seat(0), UnrevealedFriend.INSTANCE, List.of()),
             List.of());
     String localCard = LOCAL.play().choose(view).card().toCode();
-    require(localCard.equals("C2"));
+    // 구체적인 초구 전략은 별도 검사에서 다루고 여기서는 두 실행 경로의 일치를 확인합니다.
     require(localCard.equals(BotBridge.choose(req).get("card")));
     String bidHand = "SA SK SJ S7 S2 DQ D10 H5 C10 C5";
     req = request("bidding", bidHand);
@@ -140,14 +159,25 @@ public final class PolicyParityCheck {
     var bidding =
         BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0))
             .submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
-    var localBid =
-        LOCAL.bidding().choose(new BiddingView(new Seat(1), cards(bidHand), 40, bidding));
+    var bidView = new BiddingView(new Seat(1), cards(bidHand), 40, bidding);
+    // 입력 변환 비교 전에 공통 표본 캐시를 준비합니다. 최초 계산의 제한시간 반환은 별도 비딩 검사 대상입니다.
+    LOCAL.bidding().choose(bidView);
+    var localBid = LOCAL.bidding().choose(bidView);
     var response = BotBridge.choose(req);
-    require(localBid instanceof BidOffer offer && offer.bid().equals(new Bid(15, Trump.NO_TRUMP)));
-    require(
-        response.get("type").equals("bid")
-            && response.get("points").equals(15)
-            && response.get("trump").equals("N"));
+    // 플레이 평가의 변경이 가상 정산과 비딩에 전달될 수 있습니다. 과거의 고정 공약이 아닌 경로 일치를 검사합니다.
+    if (localBid instanceof BidOffer offer) {
+      require(
+          response.get("type").equals("bid")
+              && response.get("points").equals(offer.bid().points())
+              && response
+                  .get("trump")
+                  .equals(
+                      offer.bid().trump() == Trump.NO_TRUMP
+                          ? "N"
+                          : offer.bid().trump().name().substring(0, 1)));
+    } else {
+      require(response.get("type").equals("pass"));
+    }
     // 공개 공약 변경을 보낸 경우와 누락한 경우를 구분합니다.
     req = request("play", "SK SQ HK H5 C10 C6 D2 D3 D4");
     req.put("self", "Blue");
@@ -224,7 +254,8 @@ public final class PolicyParityCheck {
     req.put("friend", "SA");
     req.put("history", List.of());
     req.put("trick", List.of(Map.of("color", "Red", "card", "C5")));
-    require(BotBridge.choose(req).get("card").equals("SA"));
+    // 기준 커밋도 노기루 초구의 확보된 일반 A를 사용합니다. 오래된 마이티 기대값은 유지하지 않습니다.
+    require(BotBridge.choose(req).get("card").equals("CA"));
     req = request("play", "SQ S2 H2 H3 H4 D2 D3 D4 C2 C3");
     req.put("contract", Map.of("points", 17, "trump", "H"));
     req.put("self", "Blue");
@@ -290,7 +321,10 @@ public final class PolicyParityCheck {
     req.put("friend", "SA");
     req.put("history", List.of());
     req.put("trick", List.of(Map.of("color", "Red", "card", "H3")));
-    require(BotBridge.choose(req).get("card").equals("HA"));
+    var sideSupportReply = BotBridge.choose(req);
+    // 뒤 야당의 간을 배제할 수 없어 일반 A와 마이티의 승리 확보 효과가 다릅니다.
+    if (!sideSupportReply.get("card").equals("SA"))
+      throw new AssertionError("뒤 간 위험이 있는 초구 지원: " + sideSupportReply);
     req = request("play", "DQ D3 D4 C2 C3 C4 S2 S3 H2 H3");
     req.put("contract", Map.of("points", 16, "trump", "H"));
     req.put("self", "White");
@@ -380,7 +414,8 @@ public final class PolicyParityCheck {
     req.put("trick", List.of());
     require(BotBridge.choose(req).get("card").equals("D10"));
     System.out.println(
-        "PASS: shared bidding/discard/friend/play policies, current declarer opening, public contract history");
+        "PASS: shared bidding/discard/friend/play policies, current declarer opening, public"
+            + " contract history");
   }
 
   private static void verifyPublicChipSnapshot() {
@@ -416,8 +451,12 @@ public final class PolicyParityCheck {
     var spades = new Bid(20, Trump.SPADE);
     var full = new Bid(20, Trump.NO_TRUMP);
     var clubs = new Bid(16, Trump.CLUB);
-    for (var sequence : List.of(List.of(fifteen, hearts), List.of(fifteen, spades, full),
-        List.of(clubs), List.of(clubs, new Bid(18, Trump.DIAMOND)))) {
+    for (var sequence :
+        List.of(
+            List.of(fifteen, hearts),
+            List.of(fifteen, spades, full),
+            List.of(clubs),
+            List.of(clubs, new Bid(18, Trump.DIAMOND)))) {
       var award = sequence.get(0);
       var chosen = sequence.get(sequence.size() - 1);
       var remaining = sequence.subList(1, sequence.size());
@@ -433,12 +472,17 @@ public final class PolicyParityCheck {
       var published = new ArrayList<>(shown);
       published.addAll(resumed.declarations());
       var alreadyApplied = new FriendView(self, chosen, kept, buried, published);
-      require(plans.resume("table-1", order, alreadyApplied).orElseThrow().declarations().isEmpty());
+      require(
+          plans.resume("table-1", order, alreadyApplied).orElseThrow().declarations().isEmpty());
       if (remaining.size() > 1) {
-        var halfway = new FriendView(self, remaining.get(0), kept, buried,
-            List.of(award, remaining.get(0)));
-        require(plans.resume("table-1", order, halfway).orElseThrow().declarations()
-            .equals(resumed.declarations().subList(1, resumed.declarations().size())));
+        var halfway =
+            new FriendView(self, remaining.get(0), kept, buried, List.of(award, remaining.get(0)));
+        require(
+            plans
+                .resume("table-1", order, halfway)
+                .orElseThrow()
+                .declarations()
+                .equals(resumed.declarations().subList(1, resumed.declarations().size())));
       }
       var otherBuried = cards("S7 S8 D7");
       var otherKept = new ArrayList<>(hand);

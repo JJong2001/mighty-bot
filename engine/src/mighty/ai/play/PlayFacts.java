@@ -25,8 +25,44 @@ public final class PlayFacts {
   private final List<Action> winning;
   private final List<Seat> remaining;
   private final int trickPoints;
+  private final boolean reuse;
+  private CardResources resources;
+  private final java.util.Map<mighty.model.Suit, SuitDevelopment> developments =
+      new java.util.EnumMap<>(mighty.model.Suit.class);
+  private final java.util.Map<PublicPlay, Boolean> secured = new java.util.HashMap<>();
+  private int developmentComputations;
+
+  boolean reusesCalculations() {
+    return reuse;
+  }
+
+  int developmentComputations() {
+    return developmentComputations;
+  }
+
+  /** 이 관측의 자기 패와 공개 정보만 공유하며 다른 관측에는 재사용하지 않습니다. */
+  public CardResources resources() {
+    if (resources == null) resources = new CardResources(view, this);
+    return resources;
+  }
+
+  SuitDevelopment development(View requested, mighty.model.Suit suit) {
+    if (requested != view) throw new IllegalArgumentException("문양 개발 계산은 같은 관측에서만 재사용합니다.");
+    if (!reuse) return computeDevelopment(suit);
+    return developments.computeIfAbsent(suit, this::computeDevelopment);
+  }
+
+  private SuitDevelopment computeDevelopment(mighty.model.Suit suit) {
+    developmentComputations++;
+    return SuitDevelopment.compute(view, this, suit);
+  }
 
   public PlayFacts(View view) {
+    this(view, true);
+  }
+
+  PlayFacts(View view, boolean reuse) {
+    this.reuse = reuse;
     this.view = java.util.Objects.requireNonNull(view);
     board = new BoardInference(view);
     legal =
@@ -162,13 +198,17 @@ public final class PlayFacts {
 
   /** 뒤에 남은 자리 모두가 뒤집을 수 없음을 자기·공개 정보로 증명할 때만 true입니다. */
   public boolean isSecured(PublicPlay winner) {
+    return reuse ? secured.computeIfAbsent(winner, this::computeSecured) : computeSecured(winner);
+  }
+
+  private boolean computeSecured(PublicPlay winner) {
     if (view.trick().isEmpty()) {
       return false;
     }
     int strength = Rules.strength(winner.action().card(), conditions());
     for (Seat seat : remainingSeats()) {
       for (Card card : board.cards().outsideCards()) {
-        if (!board.locations().possibleHolders(card).contains(seat)) {
+        if (!board.locations().mayPlay(seat, card, conditions())) {
           continue;
         }
         if (Rules.strength(card, conditions()) > strength) {

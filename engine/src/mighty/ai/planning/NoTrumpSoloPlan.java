@@ -7,6 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import mighty.ai.bidding.BiddingHand;
+import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
 import mighty.game.bidding.Bid;
 import mighty.game.deal.DeckFactory;
 import mighty.game.rule.Rules;
@@ -16,7 +18,7 @@ import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
-/** 첫 구만 내준 뒤 마이티로 회수해 남은 구를 모두 이기는 노기루 솔 계획입니다. */
+/** 첫 물패 손실 뒤 마이티로 회수하는 솔과, 회수 후 주력을 개발하는 조건부 솔을 구분합니다. */
 public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
 
   private static final int DEAL_SAMPLES = 256;
@@ -27,8 +29,7 @@ public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
         && (contract.points() == 16 || contract.points() == 17);
   }
 
-  public static Optional<NoTrumpSoloPlan> find(
-      List<Card> hand, List<Card> buried, Bid contract) {
+  public static Optional<NoTrumpSoloPlan> find(List<Card> hand, List<Card> buried, Bid contract) {
     if (!supports(contract) || hand.size() != 10 || buried.size() != 3) return Optional.empty();
     var mighty = Rules.mighty(Trump.NO_TRUMP);
     if (!hand.contains(mighty) || !hand.contains(Joker.INSTANCE)) return Optional.empty();
@@ -42,9 +43,33 @@ public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
             .map(StandardCard.class::cast)
             .filter(card -> !card.equals(mighty) && blockedByOutside(card, outside))
             .toList();
-    if (losers.size() != 1 || losers.get(0).points() != 0) return Optional.empty();
+    if (losers.size() != 1 || losers.get(0).points() != 0)
+      return developedOpening(hand, buried, outside, contract);
     var opening = losers.get(0);
     return assessOpening(outside, opening, contract);
+  }
+
+  /** 낮은 주력도 개발 후 승리 카드가 되는 운영은 정적 탑 개수만으로 배제하지 않습니다. */
+  private static Optional<NoTrumpSoloPlan> developedOpening(
+      List<Card> hand, List<Card> buried, List<Card> outside, Bid contract) {
+    var resources = NoTrumpControlPlan.analyze(hand, buried);
+    if (!resources.runBeforeSupport()) return Optional.empty();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var side =
+        hand.stream()
+            .filter(StandardCard.class::isInstance)
+            .map(StandardCard.class::cast)
+            .filter(c -> c.suit() != resources.primary() && !c.equals(mighty))
+            .filter(c -> blockedByOutside(c, outside))
+            .toList();
+    if (side.size() != 1 || side.get(0).points() != 0) return Optional.empty();
+    var distribution = NoTrumpDistributionEvaluator.evaluateSolo(BiddingHand.from(hand), buried);
+    int successes =
+        contract.points() == 16 ? distribution.sixteenWins() : distribution.seventeenWins();
+    double risk = 1.0 - (double) successes / distribution.samples();
+    return 1 - risk >= MIN_SEVENTEEN_SUCCESS
+        ? Optional.of(new NoTrumpSoloPlan(side.get(0), risk))
+        : Optional.empty();
   }
 
   /** 둘 다 가진 특수카드와 일반 탑 7장을 남기고 초구에 내줄 카드 하나를 고릅니다. */
@@ -55,11 +80,12 @@ public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
     var seen = new HashSet<>(hand);
     var outside = DeckFactory.create().stream().filter(card -> !seen.contains(card)).toList();
     if (outside.size() != 40) return Optional.empty();
-    var tops = hand.stream()
-        .filter(StandardCard.class::isInstance)
-        .map(StandardCard.class::cast)
-        .filter(card -> !card.equals(mighty) && !blockedByOutside(card, outside))
-        .toList();
+    var tops =
+        hand.stream()
+            .filter(StandardCard.class::isInstance)
+            .map(StandardCard.class::cast)
+            .filter(card -> !card.equals(mighty) && !blockedByOutside(card, outside))
+            .toList();
     // 일반 탑을 여덟 장 남길 수 있으면 한 구도 내주지 않는 기존 준비를 유지합니다.
     if (tops.size() != 7) return Optional.empty();
     return hand.stream()
@@ -67,12 +93,15 @@ public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
         .map(StandardCard.class::cast)
         .filter(card -> card.points() == 0 && !tops.contains(card))
         .flatMap(card -> assessOpening(outside, card, contract).stream())
-        .min(Comparator.comparingDouble(NoTrumpSoloPlan::fourPointRisk)
-            .thenComparing(plan -> plan.opening().toCode()))
-        .map(plan -> hand.stream()
-            .filter(card -> !card.equals(mighty) && !(card instanceof Joker))
-            .filter(card -> !tops.contains(card) && !card.equals(plan.opening()))
-            .toList());
+        .min(
+            Comparator.comparingDouble(NoTrumpSoloPlan::fourPointRisk)
+                .thenComparing(plan -> plan.opening().toCode()))
+        .map(
+            plan ->
+                hand.stream()
+                    .filter(card -> !card.equals(mighty) && !(card instanceof Joker))
+                    .filter(card -> !tops.contains(card) && !card.equals(plan.opening()))
+                    .toList());
   }
 
   private static Optional<NoTrumpSoloPlan> assessOpening(
@@ -86,8 +115,11 @@ public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
 
   private static boolean blockedByOutside(StandardCard card, List<Card> outside) {
     return outside.stream()
-        .anyMatch(other -> other instanceof StandardCard higher
-            && higher.suit() == card.suit() && higher.rank().value() > card.rank().value());
+        .anyMatch(
+            other ->
+                other instanceof StandardCard higher
+                    && higher.suit() == card.suit()
+                    && higher.rank().value() > card.rank().value());
   }
 
   private static double estimateFourPointRisk(List<Card> outside, Suit suit) {

@@ -20,6 +20,7 @@ public final class PublicBehaviorInference {
 
   public enum HoldingEvidence {
     INDEPENDENT_FRIEND_OPENING_HONOR,
+    CONNECTED_SUPPORT_HONOR,
     DECLARER_GUN_LEAD
   }
 
@@ -41,7 +42,7 @@ public final class PublicBehaviorInference {
   private final Set<MissedHonor> bypassedOrdinaryControls;
   private final boolean trumpAceBypassedAgainstKing;
 
-  /** 일반 기루로 합법 승리할 수 있는데 조커를 먼저 쓴 전략적 반증입니다. 확정 배제는 아닙니다. */
+  /** 일반 카드로 합법 승리할 수 있는데 조커를 먼저 쓴 전략적 반증입니다. 확정 배제는 아닙니다. */
   public boolean bypassedOrdinaryControl(Seat seat, StandardCard card) {
     return bypassedOrdinaryControls.contains(new MissedHonor(seat, card));
   }
@@ -52,10 +53,16 @@ public final class PublicBehaviorInference {
 
   public PublicBehaviorInference(View view) {
     List<HoldingHint> hints = new ArrayList<>();
+    Set<Card> earlierSignals = new HashSet<>();
     for (var trick : view.context().history()) {
       BoardInference.observeLead(view, trick.cards(), trick.number(), hints);
+      BoardInference.observeConnectedSupport(
+          view, trick.cards(), trick.number(), hints, earlierSignals);
+      trick.cards().forEach(play -> earlierSignals.add(play.action().card()));
     }
     BoardInference.observeLead(view, view.trick(), view.trickNumber(), hints);
+    BoardInference.observeConnectedSupport(
+        view, view.trick(), view.trickNumber(), hints, earlierSignals);
     holdingHints = List.copyOf(hints);
     consumption = observeConsumption(view);
     Map<Seat, EnumSet<SupportEvidence>> observed = new HashMap<>();
@@ -142,7 +149,8 @@ public final class PublicBehaviorInference {
     Set<Card> publicSpent = new HashSet<>();
     boolean bypassedAce = false;
     for (var trick : view.context().history()) {
-      bypassedAce |= observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
+      bypassedAce |=
+          observeBypassedControl(view, trick.cards(), trick.number(), publicSpent, bypassed);
       trick.cards().forEach(play -> publicSpent.add(play.action().card()));
     }
     observeBypassedControl(view, view.trick(), view.trickNumber(), publicSpent, bypassed);
@@ -158,7 +166,7 @@ public final class PublicBehaviorInference {
       Set<MissedHonor> result) {
     if (plays.isEmpty() || number.isFirst() || number.value() >= 9) return false;
     var conditions = Rules.conditionsFor(view.contract().trump(), number, plays.get(0).action());
-    if (!view.contract().trump().matches(conditions.leadSuit()) || conditions.jokerCalled()) {
+    if (conditions.jokerCalled()) {
       return false;
     }
     Set<Card> spent = new HashSet<>(previous);
@@ -176,6 +184,17 @@ public final class PublicBehaviorInference {
                 .orElse(null);
         var winner =
             Rules.currentWinner(view.contract().trump(), number, plays.subList(0, i)).orElseThrow();
+        var second =
+            Arrays.stream(Rank.values())
+                .map(rank -> new StandardCard(conditions.leadSuit(), rank))
+                .filter(
+                    card ->
+                        !card.equals(mighty)
+                            && (!spent.contains(card) || card.equals(winner.action().card()))
+                            && !card.equals(top))
+                .max(Comparator.comparingInt(card -> card.rank().value()));
+        boolean adjacentControl =
+            second.filter(card -> card.equals(winner.action().card())).isPresent();
         boolean aceAgainstKing =
             top != null
                 && top.rank() == Rank.ACE
@@ -183,11 +202,14 @@ public final class PublicBehaviorInference {
                 && king.suit() == top.suit()
                 && king.rank() == Rank.KING;
         if (top != null
-            && (spent.contains(mighty) || aceAgainstKing)
+            && (spent.contains(mighty) || adjacentControl)
+            && winner.action().card() instanceof StandardCard leading
+            && leading.suit() == conditions.leadSuit()
             && Rules.strength(top, conditions)
                 > Rules.strength(winner.action().card(), conditions)) {
           result.add(new MissedHonor(play.seat(), top));
-          return aceAgainstKing;
+          // 기존 기루 A 지원 소비자는 기루에서 나온 근거만 읽습니다. 일반 문양 근거는 위 집합으로 공유합니다.
+          return view.contract().trump().matches(conditions.leadSuit()) && aceAgainstKing;
         }
       }
       spent.add(play.action().card());

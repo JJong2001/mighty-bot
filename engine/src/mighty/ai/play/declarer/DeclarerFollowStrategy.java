@@ -1,18 +1,17 @@
 package mighty.ai.play.declarer;
 
-import mighty.model.Trump;
-import mighty.model.Suit;
-import mighty.model.StandardCard;
-import mighty.model.Joker;
-import mighty.game.trick.PublicPlay;
-import mighty.game.rule.Rules;
-import java.util.Optional;
-import java.util.Comparator;
 import java.util.Arrays;
-import mighty.ai.play.PlayDecision;
+import java.util.Comparator;
+import java.util.Optional;
 import mighty.ai.play.FollowStrategy;
+import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
-import mighty.game.action.Action;
+import mighty.game.rule.Rules;
+import mighty.game.trick.PublicPlay;
+import mighty.model.Joker;
+import mighty.model.StandardCard;
+import mighty.model.Suit;
+import mighty.model.Trump;
 
 /** 주공 후수의 반환 예외 → 동료 보호 → 회수 → 손실 관리 우선순위를 소유합니다. */
 final class DeclarerFollowStrategy {
@@ -72,10 +71,6 @@ final class DeclarerFollowStrategy {
     if (splitReturn.isPresent()) {
       return splitReturn.get();
     }
-    var cover = DeclarerShedding.keepSideCover(position);
-    if (cover.isPresent()) {
-      return cover.get();
-    }
     // 개인 회수 계획보다 공통 동료 탑카 보호가 먼저입니다.
     var protectedAlly = FollowStrategy.protectAlly(view, facts, legal);
     if (protectedAlly.isPresent()) {
@@ -126,25 +121,30 @@ final class DeclarerFollowStrategy {
     }
     // 주공은 자기 패를 아니까 공개 신호가 없어도 가장 긴 일반 문양을 주력으로 평가합니다.
     long primaryLength = position.initialLength(primary) - (mighty.suit() == primary ? 1 : 0);
-    boolean clearPrimary = Arrays.stream(Suit.values())
-        .filter(suit -> suit != primary)
-        .noneMatch(suit -> position.initialLength(suit) - (mighty.suit() == suit ? 1 : 0)
-            >= primaryLength);
+    boolean clearPrimary =
+        Arrays.stream(Suit.values())
+            .filter(suit -> suit != primary)
+            .noneMatch(
+                suit ->
+                    position.initialLength(suit) - (mighty.suit() == suit ? 1 : 0)
+                        >= primaryLength);
     if (!clearPrimary && !facts.declarerSuits().assess(primary).operating()) {
       return Optional.empty();
     }
-    var mightyAction = facts.winningActions().stream()
-        .filter(action -> action.card().equals(mighty))
-        .findFirst();
-    var ordinary = position.inSuit(primary).stream()
-        .filter(facts.winningActions()::contains)
-        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
-        .max(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
+    var mightyAction =
+        facts.winningActions().stream().filter(action -> action.card().equals(mighty)).findFirst();
+    var ordinary =
+        position.inSuit(primary).stream()
+            .filter(facts.winningActions()::contains)
+            .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+            .max(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
     if (mightyAction.isEmpty() || ordinary.isEmpty()) {
       return Optional.empty();
     }
-    var preserveMighty = facts.board().planAfter(view, ordinary.get(), primary).mainSuitMightyOutlook();
-    var spendMighty = facts.board().planAfter(view, mightyAction.get(), primary).mainSuitMightyOutlook();
+    var preserveMighty =
+        facts.board().planAfter(view, ordinary.get(), primary).mainSuitMightyOutlook();
+    var spendMighty =
+        facts.board().planAfter(view, mightyAction.get(), primary).mainSuitMightyOutlook();
     // 두 후보가 확보하는 지금 구와 이후 확정 회수 카드는 같다.
     // 상위가 계속 남을 때의 회수 위험까지 뺀 승격 기대가 양수일 때만 마이티를 먼저 씁니다.
     if (preserveMighty.isEmpty() || spendMighty.isEmpty()) {
@@ -152,14 +152,15 @@ final class DeclarerFollowStrategy {
     }
     var withoutMighty = spendMighty.get();
     var withMighty = preserveMighty.get();
-    double pointGain = withoutMighty.expectedPromotionPoints() - withMighty.expectedPromotionPoints();
+    double pointGain =
+        withoutMighty.expectedPromotionPoints() - withMighty.expectedPromotionPoints();
     if (pointGain < 0
         || (pointGain == 0
             && withoutMighty.expectedPromotionTricks() <= withMighty.expectedPromotionTricks())) {
       return Optional.empty();
     }
-    return Optional.of(new PlayDecision(
-        mightyAction.get(), "마이티로 주력의 선을 받고 일반 탑으로 외부 상위를 한 번 더 뺄 기대가 높습니다."));
+    return Optional.of(
+        new PlayDecision(mightyAction.get(), "마이티로 주력의 선을 받고 일반 탑으로 외부 상위를 한 번 더 뺄 기대가 높습니다."));
   }
 
   /** 프렌드의 물패 반환은 안전한 사이드 탑카로 받아 주공이 선을 가져옵니다. */
@@ -242,24 +243,33 @@ final class DeclarerFollowStrategy {
           && ordinary.stream().anyMatch(a -> a.card().points() > 0)) {
         var low = position.trumps().stream().filter(a -> a.card().points() == 0).toList();
         if (!low.isEmpty()) {
-          int leading = Rules.strength(
-              facts.currentWinner().orElseThrow().action().card(), facts.conditions());
-          var probe = low.stream()
-              .filter(facts.winningActions()::contains)
-              .filter(action -> {
-                int strength = Rules.strength(action.card(), facts.conditions());
-                return facts.cards().trumps().outside().stream().anyMatch(card -> {
-                  int outside = Rules.strength(card, facts.conditions());
-                  return leading < outside && outside < strength
-                      && facts.remainingSeats().stream()
-                          .filter(seat -> !facts.teams().isAlly(seat))
-                          .anyMatch(facts.locations().possibleHolders(card)::contains);
-                });
-              })
-              .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
+          int leading =
+              Rules.strength(
+                  facts.currentWinner().orElseThrow().action().card(), facts.conditions());
+          var probe =
+              low.stream()
+                  .filter(facts.winningActions()::contains)
+                  .filter(
+                      action -> {
+                        int strength = Rules.strength(action.card(), facts.conditions());
+                        return facts.cards().trumps().outside().stream()
+                            .anyMatch(
+                                card -> {
+                                  int outside = Rules.strength(card, facts.conditions());
+                                  return leading < outside
+                                      && outside < strength
+                                      && facts.remainingSeats().stream()
+                                          .filter(seat -> !facts.teams().isAlly(seat))
+                                          .anyMatch(
+                                              facts.locations().possibleHolders(card)::contains);
+                                });
+                      })
+                  .min(
+                      Comparator.comparingInt(
+                          action -> ((StandardCard) action.card()).rank().value()));
           if (probe.isPresent()) {
-            return Optional.of(new PlayDecision(
-                probe.get(), "점수를 내지 않고 앞 기루를 넘겨 뒤 상대의 중간 기루를 막습니다."));
+            return Optional.of(
+                new PlayDecision(probe.get(), "점수를 내지 않고 앞 기루를 넘겨 뒤 상대의 중간 기루를 막습니다."));
           }
           return Optional.of(
               new PlayDecision(

@@ -18,7 +18,8 @@ public final class ChipEvaluation {
     public Table {
       active = List.copyOf(active);
       balances = Map.copyOf(balances);
-      if (pot < 0 || balances.values().stream().anyMatch(value -> value < 0)
+      if (pot < 0
+          || balances.values().stream().anyMatch(value -> value < 0)
           || !balances.keySet().containsAll(active)
           || active.stream().distinct().count() != active.size()) {
         throw new IllegalArgumentException("Invalid public chip ledger");
@@ -35,17 +36,22 @@ public final class ChipEvaluation {
 
   @FunctionalInterface
   public interface Scope extends AutoCloseable {
-    @Override void close();
+    @Override
+    void close();
   }
 
   public static Frame current() {
     return CURRENT.get();
   }
 
-  /** The inner evaluator seeds each allocation itself, so outer draw IDs are immaterial to its cache. */
+  /**
+   * The inner evaluator seeds each allocation itself, so outer draw IDs are immaterial to its
+   * cache.
+   */
   public static Frame cacheKey() {
     var frame = current();
-    return frame == null ? null
+    return frame == null
+        ? null
         : new Frame(frame.table(), frame.declarer(), frame.numbering(), 0, frame.continuation());
   }
 
@@ -63,8 +69,10 @@ public final class ChipEvaluation {
 
   public static Scope roundOnly() {
     var frame = current();
-    return bind(frame == null ? null
-        : new Frame(frame.table(), frame.declarer(), frame.numbering(), frame.draw(), null));
+    return bind(
+        frame == null
+            ? null
+            : new Frame(frame.table(), frame.declarer(), frame.numbering(), frame.draw(), null));
   }
 
   public static Scope bind(Frame frame) {
@@ -79,8 +87,15 @@ public final class ChipEvaluation {
 
   public static Scope preparing(Seat seat) {
     var frame = current();
-    return bind(frame == null ? null : new Frame(frame.table(), frame.physical(seat),
-        frame.numbering(), frame.draw(), frame.continuation()));
+    return bind(
+        frame == null
+            ? null
+            : new Frame(
+                frame.table(),
+                frame.physical(seat),
+                frame.numbering(),
+                frame.draw(),
+                frame.continuation()));
   }
 
   /** The preparation evaluator builds rounds with the declarer at virtual seat zero. */
@@ -94,14 +109,26 @@ public final class ChipEvaluation {
     var rotated = new ArrayList<Seat>(active.size());
     int index = active.indexOf(frame.declarer());
     for (int i = 0; i < active.size(); i++) rotated.add(active.get((index + i) % active.size()));
-    return bind(new Frame(frame.table(), frame.declarer(), List.copyOf(rotated), frame.draw(),
-        frame.continuation()));
+    return bind(
+        new Frame(
+            frame.table(),
+            frame.declarer(),
+            List.copyOf(rotated),
+            frame.draw(),
+            frame.continuation()));
   }
 
   public static Scope withDraw(Object hands, Object kitty) {
     var frame = current();
-    return bind(frame == null ? null : new Frame(frame.table(), frame.declarer(),
-        frame.numbering(), Objects.hash(hands, kitty), frame.continuation()));
+    return bind(
+        frame == null
+            ? null
+            : new Frame(
+                frame.table(),
+                frame.declarer(),
+                frame.numbering(),
+                Objects.hash(hands, kitty),
+                frame.continuation()));
   }
 
   public static int score(RoundResult round, boolean solo, Seat self) {
@@ -112,17 +139,46 @@ public final class ChipEvaluation {
     return score(round, solo, self, true);
   }
 
+  public record Projection(int nominal, int immediate, java.util.Optional<Boolean> gameEnds) {}
+
+  /** 기존 정산을 그대로 사용하며 원장 없는 호출에서는 종료 가능성을 만들어 내지 않습니다. */
+  public static Projection projection(RoundResult round, boolean solo, Seat self) {
+    int nominal = RoundSettlement.nominal(round, solo).get(self);
+    var frame = current();
+    if (frame == null) return new Projection(nominal, nominal, java.util.Optional.empty());
+    var physical = physicalRound(round, frame);
+    var payment =
+        RoundSettlement.settle(
+            physical,
+            solo,
+            frame.table().balances(),
+            frame.table().pot(),
+            new Random(frame.draw()));
+    return new Projection(
+        nominal,
+        payment.net(frame.physical(self)),
+        java.util.Optional.of(survivingTable(frame.table(), payment) == null));
+  }
+
+  private static RoundResult physicalRound(RoundResult round, Frame frame) {
+    if (frame.numbering().isEmpty()) return round;
+    var captured = new LinkedHashMap<Seat, Integer>();
+    round.captured().forEach((seat, points) -> captured.put(frame.physical(seat), points));
+    return new RoundResult(
+        frame.physical(round.declarer()),
+        round.contract(),
+        round.friend().map(frame::physical),
+        captured,
+        round.discardedPoints());
+  }
+
   private static double score(RoundResult round, boolean solo, Seat self, boolean bid) {
     var frame = current();
     if (frame == null) return RoundSettlement.nominal(round, solo).get(self);
-    if (!frame.numbering().isEmpty()) {
-      var captured = new LinkedHashMap<Seat, Integer>();
-      round.captured().forEach((seat, points) -> captured.put(frame.physical(seat), points));
-      round = new RoundResult(frame.physical(round.declarer()), round.contract(),
-          round.friend().map(frame::physical), captured, round.discardedPoints());
-    }
-    var payment = RoundSettlement.settle(round, solo, frame.table().balances(), frame.table().pot(),
-        new Random(frame.draw()));
+    round = physicalRound(round, frame);
+    var payment =
+        RoundSettlement.settle(
+            round, solo, frame.table().balances(), frame.table().pot(), new Random(frame.draw()));
     Seat actor = frame.physical(self);
     int immediate = payment.net(actor);
     if (!bid || frame.continuation() == null) return immediate;
@@ -145,4 +201,3 @@ public final class ChipEvaluation {
     return round.succeeded() ? round.declarer() : round.friend().orElse(round.declarer());
   }
 }
-

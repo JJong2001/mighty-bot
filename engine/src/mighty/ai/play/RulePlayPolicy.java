@@ -16,12 +16,21 @@ import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
-import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
 
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
 public final class RulePlayPolicy implements PlayPolicy {
+
+  private final boolean reuse;
+
+  public RulePlayPolicy() {
+    this(true);
+  }
+
+  RulePlayPolicy(boolean reuse) {
+    this.reuse = reuse;
+  }
 
   private final DeclarerStrategy declarerStrategy = new DeclarerStrategy();
   private final RoleStrategy friendStrategy = new FriendStrategy();
@@ -41,44 +50,63 @@ public final class RulePlayPolicy implements PlayPolicy {
   public PlayDecision recommend(View view, java.util.function.Consumer<TurnTrace> observer) {
     checkCancellation();
     Objects.requireNonNull(view);
-    PlayFacts facts = new PlayFacts(view);
+    PlayFacts facts = new PlayFacts(view, reuse);
     List<Action> legal = policyCandidates(view, facts);
-    if (observer == null) return compareDecisions(view, facts, legal);
+    if (observer == null) return validate(facts, compareDecisions(view, facts, legal));
     return TurnTrace.collect(
-        facts.legalActions(), legal, () -> compareDecisions(view, facts, legal), observer);
+        view,
+        facts,
+        facts.legalActions(),
+        legal,
+        () -> validate(facts, compareDecisions(view, facts, legal)),
+        observer);
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
     var openingResponse = openingMightyResponse(view, facts, legal);
     if (openingResponse.isPresent()) {
       if (!openingResponse.get().action().card().equals(Rules.mighty(view.contract().trump()))) {
-        return openingResponse.get();
+        return finishDecision(openingResponse.get(), view, facts, legal);
       }
-      return HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this);
+      return TurnTrace.changed(
+          view,
+          "초구 일반 지원 비교",
+          openingResponse.get(),
+          HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this));
     }
     var usual = usualDecision(view, facts, legal);
     var top = spreadTopLead(view, facts, legal);
     if (top.isPresent() && !top.get().action().equals(usual.action())) {
-      return HonorGambleTrial.compareSpreadLead(view, facts, usual, top.get(), this);
+      return TurnTrace.changed(
+          view,
+          "연결 탑 선출 비교",
+          usual,
+          HonorGambleTrial.compareSpreadLead(view, facts, usual, top.get(), this));
     }
     var ruffLeads = LastTrumpSupport.candidates(view, facts, legal, usual.action());
     if (!ruffLeads.isEmpty()) {
-      return HonorGambleTrial.compareRuffLeads(view, facts, usual, ruffLeads, this);
+      return TurnTrace.changed(
+          view,
+          "프렌드 간 전개 비교",
+          usual,
+          HonorGambleTrial.compareRuffLeads(view, facts, usual, ruffLeads, this));
     }
-    return HonorGamble.choose(view, facts, legal, usual, this);
+    return TurnTrace.changed(
+        view, "일반 승리 시도 비교", usual, HonorGamble.choose(view, facts, legal, usual, this));
   }
 
   // 비교 대국은 각 자리의 관측만 사용하고 평가 중 다시 가상 대국을 열지 않습니다.
   PlayDecision usualDecision(View view) {
     checkCancellation();
-    var facts = new PlayFacts(view);
+    var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return openingMightyResponse(view, facts, legal).orElseGet(() -> usualDecision(view, facts, legal));
+    return openingMightyResponse(view, facts, legal)
+        .orElseGet(() -> usualDecision(view, facts, legal));
   }
 
   PlayDecision spreadTopContinuation(View view) {
     checkCancellation();
-    var facts = new PlayFacts(view);
+    var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return openingMightyResponse(view, facts, legal)
         .or(() -> spreadTopLead(view, facts, legal))
@@ -98,23 +126,28 @@ public final class RulePlayPolicy implements PlayPolicy {
         || !friend.card().equals(Rules.mighty(view.contract().trump()))) {
       return Optional.empty();
     }
-    var mighty = legal.stream()
-        .filter(action -> action.card().equals(friend.card()))
-        .findFirst();
+    var mighty = legal.stream().filter(action -> action.card().equals(friend.card())).findFirst();
     if (mighty.isEmpty()) {
       return Optional.empty();
     }
-    var ordinaryAce = facts.winningActions().stream()
-        .filter(legal::contains)
-        .filter(action -> action.card() instanceof StandardCard card
-            && card.rank() == Rank.ACE
-            && card.suit() == lead.card().suit()
-            && !card.equals(friend.card()))
-        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
-        .findFirst();
+    var ordinaryAce =
+        facts.winningActions().stream()
+            .filter(legal::contains)
+            .filter(
+                action ->
+                    action.card() instanceof StandardCard card
+                        && card.suit() == lead.card().suit()
+                        && !card.equals(friend.card()))
+            .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+            .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
     if (ordinaryAce.isPresent()) {
-      return Optional.of(new PlayDecision(
-          ordinaryAce.get(), "일반 A로 초구 승리가 확보되어 마이티는 다음 구에 남깁니다."));
+      var ordinary =
+          facts
+              .resources()
+              .collectEquivalentPoint(
+                  new PlayDecision(ordinaryAce.get(), "일반 카드로 요청한 초구 승리가 확보되어 마이티는 다음 구에 남깁니다."),
+                  legal);
+      return Optional.of(new PlayDecision(ordinary.action(), ordinary.reason(), true));
     }
     return mighty.map(action -> new PlayDecision(action, "주공의 초구 마이티 호출에 응답해 선을 확보합니다."));
   }
@@ -133,8 +166,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (JokerCallPlan.openingCallFriendMayDiscardJoker(view, facts)) {
       var joker = legal.stream().filter(action -> action.card() instanceof Joker).findFirst();
       if (joker.isPresent()) {
-        return new PlayDecision(
-            joker.get(), "주공의 2구 콜에 지정 카드로 응답할 수 있게 초구에 조커를 버립니다.");
+        return new PlayDecision(joker.get(), "주공의 2구 콜에 지정 카드로 응답할 수 있게 초구에 조커를 버립니다.");
       }
     }
     if (view.role() == Role.DECLARER
@@ -144,13 +176,14 @@ public final class RulePlayPolicy implements PlayPolicy {
         && !view.contract().trump().matches(facts.conditions().leadSuit())
         && facts.currentWinner().orElseThrow().action().equals(lead)
         && facts.isSecured(facts.currentWinner().orElseThrow())) {
-      var withoutMighty = legal.stream()
-          .filter(action -> !action.card().equals(Rules.mighty(view.contract().trump())))
-          .toList();
+      var withoutMighty =
+          legal.stream()
+              .filter(action -> !action.card().equals(Rules.mighty(view.contract().trump())))
+              .toList();
       if (!withoutMighty.isEmpty()) {
         var protectedLead = FollowStrategy.protectAlly(view, facts, withoutMighty);
         if (protectedLead.isPresent()) {
-          return protectedLead.get();
+          return finishDecision(protectedLead.get(), view, facts, legal);
         }
       }
     }
@@ -161,15 +194,24 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     var firstFriend = FirstFriendStrategy.choose(view, facts, legal);
     if (firstFriend.isPresent()) {
-      return firstFriend.get();
+      return finishDecision(firstFriend.get(), view, facts, legal);
     }
     var decision = chooseRole(view, facts, legal);
-    decision = new CardResources(view, facts).protectiveJoker(legal).orElse(decision);
+    decision =
+        TurnTrace.changed(
+            view, "조커 자원 보호", decision, facts.resources().protectiveJoker(legal).orElse(decision));
     var recovery = ControlRecoveryPlan.choose(view, facts, legal);
     if (recovery.isPresent() && !recovery.get().action().equals(decision.action())) {
-      decision = recovery.get();
+      decision = TurnTrace.changed(view, "회수 계획", decision, recovery.get());
     }
     return finishDecision(decision, view, facts, legal);
+  }
+
+  /** 전략 응답의 우선순위와 관계없이 모든 실제 반환은 규칙상 합법이어야 합니다. */
+  private static PlayDecision validate(PlayFacts facts, PlayDecision decision) {
+    if (!facts.legalActions().contains(decision.action()))
+      throw new IllegalStateException("정책이 규칙상 불법 행동을 반환했습니다.");
+    return decision;
   }
 
   /** 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다. */
@@ -222,9 +264,37 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision finishDecision(
       PlayDecision decision, View view, PlayFacts facts, List<Action> legal) {
     if (view.role() == Role.DECLARER) {
-      decision = mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal);
+      decision =
+          TurnTrace.changed(
+              view,
+              "주공 선출 안전",
+              decision,
+              mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal));
     }
-    decision = ConnectedCardSignal.apply(decision, view, facts, legal);
+    var resources = facts.resources();
+    decision =
+        TurnTrace.changed(
+            view, "점수 받침 보존", decision, resources.preservePointCover(decision, legal));
+    decision =
+        TurnTrace.changed(
+            view, "간 이후 통제 보존", decision, resources.preserveRuffControls(decision, legal));
+    decision =
+        TurnTrace.changed(
+            view, "연결 신호", decision, ConnectedCardSignal.apply(decision, view, facts, legal));
+    decision =
+        TurnTrace.changed(
+            view, "동등 서열 점수 확보", decision, resources.collectEquivalentPoint(decision, legal));
+    decision =
+        TurnTrace.changed(
+            view, "추가 점수 확보 비교", decision, resources.collectAdditionalPoint(decision, legal));
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
+      decision =
+          TurnTrace.changed(
+              view,
+              "야당 다음 구 자리",
+              decision,
+              mighty.ai.play.opposition.OppositionStrategy.refine(view, facts, legal, decision));
+    }
     if (!legal.contains(decision.action())) {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }
