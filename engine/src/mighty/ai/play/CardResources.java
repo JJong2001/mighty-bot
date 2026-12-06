@@ -342,6 +342,59 @@ public final class CardResources {
         .orElse(selected);
   }
 
+  /** 동료 승리를 유지하는 물패와 직접 점수를 확보하는 수를 행동 후 자원 기준으로 비교합니다. */
+  public PlayDecision collectAdditionalPoint(
+      PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
+    if (selected.keepSelectedRank()
+        || view.trick().isEmpty()
+        || !facts.allyWinning()
+        || facts.winningActions().contains(selected.action())
+        || selected.action().card().points() > 0
+        || !facts.isSecured(facts.currentWinner().orElseThrow())) return selected;
+    var secured =
+        PlaySupport.ordinary(legal, view).stream()
+            .filter(facts.winningActions()::contains)
+            .filter(a -> a.card().points() > selected.action().card().points())
+            .filter(
+                a ->
+                    !facts.cards().isDesignatedFriendCard(a.card())
+                        && !a.card().equals(Rules.gun(view.contract().trump())))
+            .filter(a -> facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), a)))
+            .filter(a -> controlLoss(a) <= controlLoss(selected.action()))
+            .filter(a -> forcedPointExposure(a) <= forcedPointExposure(selected.action()))
+            .filter(this::retainsFriendlyAccess)
+            .min(supportOrder());
+    return secured
+        .map(
+            a ->
+                new PlayDecision(
+                    a, selected.reason() + " 동료에게 낮게 따르는 대신 남은 통제와 받침을 줄이지 않고 점수를 지금 확보합니다.", true))
+        .orElse(selected);
+  }
+
+  private boolean retainsFriendlyAccess(mighty.game.action.Action spent) {
+    if (view.role() != Role.FRIEND
+        || !facts.currentWinner().orElseThrow().seat().equals(view.context().declarer()))
+      return true;
+    // 프렌드는 점수 한 장 때문에 주공의 선을 빼앗고 반환할 수 없게 만들지 않습니다.
+    var continuation = new TrickContinuation(view, facts);
+    return view.hand().stream()
+        .filter(StandardCard.class::isInstance)
+        .map(StandardCard.class::cast)
+        .filter(c -> !c.equals(spent.card()) && !c.equals(Rules.mighty(view.contract().trump())))
+        .map(c -> new mighty.game.action.StandardPlay(c, false))
+        .map(continuation::alliedLeadAfter)
+        .flatMap(java.util.Optional::stream)
+        .anyMatch(
+            o ->
+                o.ally().equals(view.context().declarer())
+                    && !o.counterRisk()
+                    && facts
+                        .locations()
+                        .possibleHolders(o.control())
+                        .equals(java.util.Set.of(o.ally())));
+  }
+
   /** 외부 상대 서열과 현재 승리가 같은 후보에서는 점수를 먼저 확보합니다. */
   public PlayDecision collectEquivalentPoint(
       PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {

@@ -284,6 +284,9 @@ public final class RulePlayPolicy implements PlayPolicy {
     decision =
         TurnTrace.changed(
             view, "동등 서열 점수 확보", decision, resources.collectEquivalentPoint(decision, legal));
+    decision =
+        TurnTrace.changed(
+            view, "추가 점수 확보 비교", decision, resources.collectAdditionalPoint(decision, legal));
     if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
       decision =
           TurnTrace.changed(
