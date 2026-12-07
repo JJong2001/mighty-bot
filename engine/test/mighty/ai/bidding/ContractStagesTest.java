@@ -12,6 +12,8 @@ import mighty.data.CardParser;
 import mighty.game.Seat;
 import mighty.game.bidding.*;
 import mighty.game.deal.DeckFactory;
+import mighty.game.round.ChipEvaluation;
+import mighty.game.friend.CardFriend;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +37,7 @@ class ContractStagesTest {
   }
 
   @Test
-  void postKittyRechecksSpadesAndSkipsDiscardSearchForUnqualifiedSuits() {
+  void postKittyConsidersSpadesButKeepsDiamondsOnActualSettlement() {
     var cards = CardParser.parseList("S2 S3 S8 S9 SK D2 D5 D8 DJ C9");
     var kitty = CardParser.parseList("H4 D7 DA");
     var award = new Bid(15, Trump.DIAMOND);
@@ -54,9 +56,12 @@ class ContractStagesTest {
     };
     trace.addHandler(handler);
     trace.setLevel(Level.FINE);
-    try {
-      // 바닥 전 유효 선택을 고정하고 뒤에 받은 13장으로 실전 준비를 진행합니다.
-      round.takeKitty(SELF);
+    var balances = new java.util.LinkedHashMap<Seat, Integer>();
+    for (int seat = 0; seat < 5; seat++) balances.put(new Seat(seat), 40);
+    var table = new ChipEvaluation.Table(List.copyOf(balances.keySet()), balances, 0);
+    try (var scoring = ChipEvaluation.bind(table, SELF)) {
+      service.advance(round);
+      assertEquals(award, round.contract());
       service.advance(round);
       service.advance(round);
     } finally {
@@ -68,7 +73,10 @@ class ContractStagesTest {
         && s.contains("trump=SPADE")), rows.toString());
     assertFalse(rows.stream().anyMatch(s -> s.startsWith("DISCARD rankings=")
         && (s.contains("HEART") || s.contains("CLUB") || s.contains("NO_TRUMP"))), rows.toString());
-    assertEquals(new Bid(17, Trump.SPADE), round.contract());
+    assertTrue(rows.stream().anyMatch(s -> s.startsWith("FINAL_SETTLEMENT candidate=Bid[points=17, trump=SPADE]")),
+        rows.toString());
+    assertEquals(award, round.contract());
+    assertEquals(new CardFriend(CardParser.parse("SA")), round.friendSelection().orElseThrow());
   }
 
   @Test
