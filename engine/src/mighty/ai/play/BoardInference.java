@@ -15,6 +15,7 @@ import mighty.game.Seat;
 import mighty.game.TrickNumber;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.friend.NoFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
@@ -108,6 +109,9 @@ public final class BoardInference {
     }
   }
 
+  private final View observation;
+  private final java.util.Map<Action, Optional<ForcedTrumpRun>> forcedRuns =
+      new java.util.HashMap<>();
   private final CardKnowledge cards;
   private final PublicBehaviorInference behavior;
   private final CardLocationInference locations;
@@ -116,6 +120,7 @@ public final class BoardInference {
   private final DeclarerSuitInference declarerSuits;
 
   BoardInference(View view) {
+    observation = view;
     cards = new CardKnowledge(view);
     behavior = new PublicBehaviorInference(view);
     locations = new CardLocationInference(view, cards, behavior);
@@ -142,7 +147,8 @@ public final class BoardInference {
       Set<StandardCard> sideGuards,
       Set<StandardCard> unsupportedPromotions,
       Optional<DeclarerRuffOutlook> declarerRuffOutlook,
-      Optional<MainSuitMightyOutlook> mainSuitMightyOutlook) {
+      Optional<MainSuitMightyOutlook> mainSuitMightyOutlook,
+      Optional<ForcedTrumpRun> forcedTrumpRun) {
 
     public int floor() {
       return captured + securedNow + securedLater;
@@ -246,7 +252,81 @@ public final class BoardInference {
         declarerRuffOutlook(view, action, table, winner, lead),
         primary
             .filter(suit -> lead == LeadProspect.OWN_SIDE && winner.seat().equals(view.self()))
-            .flatMap(suit -> MainSuitMightyProjection.assess(this, view, action, suit)));
+            .flatMap(suit -> MainSuitMightyProjection.assess(this, view, action, suit)),
+        forcedTrumpRunAfter(view, action));
+  }
+
+  /** 구 번호가 아니라, 이번 제출 이후 모든 선을 간으로 회수해 끝낼 수 있는 확정 자원을 봅니다. */
+  public record ForcedTrumpRun(Seat owner, int tricks) {}
+
+  public Optional<ForcedTrumpRun> forcedTrumpRunAfter(View view, Action action) {
+    if (view != observation) return computeForcedTrumpRun(view, action);
+    return forcedRuns.computeIfAbsent(action, a -> computeForcedTrumpRun(view, a));
+  }
+
+  public boolean opponentsControlRemainder(View view, Action action) {
+    return forcedTrumpRunAfter(view, action)
+        .filter(run -> knownOpponent(view, run.owner()))
+        .isPresent();
+  }
+
+  private boolean knownOpponent(View view, Seat seat) {
+    if (knownAlly(view, seat)) return false;
+    return switch (view.role()) {
+      case FRIEND -> true;
+      case DECLARER ->
+          view.context().friendStatus() instanceof RevealedFriend
+              || view.context().friendStatus() instanceof NoFriend;
+      case OPPOSITION ->
+          seat.equals(view.context().declarer())
+              || view.context().friendStatus() instanceof RevealedFriend f && seat.equals(f.seat());
+      default -> false;
+    };
+  }
+
+  private Optional<ForcedTrumpRun> computeForcedTrumpRun(View view, Action action) {
+    int future = view.hand().size() - 1;
+    if (future <= 0 || view.contract().trump() == mighty.model.Trump.NO_TRUMP)
+      return Optional.empty();
+    Card mighty = Rules.mighty(view.contract().trump());
+    // 미소모 특수 카드가 뒤에서 선을 끊을 수 있으면 확정 셋팅으로 승격하지 않습니다.
+    if (cards.outsideCards().contains(mighty)
+        || cards.outsideCards().contains(Joker.INSTANCE)
+        || view.hand().stream()
+            .anyMatch(c -> !c.equals(action.card()) && (c.equals(mighty) || c instanceof Joker)))
+      return Optional.empty();
+    var suit = PublicContractHistory.suitOf(view.contract().trump()).orElseThrow();
+    var universe = new ArrayList<Card>(cards.trumps().outside());
+    cards.trumps().own().stream().filter(c -> !c.equals(action.card())).forEach(universe::add);
+    if (universe.isEmpty()) return Optional.empty();
+    var lead = view.trick().isEmpty() ? action : view.trick().get(0).action();
+    var conditions = Rules.conditionsFor(view.contract().trump(), view.trickNumber(), lead);
+    for (Seat seat : view.context().playOrder().seats()) {
+      boolean exclusive =
+          universe.stream()
+              .allMatch(c -> locations.possibleHolders(c).stream().allMatch(seat::equals));
+      if (!exclusive) continue;
+      int after;
+      if (seat.equals(view.self())) {
+        after =
+            locations
+                .afterPlay(seat, action.card(), conditions)
+                .map(r -> r.get(suit).minimum())
+                .orElse(-1);
+      } else if (view.trick().stream().anyMatch(p -> p.seat().equals(seat))) {
+        after = locations.countRange(seat, suit).minimum();
+      } else {
+        var possibilities =
+            cards.outsideCards().stream()
+                .filter(c -> locations.mayPlay(seat, c, conditions))
+                .map(c -> locations.afterPlay(seat, c, conditions))
+                .flatMap(Optional::stream)
+                .toList();
+        after = possibilities.stream().mapToInt(r -> r.get(suit).minimum()).min().orElse(-1);
+      }
+      if (after >= future) return Optional.of(new ForcedTrumpRun(seat, future));
+    }
+    return Optional.empty();
   }
 
   private Optional<DeclarerRuffOutlook> declarerRuffOutlook(

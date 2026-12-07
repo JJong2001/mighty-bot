@@ -118,6 +118,63 @@ public final class CardLocationInference {
     return best > 0 && behavioralWeight(seat, card) >= best * 0.5;
   }
 
+  /** 합법적인 가상 제출을 조건으로 네 문양과 특수 카드의 남은 자리 수를 함께 좁힙니다. */
+  public java.util.Optional<java.util.Map<Suit, CountRange>> afterPlay(
+      Seat seat, Card played, mighty.game.rule.TrickConditions conditions) {
+    if (!mayPlay(seat, played, conditions)) return java.util.Optional.empty();
+    var mighty = Rules.mighty(view.contract().trump());
+    var ranges = new java.util.EnumMap<Suit, CountRange>(Suit.class);
+    if (seat.equals(view.self())) {
+      for (Suit suit : Suit.values()) {
+        int count =
+            (int)
+                view.hand().stream()
+                    .filter(
+                        c ->
+                            !c.equals(played)
+                                && !c.equals(mighty)
+                                && c instanceof StandardCard standard
+                                && standard.suit() == suit)
+                    .count();
+        ranges.put(suit, new CountRange(count, count));
+      }
+      return java.util.Optional.of(java.util.Map.copyOf(ranges));
+    }
+    int slots = remaining(seat) - 1;
+    if (slots < 0) return java.util.Optional.empty();
+    for (Suit suit : Suit.values()) ranges.put(suit, countRange(seat, suit));
+    if (played instanceof StandardCard ordinary && !played.equals(mighty)) {
+      if (ordinary.suit() != conditions.leadSuit() && conditions.leadSuit() != null)
+        ranges.put(conditions.leadSuit(), new CountRange(0, 0));
+      var before = ranges.get(ordinary.suit());
+      if (before.maximum() < 1) return java.util.Optional.empty();
+      ranges.put(
+          ordinary.suit(), new CountRange(Math.max(0, before.minimum() - 1), before.maximum() - 1));
+    }
+    int specialMaximum = 0;
+    if (!played.equals(mighty) && possibleHolders(mighty).contains(seat)) specialMaximum++;
+    if (!(played instanceof Joker) && possibleHolders(Joker.INSTANCE).contains(seat))
+      specialMaximum++;
+    boolean changed;
+    do {
+      changed = false;
+      int minimum = ranges.values().stream().mapToInt(CountRange::minimum).sum();
+      int maximum = ranges.values().stream().mapToInt(CountRange::maximum).sum();
+      if (minimum > slots || maximum + specialMaximum < slots) return java.util.Optional.empty();
+      for (Suit suit : Suit.values()) {
+        var old = ranges.get(suit);
+        int low = Math.max(old.minimum(), slots - (maximum - old.maximum()) - specialMaximum);
+        int high = Math.min(old.maximum(), slots - (minimum - old.minimum()));
+        if (low > high) return java.util.Optional.empty();
+        if (low != old.minimum() || high != old.maximum()) {
+          ranges.put(suit, new CountRange(low, high));
+          changed = true;
+        }
+      }
+    } while (changed);
+    return java.util.Optional.of(java.util.Map.copyOf(ranges));
+  }
+
   public record CountRange(int minimum, int maximum) {}
 
   /** 문양별 잔여 장수의 보수적 범위. 비주공에게는 묻힌 세 장의 가능성을 남깁니다. */
