@@ -194,6 +194,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
             .filter(BidOffer.class::isInstance)
             .map(BidOffer.class::cast)
             .toList();
+    if (legal.isEmpty()) return BidPass.INSTANCE;
     var standing = view.bidding().highestBid();
     Bid publicBid = standing.map(entry -> ((BidOffer) entry.action()).bid()).orElse(null);
     if (publicBid != null && publicBid.points() >= 15
@@ -207,6 +208,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
             == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING) {
       var policy = new FirstBidPolicy(hand);
       var candidates = policy.genuineOffers(legal);
+      logCandidates(candidates);
       if (publicBid == null || publicBid.points() < 15) {
         if (candidates.isEmpty()) {
           return publicBid == null ? forcedOpening(hand) : BidPass.INSTANCE;
@@ -224,6 +226,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
                   && policy.restoreDisguise(offer.bid()).isEmpty())
           .filter(offer -> offers.stream().noneMatch(bid -> bid.bid().trump() == offer.bid().trump()))
           .forEach(offers::add);
+      logCandidates(offers);
       if (offers.isEmpty()) return BidPass.INSTANCE;
       return ContestedSuitAuction.evaluateFirst(
           view, List.copyOf(offers), policy, fallback, deadline, shorten, weakFifteenPercent < 0);
@@ -247,6 +250,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         .isPresent()) {
       var alternatives =
           ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal);
+      logCandidates(alternatives);
       if (alternatives.isEmpty()) return BidPass.INSTANCE;
       return ContestedSuitAuction.evaluateStanding(
           view, standing.orElseThrow(), alternatives, fallback, deadline, shorten).choice();
@@ -271,6 +275,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     var alternatives = new LinkedHashSet<>(contenders.stream().map(Candidate::offer).toList());
     alternatives.addAll(exploration);
     var offers = List.copyOf(alternatives);
+    logCandidates(offers);
     var special = ContestedSuitAuction.specialCompetition(view, hand, legal, offers);
     if (special.isPresent()) {
       return special.get().choice();
@@ -498,6 +503,11 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         .max(SCORE_ORDER)
         .orElseThrow()
         .offer();
+  }
+
+  private static void logCandidates(java.util.Collection<BidOffer> offers) {
+    java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+        () -> "AUCTION offers=" + offers);
   }
 
   private static Stream<Candidate> candidates(BidAssessment assessment, List<BidOffer> legal) {

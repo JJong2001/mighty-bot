@@ -15,6 +15,31 @@ public final class RuleDiscardPolicy implements DiscardPolicy {
     return ranked(view, 1).get(0);
   }
 
+  /** 공약 하나를 고정한 가상 대국은 한 단계에 한 장씩 세 장을 고릅니다. */
+  List<Card> sampledDiscard(DiscardView view) {
+    var evaluator = new RetainedHandEvaluator();
+    var kept = new ArrayList<>(view.hand());
+    var buried = new ArrayList<Card>();
+    while (buried.size() < 3) {
+      Card best = null;
+      double bestScore = Double.NEGATIVE_INFINITY;
+      for (Card card : kept) {
+        var remaining = new ArrayList<>(kept);
+        remaining.remove(card);
+        var candidate = new ArrayList<>(buried);
+        candidate.add(card);
+        double score = evaluator.score(remaining, candidate, view.contract().trump());
+        if (score > bestScore) {
+          best = card;
+          bestScore = score;
+        }
+      }
+      kept.remove(best);
+      buried.add(best);
+    }
+    return List.copyOf(buried);
+  }
+
   List<List<Card>> ranked(DiscardView view, int limit) {
     Objects.requireNonNull(view);
     var ranked = candidates.ranked(view);

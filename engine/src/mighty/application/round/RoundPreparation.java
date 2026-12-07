@@ -32,14 +32,8 @@ public final class RoundPreparation {
     var actor = round.currentSeat().orElseThrow();
     var history = round.contractHistory();
     var hand = round.beforeKittyHand(actor);
-    Bid selected =
-        PreparationPlanner.beforePublicBid(
-                mighty.ai.bidding.BiddingHand.from(hand),
-                history.get(0),
-                round.contract(),
-                actor,
-                round.publicBids())
-            .orElseGet(() -> planner.beforeKittyContract(hand, history.get(0), round.contract()));
+    Bid selected = planner.beforeKittyContract(hand, history.get(0), round.contract(), actor,
+        round.publicBids());
     if (!selected.equals(round.contract())) {
       revise.apply(selected);
     }

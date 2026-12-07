@@ -25,6 +25,8 @@ final class DiscardCandidates {
         }
       }
     }
+    java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+        () -> "DISCARD rankings=" + view.contract() + " combinations=" + candidates.size());
     candidates.sort(
         Comparator.comparingDouble((DiscardCandidate candidate) -> candidate.assessment().score())
             .thenComparingInt(DiscardCandidate::visibleTops)

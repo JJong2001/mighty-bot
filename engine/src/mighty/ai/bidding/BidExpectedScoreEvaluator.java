@@ -16,6 +16,7 @@ import mighty.ai.preparation.PreparationPlan;
 import mighty.ai.preparation.PreparationPlanner;
 import mighty.game.Seat;
 import mighty.game.bidding.Bid;
+import mighty.game.bidding.PublicBid;
 import mighty.game.deal.DeckFactory;
 import mighty.game.round.RoundState;
 import mighty.game.round.ChipEvaluation;
@@ -34,7 +35,7 @@ public final class BidExpectedScoreEvaluator {
   private static final Seat DECLARER = new Seat(0);
   private static final PreparationPlanner PREPARATION_PLANNER = new PreparationPlanner();
 
-  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty, ChipEvaluation.Frame scoring) {}
+  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty, ChipEvaluation.Frame scoring, boolean confirmed, List<PublicBid> auction) {}
 
   static final class ScoreSamples {
     private final List<Double> kittySettlements;
@@ -89,6 +90,14 @@ public final class BidExpectedScoreEvaluator {
     }
   }
 
+  public double expectedConfirmedScore(BiddingHand hand, Bid contract, List<PublicBid> auction) {
+    java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+        () -> "BEFORE_KITTY rollout=" + contract);
+    try (var scoring = ChipEvaluation.roundOnly()) {
+      return samples(hand, contract, 4, 8, true, auction).mean();
+    }
+  }
+
   ScoreSamples initialBiddingSamples(BiddingHand hand, Bid contract) {
     return samples(hand, contract, INITIAL_BIDDING_KITTIES, BIDDING_DEALS_PER_KITTY);
   }
@@ -113,20 +122,28 @@ public final class BidExpectedScoreEvaluator {
 
   private static ScoreSamples samples(
       BiddingHand hand, Bid contract, int kittyCount, int dealsPerKitty) {
+    return samples(hand, contract, kittyCount, dealsPerKitty, false, List.of());
+  }
+
+  private static ScoreSamples samples(
+      BiddingHand hand, Bid contract, int kittyCount, int dealsPerKitty, boolean confirmed,
+      List<PublicBid> auction) {
     List<Card> own = DeckFactory.create().stream().filter(hand::contains).toList();
     // 육마 첫 입찰의 8장에는 오마의 10장 배분 대신 기존 패 평가를 사용합니다.
     if (own.size() != 10) {
       return new ScoreSamples(List.of(), dealsPerKitty);
     }
     String handKey = own.stream().map(Card::toCode).sorted().toList().toString();
-    var key = new EvaluationKey(handKey, contract, dealsPerKitty, ChipEvaluation.cacheKey());
+    var key = new EvaluationKey(handKey, contract, dealsPerKitty, ChipEvaluation.cacheKey(), confirmed, List.copyOf(auction));
     if (CACHE.size() > 512) {
       CACHE.clear();
     }
     List<Double> totals = CACHE.getOrDefault(key, List.of());
     if (totals.size() < kittyCount) {
       // 장시간 가상 대국 중에는 다른 입찰 계산이 같은 캐시 키에서 대기하지 않게 합니다.
-      var completed = evaluate(own, contract, handKey.hashCode(), kittyCount, dealsPerKitty, totals);
+      Bid before = confirmed ? contract : sampledBeforeKitty(own, contract);
+      var completed = evaluate(own, contract, before, auction, handKey.hashCode(), kittyCount,
+          dealsPerKitty, totals);
       totals = CACHE.merge(key, completed, (cached, trial) -> cached.size() >= trial.size() ? cached : trial);
     }
     return new ScoreSamples(totals.subList(0, kittyCount), dealsPerKitty);
@@ -135,6 +152,8 @@ public final class BidExpectedScoreEvaluator {
   private static List<Double> evaluate(
       List<Card> own,
       Bid contract,
+      Bid before,
+      List<PublicBid> auction,
       long seed,
       int kittyCount,
       int dealsPerKitty,
@@ -157,7 +176,7 @@ public final class BidExpectedScoreEvaluator {
       // 이미 계산한 바닥의 난수 순서만 재현하고 대국은 새 바닥부터 이어갑니다.
       if (kittySample >= previous.size()) {
         try (var scoring = ChipEvaluation.synthetic()) {
-          totals.add(evaluateKitty(own, contract, kitty, opponentPool, opponentDeals));
+          totals.add(evaluateKitty(own, contract, before, auction, kitty, opponentPool, opponentDeals));
         }
       }
     }
@@ -167,20 +186,21 @@ public final class BidExpectedScoreEvaluator {
   private static double evaluateKitty(
       List<Card> own,
       Bid contract,
+      Bid before,
+      List<PublicBid> auction,
       List<Card> kitty,
       List<Card> opponentPool,
       List<List<Card>> opponentDeals) {
-    RoundState preparationRound = createRound(own, contract, kitty, opponentPool);
-    Bid before;
+    RoundState preparationRound = createRound(own, contract, kitty, opponentPool, auction);
     PreparedRoundEvaluator.ResolvedPreparation preparation;
     try (var immediate = ChipEvaluation.roundOnly()) {
-      before = sampledBeforeKitty(own, contract);
-      preparation = PreparedRoundEvaluator.resolvePreparation(
-          preparationRound, sampledPreparation(preparationRound, contract, before));
+      var plan = sampledPreparation(preparationRound, contract, before);
+      preparation = new PreparedRoundEvaluator.ResolvedPreparation(
+          List.of(), plan.discarded(), List.of(), plan.friend());
     }
     double totalSettlement = 0;
     for (List<Card> opponents : opponentDeals) {
-      RoundState round = createRound(own, contract, kitty, opponents);
+      RoundState round = createRound(own, contract, kitty, opponents, auction);
       if (!before.equals(contract)) {
         round.reviseContract(DECLARER, before);
       }
@@ -203,6 +223,6 @@ public final class BidExpectedScoreEvaluator {
       round.reviseContract(DECLARER, before);
     }
     round.takeKitty(DECLARER);
-    return PREPARATION_PLANNER.choose(round.discardView(DECLARER), contract, round.contractHistory());
+    return PREPARATION_PLANNER.chooseSampled(round.discardView(DECLARER), round.contractHistory());
   }
 }

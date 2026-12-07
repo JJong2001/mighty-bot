@@ -46,9 +46,7 @@ final class FirstBidPolicy {
 
   /** 숫자와 문양은 각각 비교합니다. 같은 문양의 더 높은 숫자는 다음 입찰에 남깁니다. */
   List<BidOffer> genuineOffers(List<BidOffer> legal) {
-    boolean genuineSuit = legal.stream().anyMatch(offer -> offer.bid().trump() != Trump.NO_TRUMP
-        && offer.bid().points() >= 15 && offer.bid().points() <= 17 && genuine(offer.bid()));
-    var needsBridge = !genuineSuit && legal.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP
+    var needsBridge = legal.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP
         && (offer.bid().points() == 15 || offer.bid().points() == 16) && !genuine(offer.bid()));
     var early = needsBridge ? EarlyAuctionPlan.assess(hand) : null;
     var ordered = legal.stream()
