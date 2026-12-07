@@ -472,6 +472,12 @@ public final class BoardInference {
       boolean canOvertake =
           cards.outsideCards().stream()
               .filter(card -> Rules.strength(card, conditions) > strength)
+              // 지정 카드의 보유 위치를 확정하지 않고, 냈을 때 드러나는 소속만 구분합니다.
+              .filter(
+                  card ->
+                      !(view.role() == Role.DECLARER
+                          && view.friendSelection() instanceof mighty.game.friend.CardFriend friend
+                          && friend.card().equals(card)))
               .anyMatch(card -> locations.mayPlay(remainingSeat, card, conditions));
       if (canOvertake) {
         return LeadProspect.UNRESOLVED;
