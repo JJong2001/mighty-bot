@@ -35,6 +35,16 @@ final class DeclarerFollowStrategy {
     if (extraWinner.isPresent()) {
       return extraWinner.get();
     }
+    var mightyCandidate =
+        facts.winningActions().stream()
+            .filter(a -> a.card().equals(Rules.mighty(view.contract().trump())))
+            .findFirst();
+    if (mightyCandidate.isPresent()) {
+      var recovery =
+          mighty.ai.play.ControlRecoveryPlan.preserveDevelopmentRecovery(
+              view, facts, legal, new PlayDecision(mightyCandidate.get(), "반환 회수 후보"));
+      if (recovery.isPresent()) return recovery.get();
+    }
     var longSuitReturn = NoTrumpOperations.recoverLongSuitJokerReturn(position);
     if (longSuitReturn.isPresent()) {
       return longSuitReturn.get();

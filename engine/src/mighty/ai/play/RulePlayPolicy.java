@@ -225,6 +225,14 @@ public final class RulePlayPolicy implements PlayPolicy {
         legal = ordinary;
       }
     }
+    if (view.role() == Role.DECLARER)
+      decision =
+          TurnTrace.changed(
+              view,
+              "개발 뒤 회수 자원 보존",
+              decision,
+              ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
+                  .orElse(decision));
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       legal = FriendStrategy.leadCandidates(view, facts, legal);
     }
@@ -271,6 +279,14 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal));
     }
+    if (view.role() == Role.DECLARER)
+      decision =
+          TurnTrace.changed(
+              view,
+              "개발 뒤 회수 자원 보존",
+              decision,
+              ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
+                  .orElse(decision));
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       legal = FriendStrategy.leadCandidates(view, facts, legal);
     }
