@@ -226,15 +226,81 @@ public final class CardResources {
   private int computeControlLoss(mighty.game.action.Action action) {
     int loss = 0;
     for (Suit suit : Suit.values()) {
+      if (view.role() == Role.OPPOSITION
+          && !view.contract().trump().matches(suit)
+          && facts.locations().remainingResources(view.context().declarer()).nonTrumps().maximum()
+              == 0) continue;
       var before = after(null, suit);
       var remaining = after(action, suit);
       if (before.highest() == null) continue;
-      if (view.contract().trump().matches(suit)
+      if ((view.contract().trump().matches(suit) || before.highest().points() > 0)
+          && before.maximumRounds() > 0
           && before.survivesWorst()
-          && !remaining.survivesWorst()) loss += 4;
+          && !remaining.survivesWorst())
+        // 일반 문양의 잠재 한 구와, 간·순회까지 제어하는 기루 수비는 기능이 다릅니다.
+        loss += view.contract().trump().matches(suit) ? 4 : 1;
       loss += Math.max(0, before.protectedPoints() - remaining.protectedPoints());
     }
+    if (action.card() instanceof StandardCard used
+        && view.contract().trump().matches(used.suit())
+        && !facts.winningActions().contains(action)) {
+      loss += 2 * Math.max(0, potentialRuffs(null) - potentialRuffs(action));
+    }
     return loss;
+  }
+
+  /** 같은 문양의 서열 수비와 별도로 결장 사이드의 간 기회를 셉니다. 확정 승수는 아닙니다. */
+  private int potentialRuffs(mighty.game.action.Action spent) {
+    if (view.contract().trump() == Trump.NO_TRUMP) return 0;
+    long own =
+        view.hand().stream()
+            .filter(c -> c instanceof StandardCard s && view.contract().trump().matches(s.suit()))
+            .filter(c -> spent == null || !c.equals(spent.card()))
+            .count();
+    long opportunities =
+        java.util.Arrays.stream(Suit.values())
+            .filter(s -> !view.contract().trump().matches(s))
+            .filter(s -> facts.locations().countRange(view.self(), s).maximum() == 0)
+            .filter(s -> new TrickContinuation(view, facts).canRetainOwnRuff(s, spent))
+            .filter(
+                s ->
+                    view.context().playOrder().seats().stream()
+                        .anyMatch(
+                            seat ->
+                                !facts.teams().isAlly(seat)
+                                    && facts.locations().countRange(seat, s).maximum() > 0))
+            .count();
+    return (int) Math.min(own, opportunities);
+  }
+
+  /** 지는 제출도 받침·간·현재 실점을 비교합니다. 강제 응답과 승리 확보는 바꾸지 않습니다. */
+  public PlayDecision preserveDiscardControls(
+      PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
+    if (view.trick().isEmpty()
+        || !(selected.action().card() instanceof StandardCard)
+        || facts.winningActions().contains(selected.action())
+        || facts.conditions().jokerCalled()
+        || facts.cards().isDesignatedFriendCard(selected.action().card())) return selected;
+    if (ScoreSupport.decisive(view, facts, legal).isPresent()) return selected;
+    int selectedLoss = controlLoss(selected.action());
+    if (selectedLoss == 0) return selected;
+    boolean securedSupport =
+        facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow());
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> !facts.winningActions().contains(a))
+        .filter(a -> controlLoss(a) < selectedLoss)
+        .filter(a -> !securedSupport || a.card().points() >= selected.action().card().points())
+        .filter(
+            a ->
+                facts.allyWinning()
+                    || a.card().points() <= selected.action().card().points()
+                    || !ScoreSupport.lossWouldDefeatContract(view, facts, a.card().points()))
+        .min(
+            java.util.Comparator.<mighty.game.action.Action>comparingInt(
+                    a -> controlLoss(a) + (facts.allyWinning() ? 0 : a.card().points()))
+                .thenComparing(supportOrder()))
+        .map(a -> new PlayDecision(a, selected.reason() + " 제출 후 문양 받침과 이후 간 기회를 비교해 수비를 보존합니다."))
+        .orElse(selected);
   }
 
   /** 물패를 버린 뒤 비탑 점수만 남아 강제로 노출되는 양입니다. 승격 가능성과는 구분합니다. */
@@ -345,31 +411,59 @@ public final class CardResources {
   /** 동료 승리를 유지하는 물패와 직접 점수를 확보하는 수를 행동 후 자원 기준으로 비교합니다. */
   public PlayDecision collectAdditionalPoint(
       PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
-    if (selected.keepSelectedRank()
-        || view.trick().isEmpty()
-        || !facts.allyWinning()
-        || facts.winningActions().contains(selected.action())
-        || selected.action().card().points() > 0
-        || !facts.isSecured(facts.currentWinner().orElseThrow())) return selected;
-    var secured =
+    if (selected.action().card().points() > 0
+        || facts.cards().isDesignatedFriendCard(selected.action().card())
+        || selected.action() instanceof mighty.game.action.StandardPlay called && called.call())
+      return selected;
+    boolean leading = view.trick().isEmpty();
+    boolean securedAlly =
+        !leading && facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow());
+    var candidates =
         PlaySupport.ordinary(legal, view).stream()
-            .filter(facts.winningActions()::contains)
             .filter(a -> a.card().points() > selected.action().card().points())
             .filter(
                 a ->
                     !facts.cards().isDesignatedFriendCard(a.card())
                         && !a.card().equals(Rules.gun(view.contract().trump())))
-            .filter(a -> facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), a)))
-            .filter(a -> controlLoss(a) <= controlLoss(selected.action()))
-            .filter(a -> forcedPointExposure(a) <= forcedPointExposure(selected.action()))
-            .filter(this::retainsFriendlyAccess)
+            .filter(
+                a ->
+                    facts.board().planAfter(view, a).leadProspect()
+                            == BoardInference.LeadProspect.OWN_SIDE
+                        || sameSuitHigher(selected.action(), a)
+                            && facts.board().opponentsControlRemainder(view, selected.action())
+                            && facts.board().opponentsControlRemainder(view, a))
+            .filter(
+                a -> {
+                  boolean closesWindow =
+                      facts.board().opponentsControlRemainder(view, a)
+                          && facts.board().opponentsControlRemainder(view, selected.action());
+                  if (!closesWindow
+                      && (selected.keepSelectedRank()
+                          || leading
+                          || !securedAlly
+                          || facts.winningActions().contains(selected.action())
+                          || !facts.winningActions().contains(a))) return false;
+                  return (closesWindow
+                          || controlLoss(a) <= controlLoss(selected.action())
+                              && forcedPointExposure(a) <= forcedPointExposure(selected.action()))
+                      && (leading || retainsFriendlyAccess(a));
+                })
             .min(supportOrder());
-    return secured
+    return candidates
         .map(
             a ->
                 new PlayDecision(
-                    a, selected.reason() + " 동료에게 낮게 따르는 대신 남은 통제와 받침을 줄이지 않고 점수를 지금 확보합니다.", true))
+                    a, selected.reason() + " 이번 확보 점수와 제출 후 남은 통제·회수 및 후속 득점 기회를 비교합니다.", true))
         .orElse(selected);
+  }
+
+  private boolean sameSuitHigher(mighty.game.action.Action low, mighty.game.action.Action high) {
+    return low instanceof mighty.game.action.StandardPlay first
+        && !first.call()
+        && high instanceof mighty.game.action.StandardPlay second
+        && !second.call()
+        && first.card().suit() == second.card().suit()
+        && second.card().rank().value() > first.card().rank().value();
   }
 
   private boolean retainsFriendlyAccess(mighty.game.action.Action spent) {
@@ -398,8 +492,8 @@ public final class CardResources {
   /** 외부 상대 서열과 현재 승리가 같은 후보에서는 점수를 먼저 확보합니다. */
   public PlayDecision collectEquivalentPoint(
       PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
+    if (view.trick().isEmpty()) return collectEquivalentLeadPoint(selected, legal);
     if (selected.keepSelectedRank()
-        || view.trick().isEmpty()
         || !(selected.action() instanceof mighty.game.action.StandardPlay play)
         || play.call()
         || play.card().equals(Rules.mighty(view.contract().trump()))
@@ -419,6 +513,32 @@ public final class CardResources {
             a ->
                 new PlayDecision(
                     a, selected.reason() + " 외부 중간 카드가 없어 같은 서열 기능을 남기면서 점수를 먼저 확보합니다.", true))
+        .orElse(selected);
+  }
+
+  private PlayDecision collectEquivalentLeadPoint(
+      PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
+    if (selected.keepSelectedRank()
+        || !(selected.action() instanceof mighty.game.action.StandardPlay p)
+        || p.call()
+        || facts.board().planAfter(view, selected.action()).leadProspect()
+            != BoardInference.LeadProspect.OWN_SIDE) return selected;
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> a instanceof mighty.game.action.StandardPlay q && !q.call())
+        .filter(
+            a ->
+                ((StandardCard) a.card()).suit() == p.card().suit()
+                    && a.card().points() > p.card().points())
+        .filter(a -> equivalent(p.card(), (StandardCard) a.card()))
+        .filter(
+            a ->
+                facts.board().planAfter(view, a).leadProspect()
+                    == BoardInference.LeadProspect.OWN_SIDE)
+        .min(supportOrder())
+        .map(
+            a ->
+                new PlayDecision(
+                    a, selected.reason() + " 선출 후 같은 서열 기능을 남길 수 있어 점수를 먼저 확보합니다.", true))
         .orElse(selected);
   }
 

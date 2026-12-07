@@ -274,6 +274,9 @@ public final class RulePlayPolicy implements PlayPolicy {
     var resources = facts.resources();
     decision =
         TurnTrace.changed(
+            view, "제출 후 수비 자원 비교", decision, resources.preserveDiscardControls(decision, legal));
+    decision =
+        TurnTrace.changed(
             view, "점수 받침 보존", decision, resources.preservePointCover(decision, legal));
     decision =
         TurnTrace.changed(

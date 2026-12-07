@@ -171,7 +171,9 @@ class CommonChoiceConsistencyTest {
             List.of(
                 row(1, Trump.HEART, p(0, "D2"), p(1, "D3"), p(2, "SA"), p(3, "D4"), p(4, "D5"))),
             List.of(p(2, "C2"), p(3, "JK"), p(4, "C3"), p(0, "C4")));
-    assertTrue(Set.of(card("DJ"), card("DQ")).contains(policy.choose(v).card()));
+    assertTrue(
+        Set.of(card("DJ"), card("DQ")).contains(policy.choose(v).card()),
+        () -> policy.recommend(v).toString());
   }
 
   @Test
@@ -233,7 +235,10 @@ class CommonChoiceConsistencyTest {
         new CardResources(v, f)
             .preservePointCover(new PlayDecision(p(4, "H2").action(), "물패 후보"), f.legalActions());
     assertEquals(card("H10"), decision.action().card());
-    assertEquals(card("H10"), policy.choose(v).card());
+    // 전체 후보 비교에서는 다른 문양의 불필요한 점수를 지원해 하트 받침을 모두 남길 수 있습니다.
+    var actual = policy.choose(v);
+    assertEquals(1, actual.card().points());
+    assertTrue(f.resources().controlLoss(actual) < f.resources().controlLoss(decision.action()));
   }
 
   @Test

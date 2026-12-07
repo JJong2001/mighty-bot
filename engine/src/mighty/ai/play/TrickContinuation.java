@@ -253,4 +253,51 @@ public final class TrickContinuation {
     return !hasOtherControl
         && !facts.locations().possiblePointCards(view.context().declarer(), card.suit()).isEmpty();
   }
+
+  /** 이후 적 선출을 가정할 때 자기 결장·남은 기루와 뒤 오버간 가능성을 함께 봅니다. */
+  public boolean canRetainOwnRuff(Suit suit, mighty.game.action.Action spent) {
+    if (view.contract().trump() == Trump.NO_TRUMP
+        || view.contract().trump().matches(suit)
+        || facts.locations().countRange(view.self(), suit).maximum() > 0) return false;
+    var conditions =
+        new mighty.game.rule.TrickConditions(
+            view.contract().trump(),
+            suit,
+            new mighty.game.TrickNumber(
+                Math.min(mighty.game.TrickNumber.LAST, view.trickNumber().value() + 1)),
+            false);
+    for (var leader : view.context().playOrder().seats()) {
+      if (facts.teams().isAlly(leader) || facts.locations().countRange(leader, suit).maximum() == 0)
+        continue;
+      // 앞자리의 선간과 뒷자리의 오버간을 모두 보되, 가능한 위협만으로 기회를 없다고 확정하지 않습니다.
+      var after =
+          view.context().playOrder().seats().stream()
+              .filter(seat -> !seat.equals(leader) && !seat.equals(view.self()))
+              .toList();
+      for (var c : view.hand()) {
+        if (!(c instanceof StandardCard trump)
+            || !view.contract().trump().matches(trump.suit())
+            || spent != null && spent.card().equals(c)) continue;
+        boolean counter =
+            after.stream()
+                .filter(seat -> !facts.teams().isAlly(seat))
+                .anyMatch(
+                    seat ->
+                        facts.cards().outsideCards().stream()
+                            .anyMatch(
+                                higher ->
+                                    Rules.strength(higher, conditions)
+                                            > Rules.strength(c, conditions)
+                                        && facts.locations().mayPlay(seat, higher, conditions)
+                                        && facts
+                                            .locations()
+                                            .possibleHolders(higher)
+                                            .equals(Set.of(seat))
+                                        && facts.locations().countRange(seat, suit).maximum()
+                                            == 0));
+        if (!counter) return true;
+      }
+    }
+    return false;
+  }
 }
