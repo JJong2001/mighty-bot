@@ -20,6 +20,24 @@ final class OppositionJokerPressure {
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
     var winner = facts.currentWinner().orElseThrow();
+    var capture =
+        facts.winningActions().stream()
+            .filter(legal::contains)
+            .filter(a -> a.card() instanceof Joker)
+            .filter(
+                a ->
+                    facts.board().planAfter(view, a).leadProspect()
+                        == mighty.ai.play.BoardInference.LeadProspect.OWN_SIDE)
+            .findFirst();
+    if (!facts.allyWinning()
+        && capture.isPresent()
+        && (facts.trickPoints() >= 2
+            || facts.trickPoints() == 1
+                && facts.remainingSeats().stream().anyMatch(facts.teams()::isAlly))
+        && PlaySupport.ordinary(facts.winningActions(), view).isEmpty()) {
+      return Optional.of(
+          new PlayDecision(capture.get(), "여당의 지원 점수를 조커로 회수하고 뒤 아군의 특수 카드는 팀 패배 위험과 구분합니다."));
+    }
     boolean trumpLead = view.contract().trump().matches(facts.conditions().leadSuit());
     var alliedBehind =
         new java.util.HashSet<>(
@@ -33,17 +51,6 @@ final class OppositionJokerPressure {
     var mighty = Rules.mighty(view.contract().trump());
     boolean mightyOutside = facts.cards().outsideCards().contains(mighty);
     boolean allyBehind = facts.remainingSeats().stream().anyMatch(facts.teams()::isAlly);
-    if (!facts.allyWinning() && !mightyOutside) {
-      var joker =
-          facts.winningActions().stream().filter(a -> a.card() instanceof Joker).findFirst();
-      int points = facts.trickPoints();
-      if (joker.isPresent()
-          && (points >= 2 || (points == 1 && allyBehind))
-          && PlaySupport.ordinary(facts.winningActions(), view).isEmpty()) {
-        return Optional.of(
-            new PlayDecision(joker.get(), "조커로 여당의 최고 기루를 잡아 앞의 점수를 확보하고 뒤 야당의 지원을 받습니다."));
-      }
-    }
     // 프렌드가 잡은 점수 구에는 조커 후보가 아직 낼 차례가 남았다는 근거가 있을 때만 얹습니다.
     boolean friendWinningWithJokerBehind =
         inferredJokerBehind
