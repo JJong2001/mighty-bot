@@ -12,6 +12,11 @@ public final class ScoreSupport {
 
   /** 여당의 보존 전략도 이번 공개 점수를 내주면 공약이 실패하는 경우에는 회수해야 합니다. */
   public static boolean lossWouldDefeatContract(View view, PlayFacts facts) {
+    return lossWouldDefeatContract(view, facts, 0);
+  }
+
+  /** 제출할 점수를 더해 수비 보존 때문에 이번 공약을 실패시키지 않는지 확인합니다. */
+  public static boolean lossWouldDefeatContract(View view, PlayFacts facts, int additionalPoints) {
     if (view.role() != mighty.game.Role.DECLARER && view.role() != mighty.game.Role.FRIEND) {
       return false;
     }
@@ -20,7 +25,7 @@ public final class ScoreSupport {
             .filter(trick -> !facts.teams().isAlly(trick.winner()))
             .mapToInt(trick -> trick.points())
             .sum();
-    return opposition + facts.trickPoints() >= 21 - view.contract().points();
+    return opposition + facts.trickPoints() + additionalPoints >= 21 - view.contract().points();
   }
 
   public static Optional<Action> decisive(View view, PlayFacts facts, List<Action> legal) {

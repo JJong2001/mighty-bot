@@ -507,10 +507,16 @@ final class NoTrumpOperations {
     var view = position.view();
     var facts = position.facts();
     var primary = position.primarySuit();
+    var initial = BiddingHand.from(initialCards(position));
+    int held = initial.ordinaryHolding(primary, Trump.NO_TRUMP).size();
+    // 긴 주력의 길이 우위 또는 연속 일반 탑의 소진 기회가 있는 경우입니다.
+    // 단독 A가 유일한 반환 연결인 패를 여러 번 순회할 수 있는 탑 줄과 같게 보지 않습니다.
+    boolean ordinaryRun = initial.ordinaryTopRunLength(primary, Trump.NO_TRUMP) > 1;
+    boolean lengthAdvantage = held > Rank.values().length - held;
     if (view.contract().trump() != Trump.NO_TRUMP
         || !position.calls(Joker.INSTANCE)
         || !view.hand().contains(Rules.mighty(Trump.NO_TRUMP))
-        || position.initialLength(primary) < 7
+        || !ordinaryRun && !lengthAdvantage
         || initialPlan(position).canDelaySupport()) {
       return Optional.empty();
     }
@@ -538,10 +544,7 @@ final class NoTrumpOperations {
                 position.lowSide(water), "사이드 물패에서 조커를 부르고 긴 주력 반환은 마이티로 받습니다."));
       }
     }
-    var top =
-        main.stream()
-            .filter(action -> action.card().points() > 0 && facts.isSuitTop(action.card()))
-            .toList();
+    var top = main.stream().filter(action -> facts.isSuitTop(action.card())).toList();
     // 초구 조커는 이길 수 없으므로 불확실한 주력 호출에 초구를 낭비하지 않습니다.
     if (view.trickNumber().isFirst() && top.isEmpty()) {
       var opening =

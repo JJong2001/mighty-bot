@@ -31,7 +31,14 @@ public final class ControlRecoveryPlan {
   /** 상위를 제거한 뒤 쓸 패가 있을 때만 회수 자원에 가치를 부여합니다. 반환은 보장하지 않습니다. */
   public static DevelopmentRecovery development(
       View view, PlayFacts facts, SuitDevelopment plan, Card spent) {
-    int future = (int) plan.held().stream().filter(c -> !c.equals(spent)).count();
+    return development(view, facts, plan, spent, Set.of());
+  }
+
+  /** 계획한 개발에 쓸 카드는 이후 회수 수단으로 다시 계산하지 않습니다. */
+  public static DevelopmentRecovery development(
+      View view, PlayFacts facts, SuitDevelopment plan, Card spent, Set<Card> committed) {
+    int future =
+        (int) plan.held().stream().filter(c -> !c.equals(spent) && !committed.contains(c)).count();
     List<RecoveryRoute> routes = new ArrayList<>();
     if (!plan.canDevelop() || future == 0) return new DevelopmentRecovery(plan.suit(), 0, routes);
     Card mighty = Rules.mighty(view.contract().trump());
@@ -39,9 +46,11 @@ public final class ControlRecoveryPlan {
         facts.cards().outsideCards().contains(Rules.gun(view.contract().trump()))
             && facts.locations().possibleHolders(Rules.gun(view.contract().trump())).stream()
                 .anyMatch(seat -> !facts.teams().isAlly(seat))
-            && !view.hand().contains(mighty);
+            && !(view.hand().contains(mighty)
+                && !mighty.equals(spent)
+                && !committed.contains(mighty));
     for (Card card : view.hand()) {
-      if (card.equals(spent)) continue;
+      if (card.equals(spent) || committed.contains(card)) continue;
       if (card.equals(mighty)) routes.add(new RecoveryRoute(card, false, false, false));
       else if (card instanceof Joker && view.trickNumber().value() < 9)
         routes.add(
@@ -101,6 +110,25 @@ public final class ControlRecoveryPlan {
 
   public static Optional<PlayDecision> preserveDevelopmentRecovery(
       View view, PlayFacts facts, List<Action> legal, PlayDecision selected) {
+    if (view.role() == Role.DECLARER && !view.trick().isEmpty())
+      return preserveReturnedRecovery(view, facts, legal, selected);
+    if (view.role() == Role.DECLARER
+        && view.trick().isEmpty()
+        && !view.trickNumber().isFirst()
+        && selected.action().card().equals(Rules.mighty(view.contract().trump()))) {
+      for (Suit suit : Suit.values()) {
+        if (suit == Rules.mighty(view.contract().trump()).suit()) continue;
+        var plan = SuitDevelopment.analyze(view, facts, suit);
+        if (!needsMightyAfterExtraction(view, facts, plan)) continue;
+        var extract =
+            legal.stream()
+                .filter(a -> a instanceof JokerLead j && j.declaredSuit() == suit)
+                .findFirst();
+        if (extract.isPresent())
+          return Optional.of(
+              new PlayDecision(extract.get(), "조커를 개발에 쓰고 남을 방해 카드 뒤의 회수에 마이티를 남깁니다."));
+      }
+    }
     if (view.role() != Role.DECLARER
         || !view.trick().isEmpty()
         || view.trickNumber().isFirst()
@@ -147,6 +175,41 @@ public final class ControlRecoveryPlan {
       }
     }
     return Optional.empty();
+  }
+
+  private static Optional<PlayDecision> preserveReturnedRecovery(
+      View view, PlayFacts facts, List<Action> legal, PlayDecision selected) {
+    Card mighty = Rules.mighty(view.contract().trump());
+    if (!selected.action().card().equals(mighty)
+        || !view.hand().contains(Joker.INSTANCE)
+        || !facts.teams().isAlly(view.trick().get(0).seat())) return Optional.empty();
+    var ordinary =
+        PlaySupport.ordinary(facts.winningActions(), view).stream()
+            .filter(legal::contains)
+            .filter(a -> ((StandardCard) a.card()).suit() == facts.conditions().leadSuit())
+            .filter(a -> facts.isSecured(new PublicPlay(view.self(), a)))
+            .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    if (ordinary.isEmpty()) return Optional.empty();
+    for (Suit suit : Suit.values()) {
+      if (suit == facts.conditions().leadSuit()) continue;
+      var plan = SuitDevelopment.analyze(view, facts, suit);
+      if (needsMightyAfterExtraction(view, facts, plan))
+        return Optional.of(
+            new PlayDecision(ordinary.get(), "일반 카드로 반환을 받고, 조커로 다른 문양을 개발한 뒤의 회수에 마이티를 남깁니다."));
+    }
+    return Optional.empty();
+  }
+
+  private static boolean needsMightyAfterExtraction(
+      View view, PlayFacts facts, SuitDevelopment plan) {
+    if (!view.hand().contains(Joker.INSTANCE)
+        || !plan.canDevelop()
+        || facts.resources().after(null, plan.suit()).maximumRounds() <= 1) return false;
+    var after =
+        development(
+            view, facts, plan, Rules.mighty(view.contract().trump()), Set.of(Joker.INSTANCE));
+    return after.routes().stream()
+        .noneMatch(r -> !r.needsReturn() && !r.callVulnerable() && !r.canBeOvertaken());
   }
 
   private static boolean risksLastTrumpForSideTop(

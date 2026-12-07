@@ -45,7 +45,7 @@ final class OppositionLeadStrategy {
             .filter(trumps::canStripDeclarer)
             .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
     if (stripping.isPresent()) {
-      return new PlayDecision(stripping.get(), "공개 카운팅으로 주공의 마지막 기루를 이겨 탈기시킵니다.");
+      return new PlayDecision(stripping.get(), "공개 위치·장수 제약이 주공 쪽 잔여 기루를 지지해 일반 탑으로 제거합니다.");
     }
     var trumpCall = OppositionTrumpCall.choose(view, facts, legal);
     if (trumpCall.isPresent()) {

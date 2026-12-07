@@ -14,7 +14,6 @@ public final class PointExposurePlan {
   public static boolean allows(View view, PlayFacts facts, Action candidate) {
     if (view.role() != Role.FRIEND
         || candidate.card().points() == 0
-        || !facts.joker().likelyHeldByOpposition()
         || !facts.allyWinning()
         || !facts.currentWinner().orElseThrow().seat().equals(view.context().declarer())) {
       return true;
@@ -22,10 +21,22 @@ public final class PointExposurePlan {
     var behind =
         new HashSet<>(
             facts.remainingSeats().stream().filter(seat -> !facts.teams().isAlly(seat)).toList());
-    int remainingPoints = behind.size();
-    if (facts.joker().likelyAt(behind)) {
-      remainingPoints = Math.max(0, remainingPoints - 1);
-    }
+    boolean jokerThreat =
+        facts.cards().outsideCards().contains(mighty.model.Joker.INSTANCE)
+            && mighty.game.rule.Rules.strength(mighty.model.Joker.INSTANCE, facts.conditions())
+                > mighty.game.rule.Rules.strength(
+                    facts.currentWinner().orElseThrow().action().card(), facts.conditions())
+            && behind.stream()
+                .anyMatch(
+                    seat ->
+                        facts
+                            .locations()
+                            .mayPlay(seat, mighty.model.Joker.INSTANCE, facts.conditions()));
+    if (!jokerThreat
+        || facts.board().planAfter(view, candidate).leadProspect()
+            == BoardInference.LeadProspect.OWN_SIDE) return true;
+    int remainingPoints = Math.max(0, behind.size() - 1);
+
     if (facts.trickPoints() + candidate.card().points() + remainingPoints <= 3) {
       return true;
     }

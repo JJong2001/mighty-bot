@@ -24,7 +24,25 @@ public record TurnTrace(
   public record Revision(String stage, Action before, Action after, String reason) {}
 
   public record ResourceCandidate(
-      Action action, boolean winsNow, boolean secured, int controlLoss, int forcedPointExposure) {}
+      Action action,
+      boolean winsNow,
+      boolean secured,
+      int controlLoss,
+      int forcedPointExposure,
+      BoardInference.LeadProspect leadAfter,
+      java.util.Optional<BoardInference.ForcedTrumpRun> forcedRunAfter) {
+    public ResourceCandidate(
+        Action action, boolean winsNow, boolean secured, int controlLoss, int forcedPointExposure) {
+      this(
+          action,
+          winsNow,
+          secured,
+          controlLoss,
+          forcedPointExposure,
+          BoardInference.LeadProspect.UNRESOLVED,
+          java.util.Optional.empty());
+    }
+  }
 
   private static final ThreadLocal<mighty.game.observation.View> TARGET = new ThreadLocal<>();
   private static final ThreadLocal<List<Revision>> REVISIONS = new ThreadLocal<>();
@@ -106,7 +124,9 @@ public record TurnTrace(
                               && facts.winningActions().contains(a)
                               && facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), a)),
                           resources.controlLoss(a),
-                          resources.forcedPointExposure(a)))
+                          resources.forcedPointExposure(a),
+                          facts.board().planAfter(view, a).leadProspect(),
+                          facts.board().forcedTrumpRunAfter(view, a)))
               .toList();
       observer.accept(
           new TurnTrace(

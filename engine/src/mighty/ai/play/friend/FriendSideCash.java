@@ -90,6 +90,9 @@ final class FriendSideCash {
     if (tops.isEmpty()) {
       return Optional.empty();
     }
+    var sweep = new TrumpControl(view, facts).sweepBeforeSide(PlaySupport.highest(tops), ordinary);
+    if (sweep.isPresent())
+      return Optional.of(new PlayDecision(sweep.get(), "사이드 탑을 내기 전에 확보된 기루 탑으로 야당의 간 수단을 소모합니다."));
     String reason =
         noEnemyRuff
             ? "간 위험이 없는 노기루·기루 정리 이후에는 일반 탑카를 먼저 사용합니다."
