@@ -13,6 +13,7 @@ import mighty.game.GameMode;
 import mighty.game.Role;
 import mighty.game.Seat;
 import mighty.game.TrickNumber;
+import mighty.game.TrickNumber;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
 import mighty.game.bidding.PublicContractHistory;
@@ -112,6 +113,7 @@ public final class BoardInference {
   private final View observation;
   private final java.util.Map<Action, Optional<ForcedTrumpRun>> forcedRuns =
       new java.util.HashMap<>();
+  private final java.util.Map<Action, Boolean> reserveThreats = new java.util.HashMap<>();
   private final CardKnowledge cards;
   private final PublicBehaviorInference behavior;
   private final CardLocationInference locations;
@@ -284,7 +286,22 @@ public final class BoardInference {
     };
   }
 
+  /** 상대가 사이드에 먼저 간을 쓰지 않고 기루를 보존하는 대응까지 평가합니다. */
+  public boolean opponentsCanReserveRemainder(View view, Action action) {
+    if (view != observation) return computeReserveThreat(view, action);
+    return reserveThreats.computeIfAbsent(action, a -> computeReserveThreat(view, a));
+  }
+
+  private boolean computeReserveThreat(View view, Action action) {
+    return computeForcedTrumpRun(view, action, true)
+        .filter(run -> knownOpponent(view, run.owner())).isPresent();
+  }
+
   private Optional<ForcedTrumpRun> computeForcedTrumpRun(View view, Action action) {
+    return computeForcedTrumpRun(view, action, false);
+  }
+
+  private Optional<ForcedTrumpRun> computeForcedTrumpRun(View view, Action action, boolean preserve) {
     int future = view.hand().size() - 1;
     if (future <= 0 || view.contract().trump() == mighty.model.Trump.NO_TRUMP)
       return Optional.empty();
@@ -316,13 +333,22 @@ public final class BoardInference {
       } else if (view.trick().stream().anyMatch(p -> p.seat().equals(seat))) {
         after = locations.countRange(seat, suit).minimum();
       } else {
-        var possibilities =
-            cards.outsideCards().stream()
-                .filter(c -> locations.mayPlay(seat, c, conditions))
-                .map(c -> locations.afterPlay(seat, c, conditions))
-                .flatMap(Optional::stream)
-                .toList();
-        after = possibilities.stream().mapToInt(r -> r.get(suit).minimum()).min().orElse(-1);
+        if (!preserve) {
+          var possibilities = cards.outsideCards().stream()
+              .filter(c -> locations.mayPlay(seat, c, conditions))
+              .map(c -> locations.afterPlay(seat, c, conditions))
+              .flatMap(Optional::stream).toList();
+          after = possibilities.stream().mapToInt(r -> r.get(suit).minimum()).min().orElse(-1);
+        } else {
+          int before = locations.countRange(seat, suit).minimum();
+          int slotsAfter = TrickNumber.LAST - 1 - (int) cards.publicHistory().completedPlays().stream()
+              .filter(p -> p.seat().equals(seat)).count();
+          // 사이드에는 간을 강제하지 않습니다. 사이드가 있으면 그것을 내고,
+          // 전부 기루라면 한 장만 써도 남길 수 있는 하한을 계산합니다.
+          // 임의로 먼저 간을 쓰는 응답까지 최소화하면 상대의 보존 플랜을 놓칩니다.
+          after = conditions.leadSuit() == suit
+              ? Math.max(0, before - 1) : Math.min(before, slotsAfter);
+        }
       }
       if (after >= future) return Optional.of(new ForcedTrumpRun(seat, future));
     }

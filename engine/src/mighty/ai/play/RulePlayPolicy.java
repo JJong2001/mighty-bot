@@ -52,14 +52,21 @@ public final class RulePlayPolicy implements PlayPolicy {
     Objects.requireNonNull(view);
     PlayFacts facts = new PlayFacts(view, reuse);
     List<Action> legal = policyCandidates(view, facts);
-    if (observer == null) return validate(facts, compareDecisions(view, facts, legal));
+    if (observer == null) return validate(facts, compareScoreOpportunity(view, facts, legal));
     return TurnTrace.collect(
         view,
         facts,
         facts.legalActions(),
         legal,
-        () -> validate(facts, compareDecisions(view, facts, legal)),
+        () -> validate(facts, compareScoreOpportunity(view, facts, legal)),
         observer);
+  }
+
+  private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var selected = compareDecisions(view, facts, legal);
+    // 탐색/역기/연결 신호가 점수 확보를 다시 덮어쓰지 않도록 실제 반환 직전에 비교합니다.
+    return TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
+        ScoreOpportunity.compare(view, facts, legal, selected));
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
@@ -322,6 +329,9 @@ public final class RulePlayPolicy implements PlayPolicy {
             "마지막 강제 제출 전개 비교",
             decision,
             new TrickContinuation(view, facts).compareForcedFinish(decision, legal));
+    // 내부 전개도 실제 반환과 같은 득점 기회 판단을 사용합니다.
+    decision = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", decision,
+        ScoreOpportunity.compare(view, facts, legal, decision));
     if (!legal.contains(decision.action())) {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }
