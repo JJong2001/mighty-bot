@@ -271,6 +271,9 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal));
     }
+    if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
+      legal = FriendStrategy.leadCandidates(view, facts, legal);
+    }
     var resources = facts.resources();
     decision =
         TurnTrace.changed(

@@ -203,4 +203,26 @@ public final class TrumpControl {
     }
     return true;
   }
+
+  /** 사이드를 먼저 써 간을 허용하는 대신, 확보된 기루 탑으로 적의 간 수단을 먼저 소모합니다. */
+  public Optional<Action> sweepBeforeSide(Action side, List<Action> legal) {
+    if (!(side.card() instanceof StandardCard card)
+        || view.contract().trump().matches(card.suit())
+        || outside().isEmpty()
+        || facts.cards().trumps().avoidExchange(facts)
+        || facts.cards().trumps().exchangeOutlook(facts).wastesAlliedControl()
+        || !new TrickContinuation(view, facts).enemyRuffPossible(card.suit()))
+      return Optional.empty();
+    boolean enemyPossible =
+        outside().stream()
+            .anyMatch(
+                c ->
+                    facts.locations().possibleHolders(c).stream()
+                        .anyMatch(s -> !facts.teams().isAlly(s)));
+    if (!enemyPossible) return Optional.empty();
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
+        .filter(a -> facts.isSuitTop(a.card()))
+        .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+  }
 }
