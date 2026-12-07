@@ -225,14 +225,6 @@ public final class RulePlayPolicy implements PlayPolicy {
         legal = ordinary;
       }
     }
-    if (view.role() == Role.DECLARER)
-      decision =
-          TurnTrace.changed(
-              view,
-              "개발 뒤 회수 자원 보존",
-              decision,
-              ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
-                  .orElse(decision));
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       legal = FriendStrategy.leadCandidates(view, facts, legal);
     }
@@ -288,7 +280,14 @@ public final class RulePlayPolicy implements PlayPolicy {
               ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
                   .orElse(decision));
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
-      legal = FriendStrategy.leadCandidates(view, facts, legal);
+      var sweep = new TrumpControl(view, facts).sweepBeforeSide(decision.action(), legal);
+      if (sweep.isPresent())
+        decision =
+            TurnTrace.changed(
+                view,
+                "기루 소모와 사이드 순서 비교",
+                decision,
+                new PlayDecision(sweep.get(), "사이드 반환 전에 일반 기루 탑으로 야당의 간 수단을 먼저 소모합니다."));
     }
     var resources = facts.resources();
     decision =
@@ -317,6 +316,12 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.opposition.OppositionStrategy.refine(view, facts, legal, decision));
     }
+    decision =
+        TurnTrace.changed(
+            view,
+            "마지막 강제 제출 전개 비교",
+            decision,
+            new TrickContinuation(view, facts).compareForcedFinish(decision, legal));
     if (!legal.contains(decision.action())) {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }

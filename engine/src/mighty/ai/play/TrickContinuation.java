@@ -237,23 +237,6 @@ public final class TrickContinuation {
                                 && canFollowOrRuff(s, c, facts.conditions().leadSuit())));
   }
 
-  /** 이미 두 점 이상 걸린 동료 승리에 마지막 일반 탑까지 실어 주공의 다음 점수 탑을 만들지 않습니다. */
-  public boolean spendsLastPointGuard(StandardCard card) {
-    if (view.trick().isEmpty()
-        || !facts.allyWinning()
-        || facts.trickPoints() < 2
-        || card.equals(Rules.mighty(view.contract().trump()))
-        || card.suit() != facts.conditions().leadSuit()
-        || !facts.isSuitTop(card)) return false;
-    boolean hasOtherControl =
-        view.hand().stream()
-            .filter(StandardCard.class::isInstance)
-            .map(StandardCard.class::cast)
-            .anyMatch(c -> !c.equals(card) && c.suit() == card.suit() && facts.isSuitTop(c));
-    return !hasOtherControl
-        && !facts.locations().possiblePointCards(view.context().declarer(), card.suit()).isEmpty();
-  }
-
   /** 이후 적 선출을 가정할 때 자기 결장·남은 기루와 뒤 오버간 가능성을 함께 봅니다. */
   public boolean canRetainOwnRuff(Suit suit, mighty.game.action.Action spent) {
     if (view.contract().trump() == Trump.NO_TRUMP
@@ -299,5 +282,156 @@ public final class TrickContinuation {
       }
     }
     return false;
+  }
+
+  /** 이미 두 점 이상 걸린 동료 승리에 마지막 일반 탑까지 실어 주공의 다음 점수 탑을 만들지 않습니다. */
+  public boolean spendsLastPointGuard(StandardCard card) {
+    if (view.trick().isEmpty()
+        || !facts.allyWinning()
+        || facts.trickPoints() < 2
+        || card.equals(Rules.mighty(view.contract().trump()))
+        || card.suit() != facts.conditions().leadSuit()
+        || !facts.isSuitTop(card)) return false;
+    boolean hasOtherControl =
+        view.hand().stream()
+            .filter(StandardCard.class::isInstance)
+            .map(StandardCard.class::cast)
+            .anyMatch(c -> !c.equals(card) && c.suit() == card.suit() && facts.isSuitTop(c));
+    return !hasOtherControl
+        && !facts.locations().possiblePointCards(view.context().declarer(), card.suit()).isEmpty();
+  }
+
+  /** 마지막 두 번의 강제 제출은 가능한 위치를 유지한 채 같은 배분끼리 비교합니다. */
+  public PlayDecision compareForcedFinish(
+      PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
+    if (view.hand().size() != 2
+        || view.trick().size() != view.context().playOrder().seats().size() - 1
+        || view.trickNumber().isLast()
+        || view.role() == mighty.game.Role.UNDETERMINED
+        || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend
+            && view.role() != mighty.game.Role.FRIEND) return selected;
+    var candidates =
+        PlaySupport.ordinary(legal, view).stream()
+            .filter(facts.winningActions()::contains)
+            .filter(a -> a.card().points() > selected.action().card().points())
+            .toList();
+    for (var candidate : candidates) {
+      var evidence = new FinishEvidence();
+      var seats =
+          view.context().playOrder().seats().stream().filter(s -> !s.equals(view.self())).toList();
+      compareFinalAssignments(
+          seats,
+          0,
+          new java.util.HashMap<>(),
+          new java.util.HashSet<>(),
+          selected.action(),
+          candidate,
+          evidence);
+      if (evidence.compared > 0 && !evidence.worse && evidence.better)
+        return new PlayDecision(
+            candidate,
+            selected.reason() + " 가능한 잔여 위치마다 이번 점수 확보가 최종 팀 득점을 줄이지 않아 승리를 확보합니다.",
+            true);
+    }
+    return selected;
+  }
+
+  private static final class FinishEvidence {
+    int compared;
+    boolean worse;
+    boolean better;
+  }
+
+  private void compareFinalAssignments(
+      java.util.List<mighty.game.Seat> seats,
+      int index,
+      java.util.Map<mighty.game.Seat, mighty.model.Card> assignment,
+      java.util.Set<mighty.model.Card> used,
+      mighty.game.action.Action baseline,
+      mighty.game.action.Action candidate,
+      FinishEvidence evidence) {
+    if (index == seats.size()) {
+      evidence.compared++;
+      int old = finalTeamPoints(baseline, assignment, false),
+          next = finalTeamPoints(candidate, assignment, true);
+      if (next < old) evidence.worse = true;
+      if (next > old) evidence.better = true;
+      return;
+    }
+    if (evidence.worse) return;
+    var seat = seats.get(index);
+    for (var card : facts.cards().outsideCards()) {
+      if (used.contains(card) || !facts.locations().possibleHolders(card).contains(seat)) continue;
+      boolean fits = true;
+      for (Suit suit : Suit.values()) {
+        int n =
+            card instanceof StandardCard ordinary
+                    && !card.equals(Rules.mighty(view.contract().trump()))
+                    && ordinary.suit() == suit
+                ? 1
+                : 0;
+        var range = facts.locations().countRange(seat, suit);
+        if (n < range.minimum() || n > range.maximum()) {
+          fits = false;
+          break;
+        }
+      }
+      if (!fits) continue;
+      used.add(card);
+      assignment.put(seat, card);
+      compareFinalAssignments(seats, index + 1, assignment, used, baseline, candidate, evidence);
+      assignment.remove(seat);
+      used.remove(card);
+    }
+  }
+
+  private int finalTeamPoints(
+      mighty.game.action.Action action,
+      java.util.Map<mighty.game.Seat, mighty.model.Card> others,
+      boolean minimize) {
+    var current = new java.util.ArrayList<>(view.trick());
+    current.add(new mighty.game.trick.PublicPlay(view.self(), action));
+    var winner =
+        Rules.currentWinner(view.contract().trump(), view.trickNumber(), current)
+            .orElseThrow()
+            .seat();
+    int now =
+        facts.teams().isAlly(winner)
+            ? current.stream().mapToInt(p -> p.action().card().points()).sum()
+            : 0;
+    var own = view.hand().stream().filter(c -> !c.equals(action.card())).findFirst().orElseThrow();
+    // 남은 조커의 선언도 숨은 배분을 보고 최적 선택한다고 가정하지 않습니다.
+    int worst = minimize ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+    var opening = winner.equals(view.self()) ? own : others.get(winner);
+    var declarations =
+        opening instanceof Joker ? java.util.Arrays.asList(Suit.values()) : List.of(Suit.SPADE);
+    for (var declaration : declarations) {
+      var finalPlays = new java.util.ArrayList<mighty.game.trick.PublicPlay>();
+      var seat = winner;
+      for (int i = 0; i < view.context().playOrder().seats().size(); i++) {
+        var card = seat.equals(view.self()) ? own : others.get(seat);
+        mighty.game.action.Action forced =
+            card instanceof mighty.model.Joker
+                ? i == 0
+                    ? new mighty.game.action.JokerLead(declaration)
+                    : new mighty.game.action.JokerFollow()
+                : new mighty.game.action.StandardPlay((mighty.model.StandardCard) card, false);
+        finalPlays.add(new mighty.game.trick.PublicPlay(seat, forced));
+        seat = view.context().playOrder().nextAfter(seat);
+      }
+      var last =
+          Rules.currentWinner(
+                  view.contract().trump(),
+                  new mighty.game.TrickNumber(mighty.game.TrickNumber.LAST),
+                  finalPlays)
+              .orElseThrow()
+              .seat();
+      int captured =
+          facts.teams().isAlly(last)
+              ? finalPlays.stream().mapToInt(p -> p.action().card().points()).sum()
+              : 0;
+      worst = minimize ? Math.min(worst, now + captured) : Math.max(worst, now + captured);
+    }
+    return worst;
   }
 }
