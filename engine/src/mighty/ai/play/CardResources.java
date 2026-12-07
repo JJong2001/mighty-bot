@@ -283,12 +283,22 @@ public final class CardResources {
         || facts.cards().isDesignatedFriendCard(selected.action().card())) return selected;
     if (ScoreSupport.decisive(view, facts, legal).isPresent()) return selected;
     int selectedLoss = controlLoss(selected.action());
-    if (selectedLoss == 0) return selected;
+    int selectedExposure = forcedPointExposure(selected.action());
+    if (selectedLoss == 0 && selectedExposure == 0) return selected;
     boolean securedSupport =
         facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow());
     return PlaySupport.ordinary(legal, view).stream()
         .filter(a -> !facts.winningActions().contains(a))
-        .filter(a -> controlLoss(a) < selectedLoss)
+        .filter(
+            a ->
+                controlLoss(a) < selectedLoss
+                    || controlLoss(a) == selectedLoss && forcedPointExposure(a) < selectedExposure)
+        .filter(a -> PointExposurePlan.allows(view, facts, a))
+        .filter(
+            a ->
+                a.card().points() <= selected.action().card().points()
+                    || securedSupport
+                    || controlLoss(a) < selectedLoss)
         .filter(a -> !securedSupport || a.card().points() >= selected.action().card().points())
         .filter(
             a ->
