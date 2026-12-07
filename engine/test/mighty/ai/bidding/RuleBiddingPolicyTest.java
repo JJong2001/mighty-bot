@@ -287,7 +287,7 @@ class RuleBiddingPolicyTest {
             : new BidOffer(new Bid(expectedPoints, Trump.NO_TRUMP));
     assertEquals(expected, comparison.choice());
     System.out.printf(
-        "%dNT 32판 정산 합계 %d, 패스 %d, 선택 %s%n",
+        "%dNT 32판 정산 합계 %.2f, 패스 %.2f, 선택 %s%n",
         points,
         outcome.total(),
         comparison.estimates().get(BidPass.INSTANCE).total(),
@@ -333,7 +333,7 @@ class RuleBiddingPolicyTest {
     assertTrue(comparison.estimates().get(comparison.choice()).total() >= pass.total());
     var actual = new RuleBiddingPolicy().choose(view);
     System.out.printf(
-        "%s vs %s: offer=%d pass=%d allies=%d/%d action=%s%n",
+        "%s vs %s: offer=%.2f pass=%.2f allies=%d/%d action=%s%n",
         cards, bid, route.total(), pass.total(), route.bidderIsAlly().deals, 32, actual);
     assertEquals(comparison.choice(), actual);
     if (candidateTrump == Trump.NO_TRUMP) {
