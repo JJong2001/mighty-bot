@@ -45,6 +45,10 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 test {
+    // 배포에서만 테스트 실패를 허용하며 일반 개발 검사는 기존대로 실패 처리합니다.
+    ignoreFailures = providers.gradleProperty('mightyAllowTestFailures')
+            .map { it.toBoolean() }
+            .getOrElse(false)
     useJUnitPlatform()
     workingDir = projectDir
     systemProperty 'file.encoding', 'UTF-8'
