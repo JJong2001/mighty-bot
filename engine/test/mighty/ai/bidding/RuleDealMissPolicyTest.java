@@ -14,16 +14,41 @@ import org.junit.jupiter.params.provider.*;
 
 class RuleDealMissPolicyTest {
 
+  @ParameterizedTest
+  @CsvSource({
+    "SA D2 D3 D4 D5 D6 H2 H3 C2 C3, true, 0",
+    "SA S2 D2 D3 D4 D5 H2 H3 C2 C3, false, 0",
+    "SA JK D2 D3 D4 D5 H2 H3 C2 C3, false, 0",
+    "JK H10 D10 S2 S3 S4 S5 C2 C3 C4, true, 0",
+    "JK H10 D10 H2 S3 S4 S5 C2 C3 C4, true, 1",
+    "JK H10 D10 H2 D2 S4 S5 C2 C3 C4, false, 2",
+    "JK HJ H10 H2 D2 S4 S5 C2 C3 C4, false, 2",
+    "JK HJ H10 D2 D3 S4 S5 C2 C3 C4, true, 0",
+    "JK H10 H2 H3 H4 H5 S2 D2 C2 C3, true, 1",
+    "JK HA H2 D2 D3 S4 S5 C2 C3 C4, false, 1"
+  })
+  @DisplayName("다른 문양의 길이가 아니라 특수카드와 점수의 실제 받침으로 유지한다")
+  void evaluatesProtection(String owned, boolean declare, int protectedPoints) {
+    var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var state = BiddingState.start(
+        new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0));
+    var view = new BiddingView(new Seat(0), CardParser.parseList(owned), 40, state);
+    assertTrue(DealMissRules.canDeclare(state, view.hand(), 40));
+    var result = new RuleDealMissPolicy().assess(view);
+    assertEquals(declare, result.declare(), result.reason());
+    assertEquals(protectedPoints, result.protectedPoints());
+  }
+
   static Stream<Arguments> cases() {
     return Stream.of(
-        Arguments.of(false, "SA S2 D2 D3 D4 H2 H3 H4 C2 C3", true),
+        Arguments.of(false, "SA S2 D2 D3 D4 H2 H3 H4 C2 C3", false),
         Arguments.of(false, "SA S2 S3 D2 D3 D4 H2 H3 C2 C3", false),
-        Arguments.of(false, "SA S2 D2 D3 D4 D5 H2 H3 C2 C3", true),
+        Arguments.of(false, "SA S2 D2 D3 D4 D5 H2 H3 C2 C3", false),
         Arguments.of(false, "SA S2 D2 D3 D4 D5 D6 H2 C2 C3", false),
         Arguments.of(false, "JK S2 S3 D2 D3 H2 H3 C2 C3 C4", true),
         Arguments.of(false, "JK SK S2 D2 D3 H2 H3 C2 C3 C4", true),
         Arguments.of(false, "JK HA H2 D2 D3 D4 D5 C2 C3 S2", false),
-        Arguments.of(false, "JK D10 D2 D3 D4 H2 H3 C2 C3 S2", false),
+        Arguments.of(false, "JK D10 D2 D3 D4 H2 H3 C2 C3 S2", true),
         Arguments.of(false, "JK D5 D2 D3 D4 H2 H3 C2 C3 S2", true),
         Arguments.of(false, "JK HA H2 H3 H4 D2 D3 C2 C3 S2", false),
         Arguments.of(false, "JK HA H2 H3 D2 D3 D4 C2 C3 S2", false),

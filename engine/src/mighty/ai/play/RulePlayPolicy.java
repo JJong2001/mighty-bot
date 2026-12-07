@@ -52,14 +52,21 @@ public final class RulePlayPolicy implements PlayPolicy {
     Objects.requireNonNull(view);
     PlayFacts facts = new PlayFacts(view, reuse);
     List<Action> legal = policyCandidates(view, facts);
-    if (observer == null) return validate(facts, compareDecisions(view, facts, legal));
+    if (observer == null) return validate(facts, compareScoreOpportunity(view, facts, legal));
     return TurnTrace.collect(
         view,
         facts,
         facts.legalActions(),
         legal,
-        () -> validate(facts, compareDecisions(view, facts, legal)),
+        () -> validate(facts, compareScoreOpportunity(view, facts, legal)),
         observer);
+  }
+
+  private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var selected = compareDecisions(view, facts, legal);
+    // 탐색/역기/연결 신호가 점수 확보를 다시 덮어쓰지 않도록 실제 반환 직전에 비교합니다.
+    return TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
+        ScoreOpportunity.compare(view, facts, legal, selected));
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
@@ -271,7 +278,28 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.declarer.DeclarerLeadSafety.apply(decision, view, facts, legal));
     }
+    if (view.role() == Role.DECLARER)
+      decision =
+          TurnTrace.changed(
+              view,
+              "개발 뒤 회수 자원 보존",
+              decision,
+              ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
+                  .orElse(decision));
+    if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
+      var sweep = new TrumpControl(view, facts).sweepBeforeSide(decision.action(), legal);
+      if (sweep.isPresent())
+        decision =
+            TurnTrace.changed(
+                view,
+                "기루 소모와 사이드 순서 비교",
+                decision,
+                new PlayDecision(sweep.get(), "사이드 반환 전에 일반 기루 탑으로 야당의 간 수단을 먼저 소모합니다."));
+    }
     var resources = facts.resources();
+    decision =
+        TurnTrace.changed(
+            view, "제출 후 수비 자원 비교", decision, resources.preserveDiscardControls(decision, legal));
     decision =
         TurnTrace.changed(
             view, "점수 받침 보존", decision, resources.preservePointCover(decision, legal));
@@ -295,6 +323,15 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.opposition.OppositionStrategy.refine(view, facts, legal, decision));
     }
+    decision =
+        TurnTrace.changed(
+            view,
+            "마지막 강제 제출 전개 비교",
+            decision,
+            new TrickContinuation(view, facts).compareForcedFinish(decision, legal));
+    // 내부 전개도 실제 반환과 같은 득점 기회 판단을 사용합니다.
+    decision = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", decision,
+        ScoreOpportunity.compare(view, facts, legal, decision));
     if (!legal.contains(decision.action())) {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }

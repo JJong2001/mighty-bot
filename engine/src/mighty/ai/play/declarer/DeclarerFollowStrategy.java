@@ -3,6 +3,7 @@ package mighty.ai.play.declarer;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Optional;
+import mighty.ai.play.BoardInference;
 import mighty.ai.play.FollowStrategy;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
@@ -35,6 +36,16 @@ final class DeclarerFollowStrategy {
     if (extraWinner.isPresent()) {
       return extraWinner.get();
     }
+    var mightyCandidate =
+        facts.winningActions().stream()
+            .filter(a -> a.card().equals(Rules.mighty(view.contract().trump())))
+            .findFirst();
+    if (mightyCandidate.isPresent()) {
+      var recovery =
+          mighty.ai.play.ControlRecoveryPlan.preserveDevelopmentRecovery(
+              view, facts, legal, new PlayDecision(mightyCandidate.get(), "반환 회수 후보"));
+      if (recovery.isPresent()) return recovery.get();
+    }
     var longSuitReturn = NoTrumpOperations.recoverLongSuitJokerReturn(position);
     if (longSuitReturn.isPresent()) {
       return longSuitReturn.get();
@@ -58,6 +69,14 @@ final class DeclarerFollowStrategy {
     var sideReturn = DeclarerFollowStrategy.recoverSideReturn(position);
     if (sideReturn.isPresent()) {
       return sideReturn.get();
+    }
+    // 반환의 개발 기회는 일반 카드끼리 동등한 압박인지 판단하기 전에 비교합니다.
+    var development =
+        mighty.ai.play.SuitDevelopment.analyze(view, facts, facts.conditions().leadSuit());
+    if (development.canDevelop()) {
+      var recovery = recoverTrumpReturn(position);
+      if (recovery.isPresent() && recovery.get().action().card() instanceof Joker)
+        return recovery.get();
     }
     var equivalent = mighty.ai.play.EquivalentPressure.pass(view, facts, legal);
     if (equivalent.isPresent()) {
@@ -224,6 +243,7 @@ final class DeclarerFollowStrategy {
               .toList();
       // 일반 기루가 뒤 상위에 막히면 조커로 선을 확보하고 자기 점수 기루를 남깁니다.
       if (mighty.isEmpty()
+          && tops.isEmpty()
           && !ordinary.isEmpty()
           && ordinary.stream()
               .noneMatch(action -> facts.isSecured(new PublicPlay(view.self(), action)))) {
@@ -231,7 +251,10 @@ final class DeclarerFollowStrategy {
             facts.winningActions().stream()
                 .filter(position.legal()::contains)
                 .filter(action -> action.card() instanceof Joker)
-                .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+                .filter(
+                    action ->
+                        facts.board().planAfter(view, action).leadProspect()
+                            == BoardInference.LeadProspect.OWN_SIDE)
                 .findFirst();
         if (joker.isPresent()) {
           return Optional.of(

@@ -100,6 +100,28 @@ public final class TrumpControl {
     return own().size() > tops && outside().size() <= tops + 1;
   }
 
+  /** 사이드를 먼저 써 간을 허용하는 대신, 확보된 기루 탑으로 적의 간 수단을 먼저 소모합니다. */
+  public Optional<Action> sweepBeforeSide(Action side, List<Action> legal) {
+    if (!(side.card() instanceof StandardCard card)
+        || view.contract().trump().matches(card.suit())
+        || outside().isEmpty()
+        || facts.cards().trumps().avoidExchange(facts)
+        || facts.cards().trumps().exchangeOutlook(facts).wastesAlliedControl()
+        || !new TrickContinuation(view, facts).enemyRuffPossible(card.suit()))
+      return Optional.empty();
+    boolean enemyPossible =
+        outside().stream()
+            .anyMatch(
+                c ->
+                    facts.locations().possibleHolders(c).stream()
+                        .anyMatch(s -> !facts.teams().isAlly(s)));
+    if (!enemyPossible) return Optional.empty();
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
+        .filter(a -> facts.isSuitTop(a.card()))
+        .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+  }
+
   /** 주공 외의 자리가 모두 공개 무기루이고 연속 상위로 전부 이길 때만 탈기시킵니다. */
   public boolean canStripDeclarer(Action action) {
     if (!(action.card() instanceof StandardCard card)
@@ -114,9 +136,26 @@ public final class TrumpControl {
     if (winningDraws < outside().size()) {
       return false;
     }
-    return view.context().playOrder().seats().stream()
-        .filter(seat -> !seat.equals(view.self()) && !seat.equals(view.context().declarer()))
-        .allMatch(seat -> facts.cards().isVoid(seat, card.suit()));
+    var declarer = view.context().declarer();
+    return outside().stream()
+        .allMatch(
+            remaining -> {
+              var holders = facts.locations().possibleHolders(remaining);
+              if (holders.equals(java.util.Set.of(declarer))) return true;
+              var weights = facts.cards().trumps().ownerProbabilities(remaining, facts);
+              double total = weights.values().stream().mapToDouble(Double::doubleValue).sum();
+              double enemyWeight =
+                  weights.entrySet().stream()
+                      .filter(e -> !facts.teams().isAlly(e.getKey()))
+                      .mapToDouble(java.util.Map.Entry::getValue)
+                      .sum();
+              boolean supported = total > 0 && enemyWeight >= total * 0.8;
+              boolean alliedDepth =
+                  holders.stream()
+                      .filter(s -> !s.equals(view.self()) && facts.teams().isAlly(s))
+                      .anyMatch(s -> facts.locations().countRange(s, card.suit()).maximum() > 1);
+              return supported && !alliedDepth;
+            });
   }
 
   /** 마지막 자기 기루는 사이드 전개 가치와 정리 후 선 유지가 모두 있을 때만 소모합니다. */
