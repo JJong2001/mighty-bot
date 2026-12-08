@@ -293,6 +293,9 @@ public final class RulePlayPolicy implements PlayPolicy {
         legal = ordinary;
       }
     }
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
+      return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
+    }
     return preserveTrumpUnderSecuredFriend(view, facts, legal);
   }
 

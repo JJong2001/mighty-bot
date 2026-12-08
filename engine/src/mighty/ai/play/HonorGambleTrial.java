@@ -164,7 +164,7 @@ final class HonorGambleTrial {
     if (usual.action().equals(gamble)) {
       return usual;
     }
-    return evidence(view, facts, usual, gamble, policy)
+    return evidence(view, facts, usual, gamble, policy, false)
         .map(results -> gambleDecision(gamble, results))
         .orElse(usual);
   }
@@ -174,7 +174,8 @@ final class HonorGambleTrial {
     PlayDecision best = mighty;
     double bestGain = 0;
     for (Action honor : honors) {
-      var results = evidence(view, facts, mighty, honor, policy);
+      var results = evidence(
+          view, facts, mighty, honor, policy, HonorGamble.openingAceReturn(view, facts, honor));
       if (results.isPresent()) {
         var qualifying = results.get();
         double gain = (double) qualifying.gain / qualifying.samples;
@@ -188,14 +189,20 @@ final class HonorGambleTrial {
   }
 
   private static Optional<Results> evidence(
-      View view, PlayFacts facts, PlayDecision usual, Action gamble, RulePlayPolicy policy) {
+      View view, PlayFacts facts, PlayDecision usual, Action gamble, RulePlayPolicy policy,
+      boolean openingAceReturn) {
     var past = new ArrayList<PublicPlay>();
     view.context().history().forEach(t -> past.addAll(t.cards()));
     past.addAll(view.trick());
     long seed = view.hand().stream().map(Card::toCode).sorted().toList().hashCode();
     Results results = run(view, facts, past, usual.action(), gamble, policy, seed, SCREEN_DEALS);
-    if (!HonorGamble.improvesHardContract(
-        results.samples, results.usualWins, results.gambleWins, results.gain)) {
+    // 에이스로 먼저 이기는 수는 예비 표본에서 성패가 같아도 정산이 높으면 재검증합니다.
+    boolean passesScreen = openingAceReturn
+        ? results.samples == SCREEN_DEALS && results.gambleWins >= results.usualWins
+            && results.gain > 0
+        : HonorGamble.improvesHardContract(
+            results.samples, results.usualWins, results.gambleWins, results.gain);
+    if (!passesScreen) {
       return Optional.empty();
     }
 
