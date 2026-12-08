@@ -28,6 +28,9 @@ public final class PreparedRoundEvaluator {
       PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, SEATS), new HashSet<>(SEATS));
   private static final Seat DECLARER = SEATS.get(0);
   private static final RoundService ROUND_SERVICE = RoundService.strategic();
+  private static final RoundService CONTRACT_TRIAL_SERVICE = new RoundService(
+      new mighty.ai.preparation.RuleDiscardPolicy(), new RuleFriendPolicy(),
+      new mighty.ai.play.RulePlayPolicy()::chooseForContractTrial);
   private static final RoundPreparation ROUND_PREPARATION =
       new RoundPreparation(new PreparationPlanner(), new RuleFriendPolicy());
 
@@ -92,6 +95,7 @@ public final class PreparedRoundEvaluator {
       Set<Card> discarded,
       List<PublicBid> auction,
       int samples,
+      boolean contractTrial,
       ChipEvaluation.Frame scoring) {}
 
   public Score evaluate(
@@ -155,8 +159,21 @@ public final class PreparedRoundEvaluator {
       PreparationPlan candidate,
       PreparationPlan baseline,
       List<PublicBid> auction) {
-    var left = preparedSamples(current, seen, candidate, auction, KNOWN_KITTY_SAMPLES);
-    var right = preparedSamples(current, seen, baseline, auction, KNOWN_KITTY_SAMPLES);
+    return compare(current, seen, candidate, baseline, auction, false);
+  }
+
+  /** 공약끼리 비교할 때 같은 배분을 정상 정산하고, 카드 선택 안의 재탐색은 생략합니다. */
+  public double compareContracts(
+      Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline,
+      List<PublicBid> auction) {
+    return compare(current, seen, candidate, baseline, auction, true);
+  }
+
+  private double compare(
+      Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline,
+      List<PublicBid> auction, boolean contractTrial) {
+    var left = preparedSamples(current, seen, candidate, auction, KNOWN_KITTY_SAMPLES, contractTrial);
+    var right = preparedSamples(current, seen, baseline, auction, KNOWN_KITTY_SAMPLES, contractTrial);
     var differences =
         java.util.stream.IntStream.range(0, left.size())
             .map(i -> left.get(i).settlement() - right.get(i).settlement())
@@ -164,8 +181,10 @@ public final class PreparedRoundEvaluator {
             .toList();
     double difference = differences.stream().mapToInt(Integer::intValue).average().orElseThrow();
     if (needsConfirmation(differences)) {
-      return preparedScore(current, seen, candidate, auction, CONFIRM_KNOWN_KITTY_SAMPLES).mean()
-          - preparedScore(current, seen, baseline, auction, CONFIRM_KNOWN_KITTY_SAMPLES).mean();
+      var confirmedLeft = preparedSamples(current, seen, candidate, auction, CONFIRM_KNOWN_KITTY_SAMPLES, contractTrial);
+      var confirmedRight = preparedSamples(current, seen, baseline, auction, CONFIRM_KNOWN_KITTY_SAMPLES, contractTrial);
+      return confirmedLeft.stream().mapToInt(Outcome::settlement).average().orElseThrow()
+          - confirmedRight.stream().mapToInt(Outcome::settlement).average().orElseThrow();
     }
     return difference;
   }
@@ -199,6 +218,12 @@ public final class PreparedRoundEvaluator {
       PreparationPlan preparation,
       List<PublicBid> auction,
       int samples) {
+    return preparedSamples(current, seen, preparation, auction, samples, false);
+  }
+
+  private List<Outcome> preparedSamples(
+      Bid current, List<Card> seen, PreparationPlan preparation, List<PublicBid> auction,
+      int samples, boolean contractTrial) {
     List<Card> kept =
         DeckFactory.create().stream()
             .filter(seen::contains)
@@ -213,6 +238,7 @@ public final class PreparedRoundEvaluator {
             Set.copyOf(preparation.discarded()),
             List.copyOf(auction),
             samples,
+            contractTrial,
             ChipEvaluation.cacheKey());
     if (PREPARED_CACHE.size() > 512) {
       PREPARED_CACHE.clear();
@@ -232,7 +258,8 @@ public final class PreparedRoundEvaluator {
       round.takeKitty(DECLARER);
       try (var seats = ChipEvaluation.synthetic();
           var allocation = ChipEvaluation.withDraw(opponents, seenKey)) {
-        outcomes.add(playPrepared(round, preparation));
+        applyPreparation(round, preparation);
+        outcomes.add(playResolved(round, contractTrial ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE));
       }
     }
     var completed = List.copyOf(outcomes);
@@ -282,8 +309,12 @@ public final class PreparedRoundEvaluator {
   }
 
   private static Outcome playResolved(RoundState round) {
+    return playResolved(round, ROUND_SERVICE);
+  }
+
+  private static Outcome playResolved(RoundState round, RoundService service) {
     boolean declaredSolo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
-    RoundResult result = ROUND_SERVICE.playToEnd(round);
+    RoundResult result = service.playToEnd(round);
     var projection = ChipEvaluation.projection(result, declaredSolo, DECLARER);
     return new Outcome(
         projection.immediate(), result.succeeded(), projection.nominal(), projection.gameEnds());

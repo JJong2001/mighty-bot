@@ -103,6 +103,11 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   // 비교 대국은 각 자리의 관측만 사용하고 평가 중 다시 가상 대국을 열지 않습니다.
+  /** 공약 비교용 대국에서 추가 가상 대국 없이 관측 기반 규칙으로 카드를 고릅니다. */
+  public Action chooseForContractTrial(View view) {
+    return usualDecision(view).action();
+  }
+
   PlayDecision usualDecision(View view) {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);

@@ -32,41 +32,74 @@ public final class PreparationPlanner {
   private final BidExpectedScoreEvaluator expectedScores = new BidExpectedScoreEvaluator();
   private final PreparedRoundEvaluator preparedScores = new PreparedRoundEvaluator();
 
-  /** 바닥을 들기 전에 자기 열 장으로 가능한 합법 전환을 점수 기준으로 비교합니다. */
+  /** 낙찰 뒤에는 공개 입찰을 반영하되 바닥을 받기 전까지 열 장만 사용합니다. */
   public Bid beforeKittyContract(List<Card> hand, Bid awarded, Bid current) {
+    return beforeKittyContract(hand, awarded, current, new Seat(0), List.of());
+  }
+
+  public Bid beforeKittyContract(
+      List<Card> hand, Bid awarded, Bid current, Seat self, List<PublicBid> auction) {
     var cards = BiddingHand.from(hand);
-    var planned =
-        EarlyAuctionPlan.beforeKitty(cards, awarded, current)
-            .or(() -> highBeforeKitty(cards, awarded, current));
-    if (planned.isPresent()) {
-      return planned.get();
-    }
+    var candidates = new LinkedHashSet<Bid>();
+    candidates.add(current);
     var assessments = bids.assess(cards);
-    if (FIFTEEN_NO_TRUMP.equals(awarded) && FIFTEEN_NO_TRUMP.equals(current)) {
-      return beforeKittyAfterFifteenNoTrump(assessments, awarded);
-    }
-    Bid best = current;
-    double bestScore = expectedScores.expectedDeclarerScore(cards, current);
     for (var assessment : assessments) {
-      if (!assessment.canCompete()) {
-        continue;
-      }
-      int start = current.points();
-      for (int points = start; points <= assessment.ceilingPoints(); points++) {
-        Bid candidate = new Bid(points, assessment.trump());
-        if (candidate.equals(current)
-            || !ContractChangeRules.canChange(
-                awarded, current, candidate, GamePhase.BEFORE_KITTY)) {
-          continue;
-        }
-        double score = expectedScores.expectedDeclarerScore(cards, candidate);
-        if (score > bestScore) {
-          best = candidate;
-          bestScore = score;
-        }
+      firstChange(awarded, current, GamePhase.BEFORE_KITTY, assessment)
+          .ifPresent(candidates::add);
+    }
+    var planned = beforePublicBid(cards, awarded, current, self, auction)
+        .filter(bid -> ContractChangeRules.canChange(awarded, current, bid, GamePhase.BEFORE_KITTY));
+    planned.ifPresent(candidates::add);
+    java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+        () -> "BEFORE_KITTY candidates=" + candidates);
+    boolean fifteenNoTrump = FIFTEEN_NO_TRUMP.equals(awarded) && FIFTEEN_NO_TRUMP.equals(current);
+    boolean supportedNoTrump = fifteenNoTrump
+        && assessments.stream().anyMatch(assessment -> supports(assessment, current));
+    // 복원 신호가 있어도 닷노 자체가 수행 가능하면 현재 공약도 함께 비교합니다.
+    if (!supportedNoTrump && planned.isPresent()) {
+      return planned.orElseThrow();
+    }
+    if (fifteenNoTrump && !supportedNoTrump && candidates.size() == 2) {
+      return candidates.stream().filter(bid -> !bid.equals(current)).findFirst().orElseThrow();
+    }
+    if (candidates.size() == 1) {
+      return current;
+    }
+    var relative = DiscardCandidateComparison.relativeAuction(self, auction);
+    Bid best = current;
+    double bestScore = Double.NEGATIVE_INFINITY;
+    for (Bid candidate : candidates) {
+      double score = expectedScores.expectedConfirmedScore(cards, candidate, relative);
+      if (score > bestScore) {
+        best = candidate;
+        bestScore = score;
       }
     }
     return best;
+  }
+
+  private static Optional<Bid> firstChange(
+      Bid awarded, Bid current, GamePhase phase, BidAssessment assessment) {
+    if (!assessment.canCompete()) {
+      return Optional.empty();
+    }
+    for (int points = Math.max(assessment.openingPoints(), current.points());
+         points <= assessment.ceilingPoints(); points++) {
+      var bid = new Bid(points, assessment.trump());
+      if (!bid.equals(current) && ContractChangeRules.canChange(awarded, current, bid, phase)) {
+        return Optional.of(bid);
+      }
+    }
+    return Optional.empty();
+  }
+
+  /** 비딩 표본에서는 공약을 다시 탐색하지 않고 한 공약의 준비만 근사합니다. */
+  public PreparationPlan chooseSampled(DiscardView view, List<Bid> history) {
+    var buried = discard.sampledDiscard(view);
+    var selection = friend.choose(
+        new FriendView(view.self(), view.contract(), retained(view.hand(), buried), buried,
+            history, view.auction()));
+    return plan(view.contract(), buried, selection);
   }
 
   public PreparationPlan choose(DiscardView view) {
@@ -167,7 +200,8 @@ public final class PreparationPlanner {
     var afterDiscard =
         DiscardCandidateComparison.friendView(
             view, plan.contract(), published, kept, plan.discarded());
-    var friendDeclarations = declarations(afterDiscard, awarded, published);
+    var friendDeclarations =
+        resolvePreparedContract(afterDiscard, awarded, published, plan.contract()).declarations();
     appendDeclarations(published, friendDeclarations);
     var finalBid =
         friendDeclarations.isEmpty()
@@ -189,8 +223,9 @@ public final class PreparationPlanner {
     var context =
         new ContractContext(
             view.self(), awarded, view.contract(), history, GamePhase.DISCARD, view.auction());
+    var shortlist = discardShortlist(context, view.hand());
     if (isFifteenNoTrump(context)) {
-      return compareAfterFifteenNoTrump(context, view.hand(), Optional.empty());
+      return compareAfterFifteenNoTrump(context, view.hand(), Optional.empty(), shortlist);
     }
     var seen = BiddingHand.from(view.hand());
     boolean unresolvedDisguise = unresolvedShortFifteen(context, seen);
@@ -225,26 +260,14 @@ public final class PreparationPlanner {
         }
       }
     }
-    var high = highPreparation(view, awarded, history);
-    var initialBuried = high.map(PreparationPlan::discarded).orElseGet(() -> discard.choose(view));
-    var initial = evaluate(retained(view.hand(), initialBuried), initialBuried);
-    PreparationPlan best =
-        high.orElseGet(
-            () ->
-                plan(
-                    context.current(),
-                    initialBuried,
-                    friend.choose(
-                        context.friendView(context.current(), initial.kept(), initialBuried))));
-    double bestValue =
-        value(
-            initial,
-            initial.assessment(best.contract().trump()),
-            best.contract(),
-            context.current());
-    var supportAlternatives = new LinkedHashMap<SupportPurpose, CandidatePlan>();
-    var soloAlternatives = new LinkedHashSet<PreparationPlan>();
-    for (Trump trump : Trump.values()) {
+    var initialBuried = discard.choose(view);
+    var initial = evaluate(retained(view.hand(), initialBuried), initialBuried,
+        EnumSet.of(context.current().trump()));
+    var baseline = prepare(context, initial, context.current());
+    var alternativesByPurpose = new LinkedHashMap<SupportPurpose, PreparationPlan>();
+    var alternativesToCompare = new LinkedHashSet<PreparationPlan>();
+    highPreparation(view, awarded, history).ifPresent(alternativesToCompare::add);
+    for (Trump trump : shortlist) {
       var draft =
           new DiscardView(view.self(), new Bid(view.contract().points(), trump), view.hand());
       boolean noTrumpOpening =
@@ -264,16 +287,16 @@ public final class PreparationPlanner {
       }
       for (var buried : choices) {
         var hand =
-            buried.equals(initialBuried)
+            trump == context.current().trump() && buried.equals(initialBuried)
                 ? initial
-                : evaluate(retained(view.hand(), buried), buried);
+                : evaluate(retained(view.hand(), buried), buried, EnumSet.of(trump));
         if (trump == Trump.NO_TRUMP) {
           for (int soloPoints : List.of(16, 17)) {
             var soloBid = new Bid(soloPoints, Trump.NO_TRUMP);
             if (ContractChangeRules.canChange(
                     context.awarded(), context.current(), soloBid, context.phase())
                 && NoTrumpSoloPlan.find(hand.kept(), buried, soloBid).isPresent())
-              soloAlternatives.add(plan(soloBid, buried, mighty.game.friend.SpecialFriend.NONE));
+              alternativesToCompare.add(plan(soloBid, buried, mighty.game.friend.SpecialFriend.NONE));
           }
         }
         var alternatives = new ArrayList<Candidate>();
@@ -294,61 +317,42 @@ public final class PreparationPlanner {
           if (developed.isPresent()
               && ContractChangeRules.canChange(
                   context.awarded(), context.current(), full, context.phase()))
-            alternatives.add(
-                new Candidate(
-                    full,
-                    developed.get().selection(),
-                    value(hand, hand.assessment(trump), full, context.current())));
+            alternatives.add(new Candidate(full, developed.get().selection()));
         }
         for (var next : alternatives) {
-          if (trump == Trump.NO_TRUMP || next.bid().points() == Bid.MAX_POINTS) {
-            var nextPlan = plan(next.bid(), buried, next.friend());
-            var purpose =
-                new SupportPurpose(
-                    next.bid(),
-                    next.friend(),
-                    trump != Trump.NO_TRUMP
-                        ? PublicContractHistory.suitOf(trump).orElseThrow()
-                        : NoTrumpPlanner.withFriend(
-                                hand.cards(),
-                                buried,
-                                next.friend() instanceof mighty.game.friend.CardFriend called
-                                    ? called.card()
-                                    : Rules.mighty(Trump.NO_TRUMP))
-                            .primary());
-            var previous = supportAlternatives.get(purpose);
-            if (previous == null || next.value() > previous.value())
-              supportAlternatives.put(purpose, new CandidatePlan(nextPlan, next.value()));
+          var nextPlan = plan(next.bid(), buried, next.friend());
+          if (trump != Trump.NO_TRUMP) {
+            alternativesToCompare.add(nextPlan);
+            continue;
           }
-          if (next.value() > bestValue) {
-            best = plan(next.bid(), buried, next.friend());
-            bestValue = next.value();
-          }
+          var main = NoTrumpPlanner.withFriend(
+              hand.cards(), buried,
+              next.friend() instanceof mighty.game.friend.CardFriend called
+                  ? called.card()
+                  : Rules.mighty(Trump.NO_TRUMP)).primary();
+          // 버림은 기존 탐색 순서에서 첫 후보를 사용하며, 같은 운영을 반복해서 재대국하지 않습니다.
+          alternativesByPurpose.putIfAbsent(new SupportPurpose(next.bid(), next.friend(), main),
+              nextPlan);
         }
       }
     }
-    for (var alternative : supportAlternatives.values()) {
-      var next = alternative.plan();
-      if (!next.equals(best)
-          && preparedScores.prefers(
-              context.current(),
-              view.hand(),
-              next,
-              best,
-              DiscardCandidateComparison.relativeAuction(context.self(), context.auction()))) {
-        best = next;
-      }
-    }
-    // 솔도 같은 배분의 실제 정책과 정산으로 비교하며 명목상 두 배를 단순 가산하지 않습니다.
-    for (var solo : soloAlternatives) {
-      if (!solo.equals(best)
-          && preparedScores.prefers(
-              context.current(),
-              view.hand(),
-              solo,
-              best,
-              DiscardCandidateComparison.relativeAuction(context.self(), context.auction())))
-        best = solo;
+    alternativesToCompare.addAll(alternativesByPurpose.values());
+    return bestBySettlement(context, view.hand(), baseline, alternativesToCompare);
+  }
+
+  private PreparationPlan bestBySettlement(
+      ContractContext context, List<Card> seen, PreparationPlan baseline,
+      Collection<PreparationPlan> alternatives) {
+    var auction = DiscardCandidateComparison.relativeAuction(context.self(), context.auction());
+    var best = baseline;
+    for (var alternative : alternatives) {
+      if (alternative.equals(best)) continue;
+      double gain = preparedScores.compareContracts(context.current(), seen, alternative, best, auction);
+      var compared = best.contract();
+      java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+          () -> "FINAL_SETTLEMENT candidate=" + alternative.contract() + " baseline=" + compared
+              + " gain=" + gain);
+      if (gain > 0) best = alternative;
     }
     return best;
   }
@@ -369,7 +373,8 @@ public final class PreparationPlanner {
     if (isFifteenNoTrump(context)) {
       List<Card> seen = new ArrayList<>(view.hand());
       seen.addAll(view.discardedCards());
-      return compareAfterFifteenNoTrump(context, seen, Optional.of(view.discardedCards()))
+      return compareAfterFifteenNoTrump(
+              context, seen, Optional.of(view.discardedCards()), EnumSet.allOf(Trump.class))
           .contract();
     }
     if (FIFTEEN_NO_TRUMP.equals(awarded)
@@ -405,16 +410,13 @@ public final class PreparationPlanner {
       }
     }
     var hand = evaluate(view.hand(), view.discardedCards());
-    Bid best = view.contract();
-    double bestValue = value(hand, hand.assessment(best.trump()), best, best);
-    for (var assessment : hand.assessments()) {
-      var candidate = candidate(context, hand, assessment, unresolvedDisguise);
-      if (candidate.isPresent() && candidate.get().value() > bestValue) {
-        best = candidate.get().bid();
-        bestValue = candidate.get().value();
-      }
-    }
-    return best;
+    var baseline = prepare(context, hand, view.contract());
+    var alternatives = hand.assessments().stream()
+        .map(assessment -> candidate(context, hand, assessment, unresolvedDisguise))
+        .flatMap(Optional::stream)
+        .map(candidate -> plan(candidate.bid(), hand.buried(), candidate.friend()))
+        .toList();
+    return bestBySettlement(context, seen, baseline, alternatives).contract();
   }
 
   private static Bid oneLossSoloContract(Bid awarded, Bid current, GamePhase phase) {
@@ -534,27 +536,6 @@ public final class PreparationPlanner {
     return Optional.of(plan(bid, buried, called));
   }
 
-  private static Bid beforeKittyAfterFifteenNoTrump(List<BidAssessment> assessments, Bid awarded) {
-    if (assessments.stream()
-        .anyMatch(
-            assessment ->
-                assessment.trump() == Trump.NO_TRUMP && supports(assessment, FIFTEEN_NO_TRUMP))) {
-      return FIFTEEN_NO_TRUMP;
-    }
-    var suited =
-        assessments.stream()
-            .filter(assessment -> assessment.trump() != Trump.NO_TRUMP)
-            .filter(assessment -> assessment.canCompete() && assessment.ceilingPoints() >= 16)
-            .map(assessment -> new Bid(16, assessment.trump()))
-            .filter(
-                bid ->
-                    ContractChangeRules.canChange(
-                        awarded, FIFTEEN_NO_TRUMP, bid, GamePhase.BEFORE_KITTY))
-            .toList();
-    // 두 문양 이상이 가능해도 실제 바닥을 보기 전 주력으로 확정하지 않습니다.
-    return suited.size() == 1 ? suited.get(0) : FIFTEEN_NO_TRUMP;
-  }
-
   private static boolean supports(BidAssessment assessment, Bid bid) {
     return assessment.trump() == bid.trump()
         && assessment.canCompete()
@@ -566,7 +547,8 @@ public final class PreparationPlanner {
   }
 
   private PreparationPlan compareAfterFifteenNoTrump(
-      ContractContext context, List<Card> seen, Optional<List<Card>> fixedDiscards) {
+      ContractContext context, List<Card> seen, Optional<List<Card>> fixedDiscards,
+      Set<Trump> shortlist) {
     var noTrumpHands = handsFor(context, seen, fixedDiscards, FIFTEEN_NO_TRUMP);
     PreparationPlan bestFull = null;
     NoTrumpDistribution bestFullEvidence = null;
@@ -606,7 +588,7 @@ public final class PreparationPlanner {
         if (buried.size() == 3 && buried.stream().allMatch(card -> card.points() == 0)) {
           var kept = retained(seen, buried);
           if (SpreadNoTrumpPlan.available(BiddingHand.from(kept))) {
-            noTrump = evaluate(kept, buried);
+            noTrump = evaluate(kept, buried, EnumSet.of(Trump.NO_TRUMP));
             break;
           }
         }
@@ -635,7 +617,7 @@ public final class PreparationPlanner {
         best = candidate;
       }
     }
-    for (Trump trump : Trump.values()) {
+    for (Trump trump : shortlist) {
       // 닷노로 낙찰받았어도 바닥 이후 곱노가 가능하면 같은 배분에서 비교합니다.
       // 문양 전환만 후보로 만들면 노기루 상향은 평가 전에 탈락합니다.
       var bid = new Bid(17, trump);
@@ -666,7 +648,7 @@ public final class PreparationPlanner {
         && ContractChangeRules.canChange(
             context.awarded(), context.current(), seventeenNoTrump, context.phase())) {
       var buried = longJokerDiscards.get();
-      var candidate = prepare(context, evaluate(retained(seen, buried), buried), seventeenNoTrump);
+      var candidate = prepare(context, evaluate(retained(seen, buried), buried, EnumSet.of(Trump.NO_TRUMP)), seventeenNoTrump);
       if (!candidate.equals(best)
           && hasLongJokerRoute(candidate.friend(), retained(seen, buried), buried)
           && preparedScores.prefers(
@@ -748,7 +730,9 @@ public final class PreparationPlanner {
       discardChoices = addSideWaterDiscards(seen, discardChoices);
       discardChoices = addDevelopmentDiscards(context.discardView(bid, seen), discardChoices);
     }
-    return discardChoices.stream().map(buried -> evaluate(retained(seen, buried), buried)).toList();
+    return discardChoices.stream()
+        .map(buried -> evaluate(retained(seen, buried), buried, EnumSet.of(bid.trump())))
+        .toList();
   }
 
   /** 각 문양의 상위 지원으로 개발할 길이를 보존하는 후보를 정적 순위 밖에서도 남깁니다. */
@@ -834,9 +818,9 @@ public final class PreparationPlanner {
 
   private EvaluatedHand bestRetained(List<EvaluatedHand> hands, Bid bid) {
     return hands.stream()
-        .max(
-            Comparator.comparingDouble(hand -> value(hand, hand.assessment(bid.trump()), bid, bid)))
-        .orElseThrow();
+        .filter(hand -> supports(hand.assessment(bid.trump()), bid))
+        .findFirst()
+        .orElseGet(() -> hands.get(0));
   }
 
   private PreparationPlan prepare(ContractContext context, EvaluatedHand hand, Bid bid) {
@@ -936,9 +920,10 @@ public final class PreparationPlanner {
       if (bid.equals(FULL_NO_TRUMP) && !approvedFullUpgrade(context, hand, selection)) {
         continue;
       }
+      java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+          () -> "AFTER_KITTY qualifying=" + bid);
       // 문양별로 조건을 충족한 첫 공약의 점수를 사용합니다.
-      return Optional.of(
-          new Candidate(bid, selection, value(hand, assessment, bid, context.current())));
+      return Optional.of(new Candidate(bid, selection));
     }
     return Optional.empty();
   }
@@ -995,26 +980,53 @@ public final class PreparationPlanner {
     return List.copyOf(kept);
   }
 
+  private Set<Trump> discardShortlist(ContractContext context, List<Card> seen) {
+    var hand = BiddingHand.from(seen);
+    var shortlist = EnumSet.of(context.current().trump());
+    for (Trump trump : Trump.values()) {
+      if (trump == context.current().trump()) {
+        continue;
+      }
+      if (trump == Trump.NO_TRUMP) {
+        if (BiddingHandEvaluator.hasNoTrumpControl(hand)
+            && ContractChangeRules.canChange(context.awarded(), context.current(), FULL_NO_TRUMP,
+                context.phase())) {
+          shortlist.add(trump);
+        }
+        continue;
+      }
+      // 풀 지원은 버림으로 사이드 물패를 비우면 새로 가능해질 수 있습니다.
+      boolean fullSupport = !isFifteenNoTrump(context) && canDevelopSuitedFull(hand, trump)
+          && ContractChangeRules.canChange(context.awarded(), context.current(),
+              new Bid(Bid.MAX_POINTS, trump), context.phase());
+      if (fullSupport || firstChange(context.awarded(), context.current(), context.phase(),
+          bids.suited(hand, trump)).isPresent()) {
+        shortlist.add(trump);
+      }
+    }
+    java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
+        () -> "AFTER_KITTY current=" + context.current() + " denominations=" + shortlist);
+    return shortlist;
+  }
+
+  private static boolean canDevelopSuitedFull(BiddingHand hand, Trump trump) {
+    // 지정 프렌드 풀 운영은 상위 장벽보다 긴 기루와 제어된 사이드가 필요합니다.
+    return hand.hasMighty(trump) && hand.hasJoker() && hand.trumpCount(trump) >= 4
+        && Arrays.stream(Suit.values())
+            .filter(suit -> !trump.matches(suit))
+            .mapToInt(suit -> hand.ordinaryHolding(suit, trump).size()
+                - hand.ordinaryTopRunLength(suit, trump))
+            .sum() <= 3;
+  }
+
+  private EvaluatedHand evaluate(List<Card> kept, List<Card> buried, Set<Trump> shortlist) {
+    var cards = BiddingHand.from(kept);
+    return new EvaluatedHand(kept, buried, cards, bids.assess(cards, buried, shortlist));
+  }
+
   private EvaluatedHand evaluate(List<Card> kept, List<Card> buried) {
     var cards = BiddingHand.from(kept);
     return new EvaluatedHand(kept, buried, cards, bids.assess(cards, buried));
-  }
-
-  private double value(EvaluatedHand hand, BidAssessment assessment, Bid proposed, Bid current) {
-    if (!assessment.canCompete() || proposed.points() > assessment.ceilingPoints()) {
-      return proposed.equals(current) ? -10000 : -100000;
-    }
-    // 경쟁 가능한 풀 상한을 기본 최종 공약으로 강제하지 않습니다.
-    if (proposed.points() == 20 && current.points() < 20 && assessment.openingPoints() < 20) {
-      return -100000;
-    }
-    // 풀과 노기루는 각각 두 배이며 풀노에서는 곱해집니다.
-    int multiplier =
-        (proposed.points() == 20 ? 2 : 1) * (proposed.trump() == Trump.NO_TRUMP ? 2 : 1);
-    return 2 * (proposed.points() - 13) * multiplier * 10
-        + assessment.ceilingPoints() * 3
-        - proposed.points()
-        + new RetainedHandEvaluator().score(hand.kept(), hand.buried(), proposed.trump()) / 1000.0;
   }
 
   private record ContractContext(
@@ -1042,9 +1054,7 @@ public final class PreparationPlanner {
     }
   }
 
-  private record Candidate(Bid bid, mighty.game.friend.FriendSelection friend, double value) {}
-
-  private record CandidatePlan(PreparationPlan plan, double value) {}
+  private record Candidate(Bid bid, mighty.game.friend.FriendSelection friend) {}
 
   private record SupportPurpose(
       Bid contract, mighty.game.friend.FriendSelection friend, Suit main) {}

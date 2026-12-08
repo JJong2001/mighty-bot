@@ -191,7 +191,8 @@ public final class MatchSession {
             policies
                 .preparation()
                 .beforeKittyContract(
-                    state.beforeKittyHand(HUMAN), state.contractHistory().get(0), state.contract());
+                    state.beforeKittyHand(HUMAN), state.contractHistory().get(0), state.contract(),
+                    HUMAN, state.publicBids());
         yield "추천 공약: "
             + bidLabel(recommendation)
             + "\n바닥을 들기 전에 공약을 확인하고, 바닥을 받은 뒤 버릴 세 장을 선택하세요.";
