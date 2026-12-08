@@ -164,9 +164,15 @@ public final class RulePlayPolicy implements PlayPolicy {
         || view.trick().isEmpty()
         || !view.trick().get(0).seat().equals(view.context().declarer())
         || !(view.trick().get(0).action() instanceof StandardPlay lead)
-        || lead.card().points() != 0
         || !(view.friendSelection() instanceof CardFriend friend)
         || !friend.card().equals(Rules.mighty(view.contract().trump()))) {
+      return Optional.empty();
+    }
+    if (lead.card().points() > 0
+        && (view.contract().trump() == Trump.NO_TRUMP
+            || view.contract().trump().matches(lead.card().suit())
+            || lead.card().rank() == mighty.model.Rank.ACE
+            || facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow()))) {
       return Optional.empty();
     }
     var mighty = legal.stream().filter(action -> action.card().equals(friend.card())).findFirst();
@@ -403,6 +409,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     // 내부 전개도 실제 반환과 같은 득점 기회 판단을 사용합니다.
     decision = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", decision,
         ScoreOpportunity.compare(view, facts, legal, decision));
+    decision = TurnTrace.changed(view, "미출 조커에 대비한 야당 콜 카드 보존", decision,
+        JokerCallPlan.preserveOppositionCall(decision, view, facts, legal));
     var shortSeats = facts.cards().trumps().likelyShortSeats();
     if (!shortSeats.isEmpty()) {
       var original = decision;

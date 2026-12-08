@@ -208,13 +208,15 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
             == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING) {
       var policy = new FirstBidPolicy(hand);
       var candidates = policy.genuineOffers(legal);
+      var kittyDevelopment = policy.kittyDevelopmentOffer(legal, candidates);
       logCandidates(candidates);
       if (publicBid == null || publicBid.points() < 15) {
-        if (candidates.isEmpty()) {
+        if (candidates.isEmpty() && kittyDevelopment.isEmpty()) {
           return publicBid == null ? forcedOpening(hand) : BidPass.INSTANCE;
         }
+        if (candidates.isEmpty() && publicBid == null) fallback.set(forcedOpening(hand));
         return ContestedSuitAuction.evaluateFirst(
-            view, candidates, policy, fallback, deadline, shorten, weakFifteenPercent < 0);
+            view, candidates, kittyDevelopment, policy, fallback, deadline, shorten, weakFifteenPercent < 0);
       }
       var offers = new LinkedHashSet<>(candidates);
       ContestedSuitAuction.raiseOffers(view, hand, standing.orElseThrow(), legal).stream()
@@ -227,9 +229,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           .filter(offer -> offers.stream().noneMatch(bid -> bid.bid().trump() == offer.bid().trump()))
           .forEach(offers::add);
       logCandidates(offers);
-      if (offers.isEmpty()) return BidPass.INSTANCE;
+      if (offers.isEmpty() && kittyDevelopment.isEmpty()) return BidPass.INSTANCE;
       return ContestedSuitAuction.evaluateFirst(
-          view, List.copyOf(offers), policy, fallback, deadline, shorten, weakFifteenPercent < 0);
+          view, List.copyOf(offers), kittyDevelopment, policy, fallback, deadline, shorten,
+          weakFifteenPercent < 0);
     }
     if (publicBid == null || publicBid.points() <= 16) {
       var plan = EarlyAuctionPlan.assess(hand);

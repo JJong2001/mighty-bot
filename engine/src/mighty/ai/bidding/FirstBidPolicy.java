@@ -44,6 +44,13 @@ final class FirstBidPolicy {
     return assessment.canCompete() && bid.points() <= assessment.ceilingPoints();
   }
 
+  Optional<BidOffer> kittyDevelopmentOffer(List<BidOffer> legal, List<BidOffer> existing) {
+    if (existing.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP)
+        || !FlexibleNoTrumpOpening.canDevelopFromKitty(hand)) return Optional.empty();
+    return legal.stream().filter(offer -> offer.bid().points() == 15
+        && offer.bid().trump() == Trump.NO_TRUMP).findFirst();
+  }
+
   /** 숫자와 문양은 각각 비교합니다. 같은 문양의 더 높은 숫자는 다음 입찰에 남깁니다. */
   List<BidOffer> genuineOffers(List<BidOffer> legal) {
     var needsBridge = legal.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP

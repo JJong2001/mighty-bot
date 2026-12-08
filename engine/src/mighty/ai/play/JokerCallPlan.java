@@ -18,6 +18,38 @@ public final class JokerCallPlan {
 
   private JokerCallPlan() {}
 
+  static PlayDecision preserveOppositionCall(
+      PlayDecision selected, View view, PlayFacts facts, List<Action> legal) {
+    var gun = Rules.gun(view.contract().trump());
+    if (view.role() != Role.OPPOSITION
+        || view.contract().trump() != Trump.NO_TRUMP
+        || view.trickNumber().value() >= mighty.game.TrickNumber.LAST - 1
+        || !(selected.action() instanceof StandardPlay low) || low.call() || !low.card().equals(gun)
+        || !facts.cards().outsideCards().contains(Joker.INSTANCE)
+        || facts.locations().possibleHolders(Joker.INSTANCE).stream().allMatch(facts.teams()::isAlly)) {
+      return selected;
+    }
+    var resources = facts.resources();
+    boolean leading = view.trick().isEmpty();
+    boolean winning = facts.winningActions().contains(low);
+    return legal.stream().filter(StandardPlay.class::isInstance).map(StandardPlay.class::cast)
+        .filter(other -> !other.call() && !other.card().equals(gun)
+            && other.card().suit() == gun.suit() && other.card().points() == gun.points())
+        .filter(other -> leading || facts.winningActions().contains(other) == winning)
+        .filter(other -> !leading && !winning
+            || facts.cards().outsideCards(gun.suit()).stream().noneMatch(card ->
+                card.rank().value() > gun.rank().value()
+                    && card.rank().value() < other.card().rank().value()))
+        .filter(other -> resources.controlLoss(other) <= resources.controlLoss(low)
+            && resources.forcedPointExposure(other) <= resources.forcedPointExposure(low))
+        .filter(other -> facts.board().planAfter(view, other).leadProspect()
+            == facts.board().planAfter(view, low).leadProspect())
+        .min(Comparator.comparingInt(other -> other.card().rank().value()))
+        .map(other -> new PlayDecision(other,
+            "같은 구 결과를 내는 일반 카드가 있어 미출 조커를 부를 콜 카드를 남깁니다.", true))
+        .orElse(selected);
+  }
+
   /** 초구를 확보 중인 주공의 다음 콜에 지정 카드로 응답할 길을 남깁니다. */
   static boolean openingCallFriendMayDiscardJoker(View view, PlayFacts facts) {
     var trump = view.contract().trump();
