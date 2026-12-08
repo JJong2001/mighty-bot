@@ -73,7 +73,14 @@ public final class RoundPreparation {
           || !Set.copyOf(plan.discarded()).equals(Set.copyOf(view.discardedCards()))) {
         throw new IllegalStateException("선택한 버림과 공약이 실제 준비 상태와 다릅니다.");
       }
-      choosePreparedFriend(round, plan.contract(), revise, submit);
+      if (plan.openingLead().isPresent()) {
+        var resolved = planner.resolvePreparedContract(view, history.get(0), history, plan.contract());
+        for (var bid : resolved.declarations()) revise.apply(bid);
+        submit.apply(plan.friend());
+        round.planOpeningLead(actor, plan.openingLead().orElseThrow());
+      } else {
+        choosePreparedFriend(round, plan.contract(), revise, submit);
+      }
     } else {
       applyFriendDeclarations(
           round, planner.declarations(view, history.get(0), history), revise, submit);

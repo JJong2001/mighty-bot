@@ -321,7 +321,9 @@ public final class BotBridge {
         if (pending.isPresent() && !pending.get().declarations().isEmpty()) {
           throw new IllegalArgumentException("프렌드를 정하기 전에 준비 계획의 공약을 적용해야 합니다.");
         }
-        FriendSelection f = FRIEND.choose(view);
+        FriendSelection f = PREPARATIONS.promotionPlan(str(req, "roundId"), order, view)
+            .map(PreparationPlan::friend)
+            .orElseGet(() -> FRIEND.choose(view));
         out.put("type", "friend");
         out.put(
             "friend",
@@ -353,9 +355,20 @@ public final class BotBridge {
                     ? NoFriend.INSTANCE
                     : UnrevealedFriend.INSTANCE;
         Seat declarer = seat(str(req, "declarer"), order);
+        var bid = contract(req.get("contract"));
+        var selectedFriend = selection(str(req, "friend"));
+        var declarations = contractHistory(req);
+        var publicBids = auction(req, order);
+        var trick = plays(req.get("trick"), order);
+        var buried = cards(req.get("discarded"));
         PrivateInfo info =
             self.equals(declarer)
-                ? new DeclarerInfo(hand, cards(req.get("discarded")))
+                ? new DeclarerInfo(hand, buried, history.isEmpty() && trick.isEmpty()
+                    ? PREPARATIONS.promotionPlan(str(req, "roundId"), order,
+                        new FriendView(self, bid, hand, buried, declarations, publicBids))
+                        .filter(plan -> plan.friend().equals(selectedFriend))
+                        .flatMap(PreparationPlan::openingLead)
+                    : Optional.empty())
                 : new NonDeclarerInfo(hand);
         if (!self.equals(declarer) && !list(req.get("discarded")).isEmpty()) {
           throw new IllegalArgumentException("Discarded cards are private to declarer");
@@ -364,11 +377,10 @@ public final class BotBridge {
             ObservationFactory.create(
                 self,
                 info,
-                contract(req.get("contract")),
-                selection(str(req, "friend")),
-                new Context(
-                    po, declarer, status, history, contractHistory(req), auction(req, order)),
-                plays(req.get("trick"), order));
+                bid,
+                selectedFriend,
+                new Context(po, declarer, status, history, declarations, publicBids),
+                trick);
         if (mighty.game.setting.SettingProof.canDeclare(view)) {
           out.put("type", "setting");
           break;

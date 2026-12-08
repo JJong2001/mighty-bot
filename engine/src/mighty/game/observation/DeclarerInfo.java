@@ -1,9 +1,16 @@
 package mighty.game.observation;
 
 import java.util.List;
+import java.util.Optional;
 import mighty.model.Card;
+import mighty.model.StandardCard;
 
-public record DeclarerInfo(List<Card> hand, List<Card> discardedCards) implements PrivateInfo {
+public record DeclarerInfo(
+    List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead) implements PrivateInfo {
+  public DeclarerInfo(List<Card> hand, List<Card> discardedCards) {
+    this(hand, discardedCards, Optional.empty());
+  }
+
 
   public DeclarerInfo {
     hand = List.copyOf(hand);

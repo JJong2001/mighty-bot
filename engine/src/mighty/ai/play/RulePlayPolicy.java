@@ -70,6 +70,10 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
+    var opening = preparedOpening(view, legal);
+    if (opening.isPresent()) return opening.get();
+    var sweep = LastTrumpJokerSweep.choose(view, facts, legal);
+    if (sweep.isPresent()) return sweep.get();
     var openingResponse = openingMightyResponse(view, facts, legal);
     if (openingResponse.isPresent()) {
       if (!openingResponse.get().action().card().equals(Rules.mighty(view.contract().trump()))) {
@@ -112,7 +116,9 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return openingMightyResponse(view, facts, legal)
+    return preparedOpening(view, legal)
+        .or(() -> openingMightyResponse(view, facts, legal))
+        .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
   }
 
@@ -120,9 +126,21 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return openingMightyResponse(view, facts, legal)
+    return preparedOpening(view, legal)
+        .or(() -> openingMightyResponse(view, facts, legal))
+        .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .or(() -> spreadTopLead(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  private static Optional<PlayDecision> preparedOpening(View view, List<Action> legal) {
+    if (view.role() != Role.DECLARER || !view.trickNumber().isFirst() || !view.trick().isEmpty()
+        || !(view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info)) {
+      return Optional.empty();
+    }
+    return info.openingLead().map(card -> new StandardPlay(card, false))
+        .filter(legal::contains)
+        .map(action -> new PlayDecision(action, "초구 프렌드로 사이드 상위를 빼는 준비 계획을 실행합니다.", true));
   }
 
   /** 주공이 초구 물패로 지정한 마이티를 부르면 탐색 전에 그 구를 확보합니다. */

@@ -45,7 +45,7 @@ final class BridgePreparationPlans {
     long now = System.nanoTime();
     var pending = new Pending(
         now, target, Set.copyOf(plan.discarded()), history.size(), List.copyOf(published),
-        view.auction());
+        view.auction(), plan);
     synchronized (this) {
       plans.values().removeIf(previous -> now - previous.created() > RETENTION_NANOS);
       plans.put(key, pending);
@@ -53,6 +53,25 @@ final class BridgePreparationPlans {
         plans.remove(plans.keySet().iterator().next());
       }
     }
+  }
+
+  /** 첫 수에는 공약·버림·프렌드가 모두 일치하는 준비 계획만 사용합니다. */
+  synchronized Optional<PreparationPlan> promotionPlan(
+      String roundId, List<String> order, FriendView view) {
+    var seen = new ArrayList<>(view.hand());
+    seen.addAll(view.discardedCards());
+    var pending = plans.get(key(roundId, order, view.self(), seen, view.auction()));
+    if (pending == null && !roundId.isBlank()) {
+      // 테이블탑의 이전 준비 요청은 roundId를 보내지 않을 수 있습니다.
+      pending = plans.get(key("", order, view.self(), seen, view.auction()));
+    }
+    if (pending == null || System.nanoTime() - pending.created() > RETENTION_NANOS
+        || pending.plan().openingLead().isEmpty()
+        || !pending.contract().equals(view.contract())
+        || !pending.discarded().equals(Set.copyOf(view.discardedCards()))
+        || !pending.history().equals(view.contractHistory())
+        || !pending.auction().equals(view.auction())) return Optional.empty();
+    return Optional.of(pending.plan());
   }
 
   Optional<ContractResolution> resume(String roundId, List<String> order, FriendView view) {
@@ -114,5 +133,5 @@ final class BridgePreparationPlans {
 
   private record Pending(
       long created, Bid contract, Set<Card> discarded, int originalHistorySize, List<Bid> history,
-      List<PublicBid> auction) {}
+      List<PublicBid> auction, PreparationPlan plan) {}
 }
