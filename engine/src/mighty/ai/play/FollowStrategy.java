@@ -186,6 +186,8 @@ public final class FollowStrategy {
     }
     var trumps = facts.cards().trumps();
     var own = trumps.own();
+    var singleBlocker = preserveTrumpAgainstSingleBlocker(view, facts, winner, choices, trumpJoker);
+    if (singleBlocker.isPresent()) return singleBlocker;
     if (trumpAce && own.stream().noneMatch(card -> card.points() > 0 && facts.isSuitTop(card))) {
       return Optional.empty();
     }
@@ -209,6 +211,38 @@ public final class FollowStrategy {
                     && higherTrumps(promotable, card) > 0)
         .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
         .map(action -> new PlayDecision(action, "프렌드의 기루 반환에 낮게 따르고, 내 상위로 승격시킬 점수 기루를 남깁니다."));
+  }
+
+  /** 조커 한 번으로 내 최고 기루를 막는 유일한 외부 카드를 뺄 수 있습니다. */
+  private static Optional<PlayDecision> preserveTrumpAgainstSingleBlocker(
+      View view, PlayFacts facts, mighty.game.trick.PublicPlay winner, List<Action> choices,
+      boolean trumpJoker) {
+    if (!facts.isSecured(winner) || view.trickNumber().isLast()) return Optional.empty();
+    var trumps = facts.cards().trumps();
+    var highest = trumps.own().stream()
+        .max(Comparator.comparingInt(card -> card.rank().value()));
+    if (highest.isEmpty() || highest.get().points() == 0) return Optional.empty();
+    var top = highest.get();
+    var blockers = trumps.outside().stream()
+        .filter(card -> card.rank().value() > top.rank().value()).toList();
+    if (blockers.size() > 1) return Optional.empty();
+    if (trumpJoker) {
+      // 이번 구에 상위가 이미 빠졌다면 현재 탑카를 남깁니다.
+      boolean canClear = blockers.isEmpty() ? facts.isSuitTop(top)
+          : facts.remainingSeats().stream().anyMatch(
+              facts.locations().possibleHolders(blockers.get(0))::contains);
+      if (!canClear) return Optional.empty();
+    } else if (blockers.isEmpty()
+        || !view.hand().contains(Joker.INSTANCE)
+        || view.trickNumber().value() >= 9) {
+      return Optional.empty();
+    }
+    return choices.stream()
+        .filter(action -> action instanceof StandardPlay low && !low.call()
+            && low.card().suit() == top.suit() && low.card().points() == 0)
+        .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
+        .map(action -> new PlayDecision(
+            action, "프렌드의 기루 반환에 낮게 따르고, 조커로 상위를 빼면 승격할 기루를 남깁니다.", true));
   }
 
   private static long higherTrumps(List<StandardCard> trumps, StandardCard card) {

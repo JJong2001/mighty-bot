@@ -64,7 +64,11 @@ final class OppositionLeadStrategy {
     if (side.isEmpty()) {
       return new PlayDecision(PlaySupport.cheapest(legal, view), "다른 문양의 합법 리드가 없어 강제로 기루를 냅니다.");
     }
-    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP) {
+    if (view.contract().trump() == Trump.NO_TRUMP) {
+      var voidAttack = attackNoTrumpVoid(view, facts, PlaySupport.ordinary(side, view));
+      if (voidAttack.isPresent()) {
+        return voidAttack.get();
+      }
       var primary = mighty.ai.play.FriendSupportIntent.disclosedPrimary(view);
       if (primary.isPresent()) {
         var alternatives =
@@ -153,6 +157,40 @@ final class OppositionLeadStrategy {
         PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
   }
 
+  private static Optional<PlayDecision> attackNoTrumpVoid(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    var declarer = view.context().declarer();
+    var knownVoid = ordinary.stream()
+        .map(StandardPlay.class::cast)
+        .filter(play -> !play.call() && facts.cards().isVoid(declarer, play.card().suit()))
+        .toList();
+    if (knownVoid.isEmpty()) return Optional.empty();
+
+    var securedPoints = ordinary.stream()
+        .filter(action -> action.card().points() > 0 && facts.isMasterLead(action))
+        .filter(action -> !((StandardPlay) action).call())
+        .toList();
+    if (!securedPoints.isEmpty()) {
+      return Optional.of(new PlayDecision(
+          PlaySupport.highest(securedPoints), "확정 점수 승구를 확보해 선을 유지한 뒤 주공의 무문양을 압박합니다."));
+    }
+
+    var continuation = new TrickContinuation(view, facts);
+    var last = view.context().history().get(view.context().history().size() - 1);
+    var lastSuit = Rules.conditionsFor(Trump.NO_TRUMP, last.number(), last.cards().get(0).action())
+        .leadSuit();
+    var safeAttacks = knownVoid.stream()
+        .filter(play -> continuation.opposingLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+        .toList();
+    return safeAttacks.stream()
+        .min(Comparator
+            .<StandardPlay, Boolean>comparing(play ->
+                continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+            .thenComparing(play -> play.card().suit() != lastSuit)
+            .thenComparingInt(play -> PlaySupport.cost(play, view))
+            .thenComparing(play -> play.card().toCode()))
+        .map(action -> new PlayDecision(action, "주공이 공개적으로 따르지 못한 문양을 이어서 공격합니다."));
+  }
   private static Optional<PlayDecision> openingSuitRuff(
       View view, PlayFacts facts, List<Action> ordinary, TrickContinuation continuation) {
     var history = view.context().history();
