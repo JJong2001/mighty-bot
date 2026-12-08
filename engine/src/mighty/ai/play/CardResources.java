@@ -1,10 +1,13 @@
 package mighty.ai.play;
 
 import mighty.game.Role;
+import mighty.game.friend.RevealedFriend;
+import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
@@ -146,6 +149,7 @@ public final class CardResources {
             .filter(a -> ((StandardCard) a.card()).suit() == suit)
             .toList();
     if (following.isEmpty()) return java.util.Optional.empty();
+    if (keepJokerForTrumpAfterOpeningFriend(legal, suit)) return java.util.Optional.empty();
     var winner = facts.currentWinner().orElseThrow();
     var mightyCard = Rules.mighty(view.contract().trump());
     if (view.role() == Role.DECLARER
@@ -228,6 +232,31 @@ public final class CardResources {
         .filter(suit -> suit != trump)
         .filter(suit -> facts.locations().countRange(view.self(), suit).maximum() == 0)
         .anyMatch(suit -> facts.cards().outsideCount(suit) > 0);
+  }
+
+  /** 프렌드의 첫 기루 정리 뒤 주공이 이어서 기루를 끌어낼 조커를 남깁니다. */
+  private boolean keepJokerForTrumpAfterOpeningFriend(
+      java.util.List<mighty.game.action.Action> legal, Suit suit) {
+    var trump = view.contract().trump();
+    if (view.role() != Role.DECLARER
+        || trump == Trump.NO_TRUMP || trump.matches(suit)
+        || view.trickNumber().value() != 3
+        || view.friendSelection() != SpecialFriend.FIRST_TRICK
+        || !(view.context().friendStatus() instanceof RevealedFriend friend)
+        || !view.trick().get(0).seat().equals(friend.seat())) {
+      return false;
+    }
+    var history = view.context().history();
+    var first = history.get(0);
+    var second = history.get(1);
+    return first.winner().equals(friend.seat())
+        && Rules.conditionsFor(trump, first.number(), first.cards().get(0).action()).leadSuit() == suit
+        && second.leader().equals(friend.seat()) && second.winner().equals(friend.seat())
+        && second.cards().get(0).action().card() instanceof StandardCard ace
+        && trump.matches(ace.suit()) && ace.rank() == Rank.ACE
+        && facts.cards().trumps().enemiesMayHold(facts)
+        && facts.winningActions().stream().filter(legal::contains)
+            .anyMatch(action -> action.card().equals(Rules.mighty(trump)));
   }
 
   /** 같은 점수를 지원해도 남은 기루 수비와 독립 탑의 손실은 다릅니다. */

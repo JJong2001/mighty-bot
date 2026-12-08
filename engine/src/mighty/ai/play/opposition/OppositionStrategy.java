@@ -4,9 +4,13 @@ import java.util.List;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.RoleStrategy;
+import mighty.ai.play.ScoreSupport;
 import mighty.game.action.Action;
+import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
+import mighty.model.Joker;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
 
@@ -24,6 +28,11 @@ public final class OppositionStrategy implements RoleStrategy {
   public static List<Action> followCandidates(View view, PlayFacts facts, List<Action> legal) {
     var trump = view.contract().trump();
     var winner = facts.currentWinner().orElseThrow();
+    if (trump != Trump.NO_TRUMP
+        && winner.action().card() instanceof Joker
+        && facts.allyWinning() && facts.isSecured(winner)) {
+      return preserveTrumpAceUnderJoker(view, facts, legal);
+    }
     var declarer = view.context().declarer();
     if (trump == Trump.NO_TRUMP || trump.matches(facts.conditions().leadSuit())
         || !winner.seat().equals(declarer) || !winner.action().card().equals(Rules.mighty(trump))) {
@@ -44,6 +53,29 @@ public final class OppositionStrategy implements RoleStrategy {
             .filter(outside -> outside.rank().value() > held.rank().value())
             .noneMatch(outside -> facts.locations().possibleHolders(outside).contains(declarer)));
     return coversDeclarer ? withoutTrump : legal;
+  }
+
+  /** 야당 조커의 승구에 주공의 다음 기루를 잡을 A까지 지원하지 않습니다. */
+  private static List<Action> preserveTrumpAceUnderJoker(
+      View view, PlayFacts facts, List<Action> legal) {
+    var trumps = facts.cards().trumps();
+    if (trumps.own().size() < 2) return legal;
+    var ace = trumps.own().stream().filter(card -> card.rank() == Rank.ACE).findFirst();
+    if (ace.isEmpty()) return legal;
+
+    var withoutAce = legal.stream().filter(action -> !action.card().equals(ace.get())).toList();
+    if (withoutAce.isEmpty() || withoutAce.size() == legal.size()) return legal;
+    var declarer = view.context().declarer();
+    if (trumps.outside().stream().noneMatch(
+        card -> facts.locations().possibleHolders(card).contains(declarer))) return legal;
+
+    // A 한 점이 공약을 바로 깨는 유일한 수는 지금 확보합니다.
+    boolean onlyPoint = withoutAce.stream().noneMatch(action -> action.card().points() > 0);
+    if (onlyPoint && !(view.context().friendStatus() instanceof UnrevealedFriend)
+        && ContractFailurePressure.pointsToDefeat(view, facts) == facts.trickPoints() + 1) {
+      return legal;
+    }
+    return withoutAce;
   }
   /** 공통 자원·서열 보정 뒤에 다음 구의 자리 이점을 한 번 비교합니다. */
   public static PlayDecision refine(
