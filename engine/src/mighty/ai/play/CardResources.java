@@ -146,6 +146,20 @@ public final class CardResources {
             .filter(a -> ((StandardCard) a.card()).suit() == suit)
             .toList();
     if (following.isEmpty()) return java.util.Optional.empty();
+    var winner = facts.currentWinner().orElseThrow();
+    var mightyCard = Rules.mighty(view.contract().trump());
+    if (view.role() == Role.DECLARER
+        && view.contract().trump() == Trump.NO_TRUMP
+        && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend
+        && view.friendSelection() instanceof mighty.game.friend.CardFriend called
+        && called.card().equals(mightyCard)
+        && winner.action().card() instanceof StandardCard top && top.suit() == mightyCard.suit()
+        && facts.isSuitTop(top)
+        && facts.teams().isLikelyAlly(winner.seat())
+        && facts.locations().possibleHolders(mightyCard).contains(winner.seat())) {
+      // 미공개 지정 프렌드의 탑카는 조커로 덮지 않아도 점수를 실을 수 있습니다.
+      return java.util.Optional.empty();
+    }
     var cheap = PlaySupport.cheapest(following, view);
     var saved = after(joker.get(), suit);
     var spent = after(cheap, suit);
