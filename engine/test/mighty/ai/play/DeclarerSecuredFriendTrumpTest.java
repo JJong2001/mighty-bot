@@ -6,9 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 import java.util.List;
 import mighty.game.Seat;
+import mighty.game.action.JokerLead;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
+import mighty.game.trick.PublicPlay;
+import mighty.model.Suit;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
@@ -95,5 +98,61 @@ class DeclarerSecuredFriendTrumpTest {
     var policy = new RulePlayPolicy();
     assertEquals(card("S4"), policy.choose(v).card());
     assertEquals(card("S4"), policy.chooseForContractTrial(v).card());
+  }
+
+  @Test
+  void seventhTrickCashesJackBeforeThreeKnownHigherEnemyTrumps() {
+    var trump = Trump.HEART;
+    var position = view(
+        0, 0, trump, 16, "S4 HJ S5 S7", "D10 D8 C5",
+        new CardFriend(card("CA")), new RevealedFriend(new Seat(1)),
+        List.of(
+            row(1, trump, p(0, "D9"), p(1, "DK"), p(2, "DJ"), p(3, "D6"), p(4, "DQ")),
+            row(2, trump, p(1, "SQ"), p(2, "H7"), p(3, "S2"), p(4, "SK"), p(0, "SJ")),
+            row(3, trump, new PublicPlay(new Seat(2), new JokerLead(Suit.HEART)),
+                p(3, "H4"), p(4, "H6"), p(0, "H9"), p(1, "H2")),
+            row(4, trump, p(2, "H3"), p(3, "CJ"), p(4, "CK"), p(0, "H5"), p(1, "S3")),
+            row(5, trump, p(0, "H8"), p(1, "S10"), p(2, "H10"), p(3, "C10"), p(4, "S9")),
+            row(6, trump, p(2, "CQ"), p(3, "C7"), p(4, "C3"), p(0, "DA"), p(1, "SA"))),
+        List.of(p(1, "CA"), p(2, "C6"), p(3, "C8"), p(4, "C9")));
+    assertSweepException(position);
+  }
+
+  private static View eighthTrick(String heldTrump) {
+    var trump = Trump.HEART;
+    return view(
+        0, 0, trump, 16, "S4 " + heldTrump + " S5", "D6 DQ D7",
+        new CardFriend(card("CA")), new RevealedFriend(new Seat(1)),
+        List.of(
+            row(1, trump, p(0, "S9"), p(1, "S2"), p(2, "D8"), p(3, "SJ"), p(4, "SQ")),
+            row(2, trump, p(4, "D9"), p(0, "D10"), p(1, "SA"), p(2, "DK"), p(3, "DJ")),
+            row(3, trump, p(1, "H10"), p(2, "H4"), p(3, "H3"), p(4, "H5"), p(0, "HQ")),
+            row(4, trump, p(0, "H8"), p(1, "S7"), p(2, "H7"), p(3, "S10"), p(4, "S8")),
+            row(5, trump, p(0, "H6"), p(1, "C4"), p(2, "H2"), p(3, "SK"), p(4, "CJ")),
+            row(6, trump, p(0, "H9"), p(1, "C5"), p(2, "JK"), p(3, "C3"), p(4, "S3")),
+            row(7, trump, p(2, "C7"), p(3, "C10"), p(4, "CQ"), p(0, "DA"), p(1, "CK"))),
+        List.of(p(1, "CA"), p(2, "C6"), p(3, "C8"), p(4, "C9")));
+  }
+
+  @Test
+  void eighthTrickCashesJackBeforeTwoKnownHigherEnemyTrumps() {
+    assertSweepException(eighthTrick("HJ"));
+  }
+
+  @Test
+  void eighthTrickKeepsAceWhenTheOpponentCannotSweep() {
+    var position = eighthTrick("HA");
+    var policy = new RulePlayPolicy();
+    assertNotEquals(card("HA"), policy.choose(position).card());
+    assertNotEquals(card("HA"), policy.chooseForContractTrial(position).card());
+  }
+
+  private static void assertSweepException(View position) {
+    var policy = new RulePlayPolicy();
+    var traces = new ArrayList<TurnTrace>();
+    assertEquals(card("HJ"), policy.recommend(position, traces::add).action().card());
+    assertEquals(card("HJ"), policy.chooseForContractTrial(position).card());
+    assertTrue(traces.get(0).revisions().stream().anyMatch(
+        r -> r.stage().equals("야당의 남은 구 독점 전 점수 확보")));
   }
 }

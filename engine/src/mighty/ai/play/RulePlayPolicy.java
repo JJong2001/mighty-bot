@@ -354,14 +354,21 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (!legal.contains(decision.action())) {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }
-    // 주공의 보존 기루는 보통 후보에서 제외하며, 마지막 두 구의 잔여 배치 비교에만 다시 넣습니다.
+    // 주공의 보존 기루는 7~9구의 별도 검증에만 다시 넣습니다.
     var finishCandidates = view.role() == Role.DECLARER ? facts.legalActions() : legal;
+    var continuation = new TrickContinuation(view, facts);
     decision =
         TurnTrace.changed(
             view,
             "마지막 강제 제출 전개 비교",
             decision,
-            new TrickContinuation(view, facts).compareForcedFinish(decision, finishCandidates));
+            continuation.compareForcedFinish(decision, finishCandidates));
+    if (finishCandidates.size() > legal.size()) {
+      decision =
+          TurnTrace.changed(
+              view, "야당의 남은 구 독점 전 점수 확보", decision,
+              continuation.cashTrumpBeforeOpponentSweep(decision, finishCandidates));
+    }
     // 내부 전개도 실제 반환과 같은 득점 기회 판단을 사용합니다.
     decision = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", decision,
         ScoreOpportunity.compare(view, facts, legal, decision));
