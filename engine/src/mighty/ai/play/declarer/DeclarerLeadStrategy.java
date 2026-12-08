@@ -293,6 +293,12 @@ final class DeclarerLeadStrategy {
           "다른 자력 초구가 없어 마이티로 선을 확보한 뒤 조커 프렌드를 찾습니다.");
     }
     if (position.needsFriendCall() && !sides.isEmpty()) {
+      if (position.calls(Rules.mighty(view.contract().trump()))) {
+        var blockedPoint = SideOpeningPlan.feedBlockedPoint(position);
+        if (blockedPoint.isPresent()) {
+          return decision(blockedPoint.get(), "승격이 어려운 짧은 사이드 점수를 초구 마이티 프렌드에게 맡깁니다.");
+        }
+      }
       var development =
           position.calls(Rules.mighty(view.contract().trump()))
               ? SideOpeningPlan.request(position)

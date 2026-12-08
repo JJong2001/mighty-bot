@@ -16,6 +16,8 @@ import mighty.ai.planning.distribution.NoTrumpDistribution;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
 import mighty.game.*;
 import mighty.game.bidding.*;
+import mighty.game.deal.DeckFactory;
+import mighty.game.friend.CardFriend;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.*;
 import mighty.game.rule.Rules;
@@ -113,9 +115,99 @@ public final class PreparationPlanner {
   }
 
   public PreparationPlan choose(DiscardView view, Bid awarded, List<Bid> history) {
+    if (canSetUpSideAce(view)) {
+      var canonical = DeckFactory.create().stream().filter(view.hand()::contains).toList();
+      view = new DiscardView(view.self(), view.contract(), canonical, view.auction());
+    }
     var selected = chooseWithJokerControl(view, awarded, history);
     selected = keepClubCallPromotion(view, awarded, history, selected);
-    return compareFirstFriendPromotion(view, selected);
+    selected = compareFirstFriendPromotion(view, selected);
+    return compareSideAceBeforeNoTrumpFriend(view, selected);
+  }
+
+  private static boolean canSetUpSideAce(DiscardView view) {
+    var contract = view.contract();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (contract.trump() != Trump.NO_TRUMP || contract.points() < 17 || contract.points() == Bid.MAX_POINTS
+        || !view.hand().contains(mighty) || !view.hand().contains(Joker.INSTANCE)) return false;
+    var hand = BiddingHand.from(view.hand());
+    boolean canCallForPromotion = Arrays.stream(Suit.values())
+        .filter(suit -> suit != mighty.suit())
+        .map(hand::holding)
+        .anyMatch(holding -> holding.size() >= 4
+            && holding.contains(Rank.KING) && !holding.contains(Rank.ACE));
+    return canCallForPromotion && view.hand().stream()
+        .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .anyMatch(card -> card.rank() == Rank.ACE && !card.equals(mighty)
+            && !view.hand().contains(new StandardCard(card.suit(), Rank.KING)));
+  }
+
+  private PreparationPlan compareSideAceBeforeNoTrumpFriend(
+      DiscardView view, PreparationPlan baseline) {
+    var contract = baseline.contract();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!contract.equals(view.contract()) || contract.trump() != Trump.NO_TRUMP
+        || contract.points() < 17 || contract.points() == Bid.MAX_POINTS
+        || !(baseline.friend() instanceof CardFriend friend)
+        || !(friend.card() instanceof StandardCard called)
+        || called.rank() != Rank.ACE || called.equals(mighty)
+        || view.hand().contains(called)) return baseline;
+    var kept = retained(view.hand(), baseline.discarded());
+    if (!kept.contains(mighty) || !kept.contains(Joker.INSTANCE)) return baseline;
+    var main = kept.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(card -> card.suit() == called.suit()).toList();
+    var call = main.stream().filter(card -> card.points() == 0)
+        .filter(card -> !card.equals(Rules.gun(Trump.NO_TRUMP)))
+        .min(Comparator.comparingInt(card -> card.rank().value()));
+    if (main.size() < 4 || !main.contains(new StandardCard(called.suit(), Rank.KING))
+        || call.isEmpty()) return baseline;
+
+    var aces = kept.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(ace -> ace.rank() == Rank.ACE && !ace.equals(mighty) && ace.suit() != called.suit())
+        .filter(ace -> !view.hand().contains(new StandardCard(ace.suit(), Rank.KING))).toList();
+    if (aces.isEmpty()) return baseline;
+
+    var candidates = new ArrayList<PreparationPlan>();
+    for (var ace : aces) {
+      candidates.add(sideAcePlan(baseline, baseline.discarded(), ace, call.orElseThrow()));
+    }
+    long baselineProtected = coveredSideWaterSuits(kept, called.suit());
+    var upgradedBurials = new HashSet<Suit>();
+    for (var buried : discard.ranked(view, Integer.MAX_VALUE)) {
+      if (buried.contains(mighty) || buried.contains(Joker.INSTANCE)
+          || buried.stream().anyMatch(main::contains)) continue;
+      var alternative = retained(view.hand(), buried);
+      if (coveredSideWaterSuits(alternative, called.suit()) <= baselineProtected) continue;
+      for (var ace : aces) {
+        if (!buried.contains(ace) && upgradedBurials.add(ace.suit())) {
+          candidates.add(sideAcePlan(baseline, buried, ace, call.orElseThrow()));
+        }
+      }
+      if (upgradedBurials.size() == aces.size()) break;
+    }
+
+    var auction = DiscardCandidateComparison.relativeAuction(view.self(), view.auction());
+    var best = baseline;
+    for (var candidate : candidates) {
+      if (preparedScores.compareContracts(contract, view.hand(), candidate, best, auction) > 0) {
+        best = candidate;
+      }
+    }
+    return best;
+  }
+
+  private static long coveredSideWaterSuits(List<Card> hand, Suit main) {
+    return hand.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(card -> card.points() == 0 && card.suit() != main)
+        .map(StandardCard::suit).distinct()
+        .filter(suit -> hand.contains(new StandardCard(suit, Rank.ACE))).count();
+  }
+
+  private static PreparationPlan sideAcePlan(
+      PreparationPlan baseline, List<Card> buried, StandardCard ace, StandardCard call) {
+    return new PreparationPlan(baseline.contract(), buried, baseline.friend(),
+        "사이드 A로 초구를 확보한 다음 지정 프렌드를 찾아 승격 기회를 넘깁니다.",
+        Optional.of(ace), Optional.of(call));
   }
 
   private PreparationPlan compareFirstFriendPromotion(DiscardView view, PreparationPlan baseline) {

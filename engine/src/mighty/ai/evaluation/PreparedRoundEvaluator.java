@@ -86,10 +86,11 @@ public final class PreparedRoundEvaluator {
       List<Card> discarded,
       List<Bid> afterDiscard,
       FriendSelection friend,
-      Optional<mighty.model.StandardCard> openingLead) {
+      Optional<mighty.model.StandardCard> openingLead,
+      Optional<mighty.model.StandardCard> secondLead) {
     public ResolvedPreparation(List<Bid> beforeDiscard, List<Card> discarded,
         List<Bid> afterDiscard, FriendSelection friend) {
-      this(beforeDiscard, discarded, afterDiscard, friend, Optional.empty());
+      this(beforeDiscard, discarded, afterDiscard, friend, Optional.empty(), Optional.empty());
     }
   }
 
@@ -99,6 +100,7 @@ public final class PreparedRoundEvaluator {
       Bid selected,
       FriendSelection friend,
       Optional<mighty.model.StandardCard> openingLead,
+      Optional<mighty.model.StandardCard> secondLead,
       Set<Card> discarded,
       List<PublicBid> auction,
       int samples,
@@ -243,6 +245,7 @@ public final class PreparedRoundEvaluator {
             preparation.contract(),
             preparation.friend(),
             preparation.openingLead(),
+            preparation.secondLead(),
             Set.copyOf(preparation.discarded()),
             List.copyOf(auction),
             samples,
@@ -293,7 +296,8 @@ public final class PreparedRoundEvaluator {
         round.reviseContract(DECLARER, declaration);
       }
       round.chooseFriend(DECLARER, preparation.friend());
-      preparation.openingLead().ifPresent(card -> round.planOpeningLead(DECLARER, card));
+      preparation.openingLead().ifPresent(
+          card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead()));
     } else {
       ROUND_PREPARATION.choosePreparedFriend(
           round, preparation.contract(), bid -> round.reviseContract(DECLARER, bid),
@@ -303,7 +307,7 @@ public final class PreparedRoundEvaluator {
     return new ResolvedPreparation(
         List.copyOf(history.subList(first, middle)), preparation.discarded(),
         List.copyOf(history.subList(middle, history.size())),
-            round.friendSelection().orElseThrow(), preparation.openingLead());
+            round.friendSelection().orElseThrow(), preparation.openingLead(), preparation.secondLead());
   }
 
   public static Outcome playPrepared(RoundState round, ResolvedPreparation preparation) {
@@ -322,7 +326,8 @@ public final class PreparedRoundEvaluator {
     round.discard(DECLARER, preparation.discarded());
     for (var bid : preparation.afterDiscard()) round.reviseContract(DECLARER, bid);
     round.chooseFriend(DECLARER, preparation.friend());
-    preparation.openingLead().ifPresent(card -> round.planOpeningLead(DECLARER, card));
+    preparation.openingLead().ifPresent(
+        card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead()));
   }
 
   private static Outcome playResolved(RoundState round) {
@@ -350,7 +355,8 @@ public final class PreparedRoundEvaluator {
       round.reviseContract(DECLARER, bid);
     }
     round.chooseFriend(DECLARER, preparation.friend());
-    preparation.openingLead().ifPresent(card -> round.planOpeningLead(DECLARER, card));
+    preparation.openingLead().ifPresent(
+        card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead()));
   }
 
   private static void discard(RoundState round, PreparationPlan preparation) {

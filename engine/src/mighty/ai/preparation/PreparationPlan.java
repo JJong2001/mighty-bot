@@ -10,7 +10,12 @@ import mighty.model.StandardCard;
 /** 주공 자기 13장으로 비교한 공약·버리기·프렌드의 일관된 선택입니다. */
 public record PreparationPlan(
     Bid contract, List<Card> discarded, FriendSelection friend, String reason,
-    Optional<StandardCard> openingLead) {
+    Optional<StandardCard> openingLead, Optional<StandardCard> secondLead) {
+  public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
+      Optional<StandardCard> openingLead) {
+    this(contract, discarded, friend, reason, openingLead, Optional.empty());
+  }
+
   public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason) {
     this(contract, discarded, friend, reason, Optional.empty());
   }
@@ -18,5 +23,7 @@ public record PreparationPlan(
 
   public PreparationPlan {
     discarded = List.copyOf(discarded);
+    if (secondLead.isPresent() && (openingLead.isEmpty() || secondLead.equals(openingLead)))
+      throw new IllegalArgumentException("2구 선출에는 별도의 초구 카드가 필요합니다.");
   }
 }

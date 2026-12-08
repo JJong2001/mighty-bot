@@ -14,6 +14,17 @@ final class FlexibleNoTrumpOpening {
 
   private FlexibleNoTrumpOpening() {}
 
+  /** 바닥 한 장으로 일반 카드 네 장짜리 주력을 만들 수 있는 닷노 비교 후보입니다. */
+  static boolean canDevelopFromKitty(BiddingHand hand) {
+    if (!hand.hasMighty(Trump.NO_TRUMP) || !hand.hasJoker() || ordinaryWins(hand) < 3) {
+      return false;
+    }
+    var topSuits = Arrays.stream(Suit.values())
+        .filter(suit -> hand.ordinaryTopRunLength(suit, Trump.NO_TRUMP) > 0).toList();
+    return topSuits.size() >= 2 && topSuits.stream()
+        .anyMatch(suit -> hand.ordinaryHolding(suit, Trump.NO_TRUMP).size() == 3);
+  }
+
   static boolean available(BiddingHand hand) {
     if ((hand.hasMighty(Trump.NO_TRUMP) || hand.hasJoker()) && ordinaryWins(hand) >= 5) {
       return true;

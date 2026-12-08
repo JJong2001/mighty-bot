@@ -30,6 +30,25 @@ final class SideOpeningPlan {
     return Optional.empty();
   }
 
+  /** 짧은 사이드의 막힌 점수를 마이티 지원 구에서 먼저 처리합니다. */
+  static Optional<Action> feedBlockedPoint(DeclarerPosition position) {
+    var trump = position.view().contract().trump();
+    if (trump == Trump.NO_TRUMP) return Optional.empty();
+    var sides = position.sides();
+    return sides.stream()
+        .filter(action -> action.card().points() > 0)
+        .filter(action -> {
+          var card = (StandardCard) action.card();
+          var holding = position.inSuit(card.suit());
+          return holding.size() == 2
+              && holding.stream().anyMatch(other -> other.card().points() == 0)
+              && position.facts().cards().outsideCards(card.suit()).stream()
+                  .filter(higher -> !higher.equals(mighty.game.rule.Rules.mighty(trump)))
+                  .filter(higher -> higher.rank().value() > card.rank().value()).count() > holding.size();
+        })
+        .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()));
+  }
+
   /** 단독 물패보다 지원 후 개발할 여지가 있는 긴 사이드에서 찾습니다. */
   static Optional<Action> request(DeclarerPosition position) {
     var view = position.view();

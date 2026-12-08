@@ -361,14 +361,22 @@ public final class BotBridge {
         var publicBids = auction(req, order);
         var trick = plays(req.get("trick"), order);
         var buried = cards(req.get("discarded"));
+        Optional<PreparationPlan> openingPlan = Optional.empty();
+        if (self.equals(declarer) && trick.isEmpty() && history.size() <= 1) {
+          var openingHand = new ArrayList<>(hand);
+          if (!history.isEmpty() && history.get(0).leader().equals(self)) {
+            openingHand.add(history.get(0).cards().get(0).action().card());
+          }
+          if (openingHand.size() == 10) {
+            openingPlan = PREPARATIONS.promotionPlan(str(req, "roundId"), order,
+                new FriendView(self, bid, openingHand, buried, declarations, publicBids))
+                .filter(plan -> plan.friend().equals(selectedFriend));
+          }
+        }
         PrivateInfo info =
             self.equals(declarer)
-                ? new DeclarerInfo(hand, buried, history.isEmpty() && trick.isEmpty()
-                    ? PREPARATIONS.promotionPlan(str(req, "roundId"), order,
-                        new FriendView(self, bid, hand, buried, declarations, publicBids))
-                        .filter(plan -> plan.friend().equals(selectedFriend))
-                        .flatMap(PreparationPlan::openingLead)
-                    : Optional.empty())
+                ? new DeclarerInfo(hand, buried, openingPlan.flatMap(PreparationPlan::openingLead),
+                    openingPlan.flatMap(PreparationPlan::secondLead))
                 : new NonDeclarerInfo(hand);
         if (!self.equals(declarer) && !list(req.get("discarded")).isEmpty()) {
           throw new IllegalArgumentException("Discarded cards are private to declarer");

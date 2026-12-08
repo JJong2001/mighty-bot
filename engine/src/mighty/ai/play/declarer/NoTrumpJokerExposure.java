@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import mighty.ai.play.JokerSuitPlan;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
+import mighty.ai.play.SpecialCardPlan;
 import mighty.game.Seat;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
@@ -31,24 +32,29 @@ final class NoTrumpJokerExposure {
     var view = position.view();
     var facts = position.facts();
     var gun = Rules.gun(Trump.NO_TRUMP);
+    var mightyCard = Rules.mighty(Trump.NO_TRUMP);
     if (view.contract().trump() != Trump.NO_TRUMP
         || view.trickNumber().isLast()
         || planned.action().card() == Joker.INSTANCE
         || !view.hand().contains(Joker.INSTANCE)
-        || view.hand().contains(Rules.mighty(Trump.NO_TRUMP))
         || !facts.cards().outsideCards().contains(gun)
         || facts.cards().isDesignatedFriendCard(gun)) {
       return planned;
     }
     Set<Seat> holders = facts.locations().possibleHolders(gun);
-    // 선출 전 총의 위치가 아무 자리도 좁혀지지 않았다면 기존 프렌드 탐색이나 회수 계획을 유지합니다.
-    if (view.trick().isEmpty() && holders.size() == view.context().playOrder().seats().size() - 1) {
-      return planned;
-    }
     Set<Seat> callers = holders.stream()
         .filter(seat -> !facts.teams().isAlly(seat))
         .collect(Collectors.toUnmodifiableSet());
-    if (callers.isEmpty() || outlook(position, planned.action(), callers, gun) != LeadOutlook.EXPOSED) {
+    if (callers.isEmpty()) return planned;
+    if (view.hand().contains(mightyCard)) {
+      if (!planned.action().card().equals(mightyCard)
+          || !view.trick().isEmpty() && facts.conditions().jokerCalled()) return planned;
+      return preserveMighty(position, planned, callers, gun);
+    }
+    // 마이티가 원래 없었던 판과 달리, 스스로 보호를 없앤 뒤에는 보유자 미확정도 위험을 남깁니다.
+    if (view.trick().isEmpty() && !SpecialCardPlan.usedOwnMighty(view)
+        && holders.size() == view.context().playOrder().seats().size() - 1) return planned;
+    if (outlook(position, planned.action(), callers, gun) != LeadOutlook.EXPOSED) {
       return planned;
     }
 
@@ -80,6 +86,25 @@ final class NoTrumpJokerExposure {
     return useJoker(position, planned.action(), callers, gun)
         .map(action -> new PlayDecision(action, "야당의 다음 구 조커콜에 앞서 조커로 선을 확보합니다."))
         .orElse(planned);
+  }
+
+  private static PlayDecision preserveMighty(
+      DeclarerPosition position, PlayDecision planned, Set<Seat> callers, StandardCard gun) {
+    var view = position.view();
+    var facts = position.facts();
+    var ordinary = position.ordinary().stream()
+        .filter(a -> outlook(position, a, callers, gun) == LeadOutlook.OWN_SIDE).toList();
+    if (!ordinary.isEmpty()) {
+      return new PlayDecision(PlaySupport.cheapest(ordinary, view),
+          "야당의 콜 카드가 남아 있어 일반 카드로 선을 지키고 마이티로 조커를 보호합니다.", true);
+    }
+    if (view.trickNumber().isFirst()) return planned;
+    var jokers = position.legal().stream().filter(a -> a.card() instanceof Joker)
+        .filter(a -> outlook(position, a, callers, gun) == LeadOutlook.OWN_SIDE).toList();
+    if (jokers.isEmpty()) return planned;
+    var action = view.trick().isEmpty() ? JokerSuitPlan.choose(jokers, view, facts) : jokers.get(0);
+    return new PlayDecision(action,
+        "야당이 콜하기 전에 조커로 이기고 마이티를 다음 회수에 남깁니다.", true);
   }
 
   private static Optional<Action> useJoker(

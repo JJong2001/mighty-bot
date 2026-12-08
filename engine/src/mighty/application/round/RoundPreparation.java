@@ -77,7 +77,7 @@ public final class RoundPreparation {
         var resolved = planner.resolvePreparedContract(view, history.get(0), history, plan.contract());
         for (var bid : resolved.declarations()) revise.apply(bid);
         submit.apply(plan.friend());
-        round.planOpeningLead(actor, plan.openingLead().orElseThrow());
+        round.planOpeningLeads(actor, plan.openingLead().orElseThrow(), plan.secondLead());
       } else {
         choosePreparedFriend(round, plan.contract(), revise, submit);
       }

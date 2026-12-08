@@ -149,7 +149,7 @@ public final class ContestedSuitAuction {
     var completed = new ArrayList<CompletedDeal>();
     var base = bid.points() <= 16
         ? evaluateEarly(view, standing, alternatives, fallback, deadline, order, pool, random,
-            completed, false)
+            completed, false, Optional.empty())
         : evaluateHigher(view, standing, alternatives, fallback, deadline, order, pool, random, completed);
     if (completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
       return base;
@@ -159,7 +159,7 @@ public final class ContestedSuitAuction {
   }
 
   static BiddingAction evaluateFirst(
-      BiddingView view, List<BidOffer> offers, FirstBidPolicy policy,
+      BiddingView view, List<BidOffer> offers, Optional<BidOffer> kittyDevelopment, FirstBidPolicy policy,
       AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten,
       boolean allowDisguise) {
     long start = System.nanoTime();
@@ -172,27 +172,33 @@ public final class ContestedSuitAuction {
     boolean passAllowed = legal.contains(BidPass.INSTANCE);
     var standing = view.bidding().highestBid().orElse(null);
     boolean uncontested = standing == null || ((BidOffer) standing.action()).bid().points() < 15;
-    if (uncontested) {
+    if (uncontested && !offers.isEmpty()) {
       var basic = offers.get(0);
       publish(fallback, basic, AuctionDiagnostics.Choice.BASELINE, Map.of());
       // 첫 선언은 기존의 즉답을 기본값으로 남긴 뒤 짧은 예산에서만 대국을 더 비교합니다.
-      if (offers.size() == 1) return basic;
-    } else if (policy.hasIndependentBasicBid(offers.get(0).bid())) {
+      if (offers.size() == 1 && kittyDevelopment.isEmpty()) return basic;
+    } else if (!offers.isEmpty() && policy.hasIndependentBasicBid(offers.get(0).bid())) {
       // 충분한 자력 경로를 가진 진짜 후보만 기본값으로 남깁니다. 경계 패는 기본 패스를 유지합니다.
       publish(fallback, offers.get(0), AuctionDiagnostics.Choice.BASELINE, Map.of());
     }
+    var alternatives = new LinkedHashSet<>(offers);
+    if (kittyDevelopment.isPresent() && fallback.get() instanceof BidOffer basic) {
+      alternatives.add(basic);
+    }
+    kittyDevelopment.ifPresent(alternatives::add);
+    var comparedOffers = List.copyOf(alternatives);
     deadline = Math.min(deadline,
         start + (uncontested ? FIRST_OPENING_MAX_NANOS : FIRST_CONTEST_MAX_NANOS));
     shorten.accept(deadline);
     AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_CANDIDATES,
-        offers.size() + (passAllowed ? 1 : 0));
+        comparedOffers.size() + (passAllowed ? 1 : 0));
     var completed = new ArrayList<CompletedDeal>();
-    var base = evaluateEarly(view, standing, offers, fallback, deadline, order, pool, random,
-        completed, true);
+    var base = evaluateEarly(view, standing, comparedOffers, fallback, deadline, order, pool, random,
+        completed, true, kittyDevelopment);
     if (completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
       return base.choice();
     }
-    return compareRebids(view, offers, base, completed, order, fallback, deadline, start,
+    return compareRebids(view, comparedOffers, base, completed, order, fallback, deadline, start,
         shorten, policy, allowDisguise).choice();
   }
 
@@ -309,7 +315,7 @@ public final class ContestedSuitAuction {
       BiddingView view, PublicBid standing, List<BidOffer> alternatives,
       AtomicReference<BiddingAction> fallback, long deadline,
       PlayOrder order, ArrayList<Card> pool, Random random, List<CompletedDeal> paired,
-      boolean firstDeclaration) {
+      boolean firstDeclaration, Optional<BidOffer> kittyDevelopment) {
     var observed = standing == null ? List.<ObservedBid>of() : modeledHistory(view, standing);
     var totals = estimates(alternatives);
     if (standing == null) totals.remove(BidPass.INSTANCE);
@@ -371,11 +377,21 @@ public final class ContestedSuitAuction {
       });
       paired.add(new CompletedDeal(hands, kitty, Map.copyOf(settlements)));
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
-      best = firstDeclaration ? bestFirstChoice(totals) : bestChoice(totals);
+      completed++;
+      best = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
       publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
-      if (++completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
+      if (completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
     }
     return new StandingComparison(best, byProfile);
+  }
+
+  static BiddingAction bestScreenedChoice(
+      Map<BiddingAction, Estimate> totals, Optional<BidOffer> kittyDevelopment, int completed) {
+    if (kittyDevelopment.isEmpty() || completed >= CONTEST_SCREEN_PER_PROFILE)
+      return bestFirstChoice(totals);
+    var existing = new LinkedHashMap<>(totals);
+    existing.remove(kittyDevelopment.orElseThrow());
+    return bestFirstChoice(existing);
   }
 
   private static StandingComparison compareRebids(
