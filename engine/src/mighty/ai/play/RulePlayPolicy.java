@@ -134,13 +134,26 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private static Optional<PlayDecision> preparedOpening(View view, List<Action> legal) {
-    if (view.role() != Role.DECLARER || !view.trickNumber().isFirst() || !view.trick().isEmpty()
+    if (view.role() != Role.DECLARER || !view.trick().isEmpty()
         || !(view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info)) {
       return Optional.empty();
     }
+    if (view.trickNumber().value() == 2 && info.secondLead().isPresent()
+        && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend) {
+      var first = view.context().history().get(0);
+      if (first.leader().equals(view.self()) && first.winner().equals(view.self())
+          && info.openingLead().filter(first.cards().get(0).action().card()::equals).isPresent()) {
+        return info.secondLead().map(card -> new StandardPlay(card, false))
+            .filter(legal::contains)
+            .map(action -> new PlayDecision(action, "사이드 A로 확보한 선에서 준비한 문양으로 지정 프렌드를 찾습니다.", true));
+      }
+    }
+    if (!view.trickNumber().isFirst()) return Optional.empty();
     return info.openingLead().map(card -> new StandardPlay(card, false))
         .filter(legal::contains)
-        .map(action -> new PlayDecision(action, "초구 프렌드로 사이드 상위를 빼는 준비 계획을 실행합니다.", true));
+        .map(action -> new PlayDecision(action, info.secondLead().isPresent()
+            ? "사이드 A로 초구를 확보해 프렌드의 별도 승구를 준비합니다."
+            : "초구 프렌드로 사이드 상위를 빼는 준비 계획을 실행합니다.", true));
   }
 
   /** 주공이 초구 물패로 지정한 마이티를 부르면 탐색 전에 그 구를 확보합니다. */
@@ -151,9 +164,15 @@ public final class RulePlayPolicy implements PlayPolicy {
         || view.trick().isEmpty()
         || !view.trick().get(0).seat().equals(view.context().declarer())
         || !(view.trick().get(0).action() instanceof StandardPlay lead)
-        || lead.card().points() != 0
         || !(view.friendSelection() instanceof CardFriend friend)
         || !friend.card().equals(Rules.mighty(view.contract().trump()))) {
+      return Optional.empty();
+    }
+    if (lead.card().points() > 0
+        && (view.contract().trump() == Trump.NO_TRUMP
+            || view.contract().trump().matches(lead.card().suit())
+            || lead.card().rank() == mighty.model.Rank.ACE
+            || facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow()))) {
       return Optional.empty();
     }
     var mighty = legal.stream().filter(action -> action.card().equals(friend.card())).findFirst();
@@ -390,6 +409,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     // 내부 전개도 실제 반환과 같은 득점 기회 판단을 사용합니다.
     decision = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", decision,
         ScoreOpportunity.compare(view, facts, legal, decision));
+    decision = TurnTrace.changed(view, "미출 조커에 대비한 야당 콜 카드 보존", decision,
+        JokerCallPlan.preserveOppositionCall(decision, view, facts, legal));
     var shortSeats = facts.cards().trumps().likelyShortSeats();
     if (!shortSeats.isEmpty()) {
       var original = decision;

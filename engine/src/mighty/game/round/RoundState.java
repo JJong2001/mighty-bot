@@ -48,6 +48,7 @@ public final class RoundState {
   private GamePhase phase = GamePhase.BEFORE_KITTY;
   private Optional<FriendSelection> selection = Optional.empty();
   private Optional<mighty.model.StandardCard> openingLead = Optional.empty();
+  private Optional<mighty.model.StandardCard> secondLead = Optional.empty();
   private FriendStatus friendStatus = UnrevealedFriend.INSTANCE;
 
   private RoundState(
@@ -239,12 +240,19 @@ public final class RoundState {
 
   /** 현재 제출자의 자기 손패와 공개 정보만 포함하는 관측을 만듭니다. */
   public void planOpeningLead(Seat actor, mighty.model.StandardCard card) {
+    planOpeningLeads(actor, card, Optional.empty());
+  }
+
+  public void planOpeningLeads(Seat actor, mighty.model.StandardCard card,
+      Optional<mighty.model.StandardCard> followup) {
     requirePhase(GamePhase.PLAY);
     if (!actor.equals(declarer) || !history.isEmpty() || !trick.isEmpty()
-        || !hands.get(declarer).contains(card)) {
+        || !hands.get(declarer).contains(card)
+        || followup.filter(next -> next.equals(card) || !hands.get(declarer).contains(next)).isPresent()) {
       throw new IllegalArgumentException("주공의 초구 계획을 현재 상태에 적용할 수 없습니다.");
     }
     openingLead = Optional.of(card);
+    secondLead = followup;
   }
 
   public View currentView() {
@@ -252,8 +260,9 @@ public final class RoundState {
     Seat self = currentSeat().orElseThrow();
     PrivateInfo privateInfo =
         self.equals(declarer)
-            ? new DeclarerInfo(hands.get(self), discarded, history.isEmpty() && trick.isEmpty()
-                ? openingLead : Optional.empty())
+            ? new DeclarerInfo(hands.get(self), discarded,
+                history.size() <= 1 && trick.isEmpty() ? openingLead : Optional.empty(),
+                history.size() <= 1 && trick.isEmpty() ? secondLead : Optional.empty())
             : new NonDeclarerInfo(hands.get(self));
     return ObservationFactory.create(
         self,

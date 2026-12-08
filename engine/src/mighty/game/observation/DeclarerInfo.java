@@ -6,7 +6,12 @@ import mighty.model.Card;
 import mighty.model.StandardCard;
 
 public record DeclarerInfo(
-    List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead) implements PrivateInfo {
+    List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead,
+    Optional<StandardCard> secondLead) implements PrivateInfo {
+  public DeclarerInfo(List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead) {
+    this(hand, discardedCards, openingLead, Optional.empty());
+  }
+
   public DeclarerInfo(List<Card> hand, List<Card> discardedCards) {
     this(hand, discardedCards, Optional.empty());
   }
