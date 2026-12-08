@@ -2,6 +2,9 @@ package mighty.ai.play;
 
 import java.util.*;
 import mighty.game.Seat;
+import mighty.game.TrickNumber;
+import mighty.game.action.Action;
+import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.*;
@@ -299,6 +302,43 @@ public final class TrickContinuation {
             .anyMatch(c -> !c.equals(card) && c.suit() == card.suit() && facts.isSuitTop(c));
     return !hasOtherControl
         && !facts.locations().possiblePointCards(view.context().declarer(), card.suit()).isEmpty();
+  }
+
+  /** 7·8구에는 누가 선을 잡아도 이후 모든 구를 야당이 이기는 경우만 비교합니다. */
+  PlayDecision cashTrumpBeforeOpponentSweep(PlayDecision selected, List<Action> legal) {
+    int remainingTricks = TrickNumber.LAST - view.trickNumber().value();
+    if (remainingTricks < 2
+        || remainingTricks > 3
+        || !facts.remainingSeats().isEmpty()
+        || !(view.context().friendStatus() instanceof RevealedFriend friend)) return selected;
+    var trump = view.contract().trump();
+    var mighty = Rules.mighty(trump);
+    if (view.hand().contains(mighty) || view.hand().contains(Joker.INSTANCE)
+        || facts.cards().outsideCards().contains(mighty)
+        || facts.cards().outsideCards().contains(Joker.INSTANCE)) return selected;
+    var outside = facts.cards().trumps().outside();
+    int alliedTop =
+        java.util.stream.Stream.concat(
+                facts.cards().trumps().own().stream(),
+                outside.stream().filter(c -> facts.locations().possibleHolders(c).contains(friend.seat())))
+            .mapToInt(c -> c.rank().value())
+            .max().orElse(0);
+    boolean enemySweep = view.context().playOrder().seats().stream()
+        .filter(seat -> !facts.teams().isAlly(seat))
+        .anyMatch(seat -> outside.stream()
+            .filter(c -> c.rank().value() > alliedTop)
+            .filter(c -> facts.locations().possibleHolders(c).equals(Set.of(seat)))
+            .count() == remainingTricks);
+    if (!enemySweep) return selected;
+    return legal.stream()
+        .filter(a -> a.card() instanceof StandardCard c && trump.matches(c.suit()))
+        .filter(a -> a.card().points() > selected.action().card().points())
+        .filter(facts.winningActions()::contains)
+        .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a,
+            "야당의 상위 기루가 이후 모든 구를 이기므로 프렌드가 확보한 구에서 점수 기루를 건집니다.",
+            true))
+        .orElse(selected);
   }
 
   /** 마지막 두 번의 강제 제출은 가능한 위치를 유지한 채 같은 배분끼리 비교합니다. */
