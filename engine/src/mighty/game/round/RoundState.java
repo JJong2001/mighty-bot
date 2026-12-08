@@ -47,6 +47,7 @@ public final class RoundState {
   private int settingCards;
   private GamePhase phase = GamePhase.BEFORE_KITTY;
   private Optional<FriendSelection> selection = Optional.empty();
+  private Optional<mighty.model.StandardCard> openingLead = Optional.empty();
   private FriendStatus friendStatus = UnrevealedFriend.INSTANCE;
 
   private RoundState(
@@ -237,12 +238,22 @@ public final class RoundState {
   }
 
   /** 현재 제출자의 자기 손패와 공개 정보만 포함하는 관측을 만듭니다. */
+  public void planOpeningLead(Seat actor, mighty.model.StandardCard card) {
+    requirePhase(GamePhase.PLAY);
+    if (!actor.equals(declarer) || !history.isEmpty() || !trick.isEmpty()
+        || !hands.get(declarer).contains(card)) {
+      throw new IllegalArgumentException("주공의 초구 계획을 현재 상태에 적용할 수 없습니다.");
+    }
+    openingLead = Optional.of(card);
+  }
+
   public View currentView() {
     requirePhase(GamePhase.PLAY);
     Seat self = currentSeat().orElseThrow();
     PrivateInfo privateInfo =
         self.equals(declarer)
-            ? new DeclarerInfo(hands.get(self), discarded)
+            ? new DeclarerInfo(hands.get(self), discarded, history.isEmpty() && trick.isEmpty()
+                ? openingLead : Optional.empty())
             : new NonDeclarerInfo(hands.get(self));
     return ObservationFactory.create(
         self,

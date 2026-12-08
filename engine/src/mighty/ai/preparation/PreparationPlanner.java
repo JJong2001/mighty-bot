@@ -16,6 +16,7 @@ import mighty.ai.planning.distribution.NoTrumpDistribution;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
 import mighty.game.*;
 import mighty.game.bidding.*;
+import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.*;
 import mighty.game.rule.Rules;
 import mighty.model.*;
@@ -113,7 +114,66 @@ public final class PreparationPlanner {
 
   public PreparationPlan choose(DiscardView view, Bid awarded, List<Bid> history) {
     var selected = chooseWithJokerControl(view, awarded, history);
-    return keepClubCallPromotion(view, awarded, history, selected);
+    selected = keepClubCallPromotion(view, awarded, history, selected);
+    return compareFirstFriendPromotion(view, selected);
+  }
+
+  private PreparationPlan compareFirstFriendPromotion(DiscardView view, PreparationPlan baseline) {
+    var contract = baseline.contract();
+    var trump = contract.trump();
+    var mighty = Rules.mighty(trump);
+    if (trump == Trump.NO_TRUMP || !contract.equals(view.contract())
+        || !view.hand().contains(mighty)
+        || promotionOpeners(view.hand(), view.hand(), trump).isEmpty()) return baseline;
+
+    var originalHand = retained(view.hand(), baseline.discarded());
+    long originalTrumps = originalHand.stream()
+        .filter(c -> c instanceof StandardCard card && trump.matches(card.suit())).count();
+    var byOpening = new LinkedHashMap<PromotionOpening, PreparationPlan>();
+    for (var buried : discard.ranked(view, Integer.MAX_VALUE)) {
+      var kept = retained(view.hand(), buried);
+      if (buried.contains(mighty)
+          || buried.contains(Joker.INSTANCE)
+          || !kept.contains(Joker.INSTANCE) && buried.contains(Rules.gun(trump))
+          || kept.stream().filter(c -> c instanceof StandardCard card && trump.matches(card.suit()))
+              .count() < originalTrumps) continue;
+      for (var opening : promotionOpeners(kept, view.hand(), trump)) {
+        var purpose = new PromotionOpening(opening.suit(), kept.contains(Rules.gun(trump)));
+        byOpening.putIfAbsent(purpose, new PreparationPlan(
+            contract, buried, SpecialFriend.FIRST_TRICK,
+            "초구 프렌드가 사이드 상위를 소모할 기회를 남깁니다.", Optional.of(opening)));
+      }
+    }
+    var auction = DiscardCandidateComparison.relativeAuction(view.self(), view.auction());
+    var best = baseline;
+    for (var candidate : byOpening.values()) {
+      if (preparedScores.compareContracts(contract, view.hand(), candidate, best, auction) > 0) {
+        best = candidate;
+      }
+    }
+    return best;
+  }
+
+  private record PromotionOpening(Suit suit, boolean keepsJokerCall) {}
+
+  private static List<StandardCard> promotionOpeners(List<Card> kept, List<Card> seen, Trump trump) {
+    var mightyCard = Rules.mighty(trump);
+    var ordinary = kept.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(card -> !trump.matches(card.suit()) && !card.equals(mightyCard)).toList();
+    var result = new ArrayList<StandardCard>();
+    for (Suit suit : Suit.values()) {
+      var holding = ordinary.stream().filter(card -> card.suit() == suit).toList();
+      var highest = holding.stream().max(Comparator.comparingInt(card -> card.rank().value()));
+      if (highest.isEmpty() || highest.get().points() == 0) continue;
+      long missingHigher = Arrays.stream(Rank.values())
+          .filter(rank -> rank.value() > highest.get().rank().value())
+          .map(rank -> new StandardCard(suit, rank))
+          .filter(card -> !seen.contains(card) && !card.equals(mightyCard)).count();
+      if (missingHigher != 1) continue;
+      holding.stream().filter(card -> card.points() == 0 && !card.equals(Rules.gun(trump)))
+          .min(Comparator.comparingInt(card -> card.rank().value())).ifPresent(result::add);
+    }
+    return result;
   }
 
   private PreparationPlan chooseWithJokerControl(DiscardView view, Bid awarded, List<Bid> history) {
