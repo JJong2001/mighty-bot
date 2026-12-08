@@ -103,6 +103,11 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   // 비교 대국은 각 자리의 관측만 사용하고 평가 중 다시 가상 대국을 열지 않습니다.
+  /** 공약 비교용 대국에서 추가 가상 대국 없이 관측 기반 규칙으로 카드를 고릅니다. */
+  public Action chooseForContractTrial(View view) {
+    return usualDecision(view).action();
+  }
+
   PlayDecision usualDecision(View view) {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
@@ -251,7 +256,30 @@ public final class RulePlayPolicy implements PlayPolicy {
         legal = ordinary;
       }
     }
-    return legal;
+    return preserveTrumpUnderSecuredFriend(view, facts, legal);
+  }
+
+  private static List<Action> preserveTrumpUnderSecuredFriend(
+      View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    if (view.role() != Role.DECLARER
+        || trump == Trump.NO_TRUMP
+        || view.trick().isEmpty()
+        || trump.matches(facts.conditions().leadSuit())
+        || !facts.allyWinning()) {
+      return legal;
+    }
+    var withoutTrump =
+        legal.stream()
+            .filter(a -> !(a.card() instanceof StandardCard card) || !trump.matches(card.suit()))
+            .toList();
+    if (withoutTrump.size() == legal.size()
+        || facts.passingActions(PlaySupport.ordinary(withoutTrump, view)).isEmpty()
+        || !facts.isSecured(facts.currentWinner().orElseThrow())) {
+      return legal;
+    }
+    // 프렌드의 확정 승구는 물패로 넘길 수 있으므로 점수·회수 비교에도 기루를 넘기지 않습니다.
+    return withoutTrump;
   }
 
   /** 역할은 판단 책임만 선택합니다. 역할 내부의 우선순위는 각 전략이 소유합니다. */
@@ -323,18 +351,27 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               mighty.ai.play.opposition.OppositionStrategy.refine(view, facts, legal, decision));
     }
+    if (!legal.contains(decision.action())) {
+      throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
+    }
+    // 주공의 보존 기루는 7~9구의 별도 검증에만 다시 넣습니다.
+    var finishCandidates = view.role() == Role.DECLARER ? facts.legalActions() : legal;
+    var continuation = new TrickContinuation(view, facts);
     decision =
         TurnTrace.changed(
             view,
             "마지막 강제 제출 전개 비교",
             decision,
-            new TrickContinuation(view, facts).compareForcedFinish(decision, legal));
+            continuation.compareForcedFinish(decision, finishCandidates));
+    if (finishCandidates.size() > legal.size()) {
+      decision =
+          TurnTrace.changed(
+              view, "야당의 남은 구 독점 전 점수 확보", decision,
+              continuation.cashTrumpBeforeOpponentSweep(decision, finishCandidates));
+    }
     // 내부 전개도 실제 반환과 같은 득점 기회 판단을 사용합니다.
     decision = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", decision,
         ScoreOpportunity.compare(view, facts, legal, decision));
-    if (!legal.contains(decision.action())) {
-      throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
-    }
     var shortSeats = facts.cards().trumps().likelyShortSeats();
     if (!shortSeats.isEmpty()) {
       var original = decision;

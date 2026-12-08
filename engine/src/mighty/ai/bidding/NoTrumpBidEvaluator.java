@@ -13,6 +13,9 @@ final class NoTrumpBidEvaluator {
   private NoTrumpBidEvaluator() {}
 
   static BidAssessment assess(CandidateResources resources, Collection<? extends Card> excluded) {
+    if (!BiddingHandEvaluator.hasNoTrumpControl(resources.hand())) {
+      return unavailable(resources);
+    }
     var usual = assessControl(resources, excluded);
     if (!usual.canCompete()
         && mighty.ai.planning.TumbleNoTrumpPlan.find(

@@ -79,6 +79,8 @@ public final class ContestedSuitAuction {
   private record CompletedDeal(
       Map<Seat, List<Card>> hands, List<Card> kitty, Map<BiddingAction, AuctionOutcome> outcomes) {}
 
+  private static final PreparationPlanner SAMPLED_PREPARATION = new PreparationPlanner();
+
   record DisguiseTrial(AuctionOutcome uncontested, AuctionOutcome contested) {}
 
   static List<BidOffer> raiseOffers(
@@ -815,7 +817,7 @@ public final class ContestedSuitAuction {
     var round = RoundState.start(order, award, hands, kitty, history);
     long start = AuctionDiagnostics.start();
     try {
-      // 기존 실전 평가가 쓰던 공개 전환을 적용합니다. 오프라인 대조는 전체 준비 경로를 사용합니다.
+      // 공개 전환은 열 장으로 정하고, 가상 바닥에서는 그 공약의 준비만 근사합니다.
       var offered = award.contract();
       var before = PreparationPlanner.beforePublicBid(
           BiddingHand.from(hands.get(award.declarer())), offered, offered, award.declarer(), history)
@@ -826,6 +828,16 @@ public final class ContestedSuitAuction {
       AuctionDiagnostics.end(AuctionDiagnostics.Phase.BEFORE_KITTY, start);
     }
     try (var draw = ChipEvaluation.withDraw(hands, kitty)) {
+      long discardStart = AuctionDiagnostics.start();
+      try (var immediate = ChipEvaluation.roundOnly();
+          var preparing = ChipEvaluation.preparing(award.declarer())) {
+        var plan = SAMPLED_PREPARATION.chooseSampled(
+            round.discardView(award.declarer()), round.contractHistory());
+        round.discard(award.declarer(), plan.discarded());
+        round.chooseFriend(award.declarer(), plan.friend());
+      } finally {
+        AuctionDiagnostics.end(AuctionDiagnostics.Phase.DISCARD, discardStart);
+      }
       return settleAward(view, service, auction, round);
     }
   }
