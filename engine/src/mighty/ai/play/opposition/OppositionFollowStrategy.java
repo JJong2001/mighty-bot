@@ -31,7 +31,7 @@ final class OppositionFollowStrategy {
         if (!low.isEmpty())
           return new PlayDecision(
               PlaySupport.cheapest(low, view),
-              "동료가 이미 확보 중인 점수에 마지막 탑까지 겹치지 않고 주공의 다음 점수 카드를 막습니다.");
+              "동료가 이미 확보 중인 점수에 마지막 탑까지 겹치지 않고 주공의 다음 점수 카드를 막습니다.", true);
       }
     }
     var defense = OppositionPressure.preserveOperatingDefense(view, facts, legal);
@@ -65,6 +65,8 @@ final class OppositionFollowStrategy {
     if (securedSide.isPresent()) {
       return securedSide.get();
     }
+    var vulnerableRuff = OppositionRuffTiming.beforeTrumpDraw(view, facts, legal);
+    if (vulnerableRuff.isPresent()) return vulnerableRuff.get();
     var openingPressure = OppositionPressure.choose(view, facts, legal);
     if (openingPressure.isPresent()) {
       return openingPressure.get();

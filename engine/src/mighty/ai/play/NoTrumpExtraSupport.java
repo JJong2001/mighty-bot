@@ -72,11 +72,12 @@ public final class NoTrumpExtraSupport {
   }
 
   public static List<Suit> returnSuits(View view, PublicTrick call) {
+    var led = ((StandardPlay) call.cards().get(0).action()).card().suit();
     var conversion = FriendSupportIntent.jokerNoTrumpPriorSuit(view);
     if (conversion.isPresent()) {
       var primary = conversion.get();
-      var led = ((StandardPlay) call.cards().get(0).action()).card().suit();
-      return List.of(primary == Rules.mighty(Trump.NO_TRUMP).suit() ? led : primary);
+      return List.of(primary == Rules.mighty(Trump.NO_TRUMP).suit()
+          || cashedAnnouncedRun(view, call, primary) ? led : primary);
     }
     if (view.contract().points() == Bid.MAX_POINTS) {
       var full = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
@@ -84,6 +85,33 @@ public final class NoTrumpExtraSupport {
         return full;
       }
     }
-    return PlaySupport.announcedReturnSuit(view).stream().toList();
+    return PlaySupport.announcedReturnSuit(view)
+        .map(suit -> cashedAnnouncedRun(view, call, suit) ? led : suit).stream().toList();
+  }
+
+  /** 호출 직전 같은 문양의 일반 탑을 연속으로 거뒀다는 공개 증거를 공유합니다. */
+  public static boolean cashedAnnouncedRun(View view, PublicTrick call, Suit announced) {
+    var history = view.context().history();
+    int index = history.indexOf(call) - 1;
+    var declarer = view.context().declarer();
+    var mightyCard = Rules.mighty(Trump.NO_TRUMP);
+    int cashes = 0;
+    for (; index >= 0; index--) {
+      var trick = history.get(index);
+      if (!trick.leader().equals(declarer) || !trick.winner().equals(declarer)
+          || !(trick.cards().get(0).action() instanceof StandardPlay play)
+          || play.call() || play.card().suit() != announced || play.card().equals(mightyCard)) break;
+      var card = play.card();
+      var seen = history.subList(0, index).stream()
+          .flatMap(previous -> previous.cards().stream()).map(entry -> entry.action().card())
+          .collect(java.util.stream.Collectors.toSet());
+      boolean top = java.util.Arrays.stream(mighty.model.Rank.values())
+          .filter(rank -> rank.value() > card.rank().value())
+          .map(rank -> new mighty.model.StandardCard(announced, rank))
+          .allMatch(higher -> higher.equals(mightyCard) || seen.contains(higher));
+      if (!top) break;
+      cashes++;
+    }
+    return cashes >= 2;
   }
 }

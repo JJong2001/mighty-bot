@@ -296,6 +296,7 @@ public final class CardResources {
     if (view.trick().isEmpty()
         || !(selected.action().card() instanceof StandardCard)
         || facts.winningActions().contains(selected.action())
+        || selected.keepSelectedRank() && view.contract().trump().matches(facts.conditions().leadSuit())
         || facts.conditions().jokerCalled()
         || facts.cards().isDesignatedFriendCard(selected.action().card())) return selected;
     if (ScoreSupport.decisive(view, facts, legal).isPresent()) return selected;
@@ -464,6 +465,11 @@ public final class CardResources {
                   boolean closesWindow =
                       facts.board().opponentsControlRemainder(view, a)
                           && facts.board().opponentsControlRemainder(view, selected.action());
+                  if (!closesWindow && view.role() == Role.OPPOSITION && securedAlly
+                      && facts.board().guaranteedPointTrump(view, (StandardCard) a.card())
+                      && facts.board().planAfter(view, a).pointsNeededToSet().orElse(1) > 0) {
+                    return false;
+                  }
                   if (!closesWindow
                       && (selected.keepSelectedRank()
                           || leading

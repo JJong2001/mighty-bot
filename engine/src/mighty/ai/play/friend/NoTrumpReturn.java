@@ -103,6 +103,11 @@ final class NoTrumpReturn {
       return Optional.empty();
     }
     var suit = announced.get();
+    if (lead.card().suit() != suit
+        && NoTrumpExtraSupport.cashedAnnouncedRun(view, request, suit)) {
+      return returning(ordinary, lead.card().suit()).map(decision -> new PlayDecision(
+          decision.action(), "이미 상위 연속 승구를 거둔 문양 대신 프렌드를 찾은 문양을 반환합니다."));
+    }
     if (suit == Rules.mighty(Trump.NO_TRUMP).suit()
         && lead.card().suit() != suit
         && lead.card().points() == 0) {
@@ -233,12 +238,18 @@ final class NoTrumpReturn {
     if (longSuit.isPresent()) {
       return longSuit;
     }
-    if (points != 16 && points != 17 && points != 20) {
-      return Optional.empty();
-    }
     var requested = new LinkedHashSet<Suit>();
     var first = history.get(0).cards().get(0).action().card();
     requested.addAll(fullReturnRequests(view));
+    if (last.leader().equals(declarer) && last.winner().equals(view.self())
+        && last.cards().get(0).action() instanceof StandardPlay lead && !lead.call()) {
+      var announced = PlaySupport.announcedReturnSuit(view);
+      if (announced.filter(suit -> suit != lead.card().suit()
+              && NoTrumpExtraSupport.cashedAnnouncedRun(view, last, suit)).isPresent()) {
+        return returning(ordinary, lead.card().suit());
+      }
+      announced.ifPresent(requested::add);
+    }
     if (points == 17) {
       view.context().contractHistory().stream()
           .filter(bid -> bid.points() == 16)

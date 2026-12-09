@@ -232,17 +232,26 @@ public final class FollowStrategy {
           : facts.remainingSeats().stream().anyMatch(
               facts.locations().possibleHolders(blockers.get(0))::contains);
       if (!canClear) return Optional.empty();
-    } else if (blockers.isEmpty()
-        || !view.hand().contains(Joker.INSTANCE)
-        || view.trickNumber().value() >= 9) {
-      return Optional.empty();
+    } else {
+      var trump = view.contract().trump();
+      boolean firstReturn =
+          view.trick().get(0).seat().equals(winner.seat())
+              && view.context().history().stream().noneMatch(trick ->
+                  trick.leader().equals(winner.seat())
+                      && trump.matches(Rules.conditionsFor(trump, trick.number(),
+                          trick.cards().get(0).action()).leadSuit()));
+      // 첫 반환 A를 따라가는 동안 유일한 상위가 빠지거나, 남은 선에서 끌어낼 수 있습니다.
+      // 후속 반환을 확정할 필요는 없지만 이미 나온 A의 확보와 남은 구는 필요합니다.
+      if (!firstReturn && (!view.hand().contains(Joker.INSTANCE) || view.hand().size() < 3)) {
+        return Optional.empty();
+      }
     }
     return choices.stream()
         .filter(action -> action instanceof StandardPlay low && !low.call()
             && low.card().suit() == top.suit() && low.card().points() == 0)
         .min(Comparator.comparingInt(action -> ((StandardCard) action.card()).rank().value()))
         .map(action -> new PlayDecision(
-            action, "프렌드의 기루 반환에 낮게 따르고, 조커로 상위를 빼면 승격할 기루를 남깁니다.", true));
+            action, "프렌드의 기루 반환에 낮게 따르고, 남은 외부 상위가 빠지면 승격할 기루를 남깁니다.", true));
   }
 
   private static long higherTrumps(List<StandardCard> trumps, StandardCard card) {
