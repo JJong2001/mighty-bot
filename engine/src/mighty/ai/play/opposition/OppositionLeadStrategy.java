@@ -182,14 +182,30 @@ final class OppositionLeadStrategy {
     var safeAttacks = knownVoid.stream()
         .filter(play -> continuation.opposingLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
         .toList();
-    return safeAttacks.stream()
-        .min(Comparator
-            .<StandardPlay, Boolean>comparing(play ->
-                continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
-            .thenComparing(play -> play.card().suit() != lastSuit)
-            .thenComparingInt(play -> PlaySupport.cost(play, view))
+    boolean defeated = ContractFailurePressure.pointsToDefeat(view, facts) <= 0;
+    Comparator<StandardPlay> priority = Comparator
+        .comparing((StandardPlay play) ->
+            continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+        .thenComparing(play -> play.card().suit() != lastSuit);
+    if (defeated) {
+      priority = Comparator.<StandardPlay>comparingInt(play -> -pointsAvailableInVoidAttack(play, facts))
+          .thenComparing(priority);
+    }
+    var candidates = defeated && safeAttacks.isEmpty() ? knownVoid : safeAttacks;
+    return candidates.stream()
+        .min(priority.thenComparingInt(play -> PlaySupport.cost(play, view))
             .thenComparing(play -> play.card().toCode()))
-        .map(action -> new PlayDecision(action, "주공이 공개적으로 따르지 못한 문양을 이어서 공격합니다."));
+        .map(action -> new PlayDecision(action, defeated
+            ? "공약 실패가 확정되어 남은 점수를 더 가져올 공개 무문양을 공격합니다."
+            : "주공이 공개적으로 따르지 못한 문양을 이어서 공격합니다."));
+  }
+
+  private static int pointsAvailableInVoidAttack(StandardPlay play, PlayFacts facts) {
+    var suit = play.card().suit();
+    return play.card().points() + (int) facts.cards().outsideCards(suit).stream()
+        .filter(card -> card.points() > 0 && !facts.cards().isDesignatedFriendCard(card))
+        .filter(card -> facts.locations().possibleHolders(card).stream().anyMatch(facts.teams()::isAlly))
+        .count();
   }
   private static Optional<PlayDecision> openingSuitRuff(
       View view, PlayFacts facts, List<Action> ordinary, TrickContinuation continuation) {

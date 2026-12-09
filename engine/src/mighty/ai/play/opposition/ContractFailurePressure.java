@@ -163,7 +163,7 @@ final class ContractFailurePressure {
                         }));
   }
 
-  private static int pointsToDefeat(View view, PlayFacts facts) {
+  static int pointsToDefeat(View view, PlayFacts facts) {
     // 야당에게 미공개인 바닥패의 점수도 주공이 가져갈 수 있는 상한에 남깁니다.
     int available =
         view.hand().stream().mapToInt(Card::points).sum()

@@ -54,6 +54,37 @@ final class OppositionRuffTiming {
                     PlaySupport.cheapest(passing, view), "여당이 뒤집을 수 없는 야당 승리에 간을 겹치지 않습니다.")));
   }
 
+  static Optional<PlayDecision> beforeTrumpDraw(View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    var declarer = view.context().declarer();
+    if (trump == Trump.NO_TRUMP || trump.matches(facts.conditions().leadSuit())
+        || facts.trickPoints() != 1 || facts.allyWinning() || view.trickNumber().isLast()) {
+      return Optional.empty();
+    }
+    var trumps = facts.cards().trumps();
+    if (trumps.own().isEmpty() || !trumps.likelyLastSide(declarer, facts)
+        || !view.context().history().stream().anyMatch(trick ->
+            trick.leader().equals(declarer)
+                && trump.matches(Rules.conditionsFor(trump, trick.number(),
+                    trick.cards().get(0).action()).leadSuit()))) return Optional.empty();
+    var winners = PlaySupport.ordinary(facts.winningActions(), view).stream()
+        .filter(legal::contains).toList();
+    if (winners.isEmpty() || winners.stream().anyMatch(a -> !trump.matches(((StandardCard) a.card()).suit()))) {
+      return Optional.empty();
+    }
+    var highest = trumps.own().stream().max(Comparator.comparingInt(c -> c.rank().value())).orElseThrow();
+    var survival = new TrumpSurvival(view, facts);
+    if (survival.survives(highest)) return Optional.empty();
+    boolean declarerCanDraw = trumps.outside().stream()
+        .filter(card -> card.rank().value() > highest.rank().value())
+        .anyMatch(card -> facts.locations().supportedHolder(declarer, card));
+    if (!declarerCanDraw) return Optional.empty();
+    var action = RuffPlan.choose(view, facts, winners)
+        .orElseGet(() -> PlaySupport.cheapest(winners, view));
+    return Optional.of(new PlayDecision(action,
+        "주공의 공개 기루 운영에 남은 기루가 빨릴 수 있어 지금 한 점을 간으로 압박합니다.", true));
+  }
+
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
     if (view.contract().trump().matches(facts.conditions().leadSuit()) || facts.allyWinning()) {
       return Optional.empty();
@@ -152,6 +183,11 @@ final class OppositionRuffTiming {
       return Optional.empty();
     }
     var survival = new TrumpSurvival(view, facts);
+    if (ruffs.stream().anyMatch(action -> facts.board().planAfter(view, action).securedNow() > 0
+        && facts.board().planAfter(view, action).pointsNeededToSet().orElse(1) == 0)
+        && ContractFailurePressure.pointsToDefeat(view, facts) > 0) {
+      return Optional.empty();
+    }
     boolean onlyTopPointRuffWins =
         winners.size() == ruffs.size()
             && ruffs.stream()

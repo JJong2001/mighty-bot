@@ -49,6 +49,13 @@ final class FriendLeadStrategy {
                     !view.contract().trump().matches(((JokerLead) a).declaredSuit())
                         || new TrumpControl(view, facts).needsSpecialSweep())
             .toList();
+    if (view.contract().trump() != Trump.NO_TRUMP
+        && view.friendSelection() == mighty.game.friend.SpecialFriend.FIRST_TRICK
+        && view.context().history().size() == 1) {
+      var firstReturn = FriendReturnPlan.choose(view, facts, ordinary);
+      if (firstReturn.isPresent() && (!view.hand().contains(Joker.INSTANCE)
+          || facts.isSuitTop(firstReturn.get().action().card()))) return firstReturn.get();
+    }
     var cash = FriendSideCash.choose(view, facts, ordinary);
     if (cash.isPresent()) {
       return cash.get();

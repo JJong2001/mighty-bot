@@ -132,7 +132,7 @@ public final class CardResources {
   }
 
   public java.util.Optional<PlayDecision> protectiveJoker(
-      java.util.List<mighty.game.action.Action> legal) {
+      java.util.List<mighty.game.action.Action> legal, PlayDecision selected) {
     // 노기루 프렌드는 일반 탑카의 점수를 지키기 위해 주공 지원 수순을 덮지 않습니다.
     if (view.trick().isEmpty()
         || (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP)) {
@@ -162,7 +162,10 @@ public final class CardResources {
     }
     var cheap = PlaySupport.cheapest(following, view);
     var saved = after(joker.get(), suit);
-    var spent = after(cheap, suit);
+    // 주공이 마이티로 같은 구를 잡으면 조커와 똑같이 일반 카드를 보존합니다.
+    var baseline = view.role() == Role.DECLARER && selected.action().card().equals(mightyCard)
+        ? selected.action() : cheap;
+    var spent = after(baseline, suit);
     boolean mighty =
         facts
             .currentWinner()
@@ -293,6 +296,7 @@ public final class CardResources {
     if (view.trick().isEmpty()
         || !(selected.action().card() instanceof StandardCard)
         || facts.winningActions().contains(selected.action())
+        || selected.keepSelectedRank() && view.contract().trump().matches(facts.conditions().leadSuit())
         || facts.conditions().jokerCalled()
         || facts.cards().isDesignatedFriendCard(selected.action().card())) return selected;
     if (ScoreSupport.decisive(view, facts, legal).isPresent()) return selected;
@@ -461,6 +465,11 @@ public final class CardResources {
                   boolean closesWindow =
                       facts.board().opponentsControlRemainder(view, a)
                           && facts.board().opponentsControlRemainder(view, selected.action());
+                  if (!closesWindow && view.role() == Role.OPPOSITION && securedAlly
+                      && facts.board().guaranteedPointTrump(view, (StandardCard) a.card())
+                      && facts.board().planAfter(view, a).pointsNeededToSet().orElse(1) > 0) {
+                    return false;
+                  }
                   if (!closesWindow
                       && (selected.keepSelectedRank()
                           || leading

@@ -65,8 +65,10 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
     var selected = compareDecisions(view, facts, legal);
     // 탐색/역기/연결 신호가 점수 확보를 다시 덮어쓰지 않도록 실제 반환 직전에 비교합니다.
-    return TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
+    var scoring = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
         ScoreOpportunity.compare(view, facts, legal, selected));
+    return TurnTrace.changed(view, "조커 사용 구 비교", scoring,
+        new TrickContinuation(view, facts).compareJokerTiming(scoring, legal));
   }
 
   private PlayDecision compareDecisions(View view, PlayFacts facts, List<Action> legal) {
@@ -153,7 +155,9 @@ public final class RulePlayPolicy implements PlayPolicy {
         .filter(legal::contains)
         .map(action -> new PlayDecision(action, info.secondLead().isPresent()
             ? "사이드 A로 초구를 확보해 프렌드의 별도 승구를 준비합니다."
-            : "초구 프렌드로 사이드 상위를 빼는 준비 계획을 실행합니다.", true));
+            : view.friendSelection() == mighty.game.friend.SpecialFriend.FIRST_TRICK
+                ? "초구 프렌드로 사이드 상위를 빼는 준비 계획을 실행합니다."
+                : "준비 계획의 초구 카드로 지정 프렌드를 찾습니다.", true));
   }
 
   /** 주공이 초구 물패로 지정한 마이티를 부르면 탐색 전에 그 구를 확보합니다. */
@@ -245,10 +249,18 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (firstFriend.isPresent()) {
       return finishDecision(firstFriend.get(), view, facts, legal);
     }
-    var decision = chooseRole(view, facts, legal);
-    decision =
-        TurnTrace.changed(
-            view, "조커 자원 보호", decision, facts.resources().protectiveJoker(legal).orElse(decision));
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
+      var securedTrumpJoker = mighty.ai.play.opposition.OppositionStrategy.securedTrumpJokerFollow(
+          view, facts, legal);
+      if (securedTrumpJoker.isPresent()) return securedTrumpJoker.get();
+    }
+    var sideReturn = view.role() == Role.DECLARER
+        ? declarerStrategy.plannedSideReturn(view, facts, legal) : Optional.<PlayDecision>empty();
+    var decision = sideReturn.orElseGet(() -> chooseRole(view, facts, legal));
+    if (sideReturn.isEmpty()) {
+      decision = TurnTrace.changed(view, "조커 자원 보호", decision,
+          facts.resources().protectiveJoker(legal, decision).orElse(decision));
+    }
     var recovery = ControlRecoveryPlan.choose(view, facts, legal);
     if (recovery.isPresent() && !recovery.get().action().equals(decision.action())) {
       decision = TurnTrace.changed(view, "회수 계획", decision, recovery.get());

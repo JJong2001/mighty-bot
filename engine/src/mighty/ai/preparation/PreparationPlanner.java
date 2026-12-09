@@ -18,6 +18,7 @@ import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.deal.DeckFactory;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.FriendSelection;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.*;
 import mighty.game.rule.Rules;
@@ -230,10 +231,22 @@ public final class PreparationPlanner {
           || kept.stream().filter(c -> c instanceof StandardCard card && trump.matches(card.suit()))
               .count() < originalTrumps) continue;
       for (var opening : promotionOpeners(kept, view.hand(), trump)) {
-        var purpose = new PromotionOpening(opening.suit(), kept.contains(Rules.gun(trump)));
+        boolean keepsCall = kept.contains(Rules.gun(trump));
+        var first = SpecialFriend.FIRST_TRICK;
+        var purpose = new PromotionOpening(opening.suit(), keepsCall, first);
         byOpening.putIfAbsent(purpose, new PreparationPlan(
-            contract, buried, SpecialFriend.FIRST_TRICK,
-            "초구 프렌드가 사이드 상위를 소모할 기회를 남깁니다.", Optional.of(opening)));
+            contract, buried, first, "초구 프렌드가 사이드 상위를 소모할 기회를 남깁니다.",
+            Optional.of(opening)));
+        var ace = new StandardCard(opening.suit(), Rank.ACE);
+        var king = new StandardCard(opening.suit(), Rank.KING);
+        if ((view.hand().contains(ace) || ace.equals(mighty))
+            && !view.hand().contains(king) && !king.equals(mighty)) {
+          var designated = new CardFriend(king);
+          var key = new PromotionOpening(opening.suit(), keepsCall, designated);
+          byOpening.putIfAbsent(key, new PreparationPlan(
+              contract, buried, designated,
+              "사이드 K가 필요해 그 카드를 지정하는 경우도 비교합니다.", Optional.of(opening)));
+        }
       }
     }
     var auction = DiscardCandidateComparison.relativeAuction(view.self(), view.auction());
@@ -246,7 +259,7 @@ public final class PreparationPlanner {
     return best;
   }
 
-  private record PromotionOpening(Suit suit, boolean keepsJokerCall) {}
+  private record PromotionOpening(Suit suit, boolean keepsJokerCall, FriendSelection friend) {}
 
   private static List<StandardCard> promotionOpeners(List<Card> kept, List<Card> seen, Trump trump) {
     var mightyCard = Rules.mighty(trump);

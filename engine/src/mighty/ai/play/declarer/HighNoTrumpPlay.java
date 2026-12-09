@@ -108,8 +108,10 @@ final class HighNoTrumpPlay {
         .toList();
     var losers = side.stream().filter(a -> !facts.isSuitTop(a.card())).toList();
     int allowance = new DeclarerPlan(position).lossAllowance();
-    // 호출 한 구와, 실점 여유가 있을 때 일반 양보 한 구까지 해도 물패가 남아야 합니다.
-    if (allowance < 0 || losers.size() <= 1 + (allowance > 0 ? 1 : 0)) {
+    // 주력이 안전할 때는 한 번의 양보도 프렌드 승구에 처리할 수 있습니다.
+    // 주공이 주력에서 맞을 수 있으면 사이드 탑을 회수에 남길 이유부터 봅니다.
+    if (allowance < 0 || losers.size() < 2
+        || mainBlockers > 0 && losers.size() <= 1 + (allowance > 0 ? 1 : 0)) {
       return Optional.empty();
     }
     // 마이티 문양에서 조커를 찾아야 프렌드가 다른 문양의 반환 요청으로 읽지 않습니다.

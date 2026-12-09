@@ -157,7 +157,7 @@ final class OppositionSupport {
       return Optional.empty();
     }
     return Optional.of(
-        new PlayDecision(alternative, "이번 점수로 공약 성패가 확정되지 않아 주공이 다시 돌릴 수 있는 부기루 수비를 남깁니다."));
+        new PlayDecision(alternative, "이번 점수로 공약 성패가 확정되지 않아 주공이 다시 돌릴 수 있는 부기루 수비를 남깁니다.", true));
   }
 
   static Optional<PlayDecision> investInsteadOfCheapOvertake(
