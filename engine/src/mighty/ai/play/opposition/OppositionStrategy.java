@@ -25,6 +25,11 @@ public final class OppositionStrategy implements RoleStrategy {
         : OppositionFollowStrategy.choose(view, facts, legal);
   }
 
+  public static Optional<PlayDecision> lastJokerCapture(
+      View view, PlayFacts facts, List<Action> legal) {
+    return OppositionJokerPressure.lastCapture(view, facts, legal);
+  }
+
   public static Optional<PlayDecision> securedTrumpJokerFollow(
       View view, PlayFacts facts, List<Action> legal) {
     return OppositionTrumpJokerFollow.choose(view, facts, legal);
@@ -48,6 +53,8 @@ public final class OppositionStrategy implements RoleStrategy {
       }
       return preserveTrumpAceUnderJoker(view, facts, legal);
     }
+    var aceReserve = reserveAceOverAlliedRuff(view, facts, legal);
+    if (aceReserve.size() != legal.size()) return aceReserve;
     var declarer = view.context().declarer();
     if (trump == Trump.NO_TRUMP || trump.matches(facts.conditions().leadSuit())
         || !winner.seat().equals(declarer) || !winner.action().card().equals(Rules.mighty(trump))) {
@@ -68,6 +75,35 @@ public final class OppositionStrategy implements RoleStrategy {
             .filter(outside -> outside.rank().value() > held.rank().value())
             .noneMatch(outside -> facts.locations().possibleHolders(outside).contains(declarer)));
     return coversDeclarer ? withoutTrump : legal;
+  }
+
+  private static List<Action> reserveAceOverAlliedRuff(
+      View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    var lead = view.trick().get(0);
+    if (trump == Trump.NO_TRUMP || view.trickNumber().isLast() || facts.trickPoints() != 0
+        || trump.matches(facts.conditions().leadSuit())
+        || !lead.seat().equals(view.context().declarer())
+        || !(lead.action() instanceof mighty.game.action.StandardPlay opening)
+        || opening.card().points() != 0 || !facts.allyRuffWinning()
+        || view.context().friendStatus() instanceof UnrevealedFriend) return legal;
+
+    var own = mighty.ai.play.PlaySupport.ordinary(legal, view);
+    var ace = own.stream().filter(action -> action.card() instanceof StandardCard card
+        && trump.matches(card.suit()) && card.rank() == Rank.ACE).findFirst();
+    var low = own.stream().filter(action -> action.card() instanceof StandardCard card
+        && trump.matches(card.suit()) && card.points() == 0).toList();
+    if (ace.isEmpty() || low.isEmpty()) return legal;
+
+    var aceOutcome = facts.board().planAfter(view, ace.get());
+    if (aceOutcome.leadProspect() == mighty.ai.play.BoardInference.LeadProspect.OWN_SIDE
+        && (ContractFailurePressure.pointsToDefeat(view, facts) == 1
+            || low.stream().noneMatch(action -> facts.board().planAfter(view, action).leadProspect()
+                == mighty.ai.play.BoardInference.LeadProspect.OWN_SIDE))) {
+      // A가 실패를 확정하거나 뒤 여당의 역간을 실제로 차단하는 후보라면 비교에 남깁니다.
+      return legal;
+    }
+    return legal.stream().filter(action -> !action.equals(ace.get())).toList();
   }
 
   /** 야당 조커의 승구에 주공의 다음 기루를 잡을 A까지 지원하지 않습니다. */

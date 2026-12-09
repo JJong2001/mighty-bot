@@ -93,6 +93,8 @@ final class OppositionLeadStrategy {
     var pressure = new DeclarerPressure(view, facts);
     int pointLoad = view.hand().stream().mapToInt(card -> card.points()).sum();
     var continuation = new TrickContinuation(view, facts);
+    var afterJoker = pressureDeclarerAfterTrumpJoker(view, facts, ordinary, continuation);
+    if (afterJoker.isPresent()) return afterJoker.get();
     var openingRuff = openingSuitRuff(view, facts, ordinary, continuation);
     if (openingRuff.isPresent()) {
       return openingRuff.get();
@@ -207,6 +209,33 @@ final class OppositionLeadStrategy {
         .filter(card -> facts.locations().possibleHolders(card).stream().anyMatch(facts.teams()::isAlly))
         .count();
   }
+  private static Optional<PlayDecision> pressureDeclarerAfterTrumpJoker(
+      View view, PlayFacts facts, List<Action> ordinary, TrickContinuation continuation) {
+    var trump = view.contract().trump();
+    var history = view.context().history();
+    if (trump == Trump.NO_TRUMP || history.isEmpty() || facts.cards().trumps().own().isEmpty()) {
+      return Optional.empty();
+    }
+    var last = history.get(history.size() - 1);
+    if (!last.winner().equals(view.self())
+        || facts.teams().friendSeat().filter(last.leader()::equals).isEmpty()
+        || !trump.matches(Rules.conditionsFor(trump, last.number(), last.cards().get(0).action()).leadSuit())
+        || last.cards().stream().noneMatch(play ->
+            play.seat().equals(view.self()) && play.action().card() instanceof mighty.model.Joker)) {
+      return Optional.empty();
+    }
+    var declarer = view.context().declarer();
+    return ordinary.stream().map(StandardPlay.class::cast)
+        .filter(play -> !play.call() && facts.cards().isVoid(declarer, play.card().suit()))
+        .filter(play -> continuation.opposingLeadAfter(play)
+            .filter(lead -> !lead.counterRisk() && (!lead.ruff() || !lead.ally().equals(declarer)))
+            .isEmpty())
+        .min(Comparator.<StandardPlay, Boolean>comparing(play ->
+                continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+            .thenComparingInt(play -> PlaySupport.cost(play, view)))
+        .map(play -> new PlayDecision(play, "프렌드의 기루를 조커로 끊어 남긴 기루를 지키며 주공의 공개 무문양을 공격합니다."));
+  }
+
   private static Optional<PlayDecision> openingSuitRuff(
       View view, PlayFacts facts, List<Action> ordinary, TrickContinuation continuation) {
     var history = view.context().history();

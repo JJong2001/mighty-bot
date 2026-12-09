@@ -13,6 +13,10 @@ import mighty.model.*;
 final class OppositionFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    var closingRuff = ContractFailurePressure.closeWithWinningRuff(view, facts, legal);
+    if (closingRuff.isPresent()) return closingRuff.get();
+    var closingFeed = ContractFailurePressure.supportWinningRuff(view, facts, legal);
+    if (closingFeed.isPresent()) return closingFeed.get();
     var aceSupport = OppositionSupport.feedTrumpAce(view, facts, legal);
     if (aceSupport.isPresent()) {
       return aceSupport.get();
@@ -33,6 +37,11 @@ final class OppositionFollowStrategy {
               PlaySupport.cheapest(low, view),
               "동료가 이미 확보 중인 점수에 마지막 탑까지 겹치지 않고 주공의 다음 점수 카드를 막습니다.", true);
       }
+    }
+    if (!view.hand().contains(Joker.INSTANCE) && facts.trickPoints() > 0
+        && ContractFailurePressure.pointsToDefeat(view, facts) == facts.trickPoints() + 1) {
+      var decisiveJokerFeed = OppositionJokerPressure.choose(view, facts, legal);
+      if (decisiveJokerFeed.isPresent()) return decisiveJokerFeed.get();
     }
     var defense = OppositionPressure.preserveOperatingDefense(view, facts, legal);
     if (defense.isPresent()) {

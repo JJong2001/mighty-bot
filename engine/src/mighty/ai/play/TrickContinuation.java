@@ -25,6 +25,10 @@ public final class TrickContinuation {
   }
 
   public Optional<RuffOpportunity> alliedRuffBehind() {
+    return alliedRuffBehind(card -> true);
+  }
+
+  public Optional<RuffOpportunity> alliedRuffBehind(java.util.function.Predicate<StandardCard> eligible) {
     if (view.trick().isEmpty()
         || view.contract().trump() == Trump.NO_TRUMP
         || view.contract().trump().matches(facts.conditions().leadSuit())) return Optional.empty();
@@ -32,7 +36,7 @@ public final class TrickContinuation {
     int strength = Rules.strength(winner.action().card(), facts.conditions());
     List<RuffOpportunity> opportunities = new ArrayList<>();
     for (var trump : facts.cards().trumps().outside()) {
-      if (trump.equals(Rules.mighty(view.contract().trump()))
+      if (!eligible.test(trump) || trump.equals(Rules.mighty(view.contract().trump()))
           || Rules.strength(trump, facts.conditions()) <= strength) continue;
       var weights = facts.cards().trumps().ownerProbabilities(trump, facts);
       for (var seat : facts.remainingSeats()) {

@@ -54,6 +54,10 @@ public record TurnTrace(
     return after;
   }
 
+  static void compared(mighty.game.observation.View view, String stage, Action before, Action after, String reason) {
+    if (TARGET.get() == view) REVISIONS.get().add(new Revision(stage, before, after, reason));
+  }
+
   public record Elimination(Action action, String branch) {}
 
   private static final ThreadLocal<IdentityHashMap<PlayDecision, String>> SOURCES =

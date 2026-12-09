@@ -67,6 +67,11 @@ public final class RulePlayPolicy implements PlayPolicy {
     // 탐색/역기/연결 신호가 점수 확보를 다시 덮어쓰지 않도록 실제 반환 직전에 비교합니다.
     var scoring = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
         ScoreOpportunity.compare(view, facts, legal, selected));
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()
+        && view.hand().contains(Joker.INSTANCE)) {
+      return TurnTrace.changed(view, "야당 조커와 일반 카드의 후속 구 비교", scoring,
+          HonorGambleTrial.compareOppositionJoker(view, facts, legal, scoring, this));
+    }
     return TurnTrace.changed(view, "조커 사용 구 비교", scoring,
         new TrickContinuation(view, facts).compareJokerTiming(scoring, legal));
   }
@@ -239,6 +244,10 @@ public final class RulePlayPolicy implements PlayPolicy {
           return finishDecision(protectedLead.get(), view, facts, legal);
         }
       }
+    }
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
+      var lastCapture = OppositionStrategy.lastJokerCapture(view, facts, legal);
+      if (lastCapture.isPresent()) return lastCapture.get();
     }
     // 이 두 공통 특례는 기존처럼 역할 판단과 후처리보다 먼저 반환합니다.
     var expiry = JokerExpiry.choose(view, facts, legal);

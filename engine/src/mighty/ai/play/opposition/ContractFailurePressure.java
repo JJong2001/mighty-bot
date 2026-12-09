@@ -52,6 +52,69 @@ final class ContractFailurePressure {
                         : "주공 뒤 야당이 점수를 더하면 공약을 막을 수 있어 한 점으로 먼저 압박합니다."));
   }
 
+  /** 계산에는 지원 카드와 뒤에서 구를 잡는 카드의 점수를 각각 한 번 넣습니다. */
+  static Optional<PlayDecision> supportWinningRuff(View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    int needed = pointsToDefeat(view, facts);
+    if (trump == Trump.NO_TRUMP || trump.matches(facts.conditions().leadSuit())
+        || facts.trickPoints() >= needed || needed != facts.trickPoints() + 2
+        || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend) {
+      return Optional.empty();
+    }
+    var continuation = new mighty.ai.play.TrickContinuation(view, facts);
+    var ruff = continuation.alliedRuffBehind(card -> card.points() > 0)
+        .filter(behind -> facts.locations().mayPlay(behind.seat(), behind.card(), facts.conditions()))
+        .filter(behind -> facts.locations().possibleHolders(behind.card()).stream()
+            .allMatch(seat -> facts.teams().isAlly(seat) && facts.remainingSeats().contains(seat))
+            || behind.knownVoid() && (behind.ownershipWeight() > 1 - behind.ownershipWeight()
+                || pointsBackedByOpposition(view, facts, behind.seat())))
+        .filter(behind -> facts.remainingSeats().stream().filter(seat -> !facts.teams().isAlly(seat))
+            .noneMatch(seat -> facts.cards().outsideCards().stream().anyMatch(card ->
+                Rules.strength(card, facts.conditions()) > Rules.strength(behind.card(), facts.conditions())
+                    && facts.locations().mayPlay(seat, card, facts.conditions()))));
+    if (ruff.isEmpty()) return Optional.empty();
+    var projected = ruff.get().card();
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(action -> !trump.matches(((StandardCard) action.card()).suit()))
+        .filter(action -> facts.trickPoints() + action.card().points() + projected.points() >= needed)
+        .filter(action -> Rules.strength(action.card(), facts.conditions()) < Rules.strength(projected, facts.conditions()))
+        .min(facts.resources().supportOrder())
+        .map(action -> new PlayDecision(action,
+            "공개 위치가 지지하는 뒤 야당의 점수 기루까지 합쳐 이번 구에서 공약 실패선을 채웁니다.", true));
+  }
+
+  static Optional<PlayDecision> closeWithWinningRuff(View view, PlayFacts facts, List<Action> legal) {
+    if (!facts.allyRuffWinning() || facts.trickPoints() == 0
+        || pointsToDefeat(view, facts) != facts.trickPoints() + 1
+        || !view.trick().get(0).seat().equals(view.context().declarer())
+        || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend
+        || view.trick().stream().noneMatch(play -> facts.teams().isAlly(play.seat())
+            && play.action().card() instanceof StandardCard card && card.points() > 0
+            && !view.contract().trump().matches(card.suit()))) return Optional.empty();
+
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(action -> action.card().points() > 0)
+        .filter(action -> facts.board().planAfter(view, action).leadProspect()
+            == mighty.ai.play.BoardInference.LeadProspect.OWN_SIDE)
+        // 흘려서도 실패선을 넘길 수 있다면 승구를 두 장 겹치지 않습니다.
+        .min(Comparator.comparing((Action action) -> facts.winningActions().contains(action))
+            .thenComparing(facts.resources().supportOrder()))
+        .map(action -> new PlayDecision(action, "동료의 지원 점수와 내 카드 점수로 공약 실패를 즉시 확정합니다.", true));
+  }
+
+  private static boolean pointsBackedByOpposition(View view, PlayFacts facts, Seat seat) {
+    int current = Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
+    double expected = facts.cards().trumps().outside().stream()
+        .filter(card -> card.points() > 0 && Rules.strength(card, facts.conditions()) > current)
+        .filter(card -> !facts.cards().isDesignatedFriendCard(card)
+            && !card.equals(Rules.mighty(view.contract().trump())))
+        .filter(card -> facts.locations().possibleHolders(card).stream().allMatch(facts.teams()::isAlly))
+        .mapToDouble(card -> facts.cards().trumps().ownerProbabilities(card, facts).getOrDefault(seat, 0.0))
+        .sum();
+    // 확률을 곱하지 않습니다. 공개 무문양의 뒤 동료에게 승리 가능한 점수 기루 한 장분의 보유 근거가 있어야 합니다.
+    return expected >= 1;
+  }
+
   static Optional<PlayDecision> follow(View view, PlayFacts facts, List<Action> legal) {
     var declarer = view.context().declarer();
     var conditions = facts.conditions();

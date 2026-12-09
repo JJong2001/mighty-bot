@@ -296,7 +296,9 @@ public final class CardResources {
     if (view.trick().isEmpty()
         || !(selected.action().card() instanceof StandardCard)
         || facts.winningActions().contains(selected.action())
-        || selected.keepSelectedRank() && view.contract().trump().matches(facts.conditions().leadSuit())
+        || selected.keepSelectedRank()
+            && (view.contract().trump().matches(facts.conditions().leadSuit())
+                || view.role() == Role.OPPOSITION && selected.action().card().points() > 0)
         || facts.conditions().jokerCalled()
         || facts.cards().isDesignatedFriendCard(selected.action().card())) return selected;
     if (ScoreSupport.decisive(view, facts, legal).isPresent()) return selected;
