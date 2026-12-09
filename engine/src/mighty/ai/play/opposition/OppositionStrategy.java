@@ -1,11 +1,12 @@
 package mighty.ai.play.opposition;
 
 import java.util.List;
+import java.util.Optional;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.RoleStrategy;
-import mighty.ai.play.ScoreSupport;
 import mighty.game.action.Action;
+import mighty.game.action.JokerLead;
 import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
@@ -24,6 +25,10 @@ public final class OppositionStrategy implements RoleStrategy {
         : OppositionFollowStrategy.choose(view, facts, legal);
   }
 
+  public static Optional<PlayDecision> securedTrumpJokerFollow(
+      View view, PlayFacts facts, List<Action> legal) {
+    return OppositionTrumpJokerFollow.choose(view, facts, legal);
+  }
   /** 주공의 마이티에 지는 기루는 다른 문양으로 흘릴 수 있을 때 수비에 남깁니다. */
   public static List<Action> followCandidates(View view, PlayFacts facts, List<Action> legal) {
     var trump = view.contract().trump();
@@ -31,6 +36,16 @@ public final class OppositionStrategy implements RoleStrategy {
     if (trump != Trump.NO_TRUMP
         && winner.action().card() instanceof Joker
         && facts.allyWinning() && facts.isSecured(winner)) {
+      if (winner.action() instanceof JokerLead lead && trump.matches(lead.declaredSuit())) {
+        boolean lowerTrumpLegal = legal.stream().anyMatch(action ->
+            action.card() instanceof StandardCard card && trump.matches(card.suit())
+                && card.rank() != Rank.ACE);
+        if (lowerTrumpLegal) {
+          return legal.stream().filter(action -> !(action.card() instanceof StandardCard card)
+              || !trump.matches(card.suit()) || card.rank() != Rank.ACE).toList();
+        }
+        return legal;
+      }
       return preserveTrumpAceUnderJoker(view, facts, legal);
     }
     var declarer = view.context().declarer();

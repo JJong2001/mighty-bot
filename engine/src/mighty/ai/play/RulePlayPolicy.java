@@ -245,10 +245,18 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (firstFriend.isPresent()) {
       return finishDecision(firstFriend.get(), view, facts, legal);
     }
-    var decision = chooseRole(view, facts, legal);
-    decision =
-        TurnTrace.changed(
-            view, "조커 자원 보호", decision, facts.resources().protectiveJoker(legal).orElse(decision));
+    if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
+      var securedTrumpJoker = mighty.ai.play.opposition.OppositionStrategy.securedTrumpJokerFollow(
+          view, facts, legal);
+      if (securedTrumpJoker.isPresent()) return securedTrumpJoker.get();
+    }
+    var sideReturn = view.role() == Role.DECLARER
+        ? declarerStrategy.plannedSideReturn(view, facts, legal) : Optional.<PlayDecision>empty();
+    var decision = sideReturn.orElseGet(() -> chooseRole(view, facts, legal));
+    if (sideReturn.isEmpty()) {
+      decision = TurnTrace.changed(view, "조커 자원 보호", decision,
+          facts.resources().protectiveJoker(legal, decision).orElse(decision));
+    }
     var recovery = ControlRecoveryPlan.choose(view, facts, legal);
     if (recovery.isPresent() && !recovery.get().action().equals(decision.action())) {
       decision = TurnTrace.changed(view, "회수 계획", decision, recovery.get());

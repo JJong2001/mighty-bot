@@ -37,6 +37,9 @@ public final class DeclarerStrategy implements RoleStrategy {
     return SpreadNoTrumpPlay.cashSideTopsBeforeFriend(position);
   }
 
+  public Optional<PlayDecision> plannedSideReturn(View view, PlayFacts facts, List<Action> legal) {
+    return DeclarerFollowStrategy.plannedSideReturn(new DeclarerPosition(view, facts, legal));
+  }
   @Override
   public PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
     if (view.role() != Role.DECLARER) {

@@ -9,7 +9,6 @@ import mighty.game.action.JokerLead;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.View;
-import mighty.model.Joker;
 import mighty.model.Suit;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
@@ -35,10 +34,46 @@ class OpeningFriendTrumpAceReturnTest {
   }
 
   @Test
-  void preservesExistingPointProtectionWhenTheFriendDidNotLeadTrumpAce() {
-    assertEquals(Joker.INSTANCE, new RulePlayPolicy().choose(afterTrumpAce("DK", false)).card());
+  void keepsJokerEvenWhenTheFriendDidNotLeadTrumpAce() {
+    assertEquals(card("SA"), new RulePlayPolicy().choose(afterTrumpAce("DK", false)).card());
   }
 
+  @Test
+  void usesMightyWhenTheSameReturnArrivesOneTrickLater() {
+    var reference = afterTrumpAce("DA", false);
+    var third = row(3, Trump.DIAMOND, p(1, "HA"), p(2, "H4"), p(3, "H5"), p(4, "H6"), p(0, "H7"));
+    var delayed = view(0, 0, Trump.DIAMOND, 16, "SA JK CQ D6 D8 D10 DQ", "S2 H2 H3",
+        reference.friendSelection(), reference.context().friendStatus(),
+        List.of(reference.context().history().get(0), reference.context().history().get(1), third),
+        reference.trick());
+    assertUsesMightyToPreserveJoker(delayed);
+  }
+
+  @Test
+  void usesMightyOnAnotherSideWhenTheReturnClearsItsOnlyBlocker() {
+    var reference = afterTrumpAce("DA", false);
+    var third = row(3, Trump.DIAMOND, p(1, "HA"), p(2, "H4"), p(3, "H5"), p(4, "H6"), p(0, "H7"));
+    var hearts = view(0, 0, Trump.DIAMOND, 16, "SA JK HQ D6 D8 D10 DQ", "S2 H2 H3",
+        reference.friendSelection(), reference.context().friendStatus(),
+        List.of(reference.context().history().get(0), reference.context().history().get(1), third),
+        List.of(p(1, "H8"), p(2, "HK"), p(3, "H9"), p(4, "H10")));
+    assertUsesMightyToPreserveJoker(hearts);
+  }
+
+  @Test
+  void winsWithAnOrdinaryCardWhenItCanBeatTheOpposition() {
+    var reference = afterTrumpAce("DA", false);
+    var ordinary = view(0, 0, Trump.DIAMOND, 16, "SA JK CK D6 D8 D10 DQ H7", "S2 H2 H3",
+        reference.friendSelection(), reference.context().friendStatus(),
+        reference.context().history(),
+        List.of(p(1, "C7"), p(2, "CJ"), p(3, "C8"), p(4, "C9")));
+    assertEquals(card("CK"), new RulePlayPolicy().choose(ordinary).card());
+  }
+  private static void assertUsesMightyToPreserveJoker(View view) {
+    var decision = new RulePlayPolicy().recommend(view);
+    assertEquals(card("SA"), decision.action().card(), decision.reason());
+    assertTrue(decision.keepSelectedRank(), decision.reason());
+  }
   private static View afterTrumpAce(String secondLead, boolean friendTop) {
     var first = row(1, Trump.DIAMOND, p(0, "C2"), p(1, "CA"), p(2, "C4"), p(3, "C5"), p(4, "C6"));
     var second = row(2, Trump.DIAMOND, p(1, secondLead), p(2, "D2"), p(3, "D3"), p(4, "D4"), p(0, "D5"));
