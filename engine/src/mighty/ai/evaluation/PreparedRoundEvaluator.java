@@ -289,7 +289,8 @@ public final class PreparedRoundEvaluator {
     int first = round.contractHistory().size();
     discard(round, preparation);
     int middle = round.contractHistory().size();
-    if (preparation.openingLead().isPresent()) {
+    if (preparation.openingLead().isPresent()
+        || preparation.contract().trump() == Trump.NO_TRUMP) {
       for (var declaration : PreparationDeclarations.declarationSequence(
           round.friendView(DECLARER), round.contractHistory().get(0), round.contractHistory(),
           preparation.contract(), Optional.of(preparation.friend()))) {

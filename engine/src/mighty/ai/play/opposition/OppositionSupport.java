@@ -27,27 +27,107 @@ final class OppositionSupport {
         .map(action -> new PlayDecision(action, "확보된 야당 조커 승리에 지원하되 행동 후 탑과 받침 손실이 작은 점수를 고릅니다."));
   }
 
-  /** K를 조커로 잡은 주공이 다시 기루를 돌릴 때 야당 A에 점수를 싣습니다. */
-  static Optional<PlayDecision> feedTrumpAce(View view, PlayFacts facts, List<Action> legal) {
+  /** 낮은 선출에 대응하되, 다음 구에 쓸 독립 승구와 현재 처리할 점수를 분리합니다. */
+  static Optional<PlayDecision> feedOnDeclarerYield(View view, PlayFacts facts, List<Action> legal) {
+    var declarer = view.context().declarer();
+    var lead = view.trick().get(0);
+    if (!lead.seat().equals(declarer) || !(lead.action().card() instanceof StandardCard card)
+        || card.points() != 0 || card.equals(Rules.mighty(view.contract().trump())))
+      return Optional.empty();
+
+    var points = PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> a.card().points() > 0).toList();
+    if (points.isEmpty()) return Optional.empty();
+
+    var current = facts.currentWinner().orElseThrow();
+    boolean secured = facts.allyWinning() && facts.isSecured(current);
+    var behind = new TrickContinuation(view, facts);
+    var follow = secured ? Optional.<TrickContinuation.FollowOpportunity>empty()
+        : behind.alliedFollowBehind().filter(r -> (r.onlyAlliedCandidates()
+            || r.alliedEvidenceDominates())
+            && facts.locations().mayPlay(r.seat(), r.card(), facts.conditions()));
+    var ruff = secured ? Optional.<TrickContinuation.RuffOpportunity>empty()
+        : behind.alliedRuffBehind().filter(r -> r.knownVoid()
+            && (r.ownershipWeight() > 1 - r.ownershipWeight()
+                || facts.locations().possibleHolders(r.card()).stream().allMatch(
+                    seat -> facts.teams().isAlly(seat) && facts.remainingSeats().contains(seat))));
+    if (!secured && follow.isEmpty() && ruff.isEmpty()) return Optional.empty();
+
+    Card projectedWinner = follow.map(r -> (Card) r.card()).orElse(null);
+    if (ruff.isPresent() && (projectedWinner == null
+        || Rules.strength(ruff.get().card(), facts.conditions())
+            > Rules.strength(projectedWinner, facts.conditions()))) {
+      projectedWinner = ruff.get().card();
+    }
+    int projected = projectedWinner == null ? 0 : projectedWinner.points();
+    // 뒤에서 낼 카드가 공개 제약상 모두 점수일 때만 추가 한 장으로 셉니다.
+    var rearWinner = projectedWinner;
+    var winningSeat = projectedWinner == null ? current.seat()
+        : ruff.isPresent() && ruff.get().card().equals(projectedWinner)
+            ? ruff.get().seat() : follow.orElseThrow().seat();
+    for (var seat : facts.remainingSeats()) {
+      if (!facts.teams().isAlly(seat) || seat.equals(winningSeat)) continue;
+      var possible = facts.cards().outsideCards().stream()
+          .filter(c -> facts.locations().mayPlay(seat, c, facts.conditions())).toList();
+      if (!possible.isEmpty() && possible.stream().allMatch(c -> c.points() > 0)) projected++;
+    }
+    int needed = ContractFailurePressure.pointsToDefeat(view, facts);
+    boolean closes = facts.trickPoints() + projected < needed
+        && facts.trickPoints() + projected + 1 >= needed;
+    int remainingPointCards = (int) view.hand().stream().filter(c -> c.points() > 0).count();
+    var resources = facts.resources();
+    // 확정 탑을 한 장씩 내고 이번 구를 빼면, 나머지 미래 구에서 점수를 처리해야 합니다.
+    long ownWinningTurns = remainingPointCards < 2 ? 0 : view.hand().stream()
+        .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(c -> facts.isMasterLead(new mighty.game.action.StandardPlay(c, false)))
+        .count();
+    boolean congested = remainingPointCards - ownWinningTurns > 1
+        && (remainingPointCards >= view.hand().size() - 1
+            || (needed > 0 && remainingPointCards >= needed));
+    return points.stream()
+        .filter(a -> !facts.winningActions().contains(a)
+            || (rearWinner != null && Rules.strength(a.card(), facts.conditions())
+                < Rules.strength(rearWinner, facts.conditions())))
+        .filter(a -> closes || (resources.controlLoss(a) == 0 && !facts.isSuitTop(a.card()))
+            || (secured && congested
+                && !view.contract().trump().matches(((StandardCard) a.card()).suit())
+                && !facts.isMasterLead(a)
+                && !resources.after(null, ((StandardCard) a.card()).suit()).survivesWorst()))
+        .min(resources.supportOrder())
+        .map(a -> new PlayDecision(a, closes
+            ? "뒤 야당이 구를 잡는 카드의 점수까지 합쳐 공약 실패선을 확보합니다."
+            : "주공의 낮은 선출을 야당이 받을 때 다음 승구와 받침을 남기고 처리할 점수를 싣습니다.",
+            true));
+  }
+
+  /** 주공이 지나친 공개 미출 상위에 대해 뒤 야당의 보유 근거가 충분한지 봅니다. */
+  static Optional<PlayDecision> feedInferredTrumpControl(
+      View view, PlayFacts facts, List<Action> legal) {
     var declarer = view.context().declarer();
     var lead = view.trick().get(0);
     var suit = facts.conditions().leadSuit();
     if (!lead.seat().equals(declarer)
         || !view.contract().trump().matches(suit)
         || !(lead.action().card() instanceof StandardCard opening)
-        || opening.suit() != suit
-        || !facts.behavior().trumpAceBypassedAgainstKing()) {
-      return Optional.empty();
-    }
-    var ace = new StandardCard(suit, Rank.ACE);
-    if (facts.cards().isDesignatedFriendCard(ace)) {
+        || opening.suit() != suit) {
       return Optional.empty();
     }
     var winner = facts.currentWinner().orElseThrow();
-    if (winner.action().card().equals(ace)) {
+    var controls = new ArrayList<>(facts.cards().outsideCards(suit));
+    if (winner.action().card() instanceof StandardCard current && current.suit() == suit) {
+      controls.add(current);
+    }
+    var inferred = controls.stream()
+        .filter(c -> facts.behavior().declarerPassedTrumpHonor(c)
+            || c.rank() == Rank.ACE && facts.behavior().trumpAceBypassedAgainstKing())
+        .filter(c -> !facts.cards().isDesignatedFriendCard(c))
+        .max(Comparator.comparingInt(c -> c.rank().value()));
+    if (inferred.isEmpty()) return Optional.empty();
+    var control = inferred.get();
+    if (winner.action().card().equals(control)) {
       if (!facts.allyWinning() || !facts.isSecured(winner)) return Optional.empty();
     } else {
-      int strength = Rules.strength(ace, facts.conditions());
+      int strength = Rules.strength(control, facts.conditions());
       if (strength <= Rules.strength(winner.action().card(), facts.conditions())
           || facts.cards().outsideCards().stream()
               .filter(card -> Rules.strength(card, facts.conditions()) > strength)
@@ -57,10 +137,10 @@ final class OppositionSupport {
                           .anyMatch(facts.remainingSeats()::contains))) {
         return Optional.empty();
       }
-      var holders = facts.locations().possibleHolders(ace);
+      var holders = facts.locations().possibleHolders(control);
       // 주공에게 없다는 신호만으로 뒤 야당 보유를 확정하지 않습니다.
-      var supported =
-          holders.stream().filter(seat -> facts.locations().supportedHolder(seat, ace)).toList();
+      var supported = holders.stream()
+          .filter(seat -> facts.locations().supportedHolder(seat, control)).toList();
       if (supported.isEmpty()
           || !supported.stream()
               .allMatch(
@@ -69,9 +149,13 @@ final class OppositionSupport {
       }
     }
     return PlaySupport.ordinary(legal, view).stream()
-        .filter(action -> action.card().points() > 0 && !action.card().equals(ace))
-        .min(Comparator.comparingInt(action -> supportCost((StandardCard) action.card())))
-        .map(action -> new PlayDecision(action, "주공의 조커 사용으로 드러난 야당 기루 A의 승리에 점수를 싣습니다."));
+        .filter(action -> action.card().points() > 0 && !action.card().equals(control))
+        .filter(action -> Rules.strength(action.card(), facts.conditions())
+            < Rules.strength(control, facts.conditions()))
+        .min(facts.resources().supportOrder())
+        .map(action -> new PlayDecision(action,
+            "주공이 지나친 미출 상위의 공개 위치 추정으로 뒤 야당 승구에 점수를 싣습니다.",
+            true));
   }
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {

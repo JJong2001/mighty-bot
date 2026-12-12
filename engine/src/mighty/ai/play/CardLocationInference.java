@@ -105,6 +105,8 @@ public final class CardLocationInference {
                     && behavior.bypassedOrdinaryControl(seat, ordinary)
                 ? 1
                 : 0);
+    if (seat.equals(view.context().declarer()) && card instanceof StandardCard ordinary
+        && behavior.declarerPassedTrumpHonor(ordinary)) contrary = Math.max(contrary, 1);
     if (card instanceof StandardCard ordinary
         && ordinary.points() == 0
         && cheapAlternativeUnlikely(seat, ordinary.suit())) contrary = Math.max(contrary, 1);

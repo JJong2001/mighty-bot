@@ -41,6 +41,12 @@ public final class PublicBehaviorInference {
   private final Map<MissedHonor, Integer> missedHonors;
   private final Set<MissedHonor> bypassedOrdinaryControls;
   private final boolean trumpAceBypassedAgainstKing;
+  private final Set<StandardCard> trumpHonorsPassedByDeclarer;
+
+  /** 상대 기루에 맞고도 쓰지 않은 바로 위 상위입니다. 보유 불가를 뜻하지 않습니다. */
+  public boolean declarerPassedTrumpHonor(StandardCard card) {
+    return trumpHonorsPassedByDeclarer.contains(card);
+  }
 
   /** 일반 카드로 합법 승리할 수 있는데 조커를 먼저 쓴 전략적 반증입니다. 확정 배제는 아닙니다. */
   public boolean bypassedOrdinaryControl(Seat seat, StandardCard card) {
@@ -156,6 +162,45 @@ public final class PublicBehaviorInference {
     observeBypassedControl(view, view.trick(), view.trickNumber(), publicSpent, bypassed);
     bypassedOrdinaryControls = Set.copyOf(bypassed);
     trumpAceBypassedAgainstKing = bypassedAce;
+    trumpHonorsPassedByDeclarer = observePassedTrumpHonors(view, knownFriend);
+  }
+
+  private static Set<StandardCard> observePassedTrumpHonors(View view, Optional<Seat> friend) {
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || (friend.isEmpty()
+        && !(view.context().friendStatus() instanceof NoFriend))) return Set.of();
+    var declarer = view.context().declarer();
+    var mighty = Rules.mighty(trump);
+    Set<Card> spentCards = new HashSet<>();
+    Set<StandardCard> passed = new HashSet<>();
+    for (var trick : view.context().history()) {
+      var winner = trick.cards().stream()
+          .filter(play -> play.seat().equals(trick.winner())).findFirst().orElseThrow();
+      var declarerPlay = trick.cards().stream().filter(play -> play.seat().equals(declarer))
+          .findFirst();
+      var lead = trick.cards().get(0).action().card();
+      if (!trick.winner().equals(declarer) && friend.filter(trick.winner()::equals).isEmpty()
+          && lead instanceof StandardCard opening && trump.matches(opening.suit())
+          && !lead.equals(mighty)
+          && winner.action().card() instanceof StandardCard won && trump.matches(won.suit())
+          && !won.equals(mighty)
+          && declarerPlay.isPresent()
+          && declarerPlay.get().action().card() instanceof StandardCard yielded
+          && yielded.points() == 0 && yielded.suit() == won.suit()
+          && (trick.leader().equals(declarer) || trick.cards().indexOf(declarerPlay.get())
+              > trick.cards().indexOf(winner))) {
+        var higher = Arrays.stream(Rank.values())
+            .filter(rank -> rank.value() > won.rank().value())
+            .map(rank -> new StandardCard(won.suit(), rank))
+            .filter(card -> !card.equals(mighty) && !spentCards.contains(card)).toList();
+        // 이긴 카드보다 높은 공개 미출 카드가 단 하나일 때만 그 카드에 반증을 줍니다.
+        if (higher.size() == 1
+            && trick.cards().stream().noneMatch(p -> p.action().card().equals(higher.get(0))))
+          passed.add(higher.get(0));
+      }
+      trick.cards().forEach(play -> spentCards.add(play.action().card()));
+    }
+    return Set.copyOf(passed);
   }
 
   private static boolean observeBypassedControl(

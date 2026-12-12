@@ -29,10 +29,11 @@ final class HonorGambleTrial {
   private static final int CONFIRMATION_DEALS = 400;
   private static final int SPREAD_DEALS = 32;
   private static final int RUFF_DEALS = 32;
+  private static final int OPPOSITION_JOKER_DEALS = 8;
 
   private record Deal(Map<Seat, List<Card>> hands, List<Card> buried) {}
 
-  private record Outcome(boolean success, int settlement) {}
+  private record Outcome(boolean success, int settlement, int oppositionPoints) {}
 
   static final class Results {
     int samples;
@@ -60,6 +61,116 @@ final class HonorGambleTrial {
   }
 
   private HonorGambleTrial() {}
+
+  static PlayDecision compareOppositionJoker(View view, PlayFacts facts, List<Action> legal,
+      PlayDecision selected, RulePlayPolicy policy) {
+    var lastCapture = mighty.ai.play.opposition.OppositionStrategy.lastJokerCapture(view, facts, legal);
+    if (lastCapture.isPresent()) {
+      return lastCapture.get().action().equals(selected.action()) ? selected : lastCapture.get();
+    }
+    if (facts.allyWinning() || view.trickNumber().isFirst() || view.trickNumber().isLast()
+        || view.contract().trump() == mighty.model.Trump.NO_TRUMP) return selected;
+    var joker = facts.winningActions().stream().filter(legal::contains)
+        .filter(action -> action.card() instanceof mighty.model.Joker).findFirst();
+    if (joker.isEmpty()) return selected;
+    var leader = view.trick().get(0).seat();
+    boolean friendDrawsTrump = facts.teams().friendSeat().filter(leader::equals).isPresent()
+        && view.contract().trump().matches(facts.conditions().leadSuit())
+        && !facts.cards().trumps().own().isEmpty();
+    int captured = view.context().history().stream()
+        .filter(trick -> facts.board().knownAlly(view, trick.winner())).mapToInt(trick -> trick.points()).sum();
+    boolean lastChance = captured < 21 - view.contract().points()
+        && (facts.board().opponentsControlRemainder(view, joker.get())
+            || facts.cards().trumps().likelyLastSide(view.context().declarer(), facts));
+    if (!friendDrawsTrump && !lastChance) return selected;
+    var ordinary = PlaySupport.ordinary(legal, view);
+    if (ordinary.isEmpty()) return selected;
+    Action alternative = selected.action().equals(joker.get())
+        ? ordinary.stream().max(java.util.Comparator
+            .comparingInt((Action action) -> facts.board().planAfter(view, action).floor())
+            .thenComparingInt(action -> -facts.resources().preservationCost(action.card())))
+            .orElseThrow()
+        : joker.get();
+    var past = new ArrayList<PublicPlay>(facts.cards().publicHistory().completedPlays());
+    past.addAll(view.trick());
+    // 실제 진행과 같은 장수에서만 공개 이력으로 원배분을 복원합니다.
+    if (view.hand().size() + past.stream().filter(p -> p.seat().equals(view.self())).count() != 10
+        || facts.cards().outsideCards().size() + past.size() + view.hand().size() != 53) {
+      return selected;
+    }
+    long started = System.nanoTime();
+    var comparison = runOppositionJoker(view, facts, past, selected.action(), alternative, policy);
+    var results = comparison.results();
+    String evidence = String.format(
+        "같은 배분 %d개에서 야당 공약 저지 %d→%d회, 야당 득점 합계 차이 %+d, 정산 합계 차이 %+d.",
+        results.samples, results.usualWins, results.gambleWins, comparison.points(), results.gain);
+    TurnTrace.compared(view, "야당 조커 공통 배분 결과", selected.action(), alternative,
+        evidence + String.format(java.util.Locale.ROOT, " 비교 %.2f ms.", (System.nanoTime() - started) / 1_000_000.0));
+    if (results.samples != OPPOSITION_JOKER_DEALS
+        || results.gambleWins < results.usualWins
+        || results.gambleWins == results.usualWins && comparison.points() < 0
+        || results.gambleWins == results.usualWins && comparison.points() == 0 && results.gain <= 0) {
+      return selected;
+    }
+    return new PlayDecision(alternative, evidence);
+  }
+
+  private record OppositionComparison(Results results, int points) {}
+
+  private static OppositionComparison runOppositionJoker(
+      View view, PlayFacts facts, List<PublicPlay> past, Action control, Action gamble,
+      RulePlayPolicy policy) {
+    var pool = new ArrayList<>(facts.cards().outsideCards());
+    var hints = new HashMap<Card, java.util.Set<Seat>>();
+    pool.forEach(card -> hints.put(card, facts.locations().possibleHolders(card)));
+    var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
+    var results = new Results();
+    int points = 0;
+    for (int attempt = 0; results.samples < OPPOSITION_JOKER_DEALS
+        && attempt < OPPOSITION_JOKER_DEALS * 8; attempt++) {
+      var deal = drawOppositionDeal(view, pool, past, hints, random);
+      if (deal.isEmpty()) continue;
+      var round = position(view, deal.get(), past);
+      if (round.isEmpty()) continue;
+      try (var draw = mighty.game.round.ChipEvaluation.withDraw(deal.get().hands(), deal.get().buried())) {
+        var first = finish(round.get(), view, control, policy::usualDecision);
+        var second = finish(position(view, deal.get(), past).orElseThrow(), view, gamble, policy::usualDecision);
+        results.add(first.success(), second.success(), second.settlement() - first.settlement());
+        points += second.oppositionPoints() - first.oppositionPoints();
+      }
+    }
+    return new OppositionComparison(results, points);
+  }
+
+  private static Optional<Deal> drawOppositionDeal(View view, List<Card> pool, List<PublicPlay> past,
+      Map<Card, java.util.Set<Seat>> holders, Random random) {
+    Map<Seat, List<Card>> hands = new java.util.LinkedHashMap<>();
+    for (var seat : view.context().playOrder().seats()) {
+      var hand = new ArrayList<Card>();
+      past.stream().filter(play -> play.seat().equals(seat))
+          .forEach(play -> hand.add(play.action().card()));
+      if (seat.equals(view.self())) hand.addAll(view.hand());
+      hands.put(seat, hand);
+    }
+    Collections.shuffle(pool, random);
+    pool.sort(java.util.Comparator.comparingInt(card -> holders.get(card).size()));
+    var buried = new ArrayList<Card>();
+    for (var card : pool) {
+      var available = new ArrayList<List<Card>>();
+      for (var seat : holders.get(card).stream().sorted(java.util.Comparator.comparingInt(Seat::index)).toList()) {
+        var hand = hands.get(seat);
+        if (hand != null && hand.size() < 10) available.add(hand);
+      }
+      if (buried.size() < 3 && !(card instanceof mighty.model.Joker)
+          && !card.equals(mighty.game.rule.Rules.mighty(view.contract().trump()))
+          && !(view.friendSelection() instanceof mighty.game.friend.CardFriend friend && card.equals(friend.card()))) {
+        available.add(buried);
+      }
+      if (available.isEmpty()) return Optional.empty();
+      available.get(random.nextInt(available.size())).add(card);
+    }
+    return Optional.of(new Deal(hands, buried));
+  }
 
   static PlayDecision compareRuffLeads(
       View view,
@@ -379,7 +490,9 @@ final class HonorGambleTrial {
     var result = round.result().orElseThrow();
     return new Outcome(
         view.role() == mighty.game.Role.OPPOSITION ? !result.succeeded() : result.succeeded(),
-        RoundSettlement.nominal(result, view.friendSelection() == SpecialFriend.NONE)
-            .get(view.self()));
+        view.role() == mighty.game.Role.OPPOSITION
+            ? mighty.game.round.ChipEvaluation.score(result, view.friendSelection() == SpecialFriend.NONE, view.self())
+            : RoundSettlement.nominal(result, view.friendSelection() == SpecialFriend.NONE).get(view.self()),
+        result.oppositionPoints());
   }
 }
