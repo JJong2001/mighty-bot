@@ -17,10 +17,12 @@ final class OppositionFollowStrategy {
     if (closingRuff.isPresent()) return closingRuff.get();
     var closingFeed = ContractFailurePressure.supportWinningRuff(view, facts, legal);
     if (closingFeed.isPresent()) return closingFeed.get();
-    var aceSupport = OppositionSupport.feedTrumpAce(view, facts, legal);
-    if (aceSupport.isPresent()) {
-      return aceSupport.get();
-    }
+    var inferredSupport = OppositionSupport.feedInferredTrumpControl(view, facts, legal);
+    if (inferredSupport.isPresent()) return inferredSupport.get();
+    var connected = OppositionTrumpFollow.connectedControl(view, facts, legal);
+    if (connected.isPresent()) return connected.get();
+    var supportOnYield = OppositionSupport.feedOnDeclarerYield(view, facts, legal);
+    if (supportOnYield.isPresent()) return supportOnYield.get();
     var continuation = new TrickContinuation(view, facts);
     if (ScoreSupport.decisive(view, facts, legal).isEmpty()) {
       var points =

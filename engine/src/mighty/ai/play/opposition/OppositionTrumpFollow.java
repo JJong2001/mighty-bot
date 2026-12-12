@@ -14,6 +14,33 @@ import mighty.model.*;
 /** 야당 기루 후수: 다음 공격 보존과 지금 확보할 점수를 원래 순서로 비교합니다. */
 final class OppositionTrumpFollow {
 
+  static Optional<PlayDecision> connectedControl(View view, PlayFacts facts, List<Action> legal) {
+    if (facts.allyWinning() || !view.contract().trump().matches(facts.conditions().leadSuit())
+        || !view.trick().get(0).seat().equals(view.context().declarer())
+        || view.trick().get(0).action().card().points() != 0) return Optional.empty();
+    var secured = facts.winningActions().stream().filter(legal::contains)
+        .filter(action -> action.card() instanceof StandardCard card
+            && view.contract().trump().matches(card.suit())
+            && !card.equals(Rules.mighty(view.contract().trump())))
+        .sorted(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value())).toList();
+    for (int i = 0; i + 1 < secured.size(); i++) {
+      var low = secured.get(i);
+      var high = secured.get(i + 1);
+      var lower = (StandardCard) low.card();
+      var higher = (StandardCard) high.card();
+      if (low.card().points() == high.card().points() && facts.isSuitTop(higher)
+          && facts.cards().outsideCards(lower.suit()).stream().noneMatch(card ->
+              card.rank().value() > lower.rank().value()
+                  && card.rank().value() < higher.rank().value())
+          && facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), low))
+          && facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), high))) {
+        return Optional.of(new PlayDecision(low,
+            "연속 상위 기루 중 낮은 카드로 같은 승구를 잡고 최고 기루를 남깁니다.", true));
+      }
+    }
+    return Optional.empty();
+  }
+
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
     List<Action> trumps =
         PlaySupport.ordinary(legal, view).stream()

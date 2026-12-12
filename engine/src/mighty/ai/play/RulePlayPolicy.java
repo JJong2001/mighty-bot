@@ -145,14 +145,20 @@ public final class RulePlayPolicy implements PlayPolicy {
         || !(view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info)) {
       return Optional.empty();
     }
+    boolean plannedCall = view.contract().trump() == mighty.model.Trump.NO_TRUMP
+        && view.hand().contains(Rules.mighty(view.contract().trump()))
+        && info.secondLead().filter(Rules.gun(view.contract().trump())::equals).isPresent();
     if (view.trickNumber().value() == 2 && info.secondLead().isPresent()
-        && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend) {
+        && (plannedCall
+            || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend)) {
       var first = view.context().history().get(0);
       if (first.leader().equals(view.self()) && first.winner().equals(view.self())
           && info.openingLead().filter(first.cards().get(0).action().card()::equals).isPresent()) {
-        return info.secondLead().map(card -> new StandardPlay(card, false))
+        return info.secondLead().map(card -> new StandardPlay(card, plannedCall))
             .filter(legal::contains)
-            .map(action -> new PlayDecision(action, "사이드 A로 확보한 선에서 준비한 문양으로 지정 프렌드를 찾습니다.", true));
+            .map(action -> new PlayDecision(action, plannedCall
+                ? "준비한 조커콜로 조커를 소거합니다."
+                : "사이드 A로 확보한 선에서 준비한 문양으로 지정 프렌드를 찾습니다.", true));
       }
     }
     if (!view.trickNumber().isFirst()) return Optional.empty();
