@@ -115,7 +115,17 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   }
 
   BiddingAction choose(BiddingView view, AuctionDiagnostics trace) {
-    long deadline = System.nanoTime() + biddingLimitNanos;
+    return chooseUntil(view, System.nanoTime() + biddingLimitNanos, trace);
+  }
+
+  /** Uses the request deadline, including any time spent waiting for a worker. */
+  public BiddingAction chooseUntil(BiddingView view, long requestDeadline) {
+    long now = System.nanoTime();
+    long deadline = now + Math.min(biddingLimitNanos, requestDeadline - now);
+    return chooseUntil(view, deadline, null);
+  }
+
+  private BiddingAction chooseUntil(BiddingView view, long deadline, AuctionDiagnostics trace) {
     Objects.requireNonNull(view);
     if (dealMiss.shouldDeclare(view)) {
       return mighty.game.bidding.DealMiss.INSTANCE;

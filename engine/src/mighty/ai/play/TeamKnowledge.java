@@ -64,7 +64,9 @@ public final class TeamKnowledge {
       return false;
     }
     if (view.role() == Role.DECLARER) {
-      return behavior.likelyFriends().contains(seat);
+      return behavior.likelyFriends().contains(seat)
+          || behavior.likelyFriends().isEmpty()
+              && FriendSignals.openingAceMightyFriend(view).filter(seat::equals).isPresent();
     }
     return view.role() == Role.OPPOSITION
         && !behavior.likelyFriends().isEmpty()

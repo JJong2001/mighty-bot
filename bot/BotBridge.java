@@ -158,6 +158,10 @@ public final class BotBridge {
   }
 
   public static Map<String, Object> choose(Map<String, Object> req) {
+    return choose(req, null);
+  }
+
+  static Map<String, Object> choose(Map<String, Object> req, Long biddingDeadline) {
     for (String field : req.keySet()) {
       if (!FIELDS.contains(field)) {
         throw new IllegalArgumentException("Unexpected input field: " + field);
@@ -178,7 +182,7 @@ public final class BotBridge {
     try (var scoring = chips == null
         ? ChipEvaluation.bind((ChipEvaluation.Frame) null)
         : ChipEvaluation.bind(chips, self)) {
-      return choose(req, order, self, hand, phase);
+      return choose(req, order, self, hand, phase, biddingDeadline);
     }
   }
 
@@ -215,7 +219,7 @@ public final class BotBridge {
   }
 
   private static Map<String, Object> choose(
-      Map<String, Object> req, List<String> order, Seat self, List<Card> hand, String phase) {
+      Map<String, Object> req, List<String> order, Seat self, List<Card> hand, String phase, Long biddingDeadline) {
     Map<String, Object> out = new LinkedHashMap<>();
     out.put("requestId", str(req, "requestId"));
     switch (phase) {
@@ -239,14 +243,14 @@ public final class BotBridge {
                     .filter(mighty.ai.bidding.BidAssessment::canCompete)
                     .map(a -> Map.of("trump", trump(a.trump()), "points", a.ceilingPoints()))
                     .toList());
+        var view = new BiddingView(
+            self,
+            hand,
+            num(req, "score"),
+            b,
+            order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER);
         BiddingAction a =
-            BID.choose(
-                new BiddingView(
-                    self,
-                    hand,
-                    num(req, "score"),
-                    b,
-                    order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER));
+            biddingDeadline == null ? BID.choose(view) : BID.chooseUntil(view, biddingDeadline);
         if (a instanceof BidOffer offer) {
           out.put("type", "bid");
           out.put("points", offer.bid().points());

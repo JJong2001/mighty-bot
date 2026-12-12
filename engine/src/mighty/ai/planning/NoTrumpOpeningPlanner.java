@@ -198,6 +198,22 @@ public final class NoTrumpOpeningPlanner {
         return new NoTrumpOpeningPlan(
             selection, opening, Optional.empty(), buried.size() == 3, false, PRESERVE_ENTRY);
       }
+      var recoverySuit = points >= 17 ? PublicContractHistory.latestSuit(history)
+          .filter(suit -> {
+            var run = HoldingControl.analyze(own, List.copyOf(buried), Trump.NO_TRUMP, suit);
+            return run.topRun() > 1 && run.topRun() < run.length() && own.stream()
+                .anyMatch(card -> card instanceof StandardCard side && side.suit() != suit
+                    && side.rank() == Rank.ACE && !side.equals(Rules.mighty(Trump.NO_TRUMP))
+                    && isTop(side, own, buried));
+          }) : Optional.<Suit>empty();
+      if (recoverySuit.isPresent()) {
+        var mainTop = own.stream()
+            .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+            .filter(card -> card.suit() == recoverySuit.get() && isTop(card, own, buried))
+            .max(Comparator.comparingInt(card -> card.rank().value()));
+        return new NoTrumpOpeningPlan(
+            selection, mainTop, Optional.empty(), buried.size() == 3, false, PRESERVE_ENTRY);
+      }
       var opening = sideAce(hand, own, main);
       if (opening.isPresent()) {
         return new NoTrumpOpeningPlan(

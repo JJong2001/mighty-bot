@@ -7,6 +7,7 @@ import mighty.game.action.Action;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
 
@@ -21,11 +22,23 @@ final class HonorGamble {
   }
 
   static List<Action> openingHonorCandidates(View view, PlayFacts facts, List<Action> legal) {
-    return ordinaryAttempts(view, facts, legal);
+    return ordinaryAttempts(view, facts, legal, true);
+  }
+
+  static boolean openingAceReturn(View view, PlayFacts facts, Action action) {
+    var trump = view.contract().trump();
+    return action.card() instanceof StandardCard ace
+        && ace.rank() == Rank.ACE
+        && ace.suit() == facts.conditions().leadSuit()
+        && trump != Trump.NO_TRUMP
+        && !trump.matches(ace.suit())
+        && view.trick().get(0).action().card().points() > 0
+        && !facts.cards().trumps().own().isEmpty();
   }
 
   /** 절대 순위 대신 미공개 상위와 합법적인 뒷자리 위협으로 후보를 비교합니다. */
-  private static List<Action> ordinaryAttempts(View view, PlayFacts facts, List<Action> legal) {
+  private static List<Action> ordinaryAttempts(
+      View view, PlayFacts facts, List<Action> legal, boolean openingResponse) {
     var resources = facts.resources();
     return PlaySupport.ordinary(facts.winningActions(), view).stream()
         .filter(legal::contains)
@@ -36,7 +49,9 @@ final class HonorGamble {
               var relation = outlook(view, facts, a);
               return facts.isSecured(new PublicPlay(view.self(), a))
                   || relation.upperAlreadyActed() > 0
-                  || relation.clearsOnFollow();
+                  || relation.clearsOnFollow()
+                  // 사이드 A는 일반 상위가 없으므로 간 위험만 따로 비교합니다.
+                  || (openingResponse && openingAceReturn(view, facts, a));
             })
         .sorted(
             java.util.Comparator.comparingInt((Action a) -> outlook(view, facts, a).upperBehind())
@@ -145,7 +160,7 @@ final class HonorGamble {
   static Optional<Action> candidate(View view, PlayFacts facts, List<Action> legal) {
     if (view.trick().isEmpty() || facts.allyWinning() || view.role() == Role.UNDETERMINED)
       return Optional.empty();
-    return ordinaryAttempts(view, facts, legal).stream()
+    return ordinaryAttempts(view, facts, legal, false).stream()
         .filter(a -> !facts.isSuitTop(a.card()))
         .findFirst();
   }

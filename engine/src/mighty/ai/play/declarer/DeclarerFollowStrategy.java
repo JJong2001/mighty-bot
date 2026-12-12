@@ -7,6 +7,9 @@ import mighty.ai.play.BoardInference;
 import mighty.ai.play.FollowStrategy;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
+import mighty.ai.play.ScoreSupport;
+import mighty.ai.play.SuitDevelopment;
+import mighty.game.action.StandardPlay;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
@@ -124,6 +127,61 @@ final class DeclarerFollowStrategy {
     return recoverTrumpReturn(position).orElseGet(() -> FollowStrategy.choose(view, facts, legal));
   }
 
+  /** 공개 반환과 자기 부기루의 상위를 읽어 일반 카드, 마이티, 조커를 함께 비교합니다. */
+  static Optional<PlayDecision> plannedSideReturn(DeclarerPosition position) {
+    var view = position.view();
+    if (view.contract().trump() == Trump.NO_TRUMP || view.trick().isEmpty()) return Optional.empty();
+    var facts = position.facts();
+    var suit = facts.conditions().leadSuit();
+    var trump = view.contract().trump();
+    var leader = view.trick().get(0).seat();
+    if (trump.matches(suit) || !facts.teams().isAlly(leader)) return Optional.empty();
+
+    var winning = facts.winningActions().stream().filter(position.legal()::contains).toList();
+    var mightyCard = Rules.mighty(trump);
+    var mighty = winning.stream().filter(action -> action.card().equals(mightyCard)).findFirst();
+    if (mighty.isEmpty() || winning.stream().noneMatch(action -> action.card() instanceof Joker))
+      return Optional.empty();
+
+    var development = SuitDevelopment.analyze(view, facts, suit);
+    var winner = facts.currentWinner().orElseThrow();
+    boolean promotesNow = winner.action().card() instanceof StandardCard blocker
+        && blocker.suit() == suit
+        && development.held().stream().findFirst().filter(top ->
+            blocker.rank().value() > top.rank().value() && facts.isSuitTop(top)).isPresent();
+    boolean requested = view.context().history().stream().anyMatch(trick ->
+        trick.leader().equals(view.self()) && trick.winner().equals(leader)
+            && trick.cards().get(0).action() instanceof StandardPlay lead
+            && !lead.call() && !lead.card().equals(mightyCard) && lead.card().suit() == suit);
+    if (!requested && !promotesNow && !development.canDevelop()) return Optional.empty();
+
+    if (facts.allyWinning() && facts.isSecured(winner)) {
+      var passing = facts.passingActions(position.ordinary());
+      if (!passing.isEmpty()) {
+        var support = FollowStrategy.protectAlly(view, facts, position.legal()).orElseThrow();
+        return Optional.of(new PlayDecision(support.action(), support.reason(), true));
+      }
+    }
+
+    var ordinary = PlaySupport.ordinary(winning, view).stream()
+        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action))).toList();
+    if (!ordinary.isEmpty()) {
+      return Optional.of(new PlayDecision(PlaySupport.cheapest(ordinary, view),
+          "일반 카드로 반환의 선을 되찾고 마이티와 조커를 남깁니다.", true));
+    }
+
+    boolean canDirectMightyHere = mightyCard.suit() == suit;
+    boolean jokerCanOpenUsefulSuit = view.trickNumber().value() < 9
+        && (position.enemiesMayHaveTrump() || new DeclarerPlan(position).developments().stream()
+            .anyMatch(plan -> plan.suit() != suit && plan.canDevelop()));
+    boolean worthTakingLead = promotesNow || ScoreSupport.lossWouldDefeatContract(view, facts)
+        || requested && (!canDirectMightyHere || facts.trickPoints() > 0)
+        || development.canDevelop() && facts.trickPoints() > 0;
+    if (!worthTakingLead || !jokerCanOpenUsefulSuit) return Optional.empty();
+
+    return Optional.of(new PlayDecision(mighty.get(),
+        "반환된 부기루를 마이티로 잡아 선을 되찾고, 다음 문양을 지정할 조커를 남깁니다.", true));
+  }
   /** 주력 탑이 마이티의 다음 회수 1구를 대신할 때, 상위가 먼저 빠지는 기대 이득을 봅니다. */
   private static Optional<PlayDecision> recoverMainSuitWithMighty(DeclarerPosition position) {
     var view = position.view();

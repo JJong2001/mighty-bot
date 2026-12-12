@@ -25,6 +25,10 @@ public final class TrickContinuation {
   }
 
   public Optional<RuffOpportunity> alliedRuffBehind() {
+    return alliedRuffBehind(card -> true);
+  }
+
+  public Optional<RuffOpportunity> alliedRuffBehind(java.util.function.Predicate<StandardCard> eligible) {
     if (view.trick().isEmpty()
         || view.contract().trump() == Trump.NO_TRUMP
         || view.contract().trump().matches(facts.conditions().leadSuit())) return Optional.empty();
@@ -32,7 +36,7 @@ public final class TrickContinuation {
     int strength = Rules.strength(winner.action().card(), facts.conditions());
     List<RuffOpportunity> opportunities = new ArrayList<>();
     for (var trump : facts.cards().trumps().outside()) {
-      if (trump.equals(Rules.mighty(view.contract().trump()))
+      if (!eligible.test(trump) || trump.equals(Rules.mighty(view.contract().trump()))
           || Rules.strength(trump, facts.conditions()) <= strength) continue;
       var weights = facts.cards().trumps().ownerProbabilities(trump, facts);
       for (var seat : facts.remainingSeats()) {
@@ -355,6 +359,24 @@ public final class TrickContinuation {
             .filter(facts.winningActions()::contains)
             .filter(a -> a.card().points() > selected.action().card().points())
             .toList();
+    return preferForcedFinish(selected, candidates,
+        "가능한 잔여 위치마다 이번 점수 확보가 최종 팀 득점을 줄이지 않아 승리를 확보합니다.");
+  }
+
+  PlayDecision compareJokerTiming(PlayDecision selected, List<Action> legal) {
+    if (view.role() != mighty.game.Role.DECLARER || view.hand().size() != 2
+        || view.trick().size() != view.context().playOrder().seats().size() - 1
+        || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend
+        || !view.hand().contains(Joker.INSTANCE)
+        || facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow())) return selected;
+    var alternative = legal.stream().filter(action -> !action.equals(selected.action()))
+        .filter(action -> (action.card() instanceof Joker) != (selected.action().card() instanceof Joker))
+        .toList();
+    return preferForcedFinish(selected, alternative,
+        "가능한 두 구의 배치를 비교해 팀 점수를 더 확보하는 조커 사용 순서를 택합니다.");
+  }
+
+  private PlayDecision preferForcedFinish(PlayDecision selected, List<Action> candidates, String reason) {
     for (var candidate : candidates) {
       var evidence = new FinishEvidence();
       var seats =
@@ -370,7 +392,7 @@ public final class TrickContinuation {
       if (evidence.compared > 0 && !evidence.worse && evidence.better)
         return new PlayDecision(
             candidate,
-            selected.reason() + " 가능한 잔여 위치마다 이번 점수 확보가 최종 팀 득점을 줄이지 않아 승리를 확보합니다.",
+            selected.reason() + " " + reason,
             true);
     }
     return selected;

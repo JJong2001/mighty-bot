@@ -64,7 +64,11 @@ final class OppositionLeadStrategy {
     if (side.isEmpty()) {
       return new PlayDecision(PlaySupport.cheapest(legal, view), "다른 문양의 합법 리드가 없어 강제로 기루를 냅니다.");
     }
-    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP) {
+    if (view.contract().trump() == Trump.NO_TRUMP) {
+      var voidAttack = attackNoTrumpVoid(view, facts, PlaySupport.ordinary(side, view));
+      if (voidAttack.isPresent()) {
+        return voidAttack.get();
+      }
       var primary = mighty.ai.play.FriendSupportIntent.disclosedPrimary(view);
       if (primary.isPresent()) {
         var alternatives =
@@ -89,6 +93,8 @@ final class OppositionLeadStrategy {
     var pressure = new DeclarerPressure(view, facts);
     int pointLoad = view.hand().stream().mapToInt(card -> card.points()).sum();
     var continuation = new TrickContinuation(view, facts);
+    var afterJoker = pressureDeclarerAfterTrumpJoker(view, facts, ordinary, continuation);
+    if (afterJoker.isPresent()) return afterJoker.get();
     var openingRuff = openingSuitRuff(view, facts, ordinary, continuation);
     if (openingRuff.isPresent()) {
       return openingRuff.get();
@@ -151,6 +157,83 @@ final class OppositionLeadStrategy {
     if (!withoutSupportedEnemyControl.isEmpty()) candidates = withoutSupportedEnemyControl;
     return new PlayDecision(
         PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
+  }
+
+  private static Optional<PlayDecision> attackNoTrumpVoid(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    var declarer = view.context().declarer();
+    var knownVoid = ordinary.stream()
+        .map(StandardPlay.class::cast)
+        .filter(play -> !play.call() && facts.cards().isVoid(declarer, play.card().suit()))
+        .toList();
+    if (knownVoid.isEmpty()) return Optional.empty();
+
+    var securedPoints = ordinary.stream()
+        .filter(action -> action.card().points() > 0 && facts.isMasterLead(action))
+        .filter(action -> !((StandardPlay) action).call())
+        .toList();
+    if (!securedPoints.isEmpty()) {
+      return Optional.of(new PlayDecision(
+          PlaySupport.highest(securedPoints), "확정 점수 승구를 확보해 선을 유지한 뒤 주공의 무문양을 압박합니다."));
+    }
+
+    var continuation = new TrickContinuation(view, facts);
+    var last = view.context().history().get(view.context().history().size() - 1);
+    var lastSuit = Rules.conditionsFor(Trump.NO_TRUMP, last.number(), last.cards().get(0).action())
+        .leadSuit();
+    var safeAttacks = knownVoid.stream()
+        .filter(play -> continuation.opposingLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+        .toList();
+    boolean defeated = ContractFailurePressure.pointsToDefeat(view, facts) <= 0;
+    Comparator<StandardPlay> priority = Comparator
+        .comparing((StandardPlay play) ->
+            continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+        .thenComparing(play -> play.card().suit() != lastSuit);
+    if (defeated) {
+      priority = Comparator.<StandardPlay>comparingInt(play -> -pointsAvailableInVoidAttack(play, facts))
+          .thenComparing(priority);
+    }
+    var candidates = defeated && safeAttacks.isEmpty() ? knownVoid : safeAttacks;
+    return candidates.stream()
+        .min(priority.thenComparingInt(play -> PlaySupport.cost(play, view))
+            .thenComparing(play -> play.card().toCode()))
+        .map(action -> new PlayDecision(action, defeated
+            ? "공약 실패가 확정되어 남은 점수를 더 가져올 공개 무문양을 공격합니다."
+            : "주공이 공개적으로 따르지 못한 문양을 이어서 공격합니다."));
+  }
+
+  private static int pointsAvailableInVoidAttack(StandardPlay play, PlayFacts facts) {
+    var suit = play.card().suit();
+    return play.card().points() + (int) facts.cards().outsideCards(suit).stream()
+        .filter(card -> card.points() > 0 && !facts.cards().isDesignatedFriendCard(card))
+        .filter(card -> facts.locations().possibleHolders(card).stream().anyMatch(facts.teams()::isAlly))
+        .count();
+  }
+  private static Optional<PlayDecision> pressureDeclarerAfterTrumpJoker(
+      View view, PlayFacts facts, List<Action> ordinary, TrickContinuation continuation) {
+    var trump = view.contract().trump();
+    var history = view.context().history();
+    if (trump == Trump.NO_TRUMP || history.isEmpty() || facts.cards().trumps().own().isEmpty()) {
+      return Optional.empty();
+    }
+    var last = history.get(history.size() - 1);
+    if (!last.winner().equals(view.self())
+        || facts.teams().friendSeat().filter(last.leader()::equals).isEmpty()
+        || !trump.matches(Rules.conditionsFor(trump, last.number(), last.cards().get(0).action()).leadSuit())
+        || last.cards().stream().noneMatch(play ->
+            play.seat().equals(view.self()) && play.action().card() instanceof mighty.model.Joker)) {
+      return Optional.empty();
+    }
+    var declarer = view.context().declarer();
+    return ordinary.stream().map(StandardPlay.class::cast)
+        .filter(play -> !play.call() && facts.cards().isVoid(declarer, play.card().suit()))
+        .filter(play -> continuation.opposingLeadAfter(play)
+            .filter(lead -> !lead.counterRisk() && (!lead.ruff() || !lead.ally().equals(declarer)))
+            .isEmpty())
+        .min(Comparator.<StandardPlay, Boolean>comparing(play ->
+                continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
+            .thenComparingInt(play -> PlaySupport.cost(play, view)))
+        .map(play -> new PlayDecision(play, "프렌드의 기루를 조커로 끊어 남긴 기루를 지키며 주공의 공개 무문양을 공격합니다."));
   }
 
   private static Optional<PlayDecision> openingSuitRuff(

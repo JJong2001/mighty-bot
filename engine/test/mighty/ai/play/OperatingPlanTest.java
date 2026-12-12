@@ -2711,27 +2711,29 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("낮은 기루를 비탑으로 잡은 자리의 상위 보유 가능성을 올린다")
-  void infersHigherTrumpFromNonTopCapture() {
-    var first = row(1, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
-    var second = row(2, Trump.HEART, p(0, "H6"), p(1, "HJ"), p(2, "H7"), p(3, "H8"), p(4, "H9"));
+  @DisplayName("조커가 살아 있을 때 낮은 기루를 J로 잡은 자리로 미출 Q를 몰지 않는다")
+  void doesNotAssignHigherTrumpFromNonTopCaptureAlone() {
+    var opening = row(1, Trump.HEART, p(0, "S3"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "SA"));
+    var recovery = row(2, Trump.HEART, p(4, "D6"), p(0, "DA"), p(1, "D7"), p(2, "D8"), p(3, "D9"));
+    var first = row(3, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
+    var second = row(4, Trump.HEART, p(0, "H6"), p(1, "HJ"), p(2, "H7"), p(3, "H8"), p(4, "H9"));
     View v =
         view(
             3,
             0,
             Trump.HEART,
             17,
-            "SK S2 D2 D3 C2 C3 H10 HK",
+            "SK S2 D2 D3 H10 HK",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(4)),
-            List.of(first, second),
+            List.of(opening, recovery, first, second),
             List.of(p(1, "D4"), p(2, "D5")));
     var facts = new PlayFacts(v);
     // 관측자가 자기 카드가 아닌 Q를 추정할 때, 자기 자리의 실제 보유를 몰래 추가하지 않습니다.
     var probabilities = facts.cards().trumps().ownerProbabilities((StandardCard) card("HQ"), facts);
-    assertTrue(probabilities.getOrDefault(new Seat(0), 0.0) < 0.25);
-    assertTrue(probabilities.getOrDefault(new Seat(1), 0.0) > 0.7);
+    assertTrue(probabilities.get(new Seat(0)) >= probabilities.get(new Seat(1)));
+    assertFalse(probabilities.containsKey(v.self()));
     assertTrue(probabilities.values().stream().mapToDouble(Double::doubleValue).sum() <= 1.00001);
     assertTrue(facts.cards().outsideCards().contains(card("HQ")));
   }

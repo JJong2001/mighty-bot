@@ -73,11 +73,12 @@ public final class RoundPreparation {
           || !Set.copyOf(plan.discarded()).equals(Set.copyOf(view.discardedCards()))) {
         throw new IllegalStateException("선택한 버림과 공약이 실제 준비 상태와 다릅니다.");
       }
-      if (plan.openingLead().isPresent()) {
-        var resolved = planner.resolvePreparedContract(view, history.get(0), history, plan.contract());
-        for (var bid : resolved.declarations()) revise.apply(bid);
+      if (plan.openingLead().isPresent() || plan.contract().trump() == mighty.model.Trump.NO_TRUMP) {
+        var declarations = PreparationDeclarations.declarationSequence(
+            view, history.get(0), history, plan.contract(), java.util.Optional.of(plan.friend()));
+        for (var bid : declarations) revise.apply(bid);
         submit.apply(plan.friend());
-        round.planOpeningLeads(actor, plan.openingLead().orElseThrow(), plan.secondLead());
+        plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead()));
       } else {
         choosePreparedFriend(round, plan.contract(), revise, submit);
       }
@@ -106,7 +107,14 @@ public final class RoundPreparation {
       revise.apply(bid);
     }
     // 최종 공약을 적용한 뒤의 관측으로 프렌드를 선택합니다.
-    submit.apply(friendPolicy.choose(round.friendView(actor)));
+    var view = round.friendView(actor);
+    if (view.contract().trump() == mighty.model.Trump.NO_TRUMP) {
+      var plan = planner.finalNoTrumpFriend(view);
+      submit.apply(plan.friend());
+      plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead()));
+    } else {
+      submit.apply(friendPolicy.choose(view));
+    }
   }
 
   @FunctionalInterface

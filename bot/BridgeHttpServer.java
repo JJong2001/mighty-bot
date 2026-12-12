@@ -16,6 +16,9 @@ import mighty.data.Json;
 /** 로컬 HTTP 요청을 읽어 정책 또는 기록 처리로 전달합니다. */
 final class BridgeHttpServer {
 
+  // Leave room for the status poll and the response to reach the client.
+  private static final long BIDDING_BUDGET = java.time.Duration.ofSeconds(29).toNanos();
+
   private BridgeHttpServer() {}
 
   static void start(int port) throws IOException {
@@ -30,7 +33,7 @@ final class BridgeHttpServer {
     server.setExecutor(Executors.newCachedThreadPool());
     var decisions =
         new BridgeDecisions(
-            Executors.newFixedThreadPool(2), request -> chooseAndRecord(request, records));
+            Executors.newFixedThreadPool(2), (request, deadline) -> chooseAndRecord(request, records, deadline));
     server.createContext("/", exchange -> handle(exchange, records, decisions));
     server.start();
     System.out.println("Mighty bot bridge ready: http://127.0.0.1:" + port);
@@ -103,15 +106,18 @@ final class BridgeHttpServer {
       records.finish(request);
       return Map.of("ok", true);
     }
+    Long deadline = "bidding".equals(request.get("phase"))
+        ? System.nanoTime() + BIDDING_BUDGET : null;
     if ("1".equals(headers.getFirst("X-Mighty-Async"))) {
-      return decisions.submit(request);
+      return decisions.submit(request, deadline);
     }
-    return chooseAndRecord(request, records);
+    return chooseAndRecord(request, records, deadline);
   }
 
   private static Map<String, Object> chooseAndRecord(
-      Map<String, Object> request, BridgeRecords records) {
-    var response = BotBridge.choose(request);
+      Map<String, Object> request, BridgeRecords records, Long deadline) {
+    var response = BotBridge.choose(request, deadline);
+    if (!"play".equals(request.get("phase"))) return response;
     try {
       records.observe(request, response);
     } catch (RuntimeException error) {

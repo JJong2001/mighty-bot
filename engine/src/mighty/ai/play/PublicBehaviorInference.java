@@ -41,6 +41,17 @@ public final class PublicBehaviorInference {
   private final Map<MissedHonor, Integer> missedHonors;
   private final Set<MissedHonor> bypassedOrdinaryControls;
   private final boolean trumpAceBypassedAgainstKing;
+  private final Map<StandardCard, Double> trumpHonorEvidence;
+  private final Set<StandardCard> passedSingleHonors;
+
+  /** 상대 기루에 맞고도 쓰지 않은 바로 위 상위입니다. 보유 불가를 뜻하지 않습니다. */
+  public boolean declarerPassedTrumpHonor(StandardCard card) {
+    return passedSingleHonors.contains(card);
+  }
+
+  double trumpHonorEvidence(StandardCard card) {
+    return trumpHonorEvidence.getOrDefault(card, 0.0);
+  }
 
   /** 일반 카드로 합법 승리할 수 있는데 조커를 먼저 쓴 전략적 반증입니다. 확정 배제는 아닙니다. */
   public boolean bypassedOrdinaryControl(Seat seat, StandardCard card) {
@@ -156,6 +167,71 @@ public final class PublicBehaviorInference {
     observeBypassedControl(view, view.trick(), view.trickNumber(), publicSpent, bypassed);
     bypassedOrdinaryControls = Set.copyOf(bypassed);
     trumpAceBypassedAgainstKing = bypassedAce;
+    var singleHonors = new HashSet<StandardCard>();
+    trumpHonorEvidence = observePassedTrumpHonors(view, knownFriend, singleHonors);
+    passedSingleHonors = Set.copyOf(singleHonors);
+  }
+
+  private Map<StandardCard, Double> observePassedTrumpHonors(
+      View view, Optional<Seat> friend, Set<StandardCard> singleHonors) {
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP) return Map.of();
+    boolean teamsKnown = friend.isPresent() || view.context().friendStatus() instanceof NoFriend;
+    boolean jokerControlled = view.friendSelection() instanceof CardFriend f && f.card() instanceof Joker;
+    if (!teamsKnown && !jokerControlled) return Map.of();
+    var declarer = view.context().declarer();
+    var mighty = Rules.mighty(trump);
+    Set<Card> spentCards = new HashSet<>();
+    Map<StandardCard, Double> passed = new HashMap<>();
+    for (var trick : view.context().history()) {
+      var winner = trick.cards().stream()
+          .filter(play -> play.seat().equals(trick.winner())).findFirst().orElseThrow();
+      var declarerPlay = trick.cards().stream().filter(play -> play.seat().equals(declarer))
+          .findFirst();
+      var lead = trick.cards().get(0).action().card();
+      if (!trick.winner().equals(declarer) && friend.filter(trick.winner()::equals).isEmpty()
+          && lead instanceof StandardCard opening && trump.matches(opening.suit())
+          && !lead.equals(mighty)
+          && winner.action().card() instanceof StandardCard won && trump.matches(won.suit())
+          && !won.equals(mighty)
+          && declarerPlay.isPresent()
+          && declarerPlay.get().action().card() instanceof StandardCard yielded
+          && yielded.points() == 0 && yielded.suit() == won.suit()
+          && (trick.leader().equals(declarer) || trick.cards().indexOf(declarerPlay.get())
+              > trick.cards().indexOf(winner))) {
+        var higher = Arrays.stream(Rank.values())
+            .filter(rank -> rank.value() > won.rank().value())
+            .map(rank -> new StandardCard(won.suit(), rank))
+            .filter(card -> !card.equals(mighty) && !spentCards.contains(card)).toList();
+        boolean led = trick.leader().equals(declarer);
+        // 낮게 선출한 주공의 미출 탑만 평가한다. 여러 상위를 승자에게 몰지 않는다.
+        // 후출 및 동료 점수 지원 신호에는 승리 카드 바로 위 한 장만 사용한다.
+        if (!higher.isEmpty() && (led || teamsKnown && higher.size() == 1)) {
+          var top = higher.stream().max(Comparator.comparingInt(c -> c.rank().value())).orElseThrow();
+          double strength = !led || jokerControlled ? 1.0 : priorJokerSupport(view, trick.number());
+          if (strength > 0) passed.merge(top, strength, Math::max);
+          if (teamsKnown && higher.size() == 1 && strength == 1.0) singleHonors.add(top);
+        }
+      }
+      // 선출 당시의 정보만 사용한다. 나중에 나온 조커는 앞선 낮은 선출을 반증하지 않는다.
+      jokerControlled |= trick.leader().equals(declarer) && lead.equals(Rules.gun(trump))
+          || trick.cards().stream().anyMatch(p -> p.action().card() instanceof Joker);
+      trick.cards().forEach(play -> spentCards.add(play.action().card()));
+    }
+    return Map.copyOf(passed);
+  }
+
+  // 조커를 쓸 기회를 넘긴 공개 행동으로 주공 쪽에 기운 정도만 사용한다.
+  // 마이티 소지는 기루에 사용할 수 있다는 보장이 없으므로 여기에 포함하지 않는다.
+  private double priorJokerSupport(View view, TrickNumber before) {
+    double total = 0, own = 0;
+    for (var seat : view.context().playOrder().seats()) {
+      double weight = jokerAbsenceWeight(seat, before.value());
+      total += weight;
+      if (seat.equals(view.context().declarer())) own = weight;
+    }
+    double neutral = 1.0 / view.context().playOrder().seats().size();
+    return Math.max(0, (own / total - neutral) / (1 - neutral));
   }
 
   private static boolean observeBypassedControl(
@@ -338,8 +414,16 @@ public final class PublicBehaviorInference {
 
   /** 같은 구·비슷한 반복 기회를 독립 사건처럼 곱하지 않고 가장 강한 공개 반증을 사용합니다. */
   public double jokerAbsenceStrength(Seat seat) {
+    return jokerAbsenceStrength(seat, Integer.MAX_VALUE);
+  }
+
+  double jokerAbsenceWeight(Seat seat, int before) {
+    return Math.pow(0.25, Math.min(3.0, jokerAbsenceStrength(seat, before)));
+  }
+
+  private double jokerAbsenceStrength(Seat seat, int before) {
     return jokerOpportunities.stream()
-        .filter(o -> o.actor().equals(seat))
+        .filter(o -> o.trick().value() < before && o.actor().equals(seat))
         .mapToDouble(JokerOpportunity::absenceStrength)
         .max()
         .orElse(0);

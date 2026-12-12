@@ -132,6 +132,11 @@ public final class JokerCallPlan {
     }
     var available = legalCall(view, legal);
     if (available.isEmpty()) return Optional.empty();
+    if (view.role() == Role.OPPOSITION && view.contract().trump() == Trump.NO_TRUMP
+        && hasVoidPressureWithoutCall(view, facts, legal)
+        && !opensSideWinnerAfterCall(view, facts, legal)) {
+      return Optional.empty();
+    }
     if (view.role() == Role.OPPOSITION && view.contract().trump() != Trump.NO_TRUMP) {
       var outlook = outlook(view, facts, available.get());
       // 유효한 콜 후보가 있다는 사실만으로 선을 넘기거나 아군 조커를 소모시키지 않습니다.
@@ -144,6 +149,29 @@ public final class JokerCallPlan {
       }
     }
     return available;
+  }
+
+  private static boolean hasVoidPressureWithoutCall(View view, PlayFacts facts, List<Action> legal) {
+    var continuation = new TrickContinuation(view, facts);
+    return PlaySupport.ordinary(legal, view).stream()
+        .map(StandardPlay.class::cast)
+        .filter(play -> !play.call())
+        .anyMatch(play -> facts.cards().isVoid(view.context().declarer(), play.card().suit())
+            && continuation.opposingLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty());
+  }
+
+  private static boolean opensSideWinnerAfterCall(View view, PlayFacts facts, List<Action> legal) {
+    if (!outlook(view, facts, legalCall(view, legal).orElseThrow()).enemyJokerSupported()) return false;
+    return PlaySupport.ordinary(legal, view).stream()
+        .map(StandardPlay.class::cast)
+        .filter(play -> !play.call() && play.card().points() > 0 && facts.isSuitTop(play.card()))
+        .filter(play -> !facts.isMasterLead(play))
+        .anyMatch(play -> {
+          var conditions = Rules.conditionsFor(view.contract().trump(), view.trickNumber(), play);
+          int strength = Rules.strength(play.card(), conditions);
+          return facts.cards().outsideCards().stream().filter(card -> !(card instanceof Joker))
+              .noneMatch(card -> Rules.strength(card, conditions) > strength);
+        });
   }
 
   private static boolean canDefendByRuffingAfterCall(

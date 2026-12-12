@@ -16,7 +16,7 @@ public final class BridgeDecisionsCheck {
     BridgeDecisions decisions =
         new BridgeDecisions(
             work::add,
-            request -> {
+            (request, deadline) -> {
               calculations.incrementAndGet();
               String id = request.get("requestId").toString();
               require(service.get().status(id).get("state").equals("calculating"));
@@ -30,29 +30,47 @@ public final class BridgeDecisionsCheck {
     Map<String, Object> request = new HashMap<>();
     request.put("requestId", "pending");
     request.put("contract", null);
-    require(decisions.submit(request).get("state").equals("queued"));
-    decisions.submit(new HashMap<>(request));
+    require(decisions.submit(request, null).get("state").equals("queued"));
+    decisions.submit(new HashMap<>(request), null);
     require(work.size() == 1 && calculations.get() == 0);
     require(decisions.status("pending").get("state").equals("queued"));
     work.remove(0).run();
     Map<String, Object> completed = decisions.status("pending");
     require(completed.get("state").equals("completed"));
     require(completed.get("result").equals(Map.of("requestId", "pending", "type", "pass")));
-    decisions.submit(request);
+    decisions.submit(request, null);
     require(work.isEmpty() && calculations.get() == 1);
 
     try {
-      decisions.submit(Map.of("requestId", "pending", "hand", List.of("SA")));
+      decisions.submit(Map.of("requestId", "pending", "hand", List.of("SA")), null);
       throw new AssertionError("Conflicting observation accepted");
     } catch (IllegalArgumentException expected) {
       require(work.isEmpty());
     }
 
-    decisions.submit(Map.of("requestId", "failed", "fail", true));
+    decisions.submit(Map.of("requestId", "failed", "fail", true), null);
     work.remove(0).run();
     require(decisions.status("failed").get("state").equals("failed"));
     require(decisions.status("failed").get("error").equals("calculation failure"));
     require(decisions.status("missing").get("state").equals("unknown"));
+    long expired = System.nanoTime() - 1;
+    var expiredBid = Map.<String, Object>of("requestId", "expired-bid", "phase", "bidding");
+    require(decisions.submit(expiredBid, expired).get("state").equals("completed"));
+    require(calculations.get() == 3);
+    work.remove(0).run();
+    require(calculations.get() == 3);
+    var seats = List.of("Red", "White", "Blue", "Green", "Yellow");
+    var bidding = new HashMap<String, Object>(Map.of(
+        "requestId", "expired-real-bid", "phase", "bidding",
+        "self", "Green", "opening", "Green", "order", seats, "active", seats,
+        "hand", List.of("C8", "CJ", "DA", "DK", "DQ", "H3", "H4", "S10", "S2", "SA"),
+        "score", 40, "auction", List.of()));
+    var opening = BotBridge.choose(bidding, expired);
+    require(opening.get("type").equals("bid"));
+    bidding.put("self", "Yellow");
+    bidding.put("auction", List.of(Map.of("color", "Green", "type", "bid",
+        "points", opening.get("points"), "trump", opening.get("trump"))));
+    require(BotBridge.choose(bidding, expired).get("type").equals("pass"));
     System.out.println("PASS queued/calculating/completed/failed states and duplicate suppression");
   }
 

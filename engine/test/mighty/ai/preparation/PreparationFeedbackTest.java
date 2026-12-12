@@ -254,16 +254,15 @@ class PreparationFeedbackTest {
   }
 
   @Test
-  @DisplayName("주력 A를 보강한 총 보유 패는 버리기 뒤 풀노로 변경한다")
-  void finalFullNoTrumpUsesBothMultipliers() {
+  @DisplayName("주력 A를 보강해도 마이티와 조커를 모두 통제할 수 없으면 풀노로 바꾸지 않는다")
+  void finalFullNoTrumpRequiresControlOfBothSpecials() {
     var view =
         new DiscardView(
             new Seat(0),
             new Bid(17, Trump.DIAMOND),
             cards("DA D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
-    assertEquals(new Bid(20, Trump.NO_TRUMP), plan.contract());
-    assertEquals(Set.copyOf(cards("H2 H4 C8")), Set.copyOf(plan.discarded()));
+    assertEquals(new Bid(17, Trump.DIAMOND), plan.contract());
   }
 
   @ParameterizedTest
@@ -289,7 +288,7 @@ class PreparationFeedbackTest {
         new FriendView(
             new Seat(0),
             new Bid(20, Trump.NO_TRUMP),
-            cards("SK SQ S10 S8 S6 S5 S4 S3 CA C3"),
+            cards("SK SQ S10 S8 S6 S5 S4 JK CA C3"),
             cards("D2 H2 H3"));
     var planner = new PreparationPlanner();
     var path = planner.declarations(view, view.contract(), List.of(view.contract()));

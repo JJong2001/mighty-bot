@@ -124,4 +124,32 @@ class DeclarerTrumpReturnOpportunityTest {
     var d = new RulePlayPolicy().recommend(v);
     assertEquals(Joker.INSTANCE, d.action().card(), d.reason());
   }
+  @Test
+  void keepsQueenUnderFriendsAceForJokerToDrawTheMissingKing() {
+    var history =
+        List.of(
+            row(1, Trump.HEART, p(0, "D3"), p(1, "SA"), p(2, "D2"), p(3, "D4"), p(4, "D5")));
+    var v =
+        view(
+            0, 0, Trump.HEART, 16, "H3 H6 H8 HQ C8 C9 DK S7 JK", "S2 S3 S4",
+            new CardFriend(card("SA")), new RevealedFriend(new Seat(1)), history,
+            List.of(p(1, "HA"), p(2, "H2"), p(3, "H4"), p(4, "H5")));
+    var choice = new RulePlayPolicy().recommend(v);
+    assertEquals(card("H3"), choice.action().card(), choice.reason());
+  }
+
+  @Test
+  void keepsQueenWhenFriendsTrumpJokerCanDrawTheMissingKingBehindIt() {
+    var history =
+        List.of(
+            row(1, Trump.HEART, p(0, "D3"), p(1, "D2"), p(2, "D4"), p(3, "D5"), p(4, "SA")),
+            row(2, Trump.HEART, p(4, "HA"), p(0, "H3"), p(1, "H2"), p(2, "H4"), p(3, "H5")));
+    var v =
+        view(
+            0, 0, Trump.HEART, 16, "H6 H8 HQ C8 C9 DK S7 S8", "S2 S3 S4",
+            new CardFriend(card("SA")), new RevealedFriend(new Seat(4)), history,
+            List.of(new mighty.game.trick.PublicPlay(new Seat(4), new mighty.game.action.JokerLead(Suit.HEART))));
+    var choice = new RulePlayPolicy().recommend(v);
+    assertEquals(card("H6"), choice.action().card(), choice.reason());
+  }
 }

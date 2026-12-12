@@ -13,10 +13,16 @@ import mighty.model.*;
 final class OppositionFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
-    var aceSupport = OppositionSupport.feedTrumpAce(view, facts, legal);
-    if (aceSupport.isPresent()) {
-      return aceSupport.get();
-    }
+    var closingRuff = ContractFailurePressure.closeWithWinningRuff(view, facts, legal);
+    if (closingRuff.isPresent()) return closingRuff.get();
+    var closingFeed = ContractFailurePressure.supportWinningRuff(view, facts, legal);
+    if (closingFeed.isPresent()) return closingFeed.get();
+    var inferredSupport = OppositionSupport.feedInferredTrumpControl(view, facts, legal);
+    if (inferredSupport.isPresent()) return inferredSupport.get();
+    var connected = OppositionTrumpFollow.connectedControl(view, facts, legal);
+    if (connected.isPresent()) return connected.get();
+    var supportOnYield = OppositionSupport.feedOnDeclarerYield(view, facts, legal);
+    if (supportOnYield.isPresent()) return supportOnYield.get();
     var continuation = new TrickContinuation(view, facts);
     if (ScoreSupport.decisive(view, facts, legal).isEmpty()) {
       var points =
@@ -31,8 +37,13 @@ final class OppositionFollowStrategy {
         if (!low.isEmpty())
           return new PlayDecision(
               PlaySupport.cheapest(low, view),
-              "동료가 이미 확보 중인 점수에 마지막 탑까지 겹치지 않고 주공의 다음 점수 카드를 막습니다.");
+              "동료가 이미 확보 중인 점수에 마지막 탑까지 겹치지 않고 주공의 다음 점수 카드를 막습니다.", true);
       }
+    }
+    if (!view.hand().contains(Joker.INSTANCE) && facts.trickPoints() > 0
+        && ContractFailurePressure.pointsToDefeat(view, facts) == facts.trickPoints() + 1) {
+      var decisiveJokerFeed = OppositionJokerPressure.choose(view, facts, legal);
+      if (decisiveJokerFeed.isPresent()) return decisiveJokerFeed.get();
     }
     var defense = OppositionPressure.preserveOperatingDefense(view, facts, legal);
     if (defense.isPresent()) {
@@ -65,6 +76,8 @@ final class OppositionFollowStrategy {
     if (securedSide.isPresent()) {
       return securedSide.get();
     }
+    var vulnerableRuff = OppositionRuffTiming.beforeTrumpDraw(view, facts, legal);
+    if (vulnerableRuff.isPresent()) return vulnerableRuff.get();
     var openingPressure = OppositionPressure.choose(view, facts, legal);
     if (openingPressure.isPresent()) {
       return openingPressure.get();
