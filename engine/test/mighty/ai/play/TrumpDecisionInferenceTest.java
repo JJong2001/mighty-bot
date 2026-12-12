@@ -134,7 +134,12 @@ class TrumpDecisionInferenceTest {
   @Test
   void noJokerBypassDoesNotInventOrdinaryTopEvidence() {
     var v = jokerTopView(false);
-    assertEquals(1.0, new PlayFacts(v).locations().behavioralWeight(new Seat(0), card("HA")));
+    var facts = new PlayFacts(v);
+    var ace = (mighty.model.StandardCard) card("HA");
+    assertFalse(facts.behavior().bypassedOrdinaryControl(new Seat(0), ace));
+    // 초구 조커 소진 뒤 2구에 주공이 낮은 기루를 선출했다. 3구 K 후출과는 별개의 근거다.
+    assertEquals(1.0, facts.behavior().trumpHonorEvidence(ace));
+    assertEquals(0.25, facts.locations().behavioralWeight(new Seat(0), ace));
   }
 
   @Test

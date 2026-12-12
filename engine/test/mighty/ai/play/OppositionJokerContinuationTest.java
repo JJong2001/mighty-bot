@@ -19,6 +19,7 @@ import mighty.game.bidding.Bid;
 import mighty.game.bidding.BiddingResult;
 import mighty.game.deal.DeckFactory;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.UnrevealedFriend;
 import mighty.game.round.RoundSettlement;
 import mighty.game.round.RoundState;
 import mighty.game.PlayOrder;
@@ -36,6 +37,47 @@ class OppositionJokerContinuationTest {
   private static final PlayOrder ORDER =
       PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, SEATS), java.util.Set.copyOf(SEATS));
   private static final RulePlayPolicy POLICY = new RulePlayPolicy();
+
+  @Test
+  void keepsJokerForLoadedTrickInsteadOfSavingAnExposedPointTrump() {
+    var trump = Trump.DIAMOND;
+    var opening = row(1, trump, p(0, "S7"), p(1, "S4"), p(2, "SJ"), p(3, "S6"), p(4, "SQ"));
+    var turn = view(1, 0, trump, 17, "H9 H7 JK C3 H2 C5 H4 HQ D10", "",
+        new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, List.of(opening),
+        List.of(p(4, "D3"), p(0, "D6")));
+    var traces = new ArrayList<TurnTrace>();
+    var choice = POLICY.recommend(turn, traces::add);
+    assertEquals(card("D10"), choice.action().card());
+    assertTrue(traces.get(0).revisions().stream()
+        .anyMatch(r -> r.stage().equals("야당 조커 공통 배분 결과")));
+  }
+
+  @Test
+  void oneOutlierCannotOverrideTheUsualPlay() {
+    var comparison = new HonorGambleTrial.OppositionComparison();
+    comparison.spend.laterTrumps = 3;
+    for (int i = 0; i < 7; i++) comparison.add(true, true, 0, 1);
+    assertFalse(comparison.justifiesChange(true));
+    comparison.add(true, true, 0, -1);
+    assertTrue(comparison.justifiesChange(true));
+    comparison.hold.laterJoker = 5;
+    assertFalse(comparison.justifiesChange(true));
+
+    var outlier = new HonorGambleTrial.OppositionComparison();
+    outlier.spend.laterTrumps = 3;
+    for (int i = 0; i < 7; i++) outlier.add(true, true, 0, i < 3 ? -1 : 0);
+    outlier.add(true, true, 0, 7);
+    assertFalse(outlier.justifiesChange(true));
+  }
+
+  @Test
+  void repeatedContractStopsHavePriorityOverRawPoints() {
+    var comparison = new HonorGambleTrial.OppositionComparison();
+    for (int i = 0; i < 8; i++) comparison.add(i >= 2, true, -1, -1);
+    assertTrue(comparison.justifiesChange(true));
+    assertFalse(HonorGambleTrial.survivesBestPair(1, 1));
+    assertTrue(HonorGambleTrial.survivesBestPair(2, 1));
+  }
 
   @Test
   void ordinaryTrumpAndJokerHavePairedSettlements() {

@@ -278,27 +278,7 @@ public final class TrumpOwnership {
       boolean onlyDeclarer = weights.keySet().stream().allMatch(view.context().declarer()::equals);
       weights.computeIfPresent(view.context().declarer(), (seat, w) -> w * (onlyDeclarer ? 12 : 2));
     }
-    // 주공의 낮은 기루를 비탑으로 잡은 자리에는 미소모 상위도 있을 가능성을 높입니다.
-    for (var trick : view.context().history()) {
-      var lead = trick.cards().get(0);
-      if (!lead.seat().equals(view.context().declarer())
-          || !(lead.action().card() instanceof StandardCard low)
-          || !view.contract().trump().matches(low.suit())
-          || trick.winner().equals(view.context().declarer())) {
-        continue;
-      }
-      var winning =
-          trick.cards().stream()
-              .filter(p -> p.seat().equals(trick.winner()))
-              .findFirst()
-              .orElseThrow();
-      if (winning.action().card() instanceof StandardCard winner
-          && winner.suit() == card.suit()
-          && winner.rank().value() < card.rank().value()) {
-        weights.computeIfPresent(trick.winner(), (seat, w) -> w * 12);
-        weights.computeIfPresent(view.context().declarer(), (seat, w) -> w * 0.2);
-      }
-    }
+    // 낮은 기루 선출의 반증은 behavioralWeight에서 한 번만 반영합니다.
     // 비주공에게는 버림패도 미확인이므로 모든 잔여 카드를 특정 자리에 강제로 배정하지 않습니다.
     double buried = view.privateInfo() instanceof mighty.game.observation.DeclarerInfo ? 0 : 0.3;
     double total = weights.values().stream().mapToDouble(Double::doubleValue).sum() + buried;

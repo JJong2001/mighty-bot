@@ -98,15 +98,15 @@ public final class CardLocationInference {
     int missed =
         card instanceof StandardCard ordinary ? behavior.missedCaptures(seat, ordinary) : 0;
     // 같은 기회의 미포획·조커 우선 사용은 중복 가산하지 않습니다.
-    int contrary =
+    double contrary =
         Math.max(
             missed,
             card instanceof StandardCard ordinary
                     && behavior.bypassedOrdinaryControl(seat, ordinary)
                 ? 1
                 : 0);
-    if (seat.equals(view.context().declarer()) && card instanceof StandardCard ordinary
-        && behavior.declarerPassedTrumpHonor(ordinary)) contrary = Math.max(contrary, 1);
+    if (seat.equals(view.context().declarer()) && card instanceof StandardCard ordinary)
+      contrary = Math.max(contrary, behavior.trumpHonorEvidence(ordinary));
     if (card instanceof StandardCard ordinary
         && ordinary.points() == 0
         && cheapAlternativeUnlikely(seat, ordinary.suit())) contrary = Math.max(contrary, 1);

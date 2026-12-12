@@ -84,20 +84,44 @@ final class OppositionSupport {
     boolean congested = remainingPointCards - ownWinningTurns > 1
         && (remainingPointCards >= view.hand().size() - 1
             || (needed > 0 && remainingPointCards >= needed));
+    // 실패 후에는 다른 점수가 남아 있으면 짧은 부기루를 정리할 수 있다.
+    // 기루 차단, 확정 승구와 주공의 마지막 점수 패를 막는 카드는 계속 보존한다.
+    boolean collect = needed <= 0 && remainingPointCards > 1;
     return points.stream()
         .filter(a -> !facts.winningActions().contains(a)
             || (rearWinner != null && Rules.strength(a.card(), facts.conditions())
                 < Rules.strength(rearWinner, facts.conditions())))
         .filter(a -> closes || (resources.controlLoss(a) == 0 && !facts.isSuitTop(a.card()))
+            || (collect && expendableSidePoint(view, facts, behind, a))
             || (secured && congested
                 && !view.contract().trump().matches(((StandardCard) a.card()).suit())
                 && !facts.isMasterLead(a)
                 && !resources.after(null, ((StandardCard) a.card()).suit()).survivesWorst()))
-        .min(resources.supportOrder())
+        .min(Comparator.comparingInt((Action a) -> resources.controlLoss(a))
+            .thenComparingInt(a -> sideLength(view, (StandardCard) a.card()))
+            .thenComparing(resources.supportOrder()))
         .map(a -> new PlayDecision(a, closes
             ? "뒤 야당이 구를 잡는 카드의 점수까지 합쳐 공약 실패선을 확보합니다."
+            : collect
+                ? "공약 실패 후 추가 득점을 위해 후속 수비를 남기고 점수를 싣습니다."
             : "주공의 낮은 선출을 야당이 받을 때 다음 승구와 받침을 남기고 처리할 점수를 싣습니다.",
             true));
+  }
+
+  private static boolean expendableSidePoint(
+      View view, PlayFacts facts, TrickContinuation continuation, Action action) {
+    var card = (StandardCard) action.card();
+    return !view.contract().trump().matches(card.suit())
+        && !facts.isMasterLead(action)
+        && !continuation.spendsLastPointGuard(card);
+  }
+
+  private static int sideLength(View view, StandardCard card) {
+    if (view.contract().trump().matches(card.suit())) return Integer.MAX_VALUE;
+    return (int) view.hand().stream()
+        .filter(c -> c instanceof StandardCard held && held.suit() == card.suit()
+            && !held.equals(Rules.mighty(view.contract().trump())))
+        .count();
   }
 
   /** 주공이 지나친 공개 미출 상위에 대해 뒤 야당의 보유 근거가 충분한지 봅니다. */

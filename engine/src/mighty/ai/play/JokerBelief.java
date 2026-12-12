@@ -64,14 +64,13 @@ public final class JokerBelief {
                   - view.context().history().size()
                   - (int) view.trick().stream().filter(p -> p.seat().equals(seat)).count();
           if (remaining > 0) {
-            double declined = behavior.jokerAbsenceStrength(seat);
             values.put(
                 seat,
                 remaining
                     * (normalNoTrumpAssumption && seat.equals(view.context().declarer())
                         ? 8.0
                         : 1.0)
-                    * Math.pow(0.25, Math.min(3.0, declined)));
+                    * behavior.jokerAbsenceWeight(seat, Integer.MAX_VALUE));
           }
         }
       }
