@@ -21,6 +21,8 @@ import mighty.model.Trump;
 final class FriendFollowStrategy {
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    var jokerResponse = answerJokerRequest(view, facts, legal);
+    if (jokerResponse.isPresent()) return jokerResponse.get();
     var preserved = NoTrumpReturn.preservePromotedTop(view, facts, legal);
     if (preserved.isPresent()) {
       return preserved.get();
@@ -138,6 +140,37 @@ final class FriendFollowStrategy {
   }
 
   /** 풀노에서는 지정 프렌드를 공개하고 주력 반환에 쓸 선을 확보합니다. */
+  private static Optional<PlayDecision> answerJokerRequest(
+      View view, PlayFacts facts, List<Action> legal) {
+    if (view.contract().trump() != Trump.NO_TRUMP || view.contract().points() < 15
+        || view.trickNumber().isFirst() || view.trickNumber().isLast()
+        || !(view.context().friendStatus() instanceof UnrevealedFriend)
+        || !(view.friendSelection() instanceof CardFriend f && f.card() instanceof Joker)
+        || !view.trick().get(0).seat().equals(view.context().declarer())
+        || !(view.trick().get(0).action() instanceof StandardPlay lead)
+        || lead.call() || lead.card().points() != 0 || facts.isSuitTop(lead.card())
+        || FriendSupportIntent.primaryRunContinuing(view, facts)) return Optional.empty();
+    var joker = facts.winningActions().stream().filter(legal::contains)
+        .filter(a -> a.card() instanceof Joker).findFirst();
+    if (joker.isEmpty()) return Optional.empty();
+    if (view.contract().points() == mighty.game.bidding.Bid.MAX_POINTS)
+      return Optional.of(new PlayDecision(joker.get(), "풀노는 호출 구에 조커로 응답해 주공의 승구 계획을 잇습니다."));
+    var target = NoTrumpExtraSupport.jokerReturn(view, lead.card().suit(), view.context().history().size());
+    var ordinary = PlaySupport.ordinary(facts.winningActions(), view).stream()
+        .filter(legal::contains)
+        .filter(a -> facts.isSecured(new PublicPlay(view.self(), a)))
+        .toList();
+    var preserving = ordinary.stream()
+        .filter(a -> view.hand().stream().anyMatch(c -> c instanceof StandardCard card
+            && card.suit() == target && !card.equals(a.card())
+            && !card.equals(Rules.mighty(Trump.NO_TRUMP))))
+        .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "일반 카드로 호출 구를 확보하고 요청 문양을 반환한 뒤 조커로 한 번 더 돕습니다."));
+    if (preserving.isEmpty() && !ordinary.isEmpty() && target == lead.card().suit())
+      return Optional.of(new PlayDecision(joker.get(), "요청 문양의 마지막 한 장을 반환하려고 조커로 받습니다."));
+    return preserving;
+  }
+
   private static Optional<PlayDecision> takeFullNoTrumpCall(
       View view, PlayFacts facts, List<Action> legal) {
     var called = NoTrumpReturn.fullDesignatedCard(view);

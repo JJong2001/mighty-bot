@@ -197,6 +197,8 @@ final class FriendLeadStrategy {
     if (!safeSide.isEmpty()) {
       return decision(PlaySupport.highest(safeSide), "장수·문양 소모·간 위험을 확인한 사이드 승리를 확보합니다.");
     }
+    var developed = FriendReturnPlan.developedSide(view, facts, ordinary);
+    if (developed.isPresent()) return developed.get();
     if (view.contract().trump() != Trump.NO_TRUMP
         && facts.cards().trumps().own().isEmpty()
         && facts.cards().outsideCards().contains(Rules.mighty(view.contract().trump()))) {

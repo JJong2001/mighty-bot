@@ -71,4 +71,38 @@ class DeclarerJokerInitiativeTest {
             List.of(p(1, "D2"), p(2, "DA"), p(3, "DK"), p(4, "DQ")));
     assertTrue(policy.choose(v).card() instanceof StandardCard c && c.suit() == Suit.HEART);
   }
+
+  @Test
+  void takesClubReturnWithPromotedKing() {
+    var nt = Trump.NO_TRUMP;
+    var v = view(0, 0, nt, 15, "S8 SQ SA CK C10 H8 JK", "H2 H3 H4",
+        new CardFriend(card("CA")), new RevealedFriend(new Seat(4)),
+        List.of(
+            row(1, nt, p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6")),
+            row(2, nt, p(0, "C2"), p(1, "C3"), p(2, "C4"), p(3, "C5"), p(4, "CJ")),
+            row(3, nt, p(4, "CA"), p(0, "C6"), p(1, "C7"), p(2, "C8"), p(3, "CQ"))),
+        List.of(p(4, "C9")));
+    var result = policy.recommend(v);
+    assertEquals(card("CK"), result.action().card(), result::reason);
+  }
+
+  @Test
+  void usesJokerWhenOrdinaryCardCannotBeatTheLead() {
+    var nt = Trump.NO_TRUMP;
+    var v = view(0, 0, nt, 17, "CK C10 H8 JK S8 SQ D2 D4 D6", "H2 H3 H4",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)),
+        List.of(row(1, nt, p(0, "S5"), p(1, "SK"), p(2, "S3"), p(3, "S4"), p(4, "S2"))),
+        List.of(p(1, "C4"), p(2, "CA"), p(3, "CQ"), p(4, "CJ")));
+    assertEquals(card("JK"), policy.choose(v).card());
+  }
+
+  @Test
+  void clearsTrumpWithAceKeepingJokerForSpades() {
+    var v = view(0, 0, Trump.DIAMOND, 17, "S8 SA D4 D5 D7 D8 D9 DA JK", "D2 D3 D6",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)),
+        List.of(row(1, Trump.DIAMOND, p(0, "S5"), p(1, "SK"), p(2, "S2"), p(3, "S3"), p(4, "S4"))),
+        List.of(p(1, "D10"), p(2, "DJ"), p(3, "DQ"), p(4, "DK")));
+    var result = policy.recommend(v);
+    assertEquals(card("DA"), result.action().card(), result::reason);
+  }
 }

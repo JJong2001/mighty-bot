@@ -6,11 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import mighty.ai.play.FriendSupportIntent;
+import mighty.ai.play.JokerSuitPlan;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
 import mighty.game.Seat;
 import mighty.game.action.Action;
+import mighty.game.action.StandardPlay;
+import mighty.game.rule.Rules;
 import mighty.game.bidding.PublicContractHistory;
 import mighty.game.observation.View;
 import mighty.model.Joker;
@@ -50,6 +53,41 @@ final class FriendReturnPlan {
       return Optional.of(
           new PlayDecision(
               PlaySupport.highest(returning), "공개된 운영·요청 문양을 높은 카드부터 반환해 주공에게 서열을 알립니다."));
+    }
+    return Optional.empty();
+  }
+
+  static Optional<PlayDecision> developedSide(View view, PlayFacts facts, List<Action> ordinary) {
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || JokerSuitPlan.enemiesMayHoldTrump(view, facts))
+      return Optional.empty();
+    var declarer = view.context().declarer();
+    var suits = new LinkedHashSet<Suit>();
+    // 프렌드가 탑을 먼저 챙겨도 주공의 마지막 부기루 요청은 남아 있다.
+    var history = view.context().history();
+    for (int i = history.size() - 1; i >= 0; i--) {
+      var trick = history.get(i);
+      if (trick.leader().equals(declarer)
+          && trick.cards().get(0).action() instanceof StandardPlay lead
+          && !lead.call() && !trump.matches(lead.card().suit())
+          && !lead.card().equals(Rules.mighty(trump))
+          && (lead.card().points() == 0 || trick.winner().equals(view.self())))
+        suits.add(lead.card().suit());
+    }
+    for (Suit suit : Suit.values()) {
+      var signal = facts.declarerSuits().assess(suit);
+      if (signal.sideCandidate() && signal.reinforced()) suits.add(suit);
+    }
+    for (var suit : suits) {
+      if (facts.cards().isVoid(declarer, suit)
+          || facts.locations().countRange(declarer, suit).maximum() == 0
+          || FriendReturnSafety.risksMightyAttack(suit, view, facts)
+          || !FriendReturnSafety.allows(suit, view, facts)) continue;
+      var returning = ordinary.stream()
+          .filter(a -> ((StandardCard) a.card()).suit() == suit).toList();
+      if (!returning.isEmpty())
+        return Optional.of(new PlayDecision(PlaySupport.highest(returning),
+            "야당 기루가 정리되어 주공이 요청하거나 개발한 부기루의 상위를 빼도록 반환합니다."));
     }
     return Optional.empty();
   }

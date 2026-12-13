@@ -23,6 +23,23 @@ final class DeclarerLeadStrategy {
   private DeclarerLeadStrategy() {}
 
   static PlayDecision choose(DeclarerPosition position) {
+    var view = position.view();
+    var trump = view.contract().trump();
+    if (view.trickNumber().isFirst() && trump != Trump.NO_TRUMP
+        && view.hand().contains(Rules.mighty(trump))
+        && (view.friendSelection() == SpecialFriend.FIRST_TRICK
+            || view.friendSelection() instanceof CardFriend f && f.card() instanceof StandardCard)) {
+      var seen = new java.util.ArrayList<>(view.hand());
+      seen.addAll(((mighty.game.observation.DeclarerInfo) view.privateInfo()).discardedCards());
+      var lead = mighty.ai.planning.SuitFriendPlan.promotionLead(
+              view.hand(), seen, trump, view.friendSelection())
+          .map(card -> new mighty.game.action.StandardPlay(card, false))
+          .filter(position.legal()::contains);
+      if (lead.isPresent())
+        return new PlayDecision(lead.get(), "부기루의 외부 상위 한 장을 초구에 유도해 남은 점수카드의 승격을 노립니다.", true);
+    }
+    var followUp = NoTrumpOperations.useReservedJoker(position);
+    if (followUp.isPresent()) return followUp.get();
     var solo = NoTrumpOperations.oneLossSolo(position);
     if (solo.isPresent()) {
       return solo.get();
@@ -401,6 +418,20 @@ final class DeclarerLeadStrategy {
     List<Action> trumps = position.trumps();
     TrumpControl control = new TrumpControl(view, position.facts());
     var exchange = position.facts().cards().trumps().exchangeOutlook(position.facts());
+    if (position.calls(Joker.INSTANCE) && !position.enemiesMayHaveTrump()
+        && !view.context().history().isEmpty()
+        && position.sides().stream().noneMatch(a -> position.facts().isSuitTop(a.card()))) {
+      // 마지막 기루를 이미 썼어도 조커가 상위를 빼고 같은 문양을 돌려줄 수 있다.
+      var development = new DeclarerPlan(position).developments().stream()
+          .filter(plan -> plan.held().size() > 1)
+          .filter(plan -> position.facts().locations().possibleHolders(Joker.INSTANCE).stream()
+              .anyMatch(seat -> position.facts().locations().countRange(seat, plan.suit()).maximum() > 0))
+          .flatMap(plan -> position.sides().stream()
+              .filter(action -> action.card().equals(plan.probingCard())))
+          .findFirst();
+      if (development.isPresent())
+        return decision(development.get(), "기루 정리 후 상위를 빼고 반환받을 부기루로 조커 프렌드를 찾습니다.");
+    }
     if (exchange.wastesAlliedControl() && !position.sides().isEmpty()) {
       var sweep = jokerSweepBeforeSide(position, control, jokers);
       if (sweep.isPresent()) return sweep.get();
