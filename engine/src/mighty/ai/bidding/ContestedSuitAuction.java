@@ -849,8 +849,7 @@ public final class ContestedSuitAuction {
           var preparing = ChipEvaluation.preparing(award.declarer())) {
         var plan = SAMPLED_PREPARATION.chooseSampled(
             round.discardView(award.declarer()), round.contractHistory());
-        round.discard(award.declarer(), plan.discarded());
-        round.chooseFriend(award.declarer(), plan.friend());
+        mighty.ai.evaluation.PreparedRoundEvaluator.applyPreparation(round, plan);
       } finally {
         AuctionDiagnostics.end(AuctionDiagnostics.Phase.DISCARD, discardStart);
       }

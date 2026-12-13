@@ -36,6 +36,83 @@ public final class PreparedRoundEvaluator {
 
   public record Score(double mean, int wins) {}
 
+  /** 모든 후보의 정산을 끝낸 배분만 누적한다. 동률이면 앞선 후보를 유지한다. */
+  public PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen, List<PreparationPlan> plans,
+      List<PublicBid> auction) {
+    var baseline = plans.get(0);
+    if (plans.size() == 1) return baseline;
+    long start = System.nanoTime();
+    var key = seen.stream().map(Card::toCode).sorted().toList().toString();
+    var random = new Random(key.hashCode());
+    var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
+    var totals = new int[plans.size()];
+    int completed = 0;
+    var resolved = new ResolvedPreparation[plans.size()];
+    try (var seats = ChipEvaluation.synthetic()) {
+      draws: for (int draw = 0; draw < 8; draw++) {
+        var payments = new int[plans.size()];
+        var pool = new ArrayList<>(unseen);
+        Collections.shuffle(pool, random);
+        try (var allocation = ChipEvaluation.withDraw(pool, key)) {
+          for (int i = 0; i < plans.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+            if (System.nanoTime() - start > 2_000_000_000L) break draws;
+            var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
+            for (int h = 1; h < history.size(); h++) {
+              var bid = history.get(h);
+              if (!bid.equals(round.contract())) round.reviseContract(DECLARER, bid);
+            }
+            round.takeKitty(DECLARER);
+            // 같은 13장과 공개 이력에서 확정한 선언·버림·초구를 모든 배분에 재사용한다.
+            if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
+            else applyPreparation(round, resolved[i]);
+            payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
+          }
+          for (int i = 0; i < totals.length; i++) totals[i] += payments[i];
+            completed++;
+        }
+      }
+    }
+    int best = 0;
+    var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    if (trace.isLoggable(java.util.logging.Level.FINE)) {
+      for (int i = 0; i < totals.length; i++)
+        trace.fine("FINAL_SETTLEMENT candidate=" + plans.get(i).contract()
+            + " total=" + totals[i] + " samples=" + completed
+            + " discarded=" + plans.get(i).discarded() + " friend=" + plans.get(i).friend()
+            + " opening=" + plans.get(i).openingLead() + " second=" + plans.get(i).secondLead());
+    }
+    for (int i = 1; i < totals.length; i++) if (totals[i] > totals[best]) best = i;
+    var selected = plans.get(best);
+    // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
+    if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
+        || completed == 0) return selected;
+    var current = history.get(0);
+    // 초구를 위임한 경우 실전 프렌드 결정이 후보 생성 시 지정과 다를 수 있다.
+    var finalists = new ArrayList<>(plans);
+    for (int i = 0; i < plans.size(); i++) {
+      var plan = plans.get(i);
+      if (!plan.friend().equals(resolved[i].friend()))
+        finalists.set(i, new PreparationPlan(plan.contract(), plan.discarded(),
+            resolved[i].friend(), plan.reason(), plan.openingLead(), plan.secondLead()));
+    }
+    selected = finalists.get(best);
+    var initial = selected;
+    for (int i = 0; i < plans.size(); i++) {
+      if (i == best) continue;
+      var other = finalists.get(i);
+      boolean fallback = other.openingLead().isEmpty() || initial.openingLead().isEmpty();
+      boolean sharedPlan = other.contract().equals(initial.contract())
+          && (other.openingLead().equals(initial.openingLead())
+              || other.friend().equals(initial.friend()));
+      if ((!fallback && !sharedPlan) || totals[best] - totals[i] > 4 * completed) continue;
+      if (compareContracts(current, seen, other, selected, auction) > 0) selected = other;
+    }
+    var confirmed = selected;
+    trace.fine(() -> "CONFIRMED_PLAN " + confirmed);
+    return selected;
+  }
+
   public record Outcome(
       int settlement, boolean succeeded, int nominal, Optional<Boolean> gameEnds) {
     public Outcome(int settlement, boolean succeeded) {
@@ -344,28 +421,29 @@ public final class PreparedRoundEvaluator {
   }
 
   public static void applyPreparation(RoundState round, PreparationPlan preparation) {
+    var actor = round.declarer();
     discard(round, preparation);
     var history = round.contractHistory();
     for (var bid :
         PreparationDeclarations.declarationSequence(
-            round.friendView(DECLARER),
+            round.friendView(actor),
             history.get(0),
             history,
             preparation.contract(),
             Optional.of(preparation.friend()))) {
-      round.reviseContract(DECLARER, bid);
+      round.reviseContract(actor, bid);
     }
-    round.chooseFriend(DECLARER, preparation.friend());
+    round.chooseFriend(actor, preparation.friend());
     preparation.openingLead().ifPresent(
-        card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead()));
+        card -> round.planOpeningLeads(actor, card, preparation.secondLead()));
   }
 
   private static void discard(RoundState round, PreparationPlan preparation) {
     RoundPreparation.applyDiscardPlan(
         round,
         preparation,
-        bid -> round.reviseContract(DECLARER, bid),
-        cards -> round.discard(DECLARER, cards));
+        bid -> round.reviseContract(round.declarer(), bid),
+        cards -> round.discard(round.declarer(), cards));
   }
 
   public static RoundState createRound(

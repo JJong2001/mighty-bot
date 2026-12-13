@@ -64,6 +64,71 @@ final class HonorGambleTrial {
 
   private HonorGambleTrial() {}
 
+  private static final int RECOVERY_DEALS = 16;
+
+  /** 부기루를 잡는 데 쓸 조커가 기루 승격에도 필요한 경우만 비교한다. */
+  static Optional<PlayDecision> declarerRecovery(
+      View view, PlayFacts facts, List<Action> legal, RulePlayPolicy policy) {
+    var trump = view.contract().trump();
+    if (trump == mighty.model.Trump.NO_TRUMP || trump.matches(facts.conditions().leadSuit())
+        || facts.allyWinning() || view.trickNumber().isFirst() || view.hand().size() < 3
+        || facts.conditions().jokerCalled()) return Optional.empty();
+    var joker = legal.stream().filter(a -> a.card() == Joker.INSTANCE)
+        .filter(facts.winningActions()::contains).findFirst();
+    if (joker.isEmpty()) return Optional.empty();
+    var own = facts.cards().trumps().own();
+    if (own.isEmpty()) return Optional.empty();
+    int high = own.stream().mapToInt(c -> c.rank().value()).max().orElseThrow();
+    if (facts.cards().trumps().outside().stream().noneMatch(c -> c.rank().value() > high))
+      return Optional.empty();
+    var ordinary = PlaySupport.ordinary(legal, view);
+    var wins = ordinary.stream().filter(facts.winningActions()::contains).toList();
+    // 일반 카드로 선을 찾을 수 있으면 기존 일반 승구·간 선택에 맡긴다.
+    if (!wins.isEmpty()) return Optional.empty();
+    var alternatives = new ArrayList<Action>();
+    ordinary.stream().filter(a -> !trump.matches(((StandardCard) a.card()).suit()))
+        .min(java.util.Comparator.comparingInt((Action a) -> a.card().points())
+            .thenComparingInt(a -> ((StandardCard) a.card()).rank().value())
+            .thenComparing(a -> a.card().toCode())).ifPresent(alternatives::add);
+    legal.stream().filter(a -> a.card().equals(Rules.mighty(trump)))
+        .filter(facts.winningActions()::contains).findFirst().ifPresent(alternatives::add);
+    if (alternatives.isEmpty()) return Optional.empty();
+    alternatives.add(joker.get());
+    var past = new ArrayList<>(facts.cards().publicHistory().completedPlays());
+    past.addAll(view.trick());
+    var pool = new ArrayList<>(facts.cards().outsideCards());
+    if (!(view.privateInfo() instanceof DeclarerInfo info)
+        || pool.size() + past.size() + view.hand().size() + info.discardedCards().size() != 53)
+      return Optional.empty();
+    var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
+    int[] totals = new int[alternatives.size()];
+    int[] successes = new int[alternatives.size()];
+    int samples = 0;
+    for (int attempt = 0; samples < RECOVERY_DEALS && attempt < RECOVERY_DEALS * 8; attempt++) {
+      var deal = draw(view, pool, past, random);
+      var start = position(view, deal, past);
+      if (start.isEmpty()) continue;
+      try (var scope = mighty.game.round.ChipEvaluation.withDraw(deal.hands(), deal.buried())) {
+        for (int i = 0; i < alternatives.size(); i++) {
+          var round = i == 0 ? start.get() : position(view, deal, past).orElseThrow();
+          var outcome = finish(round, view, alternatives.get(i), policy::usualDecision, true);
+          totals[i] += outcome.settlement();
+          if (outcome.success()) successes[i]++;
+        }
+      }
+      samples++;
+    }
+    if (samples < RECOVERY_DEALS) return Optional.empty();
+    int best = 0;
+    for (int i = 1; i < totals.length; i++)
+      if (totals[i] > totals[best] || totals[i] == totals[best] && successes[i] > successes[best]) best = i;
+    var reason = new StringBuilder("기루 승격과 현재 회수 비교 ").append(samples).append("배분");
+    for (int i = 0; i < totals.length; i++)
+      reason.append(" / ").append(alternatives.get(i).card().toCode())
+          .append(" 성공 ").append(successes[i]).append("회, 정산 합계 ").append(totals[i]);
+    return Optional.of(new PlayDecision(alternatives.get(best), reason.toString(), true));
+  }
+
   static PlayDecision compareOppositionJoker(View view, PlayFacts facts, List<Action> legal,
       PlayDecision selected, RulePlayPolicy policy) {
     var lastCapture = mighty.ai.play.opposition.OppositionStrategy.lastJokerCapture(view, facts, legal);
