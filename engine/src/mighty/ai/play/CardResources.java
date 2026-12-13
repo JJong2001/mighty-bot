@@ -305,8 +305,7 @@ public final class CardResources {
     int selectedLoss = controlLoss(selected.action());
     int selectedExposure = forcedPointExposure(selected.action());
     if (selectedLoss == 0 && selectedExposure == 0) return selected;
-    boolean securedSupport =
-        facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow());
+    boolean securedSupport = facts.isAllyTrickSecured();
     return PlaySupport.ordinary(legal, view).stream()
         .filter(a -> !facts.winningActions().contains(a))
         .filter(
