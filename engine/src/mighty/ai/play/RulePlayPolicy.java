@@ -63,6 +63,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var run = finishNoTrumpRun(view, facts, legal);
+    if (run.isPresent()) return run.get();
     if (view.role() == Role.DECLARER && !view.trick().isEmpty()
         && view.hand().contains(Joker.INSTANCE)) {
       var recovery = HonorGambleTrial.declarerRecovery(view, facts, legal, this);
@@ -130,7 +132,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return preparedOpening(view, legal)
+    return finishNoTrumpRun(view, facts, legal)
+        .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
@@ -140,11 +143,37 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return preparedOpening(view, legal)
+    return finishNoTrumpRun(view, facts, legal)
+        .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .or(() -> spreadTopLead(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  // 흘릴 패가 한 장뿐이면 회수보다 먼저 주력의 확정 승구를 모두 챙긴다.
+  private static Optional<PlayDecision> finishNoTrumpRun(
+      View view, PlayFacts facts, List<Action> legal) {
+    if (view.role() != Role.DECLARER || !view.trick().isEmpty()
+        || view.contract().trump() != Trump.NO_TRUMP || view.hand().size() < 2
+        || view.trickNumber().value() <= 2 || view.hand().contains(Joker.INSTANCE)
+        || facts.cards().outsideCards().contains(Joker.INSTANCE)) return Optional.empty();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (facts.cards().outsideCards().contains(mighty)) return Optional.empty();
+    var suit = mighty.suit();
+    long count = view.hand().stream().filter(c -> c instanceof StandardCard s && s.suit() == suit).count();
+    if (count != view.hand().size() - 1) return Optional.empty();
+    var outside = facts.cards().outsideCards(suit);
+    if (!outside.isEmpty()) {
+      if (outside.size() != 1 || count < 2 || !view.hand().contains(mighty)) return Optional.empty();
+      // 일반 스페이드로도 마지막 외부 카드를 뺄 수 있으면 마이티를 남긴다.
+      if (legal.stream().anyMatch(a -> a.card() instanceof StandardCard s && s.suit() == suit
+          && !s.equals(mighty) && s.rank().value() > outside.get(0).rank().value()))
+        return Optional.empty();
+    } else if (view.hand().contains(mighty)) return Optional.empty();
+    return legal.stream().filter(a -> a.card() instanceof StandardCard s && s.suit() == suit)
+        .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "외부 스페이드를 소진하고 주력 승구를 먼저 확보합니다.", true));
   }
 
   private static Optional<PlayDecision> preparedOpening(View view, List<Action> legal) {

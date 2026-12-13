@@ -40,7 +40,7 @@ final class OppositionSupport {
     if (points.isEmpty()) return Optional.empty();
 
     var current = facts.currentWinner().orElseThrow();
-    boolean secured = facts.allyWinning() && facts.isSecured(current);
+    boolean secured = facts.isAllyTrickSecured();
     var behind = new TrickContinuation(view, facts);
     var follow = secured ? Optional.<TrickContinuation.FollowOpportunity>empty()
         : behind.alliedFollowBehind().filter(r -> (r.onlyAlliedCandidates()

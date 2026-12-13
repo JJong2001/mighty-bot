@@ -196,6 +196,12 @@ public final class PlayFacts {
                     && other.rank().value() > standard.rank().value());
   }
 
+
+  /** 동료가 다시 덮어도 우리 편이 이기는 구인지 확인한다. */
+  public boolean isAllyTrickSecured() {
+    return allyWinning() && (remainingSeats().stream().allMatch(teams()::isAlly)
+        || isSecured(currentWinner().orElseThrow()));
+  }
   /** 뒤에 남은 자리 모두가 뒤집을 수 없음을 자기·공개 정보로 증명할 때만 true입니다. */
   public boolean isSecured(PublicPlay winner) {
     return reuse ? secured.computeIfAbsent(winner, this::computeSecured) : computeSecured(winner);
