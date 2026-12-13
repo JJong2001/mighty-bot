@@ -15,7 +15,6 @@ import java.util.stream.IntStream;
 import mighty.ai.AiPolicies;
 import mighty.ai.bidding.RuleBiddingPolicy;
 import mighty.ai.play.RulePlayPolicy;
-import mighty.ai.preparation.RuleDiscardPolicy;
 import mighty.ai.preparation.RuleFriendPolicy;
 import mighty.application.round.RoundPreparation;
 import mighty.data.ActionConverter;
@@ -53,7 +52,6 @@ public final class MatchSession {
   private final RoundPreparation preparation =
       new RoundPreparation(policies.preparation(), policies.friend());
   private final RuleBiddingPolicy biddingPolicy = policies.bidding();
-  private final RuleDiscardPolicy discardPolicy = policies.discard();
   private final RuleFriendPolicy friendPolicy = policies.friend();
   private final RulePlayPolicy playPolicy = policies.play();
   private List<Card> kitty = List.of();

@@ -63,6 +63,11 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    if (view.role() == Role.DECLARER && !view.trick().isEmpty()
+        && view.hand().contains(Joker.INSTANCE)) {
+      var recovery = HonorGambleTrial.declarerRecovery(view, facts, legal, this);
+      if (recovery.isPresent()) return recovery.get();
+    }
     var proposed = compareDecisions(view, facts, legal);
     var selected = TurnTrace.changed(view, "일반 탑으로 선 확보", proposed,
         preserveSpecialControls(view, facts, legal, proposed));
@@ -147,9 +152,12 @@ public final class RulePlayPolicy implements PlayPolicy {
         || !(view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info)) {
       return Optional.empty();
     }
-    boolean plannedCall = view.contract().trump() == mighty.model.Trump.NO_TRUMP
-        && view.hand().contains(Rules.mighty(view.contract().trump()))
-        && info.secondLead().filter(Rules.gun(view.contract().trump())::equals).isPresent();
+    var trump = view.contract().trump();
+    boolean mightyControlled = trump == Trump.NO_TRUMP
+        ? view.hand().contains(Rules.mighty(trump))
+        : view.friendSelection().equals(new CardFriend(Rules.mighty(trump)));
+    boolean plannedCall = mightyControlled && !view.hand().contains(Joker.INSTANCE)
+        && info.secondLead().filter(Rules.gun(trump)::equals).isPresent();
     if (view.trickNumber().value() == 2 && info.secondLead().isPresent()
         && (plannedCall
             || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend)) {
@@ -305,6 +313,19 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       legal = FriendStrategy.leadCandidates(view, facts, legal);
+    }
+    // 마이티 문양의 K는 일반 탑이다. 아직 주공이 이기고 있으면 회수 수단을 남긴다.
+    var mightyCard = Rules.mighty(view.contract().trump());
+    if (view.role() == Role.FRIEND && view.trickNumber().isFirst()
+        && view.contract().trump() != Trump.NO_TRUMP && !view.trick().isEmpty()
+        && view.friendSelection().equals(new CardFriend(mightyCard))
+        && view.trick().get(0).seat().equals(view.context().declarer())
+        && view.trick().get(0).action().card() instanceof StandardCard lead
+        && lead.suit() == mightyCard.suit() && lead.rank() == mighty.model.Rank.KING
+        && facts.allyWinning()) {
+      var follows = legal.stream().filter(a -> a.card() instanceof StandardCard c
+          && c.suit() == lead.suit() && !c.equals(mightyCard)).toList();
+      if (!follows.isEmpty()) legal = follows;
     }
     if (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP) {
       List<Action> withoutCall =
