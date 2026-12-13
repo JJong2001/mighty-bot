@@ -64,6 +64,20 @@ final class NoTrumpReturn {
 
   static Optional<PlayDecision> afterExtraSupportCall(
       View view, PlayFacts facts, List<Action> ordinary) {
+    var history = view.context().history();
+    int i = history.size() - 1;
+    while (i >= 0 && history.get(i).leader().equals(view.self())
+        && history.get(i).winner().equals(view.self())) i--;
+    if (i >= 0 && NoTrumpExtraSupport.ordinaryJokerSupport(view, history.get(i), view.self())
+        && view.hand().contains(Joker.INSTANCE)) {
+      var led = ((StandardPlay) history.get(i).cards().get(0).action()).card().suit();
+      var target = NoTrumpExtraSupport.jokerReturn(view, led, i);
+      var next = returning(ordinary, target);
+      if (next.isPresent()) {
+        var side = ordinary.stream().filter(a -> ((StandardCard) a.card()).suit() != target).toList();
+        return FriendSideCash.choose(view, facts, side).or(() -> next);
+      }
+    }
     return NoTrumpExtraSupport.takenCall(view, view.self())
         .flatMap(
             call -> {

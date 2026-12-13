@@ -66,7 +66,8 @@ public final class TeamKnowledge {
     if (view.role() == Role.DECLARER) {
       return behavior.likelyFriends().contains(seat)
           || behavior.likelyFriends().isEmpty()
-              && FriendSignals.openingAceMightyFriend(view).filter(seat::equals).isPresent();
+              && (FriendSignals.openingAceMightyFriend(view).filter(seat::equals).isPresent()
+                  || NoTrumpExtraSupport.probableJoker(view).filter(seat::equals).isPresent());
     }
     return view.role() == Role.OPPOSITION
         && !behavior.likelyFriends().isEmpty()

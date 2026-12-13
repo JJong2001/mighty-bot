@@ -46,6 +46,19 @@ class FirstFriendPromotionTest {
   }
 
   @Test
+  void carriesTheDiamondOpeningThroughSeventeenSpadePreparation() {
+    var contract = new Bid(17, Trump.SPADE);
+    var seen = CardParser.parseList("H4 D2 DQ DA S6 S10 SJ SQ SA JK CJ C4 H10");
+    var plan = new PreparationPlanner().choose(
+        new DiscardView(DECLARER, contract, seen), contract, List.of(contract));
+    assertEquals(contract, plan.contract());
+    assertFalse(plan.discarded().contains(CardParser.parse("DQ")));
+    assertEquals(CardParser.parse("D2"), plan.openingLead().orElseThrow());
+    assertTrue(plan.friend() == SpecialFriend.FIRST_TRICK
+        || plan.friend().equals(new mighty.game.friend.CardFriend(CardParser.parse("DK"))));
+  }
+
+  @Test
   void noPromotionOpeningWhenTwoOutsideHonorsStillBlockTheSide() {
     var seen = CardParser.parseList("S2 S4 S6 S8 SQ D5 DJ DA JK H9 C3 C4 CJ");
     var view = new DiscardView(DECLARER, CONTRACT, seen, AUCTION);

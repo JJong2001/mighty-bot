@@ -91,8 +91,56 @@ public final class NoTrumpExtraSupport {
 
   /** 호출 직전 같은 문양의 일반 탑을 연속으로 거뒀다는 공개 증거를 공유합니다. */
   public static boolean cashedAnnouncedRun(View view, PublicTrick call, Suit announced) {
+    return cashedBefore(view, view.context().history().indexOf(call), announced);
+  }
+
+  public static Suit jokerReturn(View view, Suit led, int callIndex) {
+    var announced = PlaySupport.announcedReturnSuit(view).orElse(led);
+    return announced == Rules.mighty(Trump.NO_TRUMP).suit()
+        || cashedBefore(view, callIndex, announced) ? led : announced;
+  }
+
+  /** 일반 승구와 요청 문양 반환을 모두 관측해야 주공이 조커 위치를 추정한다. */
+  public static Optional<Seat> probableJoker(View view) {
+    if (view.role() != mighty.game.Role.DECLARER) return Optional.empty();
+    var seats = new java.util.HashSet<Seat>();
     var history = view.context().history();
-    int index = history.indexOf(call) - 1;
+    for (int i = 0; i < history.size(); i++) {
+      var call = history.get(i);
+      var seat = call.winner();
+      if (!ordinaryJokerSupport(view, call, seat)) continue;
+      var target = jokerReturn(view, ((StandardPlay) call.cards().get(0).action()).card().suit(), i);
+      for (int j = i + 1; j <= history.size(); j++) {
+        var plays = j == history.size() ? view.trick() : history.get(j).cards();
+        if (plays.isEmpty() || !plays.get(0).seat().equals(seat)) break;
+        if (plays.get(0).action() instanceof StandardPlay play && !play.call()
+            && play.card().suit() == target) {
+          seats.add(seat);
+          break;
+        }
+        if (j == history.size() || !history.get(j).winner().equals(seat)) break;
+      }
+    }
+    return seats.size() == 1 ? seats.stream().findFirst() : Optional.empty();
+  }
+
+  public static boolean ordinaryJokerSupport(View view, PublicTrick call, Seat seat) {
+    return view.contract().trump() == Trump.NO_TRUMP && view.contract().points() >= 15
+        && view.contract().points() < Bid.MAX_POINTS
+        && view.friendSelection() instanceof CardFriend friend && friend.card() instanceof Joker
+        && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend
+        && !call.number().isFirst() && call.leader().equals(view.context().declarer())
+        && !seat.equals(call.leader()) && call.winner().equals(seat)
+        && call.cards().get(0).action() instanceof StandardPlay lead && !lead.call()
+        && lead.card().points() == 0
+        && call.cards().stream().anyMatch(p -> p.seat().equals(seat)
+            && p.action() instanceof StandardPlay win && win.card().suit() == lead.card().suit()
+            && !win.card().equals(Rules.mighty(Trump.NO_TRUMP)));
+  }
+
+  private static boolean cashedBefore(View view, int callIndex, Suit announced) {
+    var history = view.context().history();
+    int index = callIndex - 1;
     var declarer = view.context().declarer();
     var mightyCard = Rules.mighty(Trump.NO_TRUMP);
     int cashes = 0;

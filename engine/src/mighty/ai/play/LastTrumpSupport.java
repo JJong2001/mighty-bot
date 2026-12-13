@@ -32,25 +32,16 @@ final class LastTrumpSupport {
     }
     var outside =
         facts.cards().trumps().outside().stream().filter(card -> !card.equals(mighty)).toList();
-    var trumpSuit = draw.card().suit();
     if (outside.size() != 1
-        || facts.cards().isVoid(friend.seat(), trumpSuit)
-        || view.context().playOrder().seats().stream()
-            .filter(seat -> !facts.teams().isAlly(seat))
-            .allMatch(seat -> facts.cards().isVoid(seat, trumpSuit))) {
+        || !facts.locations().possibleHolders(outside.get(0)).contains(friend.seat())) {
       return List.of();
     }
-    // 다른 문양에도 외부 상위가 있어 한 번의 간 지원으로 손실을 줄일 수 있는 형태를 봅니다.
-    var blocked =
-        Arrays.stream(Suit.values())
-            .filter(suit -> !trump.matches(suit))
-            .map(suit -> SuitDevelopment.analyze(view, facts, suit))
-            .filter(side -> !side.held().isEmpty() && !side.blockers().isEmpty())
-            .toList();
-    if (blocked.size() < 2) {
-      return List.of();
-    }
-    return blocked.stream()
+    // 한 문양의 손실만으로도 실패할 수 있다. 프렌드가 반드시 따라야 하면 간은 불가능하다.
+    return Arrays.stream(Suit.values())
+        .filter(suit -> !trump.matches(suit))
+        .filter(suit -> facts.locations().countRange(friend.seat(), suit).minimum() == 0)
+        .map(suit -> SuitDevelopment.analyze(view, facts, suit))
+        .filter(side -> !side.held().isEmpty() && !side.blockers().isEmpty())
         .flatMap(
             side ->
                 legal.stream()

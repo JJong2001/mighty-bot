@@ -63,7 +63,9 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
-    var selected = compareDecisions(view, facts, legal);
+    var proposed = compareDecisions(view, facts, legal);
+    var selected = TurnTrace.changed(view, "일반 탑으로 선 확보", proposed,
+        preserveSpecialControls(view, facts, legal, proposed));
     // 탐색/역기/연결 신호가 점수 확보를 다시 덮어쓰지 않도록 실제 반환 직전에 비교합니다.
     var scoring = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
         ScoreOpportunity.compare(view, facts, legal, selected));
@@ -324,6 +326,31 @@ public final class RulePlayPolicy implements PlayPolicy {
       return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
     }
     return preserveTrumpUnderSecuredFriend(view, facts, legal);
+  }
+
+  // 같은 문양의 일반 탑으로도 선이 확정되면 다음 문양을 개발할 수단을 남긴다.
+  private static PlayDecision preserveSpecialControls(
+      View view, PlayFacts facts, List<Action> legal, PlayDecision proposed) {
+    if (view.role() != Role.DECLARER || view.trick().isEmpty()
+        || view.hand().size() <= 2 || !view.hand().contains(Joker.INSTANCE)
+        || facts.conditions().jokerCalled()
+        || !facts.winningActions().contains(proposed.action())) return proposed;
+    var trump = view.contract().trump();
+    // 노기루에서는 주력 문양에 마이티를 사용하는 계획을 유지한다.
+    if (!(proposed.action().card() instanceof Joker)
+        && (trump == Trump.NO_TRUMP || !proposed.action().card().equals(Rules.mighty(trump))))
+      return proposed;
+    var suit = facts.conditions().leadSuit();
+    if (suit == null || (trump != Trump.NO_TRUMP
+        && (!trump.matches(suit) || facts.cards().outsideCount(suit) != 0))) return proposed;
+    var ordinary = PlaySupport.ordinary(legal, view);
+    for (var action : ordinary) {
+      if (((StandardCard) action.card()).suit() == suit
+          && facts.winningActions().contains(action) && facts.isSuitTop(action.card())
+          && facts.isSecured(new PublicPlay(view.self(), action)))
+        return new PlayDecision(action, "일반 탑으로 선을 잡고 다음 문양 전개에 조커를 남깁니다.", true);
+    }
+    return proposed;
   }
 
   private static List<Action> preserveTrumpUnderSecuredFriend(

@@ -250,58 +250,59 @@ final class HonorGambleTrial {
     var past = facts.cards().publicHistory().completedPlays();
     var pool = new ArrayList<>(facts.cards().outsideCards());
     var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
-    int[] sideWins = new int[sideLeads.size()];
-    int[] rescuedByFriend = new int[sideLeads.size()];
+    var comparisons = sideLeads.stream().map(a -> new RuffComparison()).toList();
     int samples = 0;
-    int usualWins = 0;
     for (int attempt = 0; samples < RUFF_DEALS && attempt < RUFF_DEALS * 24; attempt++) {
       var deal = draw(view, pool, past, random);
       var control = position(view, deal, past);
-      if (control.isEmpty()) {
-        continue;
-      }
-      boolean drawn = finish(control.get(), view, usual.action(), policy::usualDecision).success();
-      samples++;
-      if (drawn) usualWins++;
-      for (int index = 0; index < sideLeads.size(); index++) {
-        var round = position(view, deal, past).orElseThrow();
-        if (finish(round, view, sideLeads.get(index), policy::usualDecision).success()) {
-          sideWins[index]++;
+      if (control.isEmpty()) continue;
+      try (var scope = mighty.game.round.ChipEvaluation.withDraw(deal.hands(), deal.buried())) {
+        var baseline = control.get();
+        var drawn = finish(baseline, view, usual.action(), policy::usualDecision, true);
+        samples++;
+        for (int i = 0; i < sideLeads.size(); i++) {
+          var round = position(view, deal, past).orElseThrow();
+          var side = finish(round, view, sideLeads.get(i), policy::usualDecision, true);
           var trick = round.history().get(view.context().history().size());
-          // 기존 수로는 실패한 같은 배분에서 프렌드가 첫 부기루에 실제로 간을 쳤는지 확인합니다.
-          if (!drawn
-              && trick.winner().equals(friend)
-              && trick.cards().stream()
-                  .anyMatch(
-                      play ->
-                          play.seat().equals(friend)
-                              && play.action().card() instanceof StandardCard card
-                              && view.contract().trump().matches(card.suit())
-                              && !card.equals(
-                                  mighty.game.rule.Rules.mighty(view.contract().trump())))) {
-            rescuedByFriend[index]++;
-          }
+          boolean ruffed = trick.winner().equals(friend)
+              && trick.cards().stream().anyMatch(play -> play.seat().equals(friend)
+                  && play.action().card() instanceof StandardCard card
+                  && view.contract().trump().matches(card.suit())
+                  && !card.equals(mighty.game.rule.Rules.mighty(view.contract().trump())));
+          comparisons.get(i).add(drawn.success(), side.success(), ruffed,
+              side.settlement() - drawn.settlement());
         }
       }
     }
-    if (samples < RUFF_DEALS) {
-      return usual;
-    }
+    if (samples < RUFF_DEALS) return usual;
     int best = -1;
-    for (int index = 0; index < sideLeads.size(); index++) {
-      if (rescuedByFriend[index] >= 2
-          && survivesBestPair(sideWins[index] - usualWins, 1)
-          && (best < 0 || sideWins[index] > sideWins[best])) {
-        best = index;
-      }
+    for (int i = 0; i < comparisons.size(); i++) {
+      var candidate = comparisons.get(i);
+      if (candidate.preferSide() && (best < 0 || candidate.gain > comparisons.get(best).gain))
+        best = i;
     }
-    return best < 0
-        ? usual
-        : new PlayDecision(
-            sideLeads.get(best),
-            String.format(
-                "기루를 뽑으면 %d/%d, 부기루를 먼저 내면 %d/%d 성공했습니다. 그중 %d회는 프렌드의 간으로 공약을 살렸습니다.",
-                usualWins, samples, sideWins[best], samples, rescuedByFriend[best]));
+    if (best < 0) return usual;
+    var choice = comparisons.get(best);
+    return new PlayDecision(sideLeads.get(best), String.format(java.util.Locale.ROOT,
+        "기루 회수 %d/%d, 부기루 선출 %d/%d 성공. 프렌드 간으로 %d회 구제, 주공 평균 정산 차이 %+.2f.",
+        choice.drawWins, samples, choice.sideWins, samples, choice.rescues, (double) choice.gain / samples));
+  }
+
+  static final class RuffComparison {
+    int drawWins, sideWins, rescues, gain, bestGain;
+
+    void add(boolean drawn, boolean won, boolean ruffed, int delta) {
+      if (drawn) drawWins++;
+      if (won) sideWins++;
+      if (!drawn && won && ruffed) rescues++;
+      gain += delta;
+      bestGain = Math.max(bestGain, delta);
+    }
+
+    boolean preferSide() {
+      // 간이 실제로 공약을 살린 근거가 있고, 최대 이득 한 판을 빼도 정산 우위가 남아야 한다.
+      return rescues > 0 && sideWins > drawWins && survivesBestPair(gain, bestGain);
+    }
   }
 
   static PlayDecision compareSpreadLead(
@@ -532,6 +533,12 @@ final class HonorGambleTrial {
 
   private static Outcome finish(
       RoundState round, View view, Action action, Function<View, PlayDecision> policy) {
+    return finish(round, view, action, policy, view.role() == mighty.game.Role.OPPOSITION);
+  }
+
+  private static Outcome finish(
+      RoundState round, View view, Action action, Function<View, PlayDecision> policy,
+      boolean useChipLedger) {
     round.play(new PublicPlay(view.self(), action));
     while (round.phase() == GamePhase.PLAY) {
       var actor = round.currentView();
@@ -558,7 +565,7 @@ final class HonorGambleTrial {
     var result = round.result().orElseThrow();
     return new Outcome(
         view.role() == mighty.game.Role.OPPOSITION ? !result.succeeded() : result.succeeded(),
-        view.role() == mighty.game.Role.OPPOSITION
+        useChipLedger
             ? mighty.game.round.ChipEvaluation.score(result, view.friendSelection() == SpecialFriend.NONE, view.self())
             : RoundSettlement.nominal(result, view.friendSelection() == SpecialFriend.NONE).get(view.self()),
         result.oppositionPoints());
