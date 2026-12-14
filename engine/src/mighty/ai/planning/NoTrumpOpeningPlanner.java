@@ -18,6 +18,17 @@ public final class NoTrumpOpeningPlanner {
 
   private NoTrumpOpeningPlanner() {}
 
+  /** Keep the ace as a second entry when the king is already a winner. */
+  public static Optional<StandardCard> sideKingForJoker(List<Card> own, Suit main) {
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!own.contains(mighty) || own.contains(Joker.INSTANCE)
+        || own.stream().filter(c -> c instanceof StandardCard s && s.suit() == main
+            && !c.equals(mighty)).count() < 5) return Optional.empty();
+    return Arrays.stream(Suit.values()).filter(s -> s != main && s != mighty.suit())
+        .filter(s -> own.contains(new StandardCard(s, Rank.ACE)))
+        .map(s -> new StandardCard(s, Rank.KING)).filter(own::contains).findFirst();
+  }
+
   public static NoTrumpOpeningPlan forCandidate(
       BiddingHand hand,
       Collection<? extends Card> buried,
@@ -214,7 +225,10 @@ public final class NoTrumpOpeningPlanner {
         return new NoTrumpOpeningPlan(
             selection, mainTop, Optional.empty(), buried.size() == 3, false, PRESERVE_ENTRY);
       }
-      var opening = sideAce(hand, own, main);
+      var opening = buried.size() == 3 && selection instanceof CardFriend target
+              && target.card() == Joker.INSTANCE
+          ? sideKingForJoker(own, main).or(() -> sideAce(hand, own, main))
+          : sideAce(hand, own, main);
       if (opening.isPresent()) {
         return new NoTrumpOpeningPlan(
             selection, opening, Optional.empty(), buried.size() == 3, false, SECURE_FIRST_TRICK);

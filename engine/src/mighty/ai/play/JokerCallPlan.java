@@ -63,11 +63,18 @@ public final class JokerCallPlan {
         || !(friend.card() instanceof StandardCard target)
         || target.suit() != gun.suit()
         || !view.hand().contains(target)
-        || target.rank().value() <= gun.rank().value()
-        || !facts.isSuitTop(target)) {
+        || target.rank().value() <= gun.rank().value()) {
       return false;
     }
     var declarer = view.context().declarer();
+    // 노기루의 클로버 상위 지정은 주공이 초구 후 콜로 찾는 신호다.
+    // 마이티가 주공 손에 있을 수 있어도 공개 정보만으로 초구 확정은 불가능하다.
+    if (trump == Trump.NO_TRUMP && !view.hand().contains(gun)
+        && !view.trick().isEmpty() && view.trick().get(0).seat().equals(declarer)
+        && facts.conditions().leadSuit() != gun.suit()
+        && (target.rank() == Rank.ACE || target.rank() == Rank.KING)
+        && facts.locations().possibleHolders(gun).contains(declarer)) return true;
+    if (!facts.isSuitTop(target)) return false;
     return facts.currentWinner()
             .filter(play -> play.seat().equals(declarer))
             .filter(play -> facts.isSecured(play)

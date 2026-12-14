@@ -348,6 +348,7 @@ public final class NoTrumpDistributionEvaluator {
       NoTrumpOpeningPlan plan) {
     Random random = new Random(seed);
     int fifteen = 0, sixteen = 0, seventeen = 0, eighteen = 0, nineteen = 0, twenty = 0, total = 0;
+    int clean = 0, one = 0, multiple = 0, direct = 0, side = 0;
     Card called = selection instanceof CardFriend friend ? friend.card() : own.get(0);
     var hand = BiddingHand.from(own);
     var returnSuit = plan.returnSuit();
@@ -371,11 +372,23 @@ public final class NoTrumpDistributionEvaluator {
           && (plan.finalHand() || selection == SpecialFriend.FIRST_TRICK)) {
         deal = deal.afterOpening(plan.opening().get());
       }
-      int lost =
-          selection == SpecialFriend.FIRST_TRICK && returnSuit.isPresent()
-              ? ControlRoute.openingReturnLoss(
-                  deal, main, returnSuit.get(), hand.ordinaryTopRunLength(main, Trump.NO_TRUMP))
-              : ControlRoute.pointsLost(deal, called, plan, control);
+      var line = excluded.size() == 3
+          ? ControlRoute.longLine(deal, plan, control) : Optional.<ControlRoute.LineOutcome>empty();
+      int lost;
+      if (line.isPresent()) {
+        var result = line.get();
+        lost = result.lostPoints();
+        if (result.mainLosses() == 0) clean++;
+        else if (result.mainLosses() == 1) one++;
+        else multiple++;
+        if (result.returned()) direct++;
+        if (result.sideEntry()) side++;
+      } else if (selection == SpecialFriend.FIRST_TRICK && returnSuit.isPresent()) {
+        lost = ControlRoute.openingReturnLoss(
+            deal, main, returnSuit.get(), hand.ordinaryTopRunLength(main, Trump.NO_TRUMP));
+      } else {
+        lost = ControlRoute.pointsLost(deal, called, plan, control);
+      }
       int points = Math.max(0, 20 - lost);
       total += points;
       if (lost <= 5) {
@@ -398,6 +411,7 @@ public final class NoTrumpDistributionEvaluator {
       }
     }
     return new NoTrumpDistribution(
-        SAMPLES, sixteen, seventeen, twenty, (double) total / SAMPLES, eighteen, nineteen, fifteen);
+        SAMPLES, sixteen, seventeen, twenty, (double) total / SAMPLES, eighteen, nineteen, fifteen,
+        new NoTrumpDistribution.LineStats(clean, one, multiple, direct, side));
   }
 }

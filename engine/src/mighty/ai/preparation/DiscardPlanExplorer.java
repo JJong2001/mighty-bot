@@ -1,6 +1,7 @@
 package mighty.ai.preparation;
 
 import java.util.*;
+import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.game.GamePhase;
 import mighty.game.TrickNumber;
 import mighty.game.action.StandardPlay;
@@ -323,7 +324,10 @@ final class DiscardPlanExplorer {
       if (!joker && friend.card().equals(Rules.mighty(trump)) && kept.contains(gun) && sideTop != null)
         offer(Route.CALL_JOKER, null, friend, sideTop, gun, true);
       if (main.hasWater() && sideTop != null) {
-        offer(Route.SPECIAL, null, friend, sideTop, main.low(), false);
+        var lead = nt && friend.card() == Joker.INSTANCE
+            ? NoTrumpOpeningPlanner.sideKingForJoker(kept, main.suit()).orElse(sideTop)
+            : sideTop;
+        offer(Route.SPECIAL, null, friend, lead, main.low(), false);
         // 사이드 A 아래 물패를 모아 다른 문양을 비운 안도 같은 초구로 비교한다.
         if (nt && sides.size() < Suit.values().length - 1 && sides.stream().anyMatch(
             l -> l.suit() == sideTop.suit() && l.loose() > 1))
@@ -372,6 +376,13 @@ final class DiscardPlanExplorer {
       int uncovered = Math.max(0, main.blockers() - Math.max(0, controls - entry));
       int sideLosses = losses;
       losses = Math.max(0, losses + uncovered - help);
+      // A distribution risk affects discard preference, not contract legality or the
+      // hard loss allowance. Keep the risky plan in the paired settlement comparison.
+      int sweeps = Math.max(0, controls - entry)
+          + (friend instanceof CardFriend f && (f.card() instanceof Joker
+              || f.card().equals(Rules.mighty(trump))) ? 1 : 0);
+      int projectedLosses = nt && main.exposedContinuation(sweeps)
+          ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
       for (var bid : bids) {
         if (route == Route.HANDOFF && !bid.equals(view.contract())) continue;
         // 풀노에서 사이드 K를 즉시 승격해 주력으로 돌아와야 하면 A 보유자를 지정한다.
@@ -385,7 +396,16 @@ final class DiscardPlanExplorer {
         boolean newMighty = !nt && mighty && !Rules.mighty(view.contract().trump()).equals(Rules.mighty(trump))
             && main.blockers() <= 1 && route == Route.DEVELOP && bid.equals(bids.get(0))
             && sides.stream().anyMatch(l -> l.suit() == side && l.developable() && main.size() >= l.size());
-        if (losses > allowance && !bid.equals(view.contract()) && !newMighty) continue;
+        // A long trump line can ruff the opponents' side leads after losing control.
+        // Keep its lowest legal contract for settlement against the current NT plan.
+        boolean trumpFallback = !nt && view.contract().trump() == Trump.NO_TRUMP
+            && bid.equals(bids.get(0)) && bid.points() < Bid.MAX_POINTS
+            && route == Route.SPECIAL && side == null && main.low().equals(second)
+            && main.size() > kept.size() / 2 && controls == 1
+            && friend instanceof CardFriend target
+            && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
+            && losses == allowance + 1;
+        if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback) continue;
         if (bid.points() == 20 && (route == Route.CONCEDE || losses > 0
             || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
         // 주력에서 특수 카드를 요청하면 별도 물패까지 맡길 수 없다.
@@ -403,7 +423,7 @@ final class DiscardPlanExplorer {
         var key = new Purpose(bid, main.suit(), route, side, friend, cleared);
         var plan = new PreparationPlan(bid, buried, friend, route.name(),
             Optional.of(first), Optional.ofNullable(second));
-        var candidate = new Candidate(key, plan, call, lines, help, losses,
+        var candidate = new Candidate(key, plan, call, lines, help, projectedLosses,
             buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
         result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
       }

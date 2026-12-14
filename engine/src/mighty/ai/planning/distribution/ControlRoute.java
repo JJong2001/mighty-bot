@@ -2,6 +2,8 @@ package mighty.ai.planning.distribution;
 
 import java.util.*;
 import mighty.game.Seat;
+import mighty.game.friend.CardFriend;
+import mighty.game.friend.SpecialFriend;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.NoTrumpControlPlan;
 import mighty.game.rule.Rules;
@@ -14,6 +16,87 @@ import mighty.model.*;
 final class ControlRoute {
 
   private ControlRoute() {}
+
+  /** Resolve the planned long-suit line on one sampled deal. A return and a lead
+   * are different resources: only the joker may name a different suit on lead. */
+  record LineOutcome(boolean returned, boolean sideEntry, int mainLosses, int lostPoints) {}
+
+  static Optional<LineOutcome> longLine(ConditionalDeal deal, NoTrumpOpeningPlan plan,
+      NoTrumpControlPlan control) {
+    Suit main = control.primary();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var selection = plan.selection();
+    var own = deal.hands().get(new Seat(0));
+    boolean ma = own.contains(mighty), jo = own.contains(Joker.INSTANCE);
+    boolean solo = selection == SpecialFriend.NONE;
+    boolean first = selection == SpecialFriend.FIRST_TRICK;
+    boolean openedMain = plan.opening().filter(c -> c.suit() == main).isPresent();
+    Card called = selection instanceof CardFriend f ? f.card() : null;
+    boolean requestJoker = ma && called == Joker.INSTANCE;
+    boolean requestMighty = jo && mighty.equals(called);
+    boolean requestTop = ma && jo && called instanceof StandardCard c && c.suit() == main
+        && c.rank() == (main == mighty.suit() ? Rank.KING : Rank.ACE);
+    if (!(requestJoker || requestMighty || requestTop || (ma && jo && (solo || first)))
+        || first && !openedMain || plan.returnSuit().filter(s -> s != main).isPresent()
+        || plan.purpose() == NoTrumpOpeningPlan.Purpose.RUN_PRIMARY
+        || plan.connectionBeforeRun() && !openedMain
+        || own.stream().filter(c -> c instanceof StandardCard s && s.suit() == main
+            && !c.equals(mighty)).count() + (openedMain ? 1 : 0) < 5) return Optional.empty();
+
+    int friend = deal.friendIndex();
+    if (!solo && friend < 1) return Optional.empty();
+    if (requestTop && !openedMain) {
+      var low = own.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+          .filter(c -> c.suit() == main && !c.equals(mighty))
+          .min(Comparator.comparingInt(c -> c.rank().value())).orElseThrow();
+      // The named top wins the request. Consume it, rather than giving it
+      // another win in the subsequent ordinary rounds.
+      deal = deal.afterOpening(low);
+      openedMain = true;
+    }
+    if (openedMain && called != null && deal.hands().get(new Seat(friend)).contains(called))
+      return Optional.empty();
+    var holdings = new DistributionHoldings(deal);
+    var state = new ArrayList<List<Integer>>();
+    for (var ranks : holdings.ranks(main)) state.add(new ArrayList<>(ranks));
+    var hand = state.get(0);
+    if (!solo && !openedMain) {
+      // Friend wins with a special and need not follow with a main-suit card.
+      hand.remove(0);
+      forcedRound(state, friend, true, false, deal);
+    }
+    boolean returned = !solo && !state.get(friend).isEmpty();
+    boolean sideEntry = false;
+    int lost = 0;
+    for (Suit suit : Suit.values()) {
+      if (suit == main) continue;
+      var side = holdings.ranks(suit);
+      if (!solo && !returned && !side.get(friend).isEmpty()
+          && top(side.get(0)) > enemyTop(side, friend)) sideEntry = true;
+      lost += suitLosses(deal, suit, side, 0, false, false, false, false);
+    }
+    if (returned) {
+      if (ma) ma = false;
+      else jo = false;
+      forcedRound(state, friend, false, false, deal);
+    } else if (!solo && !sideEntry) {
+      // The off-suit return consumes a recovery card without drawing a main card.
+      if (ma) ma = false;
+      else jo = false;
+    }
+    if (ma && main == mighty.suit()) forcedRound(state, friend, false, false, deal);
+    int losses = 0;
+    while (!hand.isEmpty()) {
+      if (jo && top(hand) < enemyTop(state, friend)) {
+        forcedRound(state, friend, false, false, deal);
+        jo = false;
+      }
+      int conceded = ordinaryRound(state, friend, deal, main);
+      if (conceded > 0) losses++;
+      lost += conceded;
+    }
+    return Optional.of(new LineOutcome(returned, sideEntry, losses, lost));
+  }
 
   static int pointsLost(
       ConditionalDeal deal, Card called, NoTrumpOpeningPlan plan, NoTrumpControlPlan control) {

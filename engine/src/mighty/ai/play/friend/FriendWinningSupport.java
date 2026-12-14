@@ -19,12 +19,20 @@ public final class FriendWinningSupport {
     if (facts.remainingSeats().stream().anyMatch(seat -> !facts.teams().isAlly(seat))) {
       return Optional.empty();
     }
+    var trump = view.contract().trump();
+    boolean canReturnTrump = trump != Trump.NO_TRUMP
+        && view.trick().get(0).seat().equals(view.context().declarer())
+        && trump.matches(facts.conditions().leadSuit())
+        && view.hand().contains(Rules.mighty(trump))
+        && facts.cards().trumps().own().size() >= 2;
     return PlaySupport.ordinary(facts.winningActions(), view).stream()
         .filter(legal::contains)
         .filter(a -> !facts.allyWinning())
-        .filter(a -> !facts.isSuitTop(a.card()))
+        .filter(a -> !facts.isSuitTop(a.card()) || canReturnTrump)
         .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
-        .map(a -> new PlayDecision(a, "뒤 야당이 없어 비탑 일반 카드로도 이기므로 마이티와 일반 탑을 함께 남깁니다."));
+        .map(a -> new PlayDecision(a, canReturnTrump
+            ? "일반 기루로 이기고 남은 기루를 반환할 수 있어 마이티를 보존합니다."
+            : "뒤 야당이 없어 비탑 일반 카드로도 이기므로 마이티와 일반 탑을 함께 남깁니다."));
   }
 
   /** 동료의 낮은 카드가 빠져 자기 연속 승리가 확정되면 선을 받아 남은 승리를 실현합니다. */
