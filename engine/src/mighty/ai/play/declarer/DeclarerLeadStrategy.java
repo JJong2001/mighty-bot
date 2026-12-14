@@ -207,6 +207,20 @@ final class DeclarerLeadStrategy {
     }
     var mightyFirst = SpecialCardPlan.leadMighty(position.legal(), view, position.facts());
     if (mightyFirst.isPresent()) {
+      // Cashing a bare mighty leaves the last side loser until opponents can load points.
+      if (view.contract().trump() != Trump.NO_TRUMP && view.contract().points() < 20
+          && !view.trickNumber().isFirst() && !position.needsFriendCall()
+          && position.trumps().stream().anyMatch(a -> position.facts().isSuitTop(a.card()))) {
+        var sides = position.sides();
+        if (sides.size() == 1 && sides.get(0).card() instanceof StandardCard loose
+            && loose.points() == 0 && !position.facts().isSuitTop(loose)
+            && loose.suit() != Rules.mighty(view.contract().trump()).suit()
+            && view.context().history().stream()
+                .filter(t -> !position.facts().teams().isAlly(t.winner()))
+                .mapToInt(t -> t.points()).sum() < 20 - view.contract().points()) {
+          return decision(sides.get(0), "마지막 부기루 물패를 먼저 내고 마이티와 조커를 회수에 남깁니다.");
+        }
+      }
       return decision(mightyFirst.get(), "마이티를 먼저 사용해 문양 공격에 소모되지 않게 하고 조커의 문양 선택권을 남깁니다.");
     }
     TrumpControl control = new TrumpControl(view, position.facts());

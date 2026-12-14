@@ -69,11 +69,18 @@ public final class FollowStrategy {
       return friendSupport.get();
     }
     if (!ally && !winning.isEmpty()) {
+      List<Action> normalWinners = PlaySupport.ordinary(winning, view);
+      if (view.role() == Role.DECLARER && facts.remainingSeats().isEmpty()
+          && !view.contract().trump().matches(facts.conditions().leadSuit())
+          && normalWinners.stream().anyMatch(a -> a.card() instanceof StandardCard c
+              && c.suit() == facts.conditions().leadSuit())) {
+        return new PlayDecision(PlaySupport.cheapest(normalWinners, view),
+            "마지막 자리에서 같은 문양으로 이겨 마이티와 조커를 보존합니다.");
+      }
       var specialOrder = SpecialCardPlan.mightyBeforeJoker(winning, view);
       if (specialOrder.isPresent()) {
         return new PlayDecision(specialOrder.get(), "마이티를 먼저 사용하고 조커의 문양 선택권을 남깁니다.");
       }
-      List<Action> normalWinners = PlaySupport.ordinary(winning, view);
       if (!normalWinners.isEmpty()) {
         Action chosen =
             RuffPlan.choose(view, facts, normalWinners)

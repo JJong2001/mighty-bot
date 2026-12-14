@@ -48,6 +48,19 @@ record DiscardLine(Suit suit, List<StandardCard> held, List<StandardCard> outsid
   boolean hasWater() { return loose() > 0 && low().points() == 0; }
   boolean developable() { return promoted > 0; }
 
+  // A sweep takes one low card per seat, not necessarily a missing honor.
+  // Inspect the next retained rank too, before crediting a continuous run.
+  boolean exposedContinuation(int sweeps) {
+    if (size() - sweeps <= tops + 1 || outside.size() <= tops + sweeps) return false;
+    int next = held.get(tops + 1).rank().value();
+    int gaps = 0;
+    for (var card : outside) {
+      if (card.rank().value() <= next) break;
+      gaps++;
+    }
+    return gaps > sweeps + tops;
+  }
+
   int runAfterSupport() {
     if (outside.isEmpty()) return size();
     int count = 0;
