@@ -39,6 +39,19 @@ final class FirstBidPolicy {
         : suits.stream().filter(candidate -> candidate.trump() == trump).findFirst().orElseThrow();
   }
 
+  // A bridge to 16 in the same suit buys nothing while 15 is still available.
+  // Keep genuine no-trump plans and unresolved kitty exploration in the auction.
+  List<BidOffer> openingOffers(List<BidOffer> offers) {
+    var nt = new BidOffer(new Bid(15, Trump.NO_TRUMP));
+    if (!offers.contains(nt)) return offers;
+    var target = EarlyAuctionPlan.beforeKitty(hand, nt.bid(), nt.bid());
+    if (target.isEmpty() || target.get().points() != 16
+        || target.get().trump() == Trump.NO_TRUMP) return offers;
+    var lower = new BidOffer(new Bid(15, target.get().trump()));
+    if (!offers.contains(lower)) return offers;
+    return offers.stream().filter(o -> !o.equals(nt)).toList();
+  }
+
   boolean genuine(Bid bid) {
     var assessment = assessment(bid.trump());
     return assessment.canCompete() && bid.points() <= assessment.ceilingPoints();

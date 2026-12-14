@@ -340,12 +340,30 @@ public final class NoTrumpDistributionEvaluator {
     };
   }
 
+  /** Short, deterministic draw from the same distribution as final preparation.
+   * Never inspect the bidding simulator's actual opponent hands. */
+  public static Optional<NoTrumpDistribution> sampledLine(List<Card> kept, List<Card> buried,
+      NoTrumpOpeningPlan plan, Suit primary) {
+    if (kept.size() != 10 || buried.size() != 3) return Optional.empty();
+    var own = DeckFactory.create().stream().filter(kept::contains).toList();
+    if (NoTrumpPlanner.signallingSuit(BiddingHand.from(own)) != primary) return Optional.empty();
+    var result = evaluate(own, buried, plan.selection(), sharedSeed(own, buried), plan, 32);
+    return result.lineStats().samples() == result.samples() && result.samples() > 0
+        ? Optional.of(result) : Optional.empty();
+  }
+
+  private static NoTrumpDistribution evaluate(
+      List<Card> own, Collection<? extends Card> excluded, FriendSelection selection,
+      long seed, NoTrumpOpeningPlan plan) {
+    return evaluate(own, excluded, selection, seed, plan, SAMPLES);
+  }
+
   private static NoTrumpDistribution evaluate(
       List<Card> own,
       Collection<? extends Card> excluded,
       FriendSelection selection,
       long seed,
-      NoTrumpOpeningPlan plan) {
+      NoTrumpOpeningPlan plan, int samples) {
     Random random = new Random(seed);
     int fifteen = 0, sixteen = 0, seventeen = 0, eighteen = 0, nineteen = 0, twenty = 0, total = 0;
     int clean = 0, one = 0, multiple = 0, direct = 0, side = 0;
@@ -357,7 +375,7 @@ public final class NoTrumpDistributionEvaluator {
     }
     Suit main = mighty.ai.planning.NoTrumpPlanner.signallingSuit(hand);
     var control = mighty.ai.planning.NoTrumpControlPlan.analyze(own, excluded, main);
-    for (int index = 0; index < SAMPLES; index++) {
+    for (int index = 0; index < samples; index++) {
       if (Thread.currentThread().isInterrupted()) {
         throw new java.util.concurrent.CancellationException();
       }
@@ -411,7 +429,7 @@ public final class NoTrumpDistributionEvaluator {
       }
     }
     return new NoTrumpDistribution(
-        SAMPLES, sixteen, seventeen, twenty, (double) total / SAMPLES, eighteen, nineteen, fifteen,
+        samples, sixteen, seventeen, twenty, (double) total / samples, eighteen, nineteen, fifteen,
         new NoTrumpDistribution.LineStats(clean, one, multiple, direct, side));
   }
 }

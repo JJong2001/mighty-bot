@@ -18,6 +18,7 @@ import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
+import mighty.model.Rank;
 
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
 public final class RulePlayPolicy implements PlayPolicy {
@@ -63,6 +64,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var pressure = honorPressure(view, facts, legal);
+    if (pressure.isPresent()) return pressure.get();
     var run = finishNoTrumpRun(view, facts, legal);
     if (run.isPresent()) return run.get();
     if (view.role() == Role.DECLARER && !view.trick().isEmpty()
@@ -132,11 +135,68 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return finishNoTrumpRun(view, facts, legal)
+    return honorPressure(view, facts, legal)
+        .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  private static Optional<PlayDecision> honorPressure(View v, PlayFacts facts, List<Action> legal) {
+    var trump = v.contract().trump();
+    var mighty = Rules.mighty(trump);
+    if (!v.friendSelection().equals(new CardFriend(mighty))) return Optional.empty();
+    if (v.role() == Role.FRIEND && !v.trick().isEmpty()) {
+      var lead = v.trick().get(0);
+      if (!lead.seat().equals(v.context().declarer())
+          || !(lead.action().card() instanceof StandardCard high)
+          || high.points() == 0 || high.rank() == Rank.ACE
+          || trump != Trump.NO_TRUMP && !trump.matches(high.suit())) return Optional.empty();
+      var ace = new StandardCard(high.suit(), Rank.ACE);
+      if (ace.equals(mighty) || !fromKing(v, high, v.context().history().size())
+          || v.context().history().stream().flatMap(t -> t.cards().stream())
+              .anyMatch(p -> p.action().card().equals(ace))) return Optional.empty();
+      var winner = facts.currentWinner().orElseThrow();
+      var cover = legal.stream().filter(a -> a.card().equals(mighty)).findFirst();
+      if (cover.isEmpty()) return Optional.empty();
+      if (winner.action().card().equals(ace))
+        return Optional.of(new PlayDecision(cover.get(), "외부 A를 마이티로 잡고 주공의 후속 상위를 살립니다.", true));
+      if (!winner.seat().equals(lead.seat())) return Optional.empty();
+      return legal.stream().filter(a -> a.card() instanceof StandardCard low && !low.equals(mighty)
+              && (low.suit() == high.suit() ? low.rank().value() < high.rank().value()
+                  : low.points() == 0 && !low.equals(Rules.gun(trump))))
+          .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+          .map(a -> new PlayDecision(a, "주공이 이기는 동안 낮게 따르고 외부 상위에 대비합니다.", true));
+    }
+    if (v.role() != Role.DECLARER || !v.trick().isEmpty() || v.context().history().isEmpty())
+      return Optional.empty();
+    var history = v.context().history();
+    var last = history.get(history.size() - 1);
+    if (!last.leader().equals(v.self()) || !last.winner().equals(v.self())
+        || !(last.cards().get(0).action().card() instanceof StandardCard high)
+        || high.points() == 0 || high.rank() == Rank.ACE
+        || trump != Trump.NO_TRUMP && !trump.matches(high.suit())) return Optional.empty();
+    var ace = new StandardCard(high.suit(), Rank.ACE);
+    if (ace.equals(mighty) || v.hand().contains(ace)
+        || history.stream().flatMap(t -> t.cards().stream()).anyMatch(p -> p.action().card().equals(ace)))
+      return Optional.empty();
+    if (!fromKing(v, high, history.size() - 1)) return Optional.empty();
+    return legal.stream().filter(a -> a.card() instanceof StandardCard next
+            && next.suit() == high.suit() && next.points() > 0
+            && next.rank().value() == high.rank().value() - 1)
+        .map(a -> new PlayDecision(a, "외부 A가 남아 연속 상위로 압박합니다.", true)).findFirst();
+  }
+
+  private static boolean fromKing(View v, StandardCard high, int preceding) {
+    for (int rank = high.rank().value() + 1; rank <= Rank.KING.value(); rank++) {
+      if (preceding == 0) return false;
+      var prior = v.context().history().get(--preceding);
+      if (!prior.leader().equals(v.context().declarer()) || !prior.winner().equals(prior.leader())
+          || !(prior.cards().get(0).action().card() instanceof StandardCard card)
+          || card.suit() != high.suit() || card.rank().value() != rank) return false;
+    }
+    return true;
   }
 
   PlayDecision spreadTopContinuation(View view) {

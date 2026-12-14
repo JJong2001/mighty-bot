@@ -56,7 +56,7 @@ public final class ContestedSuitAuction {
   private static final int CONTEST_MAX_PER_PROFILE = 6;
   private static final int CONTEST_DRAW_LIMIT = 768;
   private static final long EXTRA_MAX_NANOS = 750_000_000L;
-  private static final long FIRST_OPENING_MAX_NANOS = 1_500_000_000L;
+  private static final long FIRST_OPENING_MAX_NANOS = 3_000_000_000L;
   private static final long FIRST_CONTEST_MAX_NANOS = 6_000_000_000L;
 
   private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual, ChipEvaluation.Frame scoring) {}
@@ -311,6 +311,22 @@ public final class ContestedSuitAuction {
     return observed;
   }
 
+  // The opening screen must not start nested play simulations. Use the
+  // same policy for replayed and reused outcomes in the rebid comparison.
+  private static boolean openingScreen(BiddingView view, boolean firstDeclaration) {
+    return firstDeclaration && view.bidding().highestBid()
+        .map(b -> ((BidOffer) b.action()).bid().points() < 15).orElse(true);
+  }
+
+  private static RoundService auctionService(BiddingView view, boolean firstDeclaration) {
+    if (openingScreen(view, firstDeclaration)) {
+      return new RoundService(new mighty.ai.preparation.RuleDiscardPolicy(),
+          new mighty.ai.preparation.RuleFriendPolicy(),
+          new mighty.ai.play.RulePlayPolicy()::chooseForContractTrial);
+    }
+    return RoundService.strategic();
+  }
+
   private static StandingComparison evaluateEarly(
       BiddingView view, PublicBid standing, List<BidOffer> alternatives,
       AtomicReference<BiddingAction> fallback, long deadline,
@@ -320,7 +336,7 @@ public final class ContestedSuitAuction {
     var totals = estimates(alternatives);
     if (standing == null) totals.remove(BidPass.INSTANCE);
     Map<BidProfile, Map<BiddingAction, Estimate>> byProfile = new EnumMap<>(BidProfile.class);
-    var service = RoundService.strategic();
+    var service = auctionService(view, firstDeclaration);
     var settlements = new LinkedHashMap<BiddingAction, AuctionOutcome>();
     BiddingAction best = fallback.get();
     int completed = 0;
@@ -414,11 +430,12 @@ public final class ContestedSuitAuction {
     }
     long now = System.nanoTime();
     // 기존 판단을 확보한 뒤, 거짓도 검증할 때만 추가 비교 시간을 더 배분합니다.
+    // A faster opening screen should leave time to confirm at least three pairs.
     long extension = Math.min(EXTRA_MAX_NANOS, (now - start) / 4);
     if (!disguises.isEmpty()) extension *= 2;
-    long stop = Math.min(deadline, now + extension);
+    long stop = openingScreen(view, first != null) ? deadline : Math.min(deadline, now + extension);
     shorten.accept(stop);
-    var service = RoundService.strategic();
+    var service = auctionService(view, first != null);
     AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_CANDIDATES,
         totals.size() + disguises.size());
     int pairs = 0;
