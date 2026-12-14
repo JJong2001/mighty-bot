@@ -219,6 +219,9 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       var policy = new FirstBidPolicy(hand);
       var candidates = policy.genuineOffers(legal);
       var kittyDevelopment = policy.kittyDevelopmentOffer(legal, candidates);
+      if (publicBid == null || publicBid.points() < 15) {
+        candidates = policy.openingOffers(candidates);
+      }
       logCandidates(candidates);
       if (publicBid == null || publicBid.points() < 15) {
         if (candidates.isEmpty() && kittyDevelopment.isEmpty()) {

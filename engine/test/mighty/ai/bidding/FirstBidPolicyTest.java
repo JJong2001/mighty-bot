@@ -21,6 +21,25 @@ import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
 class FirstBidPolicyTest {
+  @Test
+  void openAtFifteenButKeepTheBridgeWhenContested() {
+    checkBridge("HJ CJ D4 DK DQ C4 DJ C2 H8 JK", Trump.DIAMOND);
+    checkBridge("H4 CA H8 HQ CJ H2 H6 D4 H9 S8", Trump.HEART);
+  }
+
+  private static void checkBridge(String cards, Trump suit) {
+    var hand = CardParser.parseList(cards);
+    var policy = new FirstBidPolicy(BiddingHand.from(hand));
+    var lower = new BidOffer(new Bid(15, suit));
+    var nt = new BidOffer(new Bid(15, Trump.NO_TRUMP));
+    var higher = new BidOffer(new Bid(16, suit));
+    var open = policy.genuineOffers(List.of(lower, nt, higher));
+    assertTrue(open.contains(nt));
+    assertEquals(List.of(lower), policy.openingOffers(open));
+    assertTrue(policy.genuineOffers(List.of(nt, higher)).contains(nt));
+    assertEquals(higher.bid(), BidExpectedScoreEvaluator.sampledBeforeKitty(hand, nt.bid()));
+    assertTrue(policy.genuineOffers(List.of(higher)).contains(higher));
+  }
 
   @Test
   void legalStageAndActualTrumpAreEvaluatedIndependently() {

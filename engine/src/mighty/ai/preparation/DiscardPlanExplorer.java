@@ -2,6 +2,8 @@ package mighty.ai.preparation;
 
 import java.util.*;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
+import mighty.ai.planning.NoTrumpOpeningPlan;
+import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
 import mighty.game.GamePhase;
 import mighty.game.TrickNumber;
 import mighty.game.action.StandardPlay;
@@ -33,7 +35,38 @@ final class DiscardPlanExplorer {
   }
 
   PreparationPlan sampled(DiscardView view, Bid awarded) {
-    return explore(view, awarded, true).stream().min(preference(view)).orElseThrow().plan();
+    var options = explore(view, awarded, true);
+    var order = preference(view);
+    var best = options.stream().min(order).orElseThrow();
+    if (view.contract().trump() != Trump.NO_TRUMP || view.contract().points() != 15)
+      return best.plan();
+    var stay = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
+        .min(order).orElse(null);
+    if (stay == null || main(stay).size() < 5 || stay.purpose().route() != Route.SPECIAL)
+      return best.plan();
+    var suit = options.stream().filter(c -> c.plan().contract().trump().matches(main(stay).suit())
+        && c.plan().contract().points() < Bid.MAX_POINTS).min(order).orElse(null);
+    if (suit == null || (best != stay && best != suit)
+        || Math.abs(stay.estimatedLosses() - suit.estimatedLosses()) > 1) return best.plan();
+    var plan = stay.plan();
+    var kept = new ArrayList<>(view.hand());
+    kept.removeAll(plan.discarded());
+    var opening = new NoTrumpOpeningPlan(plan.friend(), plan.openingLead(), Optional.empty(),
+        true, false, NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND);
+    var risk = NoTrumpDistributionEvaluator.sampledLine(kept, plan.discarded(), opening, main(stay).suit());
+    if (risk.isEmpty()) return best.plan();
+    var dist = risk.get();
+    // The fast auction policy only chooses a plan. The enclosing round pays its
+    // actual chip outcome once, including a backrun if play loses control.
+    int entries = stay.recoveryTops() - (plan.openingLead()
+        .filter(c -> c.suit() != main(stay).suit()).isPresent() ? 1 : 0);
+    if (entries > 0 && dist.fifteenWins() * 2 > dist.samples()) return plan;
+    // With no side re-entry, allow for one more two-point trick after a lost lead.
+    // Only switch if the sampled line actually breaks and lacks this margin.
+    var stats = dist.lineStats();
+    if (entries <= 0 && stats.multipleLosses() > 0 && dist.seventeenWins() * 2 < dist.samples())
+      return suit.plan();
+    return best.plan();
   }
 
   static Comparator<Candidate> preference(DiscardView view) {
@@ -60,6 +93,11 @@ final class DiscardPlanExplorer {
         continue;
       var original = Arrays.stream(Suit.values())
           .map(s -> DiscardLine.analyze(s, trump, seen, List.of())).toList();
+      // A single special-card partnership cannot be spent independently on
+      // two broken honor sequences. Check before burial hides either gap.
+      if (nt && view.contract().trump() != Trump.NO_TRUMP
+          && seen.contains(mighty) != seen.contains(Joker.INSTANCE)
+          && splitDevelopment(original)) continue;
       var disposable = seen.stream().filter(c -> !c.equals(mighty) && c != Joker.INSTANCE).toList();
       for (var buried : discards(disposable, original, trump, sampled, !seen.contains(Joker.INSTANCE))) {
             var kept = new ArrayList<>(seen);
@@ -89,10 +127,43 @@ final class DiscardPlanExplorer {
       if (hasCurrent && c.purpose().route() == Route.HANDOFF) continue;
       if (prune && c.plan().discarded().contains(Rules.gun(c.plan().contract().trump()))
           && calls.stream().anyMatch(call -> preservesCall(call, c))) continue;
-      distinct.putIfAbsent(new Actions(c), c);
+      var planned = pressurePlan(c);
+      distinct.putIfAbsent(new Actions(planned), planned);
     }
     if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
     return List.copyOf(distinct.values());
+  }
+
+  private static boolean splitDevelopment(List<DiscardLine> lines) {
+    if (lines.stream().anyMatch(l -> l.tops() >= 2 || l.size() >= 6)) return false;
+    var broken = lines.stream().filter(l -> l.size() >= 4 && l.exposedPoints() >= 2)
+        .filter(l -> l.outside().stream().filter(card -> card.points() > 0
+            && card.rank().value() > l.held().get(l.tops() + 1).rank().value()).count() >= 2)
+        .toList();
+    return broken.size() >= 2 && lines.stream().noneMatch(l -> !broken.contains(l) && l.tops() > 0);
+  }
+
+  private static Candidate pressurePlan(Candidate c) {
+    var p = c.plan();
+    var trump = p.contract().trump();
+    if (c.secondCallsJoker() || !p.friend().equals(new CardFriend(Rules.mighty(trump)))) return c;
+    boolean nt = trump == Trump.NO_TRUMP;
+    var primary = main(c);
+    var line = c.lines().stream().filter(l -> l == primary || nt && l.size() == primary.size())
+        .filter(l -> l.size() >= 3 && l.blockers() == 1 && l.runAfterSupport() >= 2
+            && l.high().rank() == Rank.KING)
+        .max(Comparator.comparingInt(DiscardLine::runAfterSupport)).orElse(null);
+    if (line == null) return c;
+    var side = c.lines().stream().filter(l -> l != line && l.tops() > 0).toList();
+    if (side.isEmpty()) return c;
+    // At NT reserve the side entry. In a suit contract lead a short side
+    // winner first, since the opening lead cannot normally be trump.
+    var first = nt ? line.high() : side.stream().min(Comparator.comparingInt(DiscardLine::size))
+        .orElseThrow().high();
+    var plan = new PreparationPlan(p.contract(), p.discarded(), p.friend(), p.reason(),
+        Optional.of(first), nt ? Optional.empty() : Optional.of(line.high()));
+    return new Candidate(c.purpose(), plan, false, c.lines(), c.support(), c.estimatedLosses(),
+        c.buriedPoints(), c.recoveryTops(), c.outsidePrimary());
   }
 
   // 기루와 초구를 유지할 때, 외부 조커에 한 구를 내주는 시점을 선택할 수 있도록 한다.

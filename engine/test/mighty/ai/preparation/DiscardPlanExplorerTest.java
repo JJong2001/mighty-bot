@@ -21,6 +21,40 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
+  @Test
+  void twoBrokenHonorLinesKeepTheSuitedContract() {
+    var bid = new Bid(15, Trump.DIAMOND);
+    var view = new DiscardView(new Seat(1), bid,
+        CardParser.parseList("DQ S10 C2 C3 DA D6 CQ SJ D10 SA H8 S3 S2"));
+    var plans = new DiscardPlanExplorer().explore(view, bid);
+    assertTrue(plans.stream().anyMatch(c -> c.plan().contract().equals(bid)));
+    assertFalse(plans.stream().anyMatch(c -> c.plan().contract().trump() == Trump.NO_TRUMP));
+    assertEquals(bid, new DiscardPlanExplorer().sampled(view, bid).contract());
+  }
+
+  @Test
+  void preserveDiamondEntriesWhileAttackingHearts() {
+    var bid = new Bid(15, Trump.DIAMOND);
+    var view = new DiscardView(new Seat(0), bid,
+        CardParser.parseList("H6 S5 DA HQ DK HJ C5 DQ D3 JK HK C8 H5"));
+    var plans = new DiscardPlanExplorer().explore(view, bid);
+    assertTrue(plans.stream().anyMatch(c -> c.plan().contract().equals(bid)));
+    assertTrue(plans.stream().map(DiscardPlanExplorer.Candidate::plan)
+        .anyMatch(p -> p.contract().equals(new Bid(17, Trump.NO_TRUMP))
+            && p.openingLead().orElseThrow().toCode().equals("HK")
+            && p.discarded().containsAll(CardParser.parseList("C5 C8 S5"))));
+  }
+
+  @Test
+  void shortSideAceThenConsecutiveTrumpsAgainstOutstandingAce() {
+    var bid = new Bid(16, Trump.CLUB);
+    var view = new DiscardView(new Seat(3), bid,
+        CardParser.parseList("C4 DA CQ CK D2 C10 H8 DQ HA C3 DK H2 S7"));
+    var plans = new DiscardPlanExplorer().explore(view, bid);
+    assertTrue(plans.stream().map(DiscardPlanExplorer.Candidate::plan)
+        .anyMatch(p -> p.contract().equals(bid) && p.openingLead().map(Card::toCode).orElse("").equals("HA")
+            && p.secondLead().map(Card::toCode).orElse("").equals("CK")));
+  }
   private static final Bid CURRENT = new Bid(16, Trump.DIAMOND);
 
   @Test
