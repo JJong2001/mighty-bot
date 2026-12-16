@@ -46,11 +46,16 @@ public final class PreparedRoundEvaluator {
     var random = new Random(key.hashCode());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
     var totals = new int[plans.size()];
+    var risks = java.util.stream.IntStream.range(0, plans.size())
+        .mapToObj(i -> new MainSuitRisk()).toList();
+    var samples = java.util.stream.IntStream.range(0, plans.size())
+        .mapToObj(i -> new ArrayList<Integer>()).toList();
     int completed = 0;
     var resolved = new ResolvedPreparation[plans.size()];
     try (var seats = ChipEvaluation.synthetic()) {
       draws: for (int draw = 0; draw < 8; draw++) {
         var payments = new int[plans.size()];
+        var lostMain = new RoundResult[plans.size()];
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, random);
         try (var allocation = ChipEvaluation.withDraw(pool, key)) {
@@ -67,8 +72,14 @@ public final class PreparedRoundEvaluator {
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
             payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
+            var result = round.result().orElseThrow();
+            if (MainSuitRisk.collapsed(result, round.history())) lostMain[i] = result;
           }
-          for (int i = 0; i < totals.length; i++) totals[i] += payments[i];
+          for (int i = 0; i < totals.length; i++) {
+            totals[i] += payments[i];
+            samples.get(i).add(payments[i]);
+            if (lostMain[i] != null) risks.get(i).record(true, lostMain[i]);
+          }
             completed++;
         }
       }
@@ -83,6 +94,16 @@ public final class PreparedRoundEvaluator {
             + " opening=" + plans.get(i).openingLead() + " second=" + plans.get(i).secondLead());
     }
     for (int i = 1; i < totals.length; i++) if (totals[i] > totals[best]) best = i;
+    if (completed >= 3) {
+      int safer = -1;
+      for (int i = 0; i < totals.length; i++) {
+        if (!plans.get(i).contract().equals(plans.get(best).contract())
+            && risks.get(best).needsConfirmationOver(risks.get(i))
+            && (safer < 0 || totals[i] > totals[safer])) safer = i;
+      }
+      if (safer >= 0 && !PairedSettlementComparison.hasClearGain(samples.get(safer), samples.get(best)))
+        best = safer;
+    }
     var selected = plans.get(best);
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
     if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
@@ -100,6 +121,9 @@ public final class PreparedRoundEvaluator {
     var initial = selected;
     for (int i = 0; i < plans.size(); i++) {
       if (i == best) continue;
+      if (completed >= 3 && !plans.get(i).contract().equals(plans.get(best).contract())
+          && risks.get(i).needsConfirmationOver(risks.get(best))
+          && !PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
       var other = finalists.get(i);
       boolean fallback = other.openingLead().isEmpty() || initial.openingLead().isEmpty();
       boolean sharedPlan = other.contract().equals(initial.contract())
