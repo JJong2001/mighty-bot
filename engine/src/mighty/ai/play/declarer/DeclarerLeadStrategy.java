@@ -26,6 +26,19 @@ final class DeclarerLeadStrategy {
     var view = position.view();
     var trump = view.contract().trump();
     if (view.trickNumber().isFirst() && trump != Trump.NO_TRUMP
+        && (view.friendSelection() != SpecialFriend.FIRST_TRICK
+            || NoTrumpOperations.openingReturnSuit(position).isEmpty())) {
+      var buried = ((mighty.game.observation.DeclarerInfo) view.privateInfo()).discardedCards();
+      var support = mighty.ai.planning.SideSupport.opening(
+          view.hand(), buried, trump, view.friendSelection())
+          .map(c -> new mighty.game.action.StandardPlay(c, false)).filter(position.legal()::contains);
+      if (support.isPresent()) {
+        return new PlayDecision(support.get(), support.get().card().points() > 0
+            ? "승격이 어려운 점수를 마이티에 싣고 부기루 상위를 유도합니다."
+            : "부기루의 연결을 남기고 낮은 카드로 외부 상위를 유도합니다.", true);
+      }
+    }
+    if (view.trickNumber().isFirst() && trump != Trump.NO_TRUMP
         && view.hand().contains(Rules.mighty(trump))
         && (view.friendSelection() == SpecialFriend.FIRST_TRICK
             || view.friendSelection() instanceof CardFriend f && f.card() instanceof StandardCard)) {
@@ -274,7 +287,8 @@ final class DeclarerLeadStrategy {
         }
       }
     }
-    if (position.calls(Rules.mighty(view.contract().trump()))) {
+    if (view.contract().trump() == Trump.NO_TRUMP
+        && position.calls(Rules.mighty(view.contract().trump()))) {
       var middle = SideOpeningPlan.feed(position);
       if (middle.isPresent()) {
         return decision(middle.get(), "부기루의 중간 점수를 마이티 프렌드에게 처리하고 높은 카드와 탐색 숫자를 남깁니다.");
