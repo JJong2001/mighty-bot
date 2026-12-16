@@ -367,16 +367,20 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   private static Optional<Action> ordinaryOpeningWinner(
       View view, PlayFacts facts, List<Action> legal, StandardPlay lead, CardFriend friend) {
-    return
-        facts.winningActions().stream()
-            .filter(legal::contains)
-            .filter(
-                action ->
-                    action.card() instanceof StandardCard card
-                        && card.suit() == lead.card().suit()
-                        && !card.equals(friend.card()))
-            .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
-            .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || trump.matches(lead.card().suit())) {
+      return Optional.empty();
+    }
+    return facts.winningActions().stream()
+        .filter(legal::contains)
+        .filter(
+            action ->
+                action.card() instanceof StandardCard card
+                    && card.suit() == lead.card().suit()
+                    && !card.equals(friend.card()))
+        .filter(action -> ((StandardCard) action.card()).rank() == Rank.ACE
+            || facts.isSecured(new PublicPlay(view.self(), action)))
+        .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
   }
 
   private Optional<PlayDecision> spreadTopLead(View view, PlayFacts facts, List<Action> legal) {
