@@ -435,7 +435,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
       return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
     }
-    return preserveTrumpUnderSecuredFriend(view, facts, legal);
+    return TrumpRetention.preserveTrumpUnderSecuredFriend(view, facts, legal);
   }
 
   // 같은 문양의 일반 탑으로도 선이 확정되면 다음 문양을 개발할 수단을 남긴다.
@@ -461,29 +461,6 @@ public final class RulePlayPolicy implements PlayPolicy {
         return new PlayDecision(action, "일반 탑으로 선을 잡고 다음 문양 전개에 조커를 남깁니다.", true);
     }
     return proposed;
-  }
-
-  private static List<Action> preserveTrumpUnderSecuredFriend(
-      View view, PlayFacts facts, List<Action> legal) {
-    var trump = view.contract().trump();
-    if (view.role() != Role.DECLARER
-        || trump == Trump.NO_TRUMP
-        || view.trick().isEmpty()
-        || trump.matches(facts.conditions().leadSuit())
-        || !facts.allyWinning()) {
-      return legal;
-    }
-    var withoutTrump =
-        legal.stream()
-            .filter(a -> !(a.card() instanceof StandardCard card) || !trump.matches(card.suit()))
-            .toList();
-    if (withoutTrump.size() == legal.size()
-        || facts.passingActions(PlaySupport.ordinary(withoutTrump, view)).isEmpty()
-        || !facts.isSecured(facts.currentWinner().orElseThrow())) {
-      return legal;
-    }
-    // 프렌드의 확정 승구는 물패로 넘길 수 있으므로 점수·회수 비교에도 기루를 넘기지 않습니다.
-    return withoutTrump;
   }
 
   /** 역할은 판단 책임만 선택합니다. 역할 내부의 우선순위는 각 전략이 소유합니다. */
