@@ -275,12 +275,11 @@ final class DiscardPlanExplorer {
     }
   }
 
-  private static List<Bid> contracts(Bid awarded, Bid current, Trump trump) {
+  static List<Bid> contracts(Bid awarded, Bid current, Trump trump) {
     var result = new ArrayList<Bid>();
     for (int n = current.points(); n <= Bid.MAX_POINTS; n++) {
       var bid = new Bid(n, trump);
-      if (ContractChangeRules.canChange(awarded, current, bid, GamePhase.DISCARD)
-          && (result.isEmpty() || n == Bid.MAX_POINTS || trump == Trump.NO_TRUMP && n == 17))
+      if (ContractChangeRules.canChange(awarded, current, bid, GamePhase.DISCARD))
         result.add(bid);
     }
     return result;

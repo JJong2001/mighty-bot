@@ -14,6 +14,18 @@ import mighty.model.*;
 import org.junit.jupiter.api.Test;
 
 class ReportedPreparationRegressionTest {
+
+  @Test
+  void keepsIntermediateRaisesForComparison() {
+    var award = new Bid(16, Trump.DIAMOND);
+    assertEquals(List.of(16, 18, 19, 20),
+        DiscardPlanExplorer.contracts(award, award, Trump.DIAMOND).stream().map(Bid::points)
+            .toList());
+    assertEquals(List.of(17, 18, 19, 20),
+        DiscardPlanExplorer.contracts(award, award, Trump.NO_TRUMP).stream().map(Bid::points)
+            .toList());
+  }
+
   @Test
   void comparesAFullSuitedDevelopmentPlanAfterTheKnownKitty() {
     var seen = CardParser.parseList("S5 S8 S9 S10 DK DA HK C3 C6 JK HA HJ S3");
