@@ -17,7 +17,7 @@ final class TrumpRetention {
 
   static List<Action> withoutUndertrumps(View view, PlayFacts facts, List<Action> legal) {
     var trump = view.contract().trump();
-    if (view.role() != Role.DECLARER || trump == Trump.NO_TRUMP || view.trick().isEmpty()
+    if (trump == Trump.NO_TRUMP || view.trick().isEmpty()
         || trump.matches(facts.conditions().leadSuit())
         || !(facts.currentWinner().orElseThrow().action().card() instanceof StandardCard winner)
         || !trump.matches(winner.suit())) {
@@ -27,7 +27,48 @@ final class TrumpRetention {
         .filter(a -> !(a.card() instanceof StandardCard card)
             || !trump.matches(card.suit()) || facts.winningActions().contains(a))
         .toList();
-    return alternatives.isEmpty() ? legal : alternatives;
+    if (alternatives.isEmpty() || alternatives.size() == legal.size()) {
+      return legal;
+    }
+    if (view.role() == Role.DECLARER) {
+      return alternatives;
+    }
+    if (facts.allyWinning()) {
+      return legal;
+    }
+    var trumps = facts.cards().trumps();
+    if (view.role() == Role.OPPOSITION) {
+      if (trumps.own().size() != 1 || trumps.own().get(0).points() != 0
+          || !hasSidePoint(view, facts, false)) {
+        return alternatives;
+      }
+      var top = trumps.outside().stream()
+          .max(java.util.Comparator.comparingInt(c -> c.rank().value()));
+      if (top.isEmpty()) {
+        return alternatives;
+      }
+      double allied = trumps.ownerProbabilities(top.get(), facts).entrySet().stream()
+          .filter(e -> facts.teams().isLikelyAlly(e.getKey()))
+          .mapToDouble(java.util.Map.Entry::getValue).sum();
+      return allied > 0.5 ? legal : alternatives;
+    }
+    if (view.role() != Role.FRIEND) {
+      return legal;
+    }
+    var declarer = view.context().declarer();
+    if (alternatives.stream().anyMatch(a -> a.card().points() == 0)
+        || !hasSidePoint(view, facts, true)
+        || facts.locations().countRange(declarer, winner.suit()).maximum() == 0) {
+      return alternatives;
+    }
+    return legal.stream().filter(a -> alternatives.contains(a) || a.card().points() == 0).toList();
+  }
+
+  private static boolean hasSidePoint(View view, PlayFacts facts, boolean needsRuff) {
+    return view.hand().stream().anyMatch(c -> c instanceof StandardCard card
+        && card.points() > 0 && !view.contract().trump().matches(card.suit())
+        && !card.equals(mighty.game.rule.Rules.mighty(view.contract().trump()))
+        && (!needsRuff || facts.cards().isVoid(view.context().declarer(), card.suit())));
   }
 
   static List<Action> preserveTrumpUnderSecuredFriend(

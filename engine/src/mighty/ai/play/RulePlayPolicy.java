@@ -432,11 +432,11 @@ public final class RulePlayPolicy implements PlayPolicy {
         legal = ordinary;
       }
     }
+    legal = TrumpRetention.withoutUndertrumps(view, facts, legal);
     if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
       return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
     }
-    return TrumpRetention.preserveTrumpUnderSecuredFriend(
-        view, facts, TrumpRetention.withoutUndertrumps(view, facts, legal));
+    return TrumpRetention.preserveTrumpUnderSecuredFriend(view, facts, legal);
   }
 
   // 같은 문양의 일반 탑으로도 선이 확정되면 다음 문양을 개발할 수단을 남긴다.

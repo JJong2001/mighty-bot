@@ -12,6 +12,17 @@ import org.junit.jupiter.params.provider.CsvSource;
 class TrumpRetentionTest {
 
   @ParameterizedTest
+  @CsvSource({"D2 D3 S10 S4 S5 S6 S7 S8 S9", "D2 S2 S3 S4 S5 S6 S7 S8 S9"})
+  void oppositionNeedsBothAVoidAndPointsToLoad(String hand) {
+    var v = view(1, 0, Trump.DIAMOND, 17, hand, "", SpecialFriend.NONE, NoFriend.INSTANCE,
+        List.of(row(1, Trump.DIAMOND, p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "HA"))),
+        List.of(p(4, "H6"), p(0, "DJ")));
+    var facts = new PlayFacts(v);
+    assertTrue(TrumpRetention.withoutUndertrumps(v, facts, facts.legalActions()).stream()
+        .noneMatch(a -> a.card().equals(card("D2"))));
+  }
+
+  @ParameterizedTest
   @CsvSource({"D10 D3 S2,S2", "D10 D3 SK,SK", "DQ D3,DQ", "D10 D3,forced"})
   void declarerPreservesLosingTrumpsUnlessForced(String hand, String expected) {
     var current = List.of(p(2, "H6"), p(3, "DJ"), p(4, "H7"));
