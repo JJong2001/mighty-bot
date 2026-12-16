@@ -4,6 +4,7 @@ import java.util.*;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.SuitFriendPlan;
 import mighty.ai.planning.SideSupport;
+import mighty.ai.planning.MightyDrawPlan;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
@@ -34,7 +35,7 @@ final class DiscardPlanExplorer {
     this.prune = prune;
   }
 
-  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN}
+  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, DRAW_MIGHTY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -151,7 +152,11 @@ final class DiscardPlanExplorer {
       }
       var mighty = Rules.mighty(trump);
       boolean nt = trump == Trump.NO_TRUMP;
-      if (nt && !seen.contains(mighty) && !seen.contains(Joker.INSTANCE)) {
+      boolean draw = nt && !seen.contains(mighty) && !seen.contains(Joker.INSTANCE);
+      if (draw && (
+          seen.stream().filter(c -> c instanceof StandardCard s && s.rank() == Rank.ACE).count() < 2
+              || seen.stream().filter(c -> c instanceof StandardCard s && s.suit() == mighty.suit())
+              .count() < 2)) {
         continue;
       }
       if (!nt && trump != view.contract().trump()
@@ -178,6 +183,10 @@ final class DiscardPlanExplorer {
             .map(s -> DiscardLine.analyze(s, trump, kept, buried)).toList();
         // 같은 문양의 물패를 남기려고 이미 연결된 탑을 끊지 않는다.
         if (prune && cutsRun(original, lines)) {
+          continue;
+        }
+        if (draw) {
+          offerDraw(bids, kept, buried, lines, result);
           continue;
         }
         for (var main : lines) {
@@ -221,6 +230,32 @@ final class DiscardPlanExplorer {
       return List.of(emergency(view, awarded, seen));
     }
     return List.copyOf(distinct.values());
+  }
+
+  private static void offerDraw(List<Bid> bids, List<Card> kept, List<Card> buried,
+      List<DiscardLine> lines, Map<Purpose, Candidate> result) {
+    var primary = lines.get(MightyDrawPlan.PRIMARY.ordinal());
+    if (primary.tops() < 2) {
+      return;
+    }
+    var draw = MightyDrawPlan.find(kept, buried);
+    if (draw.isEmpty()) {
+      return;
+    }
+    var path = draw.get();
+    var friend = new CardFriend(Joker.INSTANCE);
+    int entries = lines.stream().filter(l -> l != primary).mapToInt(DiscardLine::tops).sum();
+    for (var bid : bids) {
+      if (!path.allows(bid)) {
+        continue;
+      }
+      var key = new Purpose(bid, primary.suit(), Route.DRAW_MIGHTY, null, friend, Set.of());
+      var plan = new PreparationPlan(bid, buried, friend, Route.DRAW_MIGHTY.name(),
+          Optional.of(path.run().get(0)));
+      var candidate = new Candidate(key, plan, false, lines, 1, 1 + Math.max(0, path.loose() - 1),
+          buried.stream().mapToInt(Card::points).sum(), entries, primary.outside().size());
+      result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
+    }
   }
 
   private static boolean splitDevelopment(List<DiscardLine> lines) {

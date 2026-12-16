@@ -165,6 +165,15 @@ public final class PreparationPlanner {
       return Optional.of(candidate);
     }
     var kept = retained(seen, candidate.discarded());
+    if (candidate.friend().equals(new CardFriend(Joker.INSTANCE))) {
+      var draw = mighty.ai.planning.MightyDrawPlan.find(kept, candidate.discarded())
+          .filter(path -> path.allows(candidate.contract()));
+      if (draw.isPresent()) {
+        return Optional.of(new PreparationPlan(candidate.contract(),
+            candidate.discarded(), candidate.friend(), candidate.reason(),
+            Optional.of(draw.get().run().get(0))));
+      }
+    }
     var mighty = Rules.mighty(Trump.NO_TRUMP);
     var joker = Joker.INSTANCE;
     if (kept.contains(mighty) && kept.contains(joker)) {
