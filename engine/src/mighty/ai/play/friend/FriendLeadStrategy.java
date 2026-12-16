@@ -15,22 +15,6 @@ final class FriendLeadStrategy {
   private FriendLeadStrategy() {}
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
-    // 안전한 대안이 있으면 탑카 리드와 최후의 반환에서도 마공을 피합니다.
-    if (view.contract().trump() != Trump.NO_TRUMP) {
-      var safe =
-          legal.stream()
-              .filter(
-                  action ->
-                      !FriendReturnSafety.risksMightyAttack(
-                          Rules.conditionsFor(view.contract().trump(), view.trickNumber(), action)
-                              .leadSuit(),
-                          view,
-                          facts))
-              .toList();
-      if (!safe.isEmpty()) {
-        legal = safe;
-      }
-    }
     List<Action> ordinary =
         PlaySupport.ordinary(legal, view).stream().filter(a -> !((StandardPlay) a).call()).toList();
     var extraSupport = NoTrumpReturn.afterExtraSupportCall(view, facts, ordinary);

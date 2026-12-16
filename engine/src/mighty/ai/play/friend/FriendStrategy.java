@@ -18,6 +18,17 @@ public final class FriendStrategy implements RoleStrategy {
   /** 조커 선언을 포함한 공통 선출 경로에서도 반환 중단을 유지합니다. */
   public static List<Action> leadCandidates(View view, PlayFacts facts, List<Action> legal) {
     if (view.contract().trump() == Trump.NO_TRUMP) return legal;
+    var candidates = returnCandidates(view, facts, legal);
+    // 반환을 고른 뒤 조커나 점수 확보 비교에서 마공이 다시 들어오지 않게 한다.
+    var safe = candidates.stream()
+        .filter(action -> !FriendReturnSafety.risksMightyAttack(
+            Rules.conditionsFor(view.contract().trump(), view.trickNumber(), action).leadSuit(),
+            view, facts))
+        .toList();
+    return safe.isEmpty() ? candidates : safe;
+  }
+
+  private static List<Action> returnCandidates(View view, PlayFacts facts, List<Action> legal) {
     if (FriendReturnPlan.trumpReturn(view, facts).continues())
       return protectTenOnReturn(view, facts, legal);
     var sides = legal.stream()
