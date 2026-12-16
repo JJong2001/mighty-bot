@@ -30,7 +30,24 @@ final class DiscardPlanExplorer {
       Set<Suit> cleared) {}
   record Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
       List<DiscardLine> lines, int support, int estimatedLosses, int buriedPoints,
-      int recoveryTops, int outsidePrimary) {}
+      int recoveryTops, int outsidePrimary) {
+    String describe() {
+      var line = main(this);
+      var details = plan + " estimatedLosses=" + estimatedLosses;
+      if (!(plan.friend() instanceof CardFriend target) || line.tops() == line.size())
+        return details;
+      var result = new StringBuilder(details);
+      int turns = line.tops();
+      if (purpose.route() == Route.TRUMP_RETURN) turns++;
+      int available = (lines.stream().mapToInt(DiscardLine::size).sum());
+      int specials = 10 - available;
+      for (int used = 0; used <= specials; used++) {
+        result.append(" rounds=").append(turns + used)
+            .append(' ').append(SuitExposure.after(line, target, turns + used));
+      }
+      return result.toString();
+    }
+  }
 
   List<Candidate> explore(DiscardView view, Bid awarded) {
     return explore(view, awarded, false);

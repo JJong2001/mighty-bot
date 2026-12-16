@@ -115,12 +115,16 @@ public final class PreparationPlanner {
       return new DiscardPlanExplorer().sampled(view, awarded);
     }
     var current = view.contract();
-    var plans = new DiscardPlanExplorer().explore(view, awarded).stream()
+    var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    var candidates = new DiscardPlanExplorer().explore(view, awarded);
+    if (trace.isLoggable(java.util.logging.Level.FINE)) {
+      candidates.forEach(c -> trace.fine(c::describe));
+    }
+    var plans = candidates.stream()
         .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
         .map(PreparationPlanner::executablePlan)
         .toList();
-    var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
     if (current.trump() == Trump.NO_TRUMP && plans.size() == 1
         && plans.get(0).contract().equals(current)
         && qualifyNoTrump(view.hand(), plans.get(0)).isEmpty()) {
