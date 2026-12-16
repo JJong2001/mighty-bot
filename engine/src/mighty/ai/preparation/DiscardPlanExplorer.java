@@ -1,6 +1,8 @@
 package mighty.ai.preparation;
 
 import java.util.*;
+import mighty.ai.bidding.BiddingHand;
+import mighty.ai.planning.SuitFriendPlan;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
@@ -23,7 +25,7 @@ final class DiscardPlanExplorer {
 
   // 비교 실험에서 선별 전과 동일한 버림 대표안을 복원한다.
   DiscardPlanExplorer(boolean prune) { this.prune = prune; }
-  enum Route { RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
+  enum Route { RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN }
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
       Set<Suit> cleared) {}
   record Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
@@ -345,6 +347,9 @@ final class DiscardPlanExplorer {
         request(new CardFriend(Joker.INSTANCE));
         if (nt && (sideTop == null || !kept.contains(gun))) return;
       }
+      if (!nt && mighty && joker && loose == 0 && main.tops() == 0 && main.hasWater()) {
+        requestTrumpReturn();
+      }
       if (mighty && joker && main.tops() > 0) {
         if (loose == 0)
           offer(Route.RUN, null, SpecialFriend.NONE, main.high(), null, false);
@@ -431,6 +436,19 @@ final class DiscardPlanExplorer {
                   && (f.card() == Joker.INSTANCE || f.card().equals(Rules.mighty(trump)))));
     }
 
+    // 외부 상위 여러 장이 한 구에 빠질 수 있다. 반환과 승격은 대국에서 검증한다.
+    private void requestTrumpReturn() {
+      var target = SuitFriendPlan.choose(BiddingHand.from(kept), buried, trump);
+      if (target.isEmpty() || target.get().openingSuit() != main.suit()) return;
+      var opening = sides.stream()
+          .filter(line -> line.tops() > 0 && openings.contains(line.high()))
+          .min(Comparator.comparingLong(line -> view.hand().stream()
+              .filter(c -> c instanceof StandardCard card && card.suit() == line.suit())
+              .count()));
+      opening.ifPresent(line -> offer(Route.TRUMP_RETURN, line.suit(), target.get().selection(),
+          line.high(), main.low(), false));
+    }
+
     void offer(Route route, Suit side, FriendSelection friend, StandardCard first,
         StandardCard second, boolean call) {
       if (first == null || first.equals(second) || !openings.contains(first)) return;
@@ -475,9 +493,12 @@ final class DiscardPlanExplorer {
             && friend instanceof CardFriend target
             && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
             && losses == allowance + 1;
-        if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback) continue;
-        if (bid.points() == 20 && (route == Route.CONCEDE || losses > 0
-            || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
+        if (route != Route.TRUMP_RETURN) {
+          if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback)
+            continue;
+          if (bid.points() == 20 && (route == Route.CONCEDE || losses > 0
+              || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
+        }
         // 주력에서 특수 카드를 요청하면 별도 물패까지 맡길 수 없다.
         if (prune && bid.points() == 20 && !bid.equals(view.contract())) {
           if (route == Route.RECOVER || (route == Route.SPECIAL || route == Route.SIDE_ENTRY)

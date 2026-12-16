@@ -27,6 +27,20 @@ class ReportedPreparationRegressionTest {
   }
 
   @Test
+  void callsTheTrumpFriendAfterAShortSideWinner() {
+    var seen = CardParser.parseList("S5 S8 S9 S10 DK DA HK C3 C6 JK HA HJ S3");
+    var bid = new Bid(15, Trump.SPADE);
+    var options = new DiscardPlanExplorer().explore(new DiscardView(new Seat(0), bid, seen), bid);
+    var plan = options.stream().map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.contract().equals(new Bid(20, Trump.SPADE)))
+        .filter(p -> p.friend().equals(new CardFriend(CardParser.parse("SA"))))
+        .findFirst().orElseThrow();
+    assertEquals(CardParser.parse("DK"), plan.openingLead().orElseThrow());
+    assertEquals(CardParser.parse("S3"), plan.secondLead().orElseThrow());
+    assertEquals(Set.copyOf(CardParser.parseList("C3 C6 HJ")), Set.copyOf(plan.discarded()));
+  }
+
+  @Test
   void comparesAFullSuitedDevelopmentPlanAfterTheKnownKitty() {
     var seen = CardParser.parseList("S5 S8 S9 S10 DK DA HK C3 C6 JK HA HJ S3");
     var awarded = new Bid(15, Trump.SPADE); // 원본 낙찰 미제공: 닷삽 낙찰을 가정합니다.
