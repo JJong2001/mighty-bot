@@ -53,7 +53,22 @@ final class DeclarerShedding {
     if (facts.allyWinning() || view.contract().trump().matches(facts.conditions().leadSuit())) {
       return Optional.empty();
     }
-    var water = new DeclarerPlan(position).water();
+    var plan = new DeclarerPlan(position);
+    var water = plan.water();
+    var trump = view.contract().trump();
+    if (facts.remainingSeats().isEmpty()
+        && facts.currentWinner().orElseThrow().action().card() instanceof StandardCard winner
+        && trump.matches(winner.suit())
+        && position.trumps().stream().anyMatch(facts.winningActions()::contains)) {
+      // 마지막 자리에서는 이번 구 실점이 확정된다. 물패 처리 기회가 부족할 때만 흘린다.
+      var disposable = position.ordinary().stream()
+          .filter(a -> a.card().points() == 0 && water.contains(a.card())).toList();
+      if (disposable.size() > 1 && facts.trickPoints() <= plan.lossAllowance()) {
+        return Optional.of(new PlayDecision(PlaySupport.cheapest(disposable, view),
+            "실점 여유 안에서 물패를 줄이고 다음 간에 쓸 기루를 남깁니다."));
+      }
+      return plan.follow();
+    }
     int points = facts.trickPoints();
     var leadSuit = facts.conditions().leadSuit();
     long outsideSuit = facts.cards().outsideCount(leadSuit);
@@ -79,7 +94,6 @@ final class DeclarerShedding {
                         ? 1.0
                         : followShare * suitPointShare + (1.0 - followShare))
             .sum();
-    DeclarerPlan plan = new DeclarerPlan(position);
     int specialLosses =
         (facts.cards().outsideCards().contains(mighty.model.Joker.INSTANCE) ? 1 : 0)
             + (facts

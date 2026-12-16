@@ -12,6 +12,20 @@ import org.junit.jupiter.params.provider.CsvSource;
 class TrumpRetentionTest {
 
   @ParameterizedTest
+  @CsvSource({"DK D9 D3 S2 S5 S7 C3 C5 C6,false", "DK D9 D3 SK SQ SJ CA CK CQ,true"})
+  void lastSeatOverruffDependsOnRemainingDiscards(String hand, boolean take) {
+    var v = view(0, 0, Trump.DIAMOND, 17, hand, "C2 C4 S3", SpecialFriend.NONE, NoFriend.INSTANCE,
+        List.of(row(1, Trump.DIAMOND, p(0, "H2"), p(1, "HA"), p(2, "H3"), p(3, "H4"), p(4, "H5"))),
+        List.of(p(1, "H6"), p(2, "DJ"), p(3, "H7"), p(4, "H8")));
+    var choice = new RulePlayPolicy().chooseForContractTrial(v);
+    assertEquals(take, choice.card().equals(card("DK")));
+    if (!take) {
+      assertFalse(new PlayFacts(v).cards().trumps().own().contains(choice.card()));
+    }
+  }
+
+
+  @ParameterizedTest
   @CsvSource({"D2 D3 S10 S4 S5 S6 S7 S8 S9", "D2 S2 S3 S4 S5 S6 S7 S8 S9"})
   void oppositionNeedsBothAVoidAndPointsToLoad(String hand) {
     var v = view(1, 0, Trump.DIAMOND, 17, hand, "", SpecialFriend.NONE, NoFriend.INSTANCE,
