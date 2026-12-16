@@ -403,6 +403,9 @@ final class DiscardPlanExplorer {
             ? NoTrumpOpeningPlanner.sideKingForJoker(kept, main.suit()).orElse(sideTop)
             : sideTop;
         offer(Route.SPECIAL, null, friend, lead, main.low(), false);
+        if (!lead.equals(sideTop)) {
+          offer(Route.SIDE_ENTRY, null, friend, sideTop, main.low(), false);
+        }
         // 사이드 A 아래 물패를 모아 다른 문양을 비운 안도 같은 초구로 비교한다.
         if (nt && sides.size() < Suit.values().length - 1 && sides.stream().anyMatch(
             l -> l.suit() == sideTop.suit() && l.loose() > 1))
@@ -507,7 +510,7 @@ final class DiscardPlanExplorer {
           // 초구 물패를 특수 프렌드가 받아 줄 근거가 없는 경우.
           if ((route == Route.VOID || route == Route.DEVELOP) && !supported(side, friend)) continue;
         }
-          var cleared = route == Route.SIDE_ENTRY && side == null
+        var cleared = route == Route.SIDE_ENTRY && side == null
             ? lines.stream().filter(l -> l.size() == 0).map(DiscardLine::suit)
                 .collect(java.util.stream.Collectors.toUnmodifiableSet())
             : Set.<Suit>of();

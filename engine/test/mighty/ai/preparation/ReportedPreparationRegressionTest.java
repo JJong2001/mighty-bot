@@ -27,6 +27,18 @@ class ReportedPreparationRegressionTest {
   }
 
   @Test
+  void comparesBothSideWinnersWhenCallingJoker() {
+    var hand = CardParser.parseList("SA DA DQ DJ D8 D5 D2 HA HK H4 CQ C7 C3");
+    var bid = new Bid(17, Trump.NO_TRUMP);
+    var plans = new DiscardPlanExplorer().explore(new DiscardView(new Seat(0), bid, hand), bid);
+    var leads = plans.stream().map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.contract().equals(bid) && p.friend().equals(new CardFriend(Joker.INSTANCE)))
+        .filter(p -> p.discarded().containsAll(CardParser.parseList("CQ C7 C3")))
+        .flatMap(p -> p.openingLead().stream()).map(Card::toCode).toList();
+    assertTrue(leads.containsAll(List.of("HA", "HK")));
+  }
+
+  @Test
   void callsTheTrumpFriendAfterAShortSideWinner() {
     var seen = CardParser.parseList("S5 S8 S9 S10 DK DA HK C3 C6 JK HA HJ S3");
     var bid = new Bid(15, Trump.SPADE);
