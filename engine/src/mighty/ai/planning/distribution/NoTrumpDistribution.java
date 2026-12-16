@@ -9,7 +9,20 @@ public record NoTrumpDistribution(
     double meanPoints,
     int eighteenWins,
     int nineteenWins,
-    int fifteenWins) {
+    int fifteenWins,
+    LineStats lineStats) {
+
+  /** Outcomes of supported long-suit routes only. Unmodelled deals are excluded. */
+  public record LineStats(int clean, int oneLoss, int multipleLosses,
+                          int directReturns, int sideEntries) {
+    public int samples() { return clean + oneLoss + multipleLosses; }
+  }
+
+  public NoTrumpDistribution(int samples, int sixteenWins, int seventeenWins, int twentyWins,
+      double meanPoints, int eighteenWins, int nineteenWins, int fifteenWins) {
+    this(samples, sixteenWins, seventeenWins, twentyWins, meanPoints,
+        eighteenWins, nineteenWins, fifteenWins, new LineStats(0, 0, 0, 0, 0));
+  }
 
   public double sixteenRate() {
     return samples == 0 ? 0 : (double) sixteenWins / samples;

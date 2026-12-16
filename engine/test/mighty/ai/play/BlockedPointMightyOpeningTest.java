@@ -14,6 +14,14 @@ class BlockedPointMightyOpeningTest {
   private final RulePlayPolicy policy = new RulePlayPolicy();
 
   @Test
+  void keepsMightyUnderDeclarersOrdinaryTopWhenAnotherFollowIsLegal() {
+    var position = view(1, 0, Trump.SPADE, 16, "D5 D3 D9 C7 S3 DA HJ D2 SA SQ",
+        "", new CardFriend(card("DA")), UnrevealedFriend.INSTANCE, List.of(), List.of(p(0, "DK")));
+    org.junit.jupiter.api.Assertions.assertNotEquals(card("DA"), policy.choose(position).card());
+    org.junit.jupiter.api.Assertions.assertNotEquals(card("DA"), policy.chooseForContractTrial(position).card());
+  }
+
+  @Test
   void leadsBlockedTenFromTheShortSideAndKeepsTheTrumpRun() {
     var position = view(0, 0, Trump.DIAMOND, 17, "D2 D4 D5 D6 D7 D9 D10 DA C6 C10",
         "S2 H2 H3", MIGHTY, UnrevealedFriend.INSTANCE, List.of(), List.of());

@@ -24,6 +24,23 @@ final class NoTrumpOperations {
 
   private NoTrumpOperations() {}
 
+  static Optional<PlayDecision> useReservedJoker(DeclarerPosition position) {
+    var view = position.view();
+    var facts = position.facts();
+    if (view.contract().trump() != Trump.NO_TRUMP || !position.calls(Joker.INSTANCE)
+        || view.trickNumber().isLast() || view.hand().size() < 3
+        || !view.hand().contains(Rules.mighty(Trump.NO_TRUMP))) return Optional.empty();
+    var friend = mighty.ai.play.NoTrumpExtraSupport.probableJoker(view);
+    if (friend.isEmpty() || !facts.teams().isLikelyAlly(friend.get())
+        || !facts.locations().possibleHolders(Joker.INSTANCE).contains(friend.get()))
+      return Optional.empty();
+    // 남은 한 번의 패배를 조커에 맡기고, 반환이 어긋나도 마이티로 회수할 수 있다.
+    var losses = position.ordinary().stream().filter(a -> !facts.isSuitTop(a.card())).toList();
+    if (losses.size() != 1 || losses.get(0).card().points() != 0) return Optional.empty();
+    return Optional.of(new PlayDecision(losses.get(0),
+        "일반 승구 뒤 요청 문양을 반환한 자리의 조커 지원을 기대해 남은 물패를 냅니다."));
+  }
+
   static Optional<PlayDecision> oneLossSolo(DeclarerPosition position) {
     var view = position.view();
     if (view.friendSelection() != SpecialFriend.NONE

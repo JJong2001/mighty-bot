@@ -18,6 +18,7 @@ import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
+import mighty.model.Rank;
 
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
 public final class RulePlayPolicy implements PlayPolicy {
@@ -63,7 +64,18 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
-    var selected = compareDecisions(view, facts, legal);
+    var pressure = honorPressure(view, facts, legal);
+    if (pressure.isPresent()) return pressure.get();
+    var run = finishNoTrumpRun(view, facts, legal);
+    if (run.isPresent()) return run.get();
+    if (view.role() == Role.DECLARER && !view.trick().isEmpty()
+        && view.hand().contains(Joker.INSTANCE)) {
+      var recovery = HonorGambleTrial.declarerRecovery(view, facts, legal, this);
+      if (recovery.isPresent()) return recovery.get();
+    }
+    var proposed = compareDecisions(view, facts, legal);
+    var selected = TurnTrace.changed(view, "일반 탑으로 선 확보", proposed,
+        preserveSpecialControls(view, facts, legal, proposed));
     // 탐색/역기/연결 신호가 점수 확보를 다시 덮어쓰지 않도록 실제 반환 직전에 비교합니다.
     var scoring = TurnTrace.changed(view, "후속 통제와 현재 득점 비교", selected,
         ScoreOpportunity.compare(view, facts, legal, selected));
@@ -123,21 +135,105 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return preparedOpening(view, legal)
+    return honorPressure(view, facts, legal)
+        .or(() -> finishNoTrumpRun(view, facts, legal))
+        .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  private static Optional<PlayDecision> honorPressure(View v, PlayFacts facts, List<Action> legal) {
+    var trump = v.contract().trump();
+    var mighty = Rules.mighty(trump);
+    if (!v.friendSelection().equals(new CardFriend(mighty))) return Optional.empty();
+    if (v.role() == Role.FRIEND && !v.trick().isEmpty()) {
+      var lead = v.trick().get(0);
+      if (!lead.seat().equals(v.context().declarer())
+          || !(lead.action().card() instanceof StandardCard high)
+          || high.points() == 0 || high.rank() == Rank.ACE
+          || trump != Trump.NO_TRUMP && !trump.matches(high.suit())) return Optional.empty();
+      var ace = new StandardCard(high.suit(), Rank.ACE);
+      if (ace.equals(mighty) || !fromKing(v, high, v.context().history().size())
+          || v.context().history().stream().flatMap(t -> t.cards().stream())
+              .anyMatch(p -> p.action().card().equals(ace))) return Optional.empty();
+      var winner = facts.currentWinner().orElseThrow();
+      var cover = legal.stream().filter(a -> a.card().equals(mighty)).findFirst();
+      if (cover.isEmpty()) return Optional.empty();
+      if (winner.action().card().equals(ace))
+        return Optional.of(new PlayDecision(cover.get(), "외부 A를 마이티로 잡고 주공의 후속 상위를 살립니다.", true));
+      if (!winner.seat().equals(lead.seat())) return Optional.empty();
+      return legal.stream().filter(a -> a.card() instanceof StandardCard low && !low.equals(mighty)
+              && (low.suit() == high.suit() ? low.rank().value() < high.rank().value()
+                  : low.points() == 0 && !low.equals(Rules.gun(trump))))
+          .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+          .map(a -> new PlayDecision(a, "주공이 이기는 동안 낮게 따르고 외부 상위에 대비합니다.", true));
+    }
+    if (v.role() != Role.DECLARER || !v.trick().isEmpty() || v.context().history().isEmpty())
+      return Optional.empty();
+    var history = v.context().history();
+    var last = history.get(history.size() - 1);
+    if (!last.leader().equals(v.self()) || !last.winner().equals(v.self())
+        || !(last.cards().get(0).action().card() instanceof StandardCard high)
+        || high.points() == 0 || high.rank() == Rank.ACE
+        || trump != Trump.NO_TRUMP && !trump.matches(high.suit())) return Optional.empty();
+    var ace = new StandardCard(high.suit(), Rank.ACE);
+    if (ace.equals(mighty) || v.hand().contains(ace)
+        || history.stream().flatMap(t -> t.cards().stream()).anyMatch(p -> p.action().card().equals(ace)))
+      return Optional.empty();
+    if (!fromKing(v, high, history.size() - 1)) return Optional.empty();
+    return legal.stream().filter(a -> a.card() instanceof StandardCard next
+            && next.suit() == high.suit() && next.points() > 0
+            && next.rank().value() == high.rank().value() - 1)
+        .map(a -> new PlayDecision(a, "외부 A가 남아 연속 상위로 압박합니다.", true)).findFirst();
+  }
+
+  private static boolean fromKing(View v, StandardCard high, int preceding) {
+    for (int rank = high.rank().value() + 1; rank <= Rank.KING.value(); rank++) {
+      if (preceding == 0) return false;
+      var prior = v.context().history().get(--preceding);
+      if (!prior.leader().equals(v.context().declarer()) || !prior.winner().equals(prior.leader())
+          || !(prior.cards().get(0).action().card() instanceof StandardCard card)
+          || card.suit() != high.suit() || card.rank().value() != rank) return false;
+    }
+    return true;
   }
 
   PlayDecision spreadTopContinuation(View view) {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return preparedOpening(view, legal)
+    return finishNoTrumpRun(view, facts, legal)
+        .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .or(() -> spreadTopLead(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  // 흘릴 패가 한 장뿐이면 회수보다 먼저 주력의 확정 승구를 모두 챙긴다.
+  private static Optional<PlayDecision> finishNoTrumpRun(
+      View view, PlayFacts facts, List<Action> legal) {
+    if (view.role() != Role.DECLARER || !view.trick().isEmpty()
+        || view.contract().trump() != Trump.NO_TRUMP || view.hand().size() < 2
+        || view.trickNumber().value() <= 2 || view.hand().contains(Joker.INSTANCE)
+        || facts.cards().outsideCards().contains(Joker.INSTANCE)) return Optional.empty();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (facts.cards().outsideCards().contains(mighty)) return Optional.empty();
+    var suit = mighty.suit();
+    long count = view.hand().stream().filter(c -> c instanceof StandardCard s && s.suit() == suit).count();
+    if (count != view.hand().size() - 1) return Optional.empty();
+    var outside = facts.cards().outsideCards(suit);
+    if (!outside.isEmpty()) {
+      if (outside.size() != 1 || count < 2 || !view.hand().contains(mighty)) return Optional.empty();
+      // 일반 스페이드로도 마지막 외부 카드를 뺄 수 있으면 마이티를 남긴다.
+      if (legal.stream().anyMatch(a -> a.card() instanceof StandardCard s && s.suit() == suit
+          && !s.equals(mighty) && s.rank().value() > outside.get(0).rank().value()))
+        return Optional.empty();
+    } else if (view.hand().contains(mighty)) return Optional.empty();
+    return legal.stream().filter(a -> a.card() instanceof StandardCard s && s.suit() == suit)
+        .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "외부 스페이드를 소진하고 주력 승구를 먼저 확보합니다.", true));
   }
 
   private static Optional<PlayDecision> preparedOpening(View view, List<Action> legal) {
@@ -145,9 +241,12 @@ public final class RulePlayPolicy implements PlayPolicy {
         || !(view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info)) {
       return Optional.empty();
     }
-    boolean plannedCall = view.contract().trump() == mighty.model.Trump.NO_TRUMP
-        && view.hand().contains(Rules.mighty(view.contract().trump()))
-        && info.secondLead().filter(Rules.gun(view.contract().trump())::equals).isPresent();
+    var trump = view.contract().trump();
+    boolean mightyControlled = trump == Trump.NO_TRUMP
+        ? view.hand().contains(Rules.mighty(trump))
+        : view.friendSelection().equals(new CardFriend(Rules.mighty(trump)));
+    boolean plannedCall = mightyControlled && !view.hand().contains(Joker.INSTANCE)
+        && info.secondLead().filter(Rules.gun(trump)::equals).isPresent();
     if (view.trickNumber().value() == 2 && info.secondLead().isPresent()
         && (plannedCall
             || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend)) {
@@ -304,6 +403,19 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       legal = FriendStrategy.leadCandidates(view, facts, legal);
     }
+    // 마이티 문양의 K는 일반 탑이다. 아직 주공이 이기고 있으면 회수 수단을 남긴다.
+    var mightyCard = Rules.mighty(view.contract().trump());
+    if (view.role() == Role.FRIEND && view.trickNumber().isFirst()
+        && view.contract().trump() != Trump.NO_TRUMP && !view.trick().isEmpty()
+        && view.friendSelection().equals(new CardFriend(mightyCard))
+        && view.trick().get(0).seat().equals(view.context().declarer())
+        && view.trick().get(0).action().card() instanceof StandardCard lead
+        && lead.suit() == mightyCard.suit() && lead.rank() == mighty.model.Rank.KING
+        && facts.allyWinning()) {
+      var follows = legal.stream().filter(a -> a.card() instanceof StandardCard c
+          && c.suit() == lead.suit() && !c.equals(mightyCard)).toList();
+      if (!follows.isEmpty()) legal = follows;
+    }
     if (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP) {
       List<Action> withoutCall =
           legal.stream()
@@ -324,6 +436,31 @@ public final class RulePlayPolicy implements PlayPolicy {
       return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
     }
     return preserveTrumpUnderSecuredFriend(view, facts, legal);
+  }
+
+  // 같은 문양의 일반 탑으로도 선이 확정되면 다음 문양을 개발할 수단을 남긴다.
+  private static PlayDecision preserveSpecialControls(
+      View view, PlayFacts facts, List<Action> legal, PlayDecision proposed) {
+    if (view.role() != Role.DECLARER || view.trick().isEmpty()
+        || view.hand().size() <= 2 || !view.hand().contains(Joker.INSTANCE)
+        || facts.conditions().jokerCalled()
+        || !facts.winningActions().contains(proposed.action())) return proposed;
+    var trump = view.contract().trump();
+    // 노기루에서는 주력 문양에 마이티를 사용하는 계획을 유지한다.
+    if (!(proposed.action().card() instanceof Joker)
+        && (trump == Trump.NO_TRUMP || !proposed.action().card().equals(Rules.mighty(trump))))
+      return proposed;
+    var suit = facts.conditions().leadSuit();
+    if (suit == null || (trump != Trump.NO_TRUMP
+        && (!trump.matches(suit) || facts.cards().outsideCount(suit) != 0))) return proposed;
+    var ordinary = PlaySupport.ordinary(legal, view);
+    for (var action : ordinary) {
+      if (((StandardCard) action.card()).suit() == suit
+          && facts.winningActions().contains(action) && facts.isSuitTop(action.card())
+          && facts.isSecured(new PublicPlay(view.self(), action)))
+        return new PlayDecision(action, "일반 탑으로 선을 잡고 다음 문양 전개에 조커를 남깁니다.", true);
+    }
+    return proposed;
   }
 
   private static List<Action> preserveTrumpUnderSecuredFriend(

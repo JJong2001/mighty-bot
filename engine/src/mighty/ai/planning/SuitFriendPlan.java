@@ -12,12 +12,55 @@ import mighty.game.friend.FriendSelection;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
+import mighty.model.Rank;
 import mighty.model.StandardCard;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
 /** 기루·부기루의 막힌 상위 제거와 반환 지원을 실제 패의 통제 자원으로 설계합니다. */
 public record SuitFriendPlan(FriendSelection selection, Suit openingSuit, int connectedWinners) {
+
+  public record Promotion(StandardCard opening, StandardCard blocker, int promotedPoints) {}
+
+  public static Optional<StandardCard> promotionLead(
+      List<Card> kept, List<Card> seen, Trump trump, FriendSelection friend) {
+    if (trump == Trump.NO_TRUMP || !kept.contains(Rules.mighty(trump))) return Optional.empty();
+    return promotions(kept, seen, trump).stream()
+        .filter(plan -> friend == SpecialFriend.FIRST_TRICK
+            || friend instanceof CardFriend f && f.card().equals(plan.blocker()))
+        .map(Promotion::opening).findFirst();
+  }
+
+  /** 확정 탑 아래의 점수도 본다. 묻은 카드는 승격 대상도 외부 장벽도 아니다. */
+  public static List<Promotion> promotions(List<Card> kept, List<Card> seen, Trump trump) {
+    if (trump == Trump.NO_TRUMP) return List.of();
+    var mighty = Rules.mighty(trump);
+    var result = new ArrayList<Promotion>();
+    for (var suit : Suit.values()) {
+      if (trump.matches(suit)) continue;
+      var low = kept.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+          .filter(c -> c.suit() == suit && c.points() == 0 && !c.equals(Rules.gun(trump)))
+          .min(Comparator.comparingInt(c -> c.rank().value()));
+      if (low.isEmpty()) continue;
+      StandardCard blocker = null;
+      int promoted = 0;
+      var ranks = Rank.values();
+      for (int i = ranks.length - 1; i >= 0; i--) {
+        var card = new StandardCard(suit, ranks[i]);
+        if (card.points() == 0) break;
+        if (card.equals(mighty)) continue;
+        if (!seen.contains(card)) {
+          if (blocker != null) break;
+          blocker = card;
+        } else if (blocker != null && kept.contains(card)) {
+          promoted++;
+        }
+      }
+      if (promoted > 0) result.add(new Promotion(low.get(), blocker, promoted));
+    }
+    result.sort(Comparator.comparingInt(Promotion::promotedPoints).reversed());
+    return result;
+  }
 
   public static Optional<SuitFriendPlan> choose(
       BiddingHand hand, Collection<? extends Card> buried, Trump trump) {

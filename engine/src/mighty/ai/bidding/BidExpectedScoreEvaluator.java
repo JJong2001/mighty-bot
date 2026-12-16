@@ -195,8 +195,7 @@ public final class BidExpectedScoreEvaluator {
     PreparedRoundEvaluator.ResolvedPreparation preparation;
     try (var immediate = ChipEvaluation.roundOnly()) {
       var plan = sampledPreparation(preparationRound, contract, before);
-      preparation = new PreparedRoundEvaluator.ResolvedPreparation(
-          List.of(), plan.discarded(), List.of(), plan.friend());
+      preparation = PreparedRoundEvaluator.resolvePreparation(preparationRound, plan);
     }
     double totalSettlement = 0;
     for (List<Card> opponents : opponentDeals) {

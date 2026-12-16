@@ -38,7 +38,11 @@ Copy-Item -LiteralPath $jar -Destination $inputDir
 @("bundledVersion=$version", "manifestUrl=$ManifestUrl") | Set-Content -Encoding ASCII (Join-Path $inputDir 'updates.properties')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'launcher/build/libs/bot-launcher.jar') -Destination $inputDir
 $runtime = Join-Path $stage 'linked-runtime'
-& (Join-Path $Jdk 'bin/jlink.exe') --add-modules java.base,java.net.http,jdk.httpserver,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output $runtime
+# 엔진과 실행기의 실제 의존 모듈을 함께 포함합니다. HTTPS용 EC 공급자는 동적으로 로드됩니다.
+$modules = & (Join-Path $Jdk 'bin/jdeps.exe') --multi-release 17 --print-module-deps $jar (Join-Path $inputDir 'bot-launcher.jar')
+if ($LASTEXITCODE -ne 0 -or !$modules) { throw '내장 자바 의존 모듈 분석 실패' }
+$linkedModules = (($modules -split ',') + @('jdk.crypto.ec') | Sort-Object -Unique) -join ','
+& (Join-Path $Jdk 'bin/jlink.exe') --add-modules $linkedModules --strip-debug --no-header-files --no-man-pages --output $runtime
 if ($LASTEXITCODE -ne 0) { throw '내장 자바 구성 실패' }
 & (Join-Path $Jdk 'bin/jpackage.exe') --type app-image --dest $stage --input $inputDir --name MightyBot --app-version $version --main-jar bot-launcher.jar --main-class mighty.launcher.BotLauncher --runtime-image $runtime --java-options '-Dfile.encoding=UTF-8' --win-console
 if ($LASTEXITCODE -ne 0) { throw 'Windows 실행기 패키징 실패' }

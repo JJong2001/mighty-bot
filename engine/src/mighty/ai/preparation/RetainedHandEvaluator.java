@@ -101,10 +101,9 @@ public final class RetainedHandEvaluator {
         score += holding.ranks().stream().filter(r -> r.value() >= Rank.TEN.value()).count() * 3;
         continue;
       }
-      // A가 없는 사이드는 장수를 유지해야 상위 탐색 뒤에도 활용할 카드가 남습니다.
-      // A 아래 숫자는 별도의 개발 경로가 아니므로 회수 카드 평가와 중복 가산하지 않습니다.
-      var ace = new StandardCard(suit, Rank.ACE);
-      if (trump != Trump.NO_TRUMP && !kept.contains(ace) && !discarded.contains(ace)) {
+      // 외부 상위를 빼고도 남는 카드가 있어야 부기루 길이에 개발 가치를 준다.
+      // 이미 탑인 문양은 아래의 회수·연결 평가에서 계산한다.
+      if (trump != Trump.NO_TRUMP && run == 0 && control.possibleWinners() > 0) {
         score += holding.size() * (holding.size() - 1) * 2;
       }
       // 사이드 탑카의 선 회수는 막힌 문양의 예상 승리보다 먼저 평가합니다.
