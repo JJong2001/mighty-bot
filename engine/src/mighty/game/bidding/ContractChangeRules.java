@@ -4,12 +4,17 @@ import java.util.Objects;
 import mighty.game.GamePhase;
 import mighty.model.Trump;
 
-/** 경쟁 비딩 종료 뒤 주공의 공약 변경 규칙입니다. */
+/**
+ * 경쟁 비딩 종료 뒤 주공의 공약 변경 규칙입니다.
+ */
 public final class ContractChangeRules {
 
-  private ContractChangeRules() {}
+  private ContractChangeRules() {
+  }
 
-  /** 낙찰 공약, 현재 공약, 제안 및 바닥 확인 시점으로 변경 가능 여부를 판정합니다. */
+  /**
+   * 낙찰 공약, 현재 공약, 제안 및 바닥 확인 시점으로 변경 가능 여부를 판정합니다.
+   */
   public static boolean canChange(Bid awarded, Bid current, Bid proposed, GamePhase phase) {
     Objects.requireNonNull(awarded);
     Objects.requireNonNull(current);

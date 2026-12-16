@@ -6,10 +6,13 @@ import mighty.ai.play.*;
 import mighty.game.action.Action;
 import mighty.model.StandardCard;
 
-/** 지금 버릴 손실과 나중에 직접 맞으러 나갈 손실을 비교합니다. 특정 점수 숫자에 묶지 않습니다. */
+/**
+ * 지금 버릴 손실과 나중에 직접 맞으러 나갈 손실을 비교합니다. 특정 점수 숫자에 묶지 않습니다.
+ */
 final class DeclarerShedding {
 
-  private DeclarerShedding() {}
+  private DeclarerShedding() {
+  }
 
   static Optional<PlayDecision> preventLargeLoss(DeclarerPosition position) {
     var facts = position.facts();
@@ -36,8 +39,8 @@ final class DeclarerShedding {
                 action ->
                     facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), action))
                         || action.card() instanceof StandardCard card
-                            && card.suit() == facts.conditions().leadSuit()
-                            && facts.isSuitTop(card))
+                        && card.suit() == facts.conditions().leadSuit()
+                        && facts.isSuitTop(card))
             .toList();
     return safe.isEmpty()
         ? Optional.empty()
@@ -97,11 +100,11 @@ final class DeclarerShedding {
     int specialLosses =
         (facts.cards().outsideCards().contains(mighty.model.Joker.INSTANCE) ? 1 : 0)
             + (facts
-                    .cards()
-                    .outsideCards()
-                    .contains(mighty.game.rule.Rules.mighty(view.contract().trump()))
-                ? 1
-                : 0);
+            .cards()
+            .outsideCards()
+            .contains(mighty.game.rule.Rules.mighty(view.contract().trump()))
+            ? 1
+            : 0);
     var resources = facts.resources();
     var shed =
         position.ordinary().stream()

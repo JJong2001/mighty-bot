@@ -9,10 +9,13 @@ import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
-/** 선을 먹은 목적은 주공에게 연결하는 것입니다. 특수카드 순서가 반환을 가로막지 않습니다. */
+/**
+ * 선을 먹은 목적은 주공에게 연결하는 것입니다. 특수카드 순서가 반환을 가로막지 않습니다.
+ */
 final class FriendLeadStrategy {
 
-  private FriendLeadStrategy() {}
+  private FriendLeadStrategy() {
+  }
 
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
     List<Action> ordinary =
@@ -38,7 +41,9 @@ final class FriendLeadStrategy {
         && view.context().history().size() == 1) {
       var firstReturn = FriendReturnPlan.choose(view, facts, ordinary);
       if (firstReturn.isPresent() && (!view.hand().contains(Joker.INSTANCE)
-          || facts.isSuitTop(firstReturn.get().action().card()))) return firstReturn.get();
+          || facts.isSuitTop(firstReturn.get().action().card()))) {
+        return firstReturn.get();
+      }
     }
     var cash = FriendSideCash.choose(view, facts, ordinary);
     if (cash.isPresent()) {
@@ -74,20 +79,20 @@ final class FriendLeadStrategy {
                   trick ->
                       trick.winner().equals(view.self())
                           && view.contract()
-                              .trump()
-                              .matches(
-                                  Rules.conditionsFor(
-                                          view.contract().trump(),
-                                          trick.number(),
-                                          trick.cards().get(0).action())
-                                      .leadSuit())
+                          .trump()
+                          .matches(
+                              Rules.conditionsFor(
+                                      view.contract().trump(),
+                                      trick.number(),
+                                      trick.cards().get(0).action())
+                                  .leadSuit())
                           && trick.cards().stream()
-                              .anyMatch(
-                                  play ->
-                                      play.seat().equals(view.self())
-                                          && play.action().card() instanceof StandardCard card
-                                          && view.contract().trump().matches(card.suit())
-                                          && !card.equals(Rules.mighty(view.contract().trump()))));
+                          .anyMatch(
+                              play ->
+                                  play.seat().equals(view.self())
+                                      && play.action().card() instanceof StandardCard card
+                                      && view.contract().trump().matches(card.suit())
+                                      && !card.equals(Rules.mighty(view.contract().trump()))));
       List<Action> trumps =
           ordinary.stream()
               .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
@@ -97,20 +102,20 @@ final class FriendLeadStrategy {
               .anyMatch(
                   t ->
                       view.contract()
-                              .trump()
-                              .matches(
-                                  Rules.conditionsFor(
-                                          view.contract().trump(),
-                                          t.number(),
-                                          t.cards().get(0).action())
-                                      .leadSuit())
+                          .trump()
+                          .matches(
+                              Rules.conditionsFor(
+                                      view.contract().trump(),
+                                      t.number(),
+                                      t.cards().get(0).action())
+                                  .leadSuit())
                           && t.cards().stream()
-                              .anyMatch(
-                                  p ->
-                                      p.seat().equals(view.self())
-                                          && p.action()
-                                              .card()
-                                              .equals(Rules.mighty(view.contract().trump()))));
+                          .anyMatch(
+                              p ->
+                                  p.seat().equals(view.self())
+                                      && p.action()
+                                      .card()
+                                      .equals(Rules.mighty(view.contract().trump()))));
       // 일반 탑카가 이어지면 먼저 확인합니다. 조커는 그 연결이 막힐 때 씁니다.
       if (mightyOnTrump && !trumps.isEmpty() && JokerSuitPlan.enemiesMayHoldTrump(view, facts)) {
         Action highest = PlaySupport.highest(trumps);
@@ -182,7 +187,9 @@ final class FriendLeadStrategy {
       return decision(PlaySupport.highest(safeSide), "장수·문양 소모·간 위험을 확인한 사이드 승리를 확보합니다.");
     }
     var developed = FriendReturnPlan.developedSide(view, facts, ordinary);
-    if (developed.isPresent()) return developed.get();
+    if (developed.isPresent()) {
+      return developed.get();
+    }
     if (view.contract().trump() != Trump.NO_TRUMP
         && facts.cards().trumps().own().isEmpty()
         && facts.cards().outsideCards().contains(Rules.mighty(view.contract().trump()))) {
@@ -235,18 +242,20 @@ final class FriendLeadStrategy {
     // 점수 기루를 남기면서 사이드 탑을 이어 낼 선택이 생깁니다.
     return trumps.stream().allMatch(action -> action.card().points() > 0)
         && facts.board().planAfter(view, highest).leadProspect()
-            != BoardInference.LeadProspect.OWN_SIDE
+        != BoardInference.LeadProspect.OWN_SIDE
         && ordinary.stream()
-            .anyMatch(
-                action -> {
-                  var suit = ((StandardCard) action.card()).suit();
-                  return !view.contract().trump().matches(suit)
-                      && facts.isSuitTop(action.card())
-                      && FriendReturnSafety.allows(suit, view, facts);
-                });
+        .anyMatch(
+            action -> {
+              var suit = ((StandardCard) action.card()).suit();
+              return !view.contract().trump().matches(suit)
+                  && facts.isSuitTop(action.card())
+                  && FriendReturnSafety.allows(suit, view, facts);
+            });
   }
 
-  /** 기존 선출 후보가 모두 소진된 뒤에만 일반 카드로 선을 넘길 경로를 한 번 더 확인합니다. */
+  /**
+   * 기존 선출 후보가 모두 소진된 뒤에만 일반 카드로 선을 넘길 경로를 한 번 더 확인합니다.
+   */
   private static Optional<Action> returnBeforeJoker(
       View view, PlayFacts facts, List<Action> ordinary, Action joker, Optional<Suit> sideRequest) {
     if (view.contract().trump() == Trump.NO_TRUMP
@@ -305,11 +314,11 @@ final class FriendLeadStrategy {
     // 바닥에 묻혔을 가능성까지 감안해 주공에게 더 높은 카드가 최소 한 장은 남아야 합니다.
     return facts.locations().countRange(declarer, lead.suit()).minimum() > possibleLower
         && outside.stream()
-            .filter(card -> card.rank().value() > rank)
-            .noneMatch(
-                card ->
-                    facts.locations().possibleHolders(card).stream()
-                        .anyMatch(seat -> !facts.teams().isAlly(seat)));
+        .filter(card -> card.rank().value() > rank)
+        .noneMatch(
+            card ->
+                facts.locations().possibleHolders(card).stream()
+                    .anyMatch(seat -> !facts.teams().isAlly(seat)));
   }
 
   private static boolean leadsTrump(Action action, View view) {

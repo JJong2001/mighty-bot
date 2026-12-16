@@ -9,7 +9,9 @@ import mighty.game.deal.DeckFactory;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
-/** 자기 패와 알려진 제거 카드로 자력 소진과 지원 뒤 선 복귀를 구분합니다. */
+/**
+ * 자기 패와 알려진 제거 카드로 자력 소진과 지원 뒤 선 복귀를 구분합니다.
+ */
 public record NoTrumpControlPlan(
     Suit primary,
     HoldingControl holding,
@@ -73,7 +75,9 @@ public record NoTrumpControlPlan(
     return new NoTrumpControlPlan(primary, control, residual, run, entries);
   }
 
-  /** 총으로 선을 넘긴 뒤 독립된 일반 탑카로 회수할 수 있어야 합니다. */
+  /**
+   * 총으로 선을 넘긴 뒤 독립된 일반 탑카로 회수할 수 있어야 합니다.
+   */
   public boolean hasIndependentReturn() {
     return !returnEntries.isEmpty();
   }
