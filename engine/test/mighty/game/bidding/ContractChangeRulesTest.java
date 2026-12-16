@@ -8,19 +8,25 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class ContractChangeRulesTest {
+
   @Test
-  void fifteenNoTrumpMayUpgradeToSeventeenAfterKitty() {
-    var award = new Bid(15, Trump.NO_TRUMP);
-    var raised = new Bid(17, Trump.NO_TRUMP);
-    assertTrue(ContractChangeRules.canChange(award, award, raised, GamePhase.DISCARD));
-    assertTrue(ContractChangeRules.canChange(award, award, raised, GamePhase.FRIEND));
-    assertFalse(ContractChangeRules.canChange(award, award, raised, GamePhase.PLAY));
-    assertFalse(
-        ContractChangeRules.canChange(
-            award, award, new Bid(16, Trump.NO_TRUMP), GamePhase.DISCARD));
-    var suited = new Bid(15, Trump.CLUB);
-    assertFalse(
-        ContractChangeRules.canChange(suited, suited, new Bid(17, Trump.CLUB), GamePhase.DISCARD));
+  void sameTrumpRaisesDependOnStageAndMinimumIncrease() {
+    for (var trump : Trump.values()) {
+      for (int from = 15; from < Bid.MAX_POINTS; from++) {
+        var current = new Bid(from, trump);
+        for (int to = from + 1; to <= Bid.MAX_POINTS; to++) {
+          var next = new Bid(to, trump);
+          boolean allowed = trump == Trump.NO_TRUMP || to - from >= 2;
+          assertEquals(allowed,
+              ContractChangeRules.canChange(current, current, next, GamePhase.DISCARD));
+          assertEquals(allowed,
+              ContractChangeRules.canChange(current, current, next, GamePhase.FRIEND));
+          assertEquals(to == Bid.MAX_POINTS,
+              ContractChangeRules.canChange(current, current, next, GamePhase.BEFORE_KITTY));
+          assertFalse(ContractChangeRules.canChange(current, current, next, GamePhase.PLAY));
+        }
+      }
+    }
   }
 
   @Test
