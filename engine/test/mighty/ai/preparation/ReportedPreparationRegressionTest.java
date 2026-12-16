@@ -14,6 +14,19 @@ import mighty.model.*;
 import org.junit.jupiter.api.Test;
 
 class ReportedPreparationRegressionTest {
+  @Test
+  void sideCoverDoesNotAlsoSweepTrumpsBelowAce() {
+    var seen = CardParser.parseList("S7 SK D3 D5 D7 D9 DA C2 C7 CJ CQ CK JK");
+    var bid = new Bid(15, Trump.DIAMOND);
+    var options = new DiscardPlanExplorer().explore(new DiscardView(new Seat(0), bid, seen), bid);
+    var plan = options.stream()
+        .filter(c -> c.plan().contract().equals(new Bid(20, Trump.DIAMOND)))
+        .filter(c -> c.purpose().route() == DiscardPlanExplorer.Route.LEAD_RUN)
+        .findFirst().orElseThrow();
+    assertTrue(plan.estimatedLosses() > 0);
+    assertTrue(plan.residualRisk() > 0);
+  }
+
 
   @Test
   void keepsIntermediateRaisesForComparison() {

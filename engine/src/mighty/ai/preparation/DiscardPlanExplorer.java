@@ -39,13 +39,25 @@ final class DiscardPlanExplorer {
       var result = new StringBuilder(details);
       int turns = line.tops();
       if (purpose.route() == Route.TRUMP_RETURN) turns++;
-      int available = (lines.stream().mapToInt(DiscardLine::size).sum());
-      int specials = 10 - available;
+      int specials = availableSpecials();
       for (int used = 0; used <= specials; used++) {
         result.append(" rounds=").append(turns + used)
             .append(' ').append(SuitExposure.after(line, target, turns + used));
       }
       return result.toString();
+    }
+
+    private int availableSpecials() {
+      int held = 10 - lines.stream().mapToInt(DiscardLine::size).sum();
+      return purpose.route() == Route.CONCEDE ? Math.max(0, held - 1) : held;
+    }
+
+    double residualRisk() {
+      var line = main(this);
+      if (!(plan.friend() instanceof CardFriend target) || line.tops() == line.size()) return 0;
+      int turns = line.tops() + availableSpecials();
+      if (purpose.route() == Route.TRUMP_RETURN) turns++;
+      return SuitExposure.after(line, target, turns).possibleSurvival();
     }
   }
 
@@ -486,10 +498,13 @@ final class DiscardPlanExplorer {
       losses = Math.max(0, losses + uncovered - help);
       // A distribution risk affects discard preference, not contract legality or the
       // hard loss allowance. Keep the risky plan in the paired settlement comparison.
-      int sweeps = Math.max(0, controls - entry)
-          + (friend instanceof CardFriend f && (f.card() instanceof Joker
-              || f.card().equals(Rules.mighty(trump))) ? 1 : 0);
-      int projectedLosses = nt && main.exposedContinuation(sweeps)
+      boolean specialFriend = friend instanceof CardFriend f
+          && (f.card() instanceof Joker || f.card().equals(Rules.mighty(trump)));
+      // 부기루 상위를 프렌드가 잡아야 하는 수순은 같은 특수카드로 기루를 돌릴 수 없다.
+      boolean coversSide = side != null && side != main.suit()
+          && lines.get(side.ordinal()).blockers() > 0;
+      int sweeps = Math.max(0, controls - entry) + (specialFriend && !coversSide ? 1 : 0);
+      int projectedLosses = (nt || main.tops() > 0) && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
       for (var bid : bids) {
         if (route == Route.HANDOFF && !bid.equals(view.contract())) continue;
@@ -573,6 +588,10 @@ final class DiscardPlanExplorer {
         && a.loose() != b.loose()) return a.loose() < b.loose();
     if (a.size() != b.size()) return a.size() > b.size();
     if (next.recoveryTops() != old.recoveryTops()) return next.recoveryTops() > old.recoveryTops();
+    if (!a.held().equals(b.held()) && next.plan().friend() instanceof CardFriend) {
+      int risk = Double.compare(next.residualRisk(), old.residualRisk());
+      if (risk != 0) return risk < 0;
+    }
     if (route == Route.LEAD_RUN) {
       var suit = next.purpose().side();
       var runA = next.lines().get(suit.ordinal());
