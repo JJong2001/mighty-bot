@@ -16,6 +16,21 @@ import org.junit.jupiter.api.Test;
 class ReportedPreparationRegressionTest {
 
   @Test
+  void preparedMightyRequestPreservesBothConnectedPoints() {
+    var seen = CardParser.parseList("HA HK HQ HJ H9 H8 D3 CK CQ C5 S4 S5 S6");
+    var bid = new Bid(17, Trump.HEART);
+    var options = new DiscardPlanExplorer().explore(new DiscardView(new Seat(0), bid, seen), bid);
+    var leads = options.stream().map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.contract().equals(bid) && p.friend()
+            .equals(new CardFriend(CardParser.parse("SA"))))
+        .filter(p -> Collections.disjoint(p.discarded(), CardParser.parseList("CK CQ C5")))
+        .flatMap(p -> p.openingLead().stream()).map(Card::toCode).toList();
+    assertTrue(leads.contains("C5"), leads::toString);
+    assertTrue(leads.contains("CK"), leads::toString);
+  }
+
+
+  @Test
   void sideCoverDoesNotAlsoSweepTrumpsBelowAce() {
     var seen = CardParser.parseList("S7 SK D3 D5 D7 D9 DA C2 C7 CJ CQ CK JK");
     var bid = new Bid(15, Trump.DIAMOND);

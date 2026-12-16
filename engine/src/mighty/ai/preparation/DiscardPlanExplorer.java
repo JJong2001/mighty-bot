@@ -3,6 +3,7 @@ package mighty.ai.preparation;
 import java.util.*;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.SuitFriendPlan;
+import mighty.ai.planning.SideSupport;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
@@ -529,6 +530,8 @@ final class DiscardPlanExplorer {
       if (nt && main.tops() == 0 && !main.developable()) {
         return;
       }
+      var support = SideSupport.opening(kept, buried, trump, friend).filter(openings::contains);
+      support.ifPresent(card -> offer(Route.DEVELOP, card.suit(), friend, card, null, false));
       if (!joker && friend.card().equals(Rules.mighty(trump)) && kept.contains(gun)
           && sideTop != null) {
         offer(Route.CALL_JOKER, null, friend, sideTop, gun, true);
@@ -555,6 +558,9 @@ final class DiscardPlanExplorer {
         if (!nt && line.size() >= 2 && line.blockers() <= 1 && line.runAfterSupport() >= 2
             && line.high().points() > 0 && line.held().get(1).points() > 0) {
           offer(Route.LEAD_RUN, line.suit(), friend, line.high(), null, false);
+        }
+        if (support.isPresent() && support.get().suit() == line.suit()) {
+          continue;
         }
         if (!line.hasWater() || line.low().equals(gun) && !joker) {
           continue;
