@@ -14,6 +14,7 @@ import mighty.model.*;
 import org.junit.jupiter.api.Test;
 
 class ReportedPreparationRegressionTest {
+
   @Test
   void sideCoverDoesNotAlsoSweepTrumpsBelowAce() {
     var seen = CardParser.parseList("S7 SK D3 D5 D7 D9 DA C2 C7 CJ CQ CK JK");
