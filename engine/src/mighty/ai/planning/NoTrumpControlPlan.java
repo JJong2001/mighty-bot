@@ -1,5 +1,7 @@
 package mighty.ai.planning;
 
+import static mighty.ai.analysis.Combinations.choose;
+
 import java.util.*;
 import mighty.ai.analysis.HoldingControl;
 import mighty.ai.bidding.BiddingHand;
@@ -74,16 +76,5 @@ public record NoTrumpControlPlan(
   /** 총으로 선을 넘긴 뒤 독립된 일반 탑카로 회수할 수 있어야 합니다. */
   public boolean hasIndependentReturn() {
     return !returnEntries.isEmpty();
-  }
-
-  private static double choose(int n, int k) {
-    if (k < 0 || k > n) {
-      return 0;
-    }
-    double result = 1;
-    for (int i = 1; i <= Math.min(k, n - k); i++) {
-      result = result * (n - i + 1) / i;
-    }
-    return result;
   }
 }
