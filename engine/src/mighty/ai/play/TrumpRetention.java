@@ -15,6 +15,21 @@ final class TrumpRetention {
   private TrumpRetention() {
   }
 
+  static List<Action> withoutUndertrumps(View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    if (view.role() != Role.DECLARER || trump == Trump.NO_TRUMP || view.trick().isEmpty()
+        || trump.matches(facts.conditions().leadSuit())
+        || !(facts.currentWinner().orElseThrow().action().card() instanceof StandardCard winner)
+        || !trump.matches(winner.suit())) {
+      return legal;
+    }
+    var alternatives = legal.stream()
+        .filter(a -> !(a.card() instanceof StandardCard card)
+            || !trump.matches(card.suit()) || facts.winningActions().contains(a))
+        .toList();
+    return alternatives.isEmpty() ? legal : alternatives;
+  }
+
   static List<Action> preserveTrumpUnderSecuredFriend(
       View view, PlayFacts facts, List<Action> legal) {
     var trump = view.contract().trump();

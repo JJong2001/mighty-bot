@@ -1,0 +1,34 @@
+package mighty.ai.play;
+
+import static mighty.ai.play.PlayTestFixture.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import mighty.game.friend.*;
+import mighty.model.Trump;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class TrumpRetentionTest {
+
+  @ParameterizedTest
+  @CsvSource({"D10 D3 S2,S2", "D10 D3 SK,SK", "DQ D3,DQ", "D10 D3,forced"})
+  void declarerPreservesLosingTrumpsUnlessForced(String hand, String expected) {
+    var current = List.of(p(2, "H6"), p(3, "DJ"), p(4, "H7"));
+    var history = countedHistory(Trump.DIAMOND, hand, "C2 C3 C4", "", "SA DK", current,
+        row(10 - hand.split(" ").length, Trump.DIAMOND, p(0, "H2"), p(1, "H3"),
+            p(2, "HA"), p(3, "H4"), p(4, "H5")));
+    var v = view(0, 0, Trump.DIAMOND, 17, hand, "C2 C3 C4", new CardFriend(card("SA")),
+        UnrevealedFriend.INSTANCE, history, current);
+    var facts = new PlayFacts(v);
+    var filtered = TrumpRetention.withoutUndertrumps(v, facts, facts.legalActions());
+    var policy = new RulePlayPolicy();
+    if (expected.equals("forced")) {
+      assertEquals(facts.legalActions(), filtered);
+    } else {
+      assertEquals(List.of(card(expected)), filtered.stream().map(a -> a.card()).toList());
+    }
+    assertTrue(filtered.contains(policy.chooseForContractTrial(v)));
+    assertTrue(filtered.contains(policy.choose(v)));
+  }
+}

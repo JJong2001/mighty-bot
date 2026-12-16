@@ -435,7 +435,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
       return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
     }
-    return TrumpRetention.preserveTrumpUnderSecuredFriend(view, facts, legal);
+    return TrumpRetention.preserveTrumpUnderSecuredFriend(
+        view, facts, TrumpRetention.withoutUndertrumps(view, facts, legal));
   }
 
   // 같은 문양의 일반 탑으로도 선이 확정되면 다음 문양을 개발할 수단을 남긴다.
@@ -536,7 +537,10 @@ public final class RulePlayPolicy implements PlayPolicy {
       throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
     }
     // 주공의 보존 기루는 7~9구의 별도 검증에만 다시 넣습니다.
-    var finishCandidates = view.role() == Role.DECLARER ? facts.legalActions() : legal;
+    var finishCandidates =
+        view.role() == Role.DECLARER
+            ? TrumpRetention.withoutUndertrumps(view, facts, facts.legalActions())
+            : legal;
     var continuation = new TrickContinuation(view, facts);
     decision =
         TurnTrace.changed(
