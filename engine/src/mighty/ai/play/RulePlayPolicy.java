@@ -72,6 +72,10 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var draw = MightyDrawPlay.choose(view, facts, legal);
+    if (draw.isPresent()) {
+      return draw.get();
+    }
     var pressure = honorPressure(view, facts, legal);
     if (pressure.isPresent()) {
       return pressure.get();
@@ -156,7 +160,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return honorPressure(view, facts, legal)
+    return MightyDrawPlay.choose(view, facts, legal)
+        .or(() -> honorPressure(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
@@ -246,7 +251,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return finishNoTrumpRun(view, facts, legal)
+    return MightyDrawPlay.choose(view, facts, legal)
+        .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))

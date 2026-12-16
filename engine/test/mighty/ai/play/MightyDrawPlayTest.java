@@ -1,0 +1,98 @@
+package mighty.ai.play;
+
+import static mighty.ai.play.PlayTestFixture.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import mighty.game.Seat;
+import mighty.game.friend.*;
+import mighty.game.observation.View;
+import mighty.model.Trump;
+import org.junit.jupiter.api.Test;
+
+class MightyDrawPlayTest {
+
+  private static final Trump NT = Trump.NO_TRUMP;
+  private static final CardFriend FRIEND = new CardFriend(card("JK"));
+  private static final FriendStatus HIDDEN = UnrevealedFriend.INSTANCE;
+  private static final String REST = "SQ SJ S10 S9 DA D2 HA HK HQ";
+  private static final String BURIED = "C5 C6 C7";
+  private final RulePlayPolicy policy = new RulePlayPolicy();
+  private final mighty.game.trick.PublicTrick first = row(1, NT, p(0, "SK"), p(1, "SA"), p(2, "S2"),
+      p(3, "S3"), p(4, "S4"));
+
+  private void expect(View v, String code) {
+    assertEquals(card(code), policy.chooseForContractTrial(v).card());
+    assertEquals(card(code), policy.choose(v).card());
+  }
+
+  @Test
+  void continuesUntilMightyAppears() {
+    var start = view(0, 0, NT, 17, "SK " + REST, BURIED, FRIEND, HIDDEN, List.of(), List.of());
+    expect(start, "SK");
+    var won = row(1, NT, p(0, "SK"), p(1, "S8"), p(2, "S2"), p(3, "S3"), p(4, "S4"));
+    expect(view(0, 0, NT, 17, REST, BURIED, FRIEND, HIDDEN, List.of(won), List.of()), "SQ");
+  }
+
+  @Test
+  void signalsOnlyWithLegalDiscardAndRecoversDirectlyWhenPossible() {
+    expect(view(0, 0, NT, 17, REST, BURIED, FRIEND, new RevealedFriend(new Seat(2)), List.of(first),
+        List.of(p(1, "C4"), p(2, "JK"), p(3, "C8"), p(4, "C9"))), "D2");
+    expect(view(0, 0, NT, 17, REST, BURIED, FRIEND, HIDDEN, List.of(first),
+        List.of(p(1, "H4"), p(2, "H5"), p(3, "H8"), p(4, "H9"))), "HA");
+  }
+
+  @Test
+  void friendTakesAndReturnsThePublicDiscard() {
+    var hand = "D3 D4 H2 H3 C8 C9 C10 CQ";
+    expect(
+        view(2, 0, NT, 17, "JK " + hand, "", FRIEND, HIDDEN, List.of(first), List.of(p(1, "C4"))),
+        "JK");
+    var second = row(2, NT, p(1, "C4"), p(2, "JK"), p(3, "C2"), p(4, "C3"), p(0, "D2"));
+    expect(view(2, 0, NT, 17, hand, "", FRIEND, new RevealedFriend(new Seat(2)),
+        List.of(first, second), List.of()), "D3");
+  }
+
+  @Test
+  void doubleSpecialFriendShowsMightyAndReturnsSpade() {
+    var hand = "JK S5 D4 H2 H3 C8 C9 C10 CQ";
+    expect(view(1, 0, NT, 17, "SA " + hand, "", FRIEND, HIDDEN, List.of(), List.of(p(0, "SK"))),
+        "SA");
+    expect(view(1, 0, NT, 17, hand, "", FRIEND, HIDDEN, List.of(first), List.of()), "S5");
+  }
+
+  @Test
+  void behindDeclarerSavesJokerWhenAceAlreadyWins() {
+    var opening = row(1, NT, p(0, "SK"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "SA"));
+    var v = view(1, 0, NT, 17, "JK S5 D4 H2 H3 C8 C9 C10 CQ", "", FRIEND, HIDDEN,
+        List.of(opening), List.of(p(4, "D8"), p(0, "DA")));
+    expect(v, "D4");
+  }
+
+  @Test
+  void gunForcesJokerWithoutInventingASignal() {
+    var gun = new mighty.game.trick.PublicPlay(new Seat(1), new mighty.game.action.StandardPlay(
+        (mighty.model.StandardCard) card("C3"), true));
+    var v = view(2, 0, NT, 17, "JK S5 D4 H2 H3 C8 C9 C10 CQ", "", FRIEND, HIDDEN,
+        List.of(first), List.of(gun));
+    var facts = new PlayFacts(v);
+    assertTrue(MightyDrawPlay.choose(v, facts, facts.legalActions()).isEmpty());
+    expect(v, "JK");
+  }
+
+  @Test
+  void forcedAceCannotBeReplacedByTheSignal() {
+    var v = view(0, 0, NT, 17, "SQ SJ S10 S9 DA D2 HA CA CK", BURIED, FRIEND,
+        new RevealedFriend(new Seat(2)), List.of(first),
+        List.of(p(1, "H4"), p(2, "JK"), p(3, "H8"), p(4, "H9")));
+    expect(v, "HA");
+  }
+
+  @Test
+  void ordinaryJokerFriendDoesNotReadAnUnrelatedDiscard() {
+    var v = view(1, 0, NT, 17, "JK S5 D4 H2 H3 C8 C9 C10 CQ CA", "", FRIEND, HIDDEN, List.of(),
+        List.of(p(0, "H5")));
+    var facts = new PlayFacts(v);
+    assertTrue(MightyDrawPlay.choose(v, facts, facts.legalActions()).isEmpty());
+  }
+}
