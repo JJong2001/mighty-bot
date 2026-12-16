@@ -26,14 +26,15 @@ class TrumpRetentionTest {
 
 
   @ParameterizedTest
-  @CsvSource({"D2 D3 S10 S4 S5 S6 S7 S8 S9", "D2 S2 S3 S4 S5 S6 S7 S8 S9"})
-  void oppositionNeedsBothAVoidAndPointsToLoad(String hand) {
+  @CsvSource({"D2 D3 S10 S4 S5 S6 S7 S8 S9,false", "D2 S2 S3 S4 S5 S6 S7 S8 S9,false",
+      "D2 S2 S10 S4 S5 S6 S7 S8 S9,true"})
+  void oppositionNeedsBothAVoidAndPointsToLoad(String hand, boolean allowed) {
     var v = view(1, 0, Trump.DIAMOND, 17, hand, "", SpecialFriend.NONE, NoFriend.INSTANCE,
         List.of(row(1, Trump.DIAMOND, p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "HA"))),
         List.of(p(4, "H6"), p(0, "DJ")));
     var facts = new PlayFacts(v);
-    assertTrue(TrumpRetention.withoutUndertrumps(v, facts, facts.legalActions()).stream()
-        .noneMatch(a -> a.card().equals(card("D2"))));
+    assertEquals(allowed, TrumpRetention.withoutUndertrumps(v, facts, facts.legalActions()).stream()
+        .anyMatch(a -> a.card().equals(card("D2"))));
   }
 
   @ParameterizedTest
