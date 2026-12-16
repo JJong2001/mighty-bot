@@ -59,4 +59,12 @@ public final class MainSuitRisk {
   public boolean needsConfirmationOver(MainSuitRisk other) {
     return backRuns > other.backRuns || collapses >= other.collapses + 2;
   }
+
+  public boolean hasCollapse() {
+    return collapses > 0;
+  }
+
+  public boolean hasCollapsedBackRun() {
+    return backRuns > 0;
+  }
 }

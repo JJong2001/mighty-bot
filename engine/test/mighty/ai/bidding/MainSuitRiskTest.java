@@ -56,6 +56,22 @@ class MainSuitRiskTest {
     assertFalse(MainSuitRisk.collapsed(result(Trump.NO_TRUMP, 4), tricks));
   }
 
+  @Test void dualControlDoesNotOverrideCollapsedBackRun() {
+    var pass = new ContestedSuitAuction.Estimate();
+    var bid = new ContestedSuitAuction.Estimate();
+    var offer = new BidOffer(new Bid(16, Trump.NO_TRUMP));
+    var hand = BiddingHand.from(CardParser.parseList("DK D3 D8 D7 D6 H9 CA DQ JK SA"));
+    var totals = Map.<BiddingAction, ContestedSuitAuction.Estimate>of(BidPass.INSTANCE, pass, offer, bid);
+    pass.sampleSettlements.addAll(List.of(-70, 0, 0, 0, 0, 0));
+    bid.sampleSettlements.addAll(List.of(-60, 10, 10, 10, 10, 10));
+    pass.bidderIsOpponent().settlement = -70;
+    bid.bidderIsAlly().settlement = -10;
+    bid.risk.record(false, result(Trump.NO_TRUMP, 5));
+    assertEquals(offer, ContestedSuitAuction.confirmedDefense(totals, hand));
+    bid.risk.record(true, result(Trump.NO_TRUMP, 5));
+    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals, hand));
+  }
+
   @Test void oneJackpotCannotHideABackRunButClearGainCanWin() {
     var pass = new ContestedSuitAuction.Estimate();
     var bid = new ContestedSuitAuction.Estimate();

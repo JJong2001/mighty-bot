@@ -166,7 +166,8 @@ public final class ContestedSuitAuction {
         ? evaluateEarly(view, standing, alternatives, fallback, deadline, order, pool, random,
             completed, false, Optional.empty(), defense)
         : evaluateHigher(view, standing, alternatives, fallback, deadline, order, pool, random, completed);
-    if (completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
+    if ((defense && BiddingHand.from(view.hand()).hasJoker())
+        || completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
       return base;
     }
     return compareRebids(view, alternatives, base, completed, order, fallback, deadline, start,
@@ -345,12 +346,37 @@ public final class ContestedSuitAuction {
 
   // A first 16 over 15NT can also be an attempt to take the kitty with a long suit.
   // Admit those hands to the draw pool without assigning the player a fixed bluff rate.
+  // Stress-test our opening only. Never return this rival's speculative bid as our live action.
+  static Function<BiddingView, BiddingAction> pressureResponse(
+      Seat opener, Function<BiddingView, BiddingAction> ordinary) {
+    return view -> {
+      var normal = ordinary.apply(view);
+      var standing = view.bidding().highestBid().orElseThrow();
+      if (normal != BidPass.INSTANCE || view.self().equals(opener) || !standing.seat().equals(opener)
+          || !(standing.action() instanceof BidOffer top)
+          || !top.bid().equals(new Bid(15, Trump.NO_TRUMP))) return normal;
+      var hand = BiddingHand.from(view.hand());
+      for (var action : LegalBiddingActions.bidAndPassActions(view.bidding())) {
+        if (action instanceof BidOffer offer && plausiblePressure(hand, top.bid(), offer.bid()))
+          return offer;
+      }
+      return normal;
+    };
+  }
+
   static boolean plausiblePressure(BiddingHand hand, Bid previous, Bid offered) {
+    return plausiblePressure(hand, previous, offered, true);
+  }
+
+  private static boolean plausiblePressure(BiddingHand hand, Bid previous, Bid offered, boolean expanded) {
     if (previous == null || previous.points() != 15 || previous.trump() != Trump.NO_TRUMP
         || offered.points() != 16 || offered.trump() == Trump.NO_TRUMP) return false;
     var suit = CandidateResources.from(hand, offered.trump());
-    if (suit.length() < 5 || suit.has(Rank.ACE)
-        || !(suit.has(Rank.KING) || suit.has(Rank.QUEEN) || suit.has(Rank.JACK))) return false;
+    if (!expanded && (suit.length() < 5 || suit.has(Rank.ACE))) return false;
+    boolean supportedFour = suit.length() == 4 && suit.hasSideOpening()
+        && (suit.has(Rank.ACE) || suit.has(Rank.KING) && suit.has(Rank.QUEEN));
+    if (!supportedFour && !(suit.length() >= 5 && (suit.has(Rank.ACE)
+        || suit.has(Rank.KING) || suit.has(Rank.QUEEN) || suit.has(Rank.JACK)))) return false;
     var policy = new FirstBidPolicy(hand);
     for (var trump : Trump.values()) {
       if ((trump != Trump.NO_TRUMP && hand.trumpCount(trump) > suit.length())
@@ -378,8 +404,13 @@ public final class ContestedSuitAuction {
         ? seats.stream().filter(seat -> !seat.equals(view.self())).findFirst().orElseThrow()
         : standing.seat();
     boolean compatibility = false;
-    boolean allowPressure = defense && observed.size() == 1 && view.bidding().history().stream()
-        .filter(e -> e.seat().equals(rival) && e.action() instanceof BidOffer).count() == 1;
+    var own = BiddingHand.from(view.hand());
+    boolean jokerDefense = defense && own.hasJoker();
+    boolean guard = standing != null && RuleBiddingPolicy.defendingFifteenNoTrump(view, standing);
+    boolean modelPressure = jokerDefense || defense && observed.size() == 1
+        && view.bidding().history().stream()
+            .filter(e -> e.seat().equals(rival) && e.action() instanceof BidOffer).count() == 1;
+    var responses = jokerDefense ? AuctionContinuation.lightPolicy(view.self()) : null;
     for (int attempt = 0; attempt < CONTEST_DRAW_LIMIT && completed < CONTEST_MAX_PER_PROFILE
         && deadline - System.nanoTime() > 0; attempt++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
@@ -392,8 +423,9 @@ public final class ContestedSuitAuction {
       double likelihood = 1.0;
       for (var entry : observed) {
         double weight = plan.likelihood(entry.previous(), entry.offered());
-        if (allowPressure && weight == 0
-            && plausiblePressure(BiddingHand.from(pool.subList(0, 10)), entry.previous(), entry.offered())) {
+        if (modelPressure && weight == 0
+            && plausiblePressure(BiddingHand.from(pool.subList(0, 10)), entry.previous(),
+                entry.offered(), jokerDefense)) {
           weight = 1.0;
         }
         if (compatibility && weight == 0.0
@@ -415,9 +447,9 @@ public final class ContestedSuitAuction {
       for (var action : totals.keySet()) {
         if (Thread.currentThread().isInterrupted()) throw new CancellationException();
         if (deadline - System.nanoTime() <= 0) return new StandingComparison(best, byProfile);
-        settlements.put(
-            action,
-            playQuickAward(view, AuctionContinuation.allPass(view, action), order, hands, kitty, service));
+        var auction = jokerDefense ? AuctionContinuation.finish(view, action, hands, responses)
+            : AuctionContinuation.allPass(view, action);
+        settlements.put(action, playQuickAward(view, auction, order, hands, kitty, service));
       }
       var profile = plan != null && plan.disguise().filter(bid.trump()::equals).isPresent()
           ? BidProfile.HIDDEN_SUIT : BidProfile.GENUINE;
@@ -433,25 +465,38 @@ public final class ContestedSuitAuction {
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
       completed++;
       best = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
-      if (defense) best = confirmedDefense(totals);
+      if (defense) best = confirmedDefense(totals, own);
+      if (guard && totals.get(best).risk.hasCollapsedBackRun()) best = BidPass.INSTANCE;
       publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
-      if (completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
+      if (!jokerDefense && completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
     }
     return new StandingComparison(best, byProfile);
   }
 
-  static BiddingAction confirmedDefense(Map<BiddingAction, Estimate> totals) {
+  static BiddingAction confirmedDefense(Map<BiddingAction, Estimate> totals, BiddingHand hand) {
     var pass = totals.get(BidPass.INSTANCE);
-    if (pass.sampleSettlements.size() < CONTEST_SCREEN_PER_PROFILE) return BidPass.INSTANCE;
+    int count = pass.sampleSettlements.size();
+    if (count < CONTEST_SCREEN_PER_PROFILE) return BidPass.INSTANCE;
     BiddingAction best = BidPass.INSTANCE;
     for (var entry : totals.entrySet()) {
+      if (!(entry.getKey() instanceof BidOffer offer)) continue;
       var estimate = entry.getValue();
-      if (estimate.total() > totals.get(best).total() && estimate.confirmsRaiseOver(pass)) {
-        best = entry.getKey();
+      if (estimate.sampleSettlements.size() != count || estimate.risk.hasCollapsedBackRun()
+          || estimate.total() <= totals.get(best).total()) continue;
+      // Only relax the paired test on a full sample with no observed main-suit collapse.
+      if (count < CONTEST_MAX_PER_PROFILE || !hand.hasJoker() || estimate.risk.hasCollapse()) {
+        if (!estimate.confirmsRaiseOver(pass)) continue;
+      } else if (!hand.hasMighty(offer.bid().trump())) {
+        double largest = 0;
+        for (int i = 0; i < count; i++) {
+          largest = Math.max(largest, estimate.sampleSettlements.get(i).doubleValue()
+              - pass.sampleSettlements.get(i).doubleValue());
+        }
+        if (estimate.total() - pass.total() <= largest) continue;
       }
+      best = entry.getKey();
     }
-    var checked = checkMainSuit(best, totals);
-    return checked == best || totals.get(checked).confirmsRaiseOver(pass) ? checked : BidPass.INSTANCE;
+    return best;
   }
 
   static BiddingAction bestScreenedChoice(
@@ -490,6 +535,8 @@ public final class ContestedSuitAuction {
     long stop = openingScreen(view, first != null) ? deadline : Math.min(deadline, now + extension);
     shorten.accept(stop);
     var service = defense ? trialService() : auctionService(view, first != null);
+    boolean guard = view.bidding().highestBid()
+        .filter(b -> RuleBiddingPolicy.defendingFifteenNoTrump(view, b)).isPresent();
     AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_CANDIDATES,
         totals.size() + disguises.size());
     int pairs = 0;
@@ -507,7 +554,10 @@ public final class ContestedSuitAuction {
           }
           return new StandingComparison(best, base.byProfile());
         }
-        var auction = AuctionContinuation.finish(view, action, deal.hands(), reaction);
+        var response = first != null && action instanceof BidOffer offer
+            && offer.bid().equals(new Bid(15, Trump.NO_TRUMP))
+            ? pressureResponse(view.self(), reaction) : reaction;
+        var auction = AuctionContinuation.finish(view, action, deal.hands(), response);
         var prior = deal.outcomes().get(action);
         if (prior != null && prior.auction().bidding().history().equals(auction.bidding().history())) {
           batch.put(action, prior);
@@ -522,15 +572,19 @@ public final class ContestedSuitAuction {
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_PAIRS, 1);
       var trace = AuctionDiagnostics.active();
       if (trace != null) trace.additional = describe(totals);
+      if (guard && totals.get(best).risk.hasCollapsedBackRun()) {
+        best = BidPass.INSTANCE;
+        publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
+      }
       if (++pairs >= CONTEST_SCREEN_PER_PROFILE) {
         if (defense) {
-          // A provisional raise must still beat pass after each completed pair.
-          best = confirmedDefense(totals);
+          best = confirmedDefense(totals, BiddingHand.from(view.hand()));
           publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
           continue;
         }
         var challenger = first == null ? bestChoice(totals) : bestFirstChoice(totals);
         if (!challenger.equals(best)
+            && !(guard && totals.get(challenger).risk.hasCollapsedBackRun())
             && totals.get(challenger).confirmsRaiseOver(totals.get(best))) {
           best = challenger;
           publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);

@@ -63,20 +63,50 @@ class FifteenNoTrumpDefenseTest {
     assertFalse(ContestedSuitAuction.plausiblePressure(hand, previous, NT.bid()));
   }
 
+  @Test void pressureIsSimulatedAgainstOurOpeningOnly() {
+    var seats = AuctionDisguiseReplay.SEATS;
+    var state = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), seats.get(0))
+        .submit(new PublicBid(seats.get(0), new BidOffer(new Bid(15, NO_TRUMP))));
+    var cards = CardParser.parseList("C9 H5 S2 HK D8 H2 H8 SJ H3 C7");
+    var v = new BiddingView(seats.get(1), cards, 40, state);
+    assertEquals(new BidOffer(new Bid(16, HEART)),
+        ContestedSuitAuction.pressureResponse(seats.get(0), ignored -> BidPass.INSTANCE).apply(v));
+    assertEquals(BidPass.INSTANCE, new RuleBiddingPolicy().choose(v));
+  }
+
+  @Test void controlChangesEvidenceRequiredForOurRebid() {
+    var mighty = BiddingHand.from(CardParser.parseList("DK D3 D8 D7 D6 H9 CA DQ SA S3"));
+    var joker = BiddingHand.from(CardParser.parseList("DK D3 D8 D7 D6 H9 CA DQ JK S3"));
+    var both = BiddingHand.from(CardParser.parseList("DK D3 D8 D7 D6 H9 CA DQ JK SA"));
+    var pass = new ContestedSuitAuction.Estimate();
+    var raise = new ContestedSuitAuction.Estimate();
+    var totals = Map.<BiddingAction, ContestedSuitAuction.Estimate>of(BidPass.INSTANCE, pass, NT, raise);
+    pass.sampleSettlements.addAll(List.of(0, 0, 0, 0, 0, 0));
+    raise.sampleSettlements.addAll(List.of(-10, -10, 10, 10, 1, 10));
+    raise.bidderIsAlly().settlement = 11;
+    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals, mighty));
+    assertEquals(NT, ContestedSuitAuction.confirmedDefense(totals, joker));
+    raise.sampleSettlements.set(4, -1);
+    raise.bidderIsAlly().settlement = 9;
+    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals, joker));
+    assertEquals(NT, ContestedSuitAuction.confirmedDefense(totals, both));
+  }
+
   @Test void singleJackpotCannotJustifyTheRaise() {
+    var hand = BiddingHand.from(CardParser.parseList("DK D3 D8 D7 D6 H9 CA DQ SJ S3"));
     var pass = new ContestedSuitAuction.Estimate();
     var raise = new ContestedSuitAuction.Estimate();
     var totals = Map.<BiddingAction, ContestedSuitAuction.Estimate>of(BidPass.INSTANCE, pass, NT, raise);
     pass.sampleSettlements.addAll(List.of(0, 0));
     raise.sampleSettlements.addAll(List.of(4, 4));
     raise.bidderIsAlly().settlement = 8;
-    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals));
+    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals, hand));
     pass.sampleSettlements.add(0);
     raise.sampleSettlements.add(80);
     raise.bidderIsAlly().settlement = 88;
-    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals));
+    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals, hand));
     raise.sampleSettlements.set(2, 4);
     raise.bidderIsAlly().settlement = 12;
-    assertEquals(NT, ContestedSuitAuction.confirmedDefense(totals));
+    assertEquals(NT, ContestedSuitAuction.confirmedDefense(totals, hand));
   }
 }

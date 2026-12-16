@@ -204,15 +204,15 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         && own.bid().trump() == Trump.NO_TRUMP);
   }
 
-  // Only reopen a screened-out hand for its intended suit or a controlled no-trump.
+  // Keep genuine rebids alongside the controlled 16NT and planned suit alternatives.
   static List<BidOffer> defenseOffers(BiddingView view, BiddingHand hand,
       EarlyAuctionPlan.HandPlan plan, List<BidOffer> legal) {
     boolean controls = hand.hasMighty(Trump.NO_TRUMP) && hand.hasJoker();
     var main = plan.main();
-    if (!controls && (!main.canCompete() || main.ceilingPoints() < 16)) return List.of();
+    var offers = new LinkedHashSet<>(new FirstBidPolicy(hand).genuineOffers(legal));
+    if (!hand.hasJoker() && (!main.canCompete() || main.ceilingPoints() < 16)) return List.copyOf(offers);
     var raises = ContestedSuitAuction.raiseOffers(
         view, hand, view.bidding().highestBid().orElseThrow(), legal);
-    var offers = new LinkedHashSet<BidOffer>();
     legal.stream().filter(o -> o.bid().trump() == Trump.NO_TRUMP && o.bid().points() == 16)
         .filter(o -> controls || raises.contains(o)).findFirst().ifPresent(offers::add);
     raises.stream().filter(o -> o.bid().points() == 17 && o.bid().trump() != Trump.NO_TRUMP)
@@ -274,18 +274,26 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           view, List.copyOf(offers), kittyDevelopment, policy, fallback, deadline, shorten,
           weakFifteenPercent < 0);
     }
+    boolean defending = standing.isPresent() && defendingFifteenNoTrump(view, standing.get())
+        && view.bidding().participants().format() == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING;
+    if (defending && hand.hasJoker()) {
+      var defense = defenseOffers(view, hand, EarlyAuctionPlan.assess(hand), legal);
+      logCandidates(defense);
+      if (defense.isEmpty()) return BidPass.INSTANCE;
+      return ContestedSuitAuction.evaluateDefense(
+          view, standing.get(), defense, fallback, deadline, shorten).choice();
+    }
     if (publicBid == null || publicBid.points() <= 16) {
       var plan = EarlyAuctionPlan.assess(hand);
       if (plan.applies()) {
         var offer = new FirstBidPolicy(hand).genuineOffers(legal).stream().findFirst();
         if (offer.isEmpty()) {
-          if (standing.isPresent() && defendingFifteenNoTrump(view, standing.get())) {
+          // Without the joker, only reopen hands rejected by the ordinary screen.
+          if (defending) {
             var defense = defenseOffers(view, hand, plan, legal);
-            if (!defense.isEmpty()) {
-              logCandidates(defense);
-              return ContestedSuitAuction.evaluateDefense(
-                  view, standing.get(), defense, fallback, deadline, shorten).choice();
-            }
+            logCandidates(defense);
+            if (!defense.isEmpty()) return ContestedSuitAuction.evaluateDefense(
+                view, standing.orElseThrow(), defense, fallback, deadline, shorten).choice();
           }
           return view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE;
         }
