@@ -352,16 +352,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (mighty.isEmpty()) {
       return Optional.empty();
     }
-    var ordinaryAce =
-        facts.winningActions().stream()
-            .filter(legal::contains)
-            .filter(
-                action ->
-                    action.card() instanceof StandardCard card
-                        && card.suit() == lead.card().suit()
-                        && !card.equals(friend.card()))
-            .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
-            .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    var ordinaryAce = ordinaryOpeningWinner(view, facts, legal, lead, friend);
     if (ordinaryAce.isPresent()) {
       var ordinary =
           facts
@@ -372,6 +363,20 @@ public final class RulePlayPolicy implements PlayPolicy {
       return Optional.of(new PlayDecision(ordinary.action(), ordinary.reason(), true));
     }
     return mighty.map(action -> new PlayDecision(action, "주공의 초구 마이티 호출에 응답해 선을 확보합니다."));
+  }
+
+  private static Optional<Action> ordinaryOpeningWinner(
+      View view, PlayFacts facts, List<Action> legal, StandardPlay lead, CardFriend friend) {
+    return
+        facts.winningActions().stream()
+            .filter(legal::contains)
+            .filter(
+                action ->
+                    action.card() instanceof StandardCard card
+                        && card.suit() == lead.card().suit()
+                        && !card.equals(friend.card()))
+            .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+            .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
   }
 
   private Optional<PlayDecision> spreadTopLead(View view, PlayFacts facts, List<Action> legal) {
