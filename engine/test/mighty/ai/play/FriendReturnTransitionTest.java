@@ -22,6 +22,31 @@ class FriendReturnTransitionTest {
   private static final CardFriend ACE = new CardFriend(card("DA"));
 
   @Test
+  void keepTheSideTopWhenAnotherLowFollowIsStillAvailable() {
+    var history = List.of(
+        row(1, NT, p(0, "C3"), p(1, "CA"), p(2, "C4"), p(3, "C5"), p(4, "C7")),
+        row(2, NT, p(1, "S2"), p(2, "S5"), p(3, "SQ"), p(4, "S7"), p(0, "JK")),
+        row(3, NT, p(0, "SJ"), p(1, "S9"), p(2, "S6"), p(3, "H2"), p(4, "H9")),
+        row(4, NT, p(0, "HA"), p(1, "H6"), p(2, "H10"), p(3, "H3"), p(4, "D7")));
+    var v = view(1, 0, NT, 15, "H5 S3 HQ S4 H4 S10", "", SpecialFriend.FIRST_TRICK,
+        new RevealedFriend(new Seat(1)), history, List.of(p(0, "HK")));
+    assertTrue(List.of(card("H4"), card("H5")).contains(new RulePlayPolicy().chooseForContractTrial(v).card()));
+  }
+
+  @Test
+  void earlierOffSuitDiscardWeakensEvidenceOfAnExtendedRun() {
+    var history = List.of(
+        row(1, NT, p(0, "C4"), p(1, "C6"), p(2, "CQ"), p(3, "CA"), p(4, "C5")),
+        row(2, NT, p(3, "HA"), p(4, "H2"), p(0, "H3"), p(1, "C3"), p(2, "SA")),
+        row(3, NT, p(2, "D3"), p(3, "DQ"), p(4, "D4"), p(0, "H5"), p(1, "DK")),
+        row(4, NT, p(1, "D5"), p(2, "DA"), p(3, "D10"), p(4, "D7"), p(0, "JK")),
+        row(5, NT, p(0, "HK"), p(1, "D6"), p(2, "H6"), p(3, "H8"), p(4, "D9")));
+    var v = view(3, 0, NT, 15, "HJ C8 S3 H4 DJ", "", SpecialFriend.FIRST_TRICK,
+        new RevealedFriend(new Seat(3)), history, List.of(p(0, "HQ"), p(1, "S2"), p(2, "H7")));
+    assertEquals(card("H4"), new RulePlayPolicy().chooseForContractTrial(v).card());
+  }
+
+  @Test
   void returnDevelopedOpeningAndUnblockConfirmedRun() {
     var first = row(1, NT, p(0, "S6"), p(1, "S10"), p(2, "S3"), p(3, "SK"), p(4, "SQ"));
     var friend = new CardFriend(Joker.INSTANCE);

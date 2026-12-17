@@ -270,9 +270,20 @@ final class FriendFollowStrategy {
         p.seat().equals(declarer) && p.action().card() instanceof StandardCard c
             && c.suit() == lead.card().suit() && c.rank().value() > lead.card().rank().value()
             && !c.equals(Rules.mighty(Trump.NO_TRUMP)))) return Optional.empty();
+    // 주공이 다른 문양에 버린 패는 짧은 잔여 탑 정리일 수도 있다.
+    // 이때는 강제 소모하지 않고 기존 선 회수·점수 지원 판단에 맡긴다.
+    if (history.stream().anyMatch(trick ->
+        Rules.conditionsFor(Trump.NO_TRUMP, trick.number(), trick.cards().get(0).action())
+            .leadSuit() != lead.card().suit()
+            && trick.cards().stream().anyMatch(p -> p.seat().equals(declarer)
+                && p.action().card() instanceof StandardCard c && c.suit() == lead.card().suit()
+                && !c.equals(Rules.mighty(Trump.NO_TRUMP))))) return Optional.empty();
     var following = PlaySupport.ordinary(legal, view).stream()
         .filter(a -> ((StandardCard) a.card()).suit() == lead.card().suit()).toList();
     if (following.size() < 2) return Optional.empty();
+    // 물패를 한 장 더 내도 다음 순회에 선을 양보할 수 있으면 탑을 서둘러 버리지 않는다.
+    if (following.stream().filter(a -> a.card().points() == 0).count() > 1
+        && !FriendSupportIntent.primaryRunContinuing(view, facts)) return Optional.empty();
     var high = PlaySupport.highest(following);
     if (high.card().points() == 0 || !facts.isSuitTop(high.card())
         || ((StandardCard) high.card()).rank().value() >= lead.card().rank().value())
