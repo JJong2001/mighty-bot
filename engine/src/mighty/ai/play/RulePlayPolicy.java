@@ -303,9 +303,8 @@ public final class RulePlayPolicy implements PlayPolicy {
       return Optional.empty();
     }
     var trump = view.contract().trump();
-    boolean mightyControlled = trump == Trump.NO_TRUMP
-        ? view.hand().contains(Rules.mighty(trump))
-        : view.friendSelection().equals(new CardFriend(Rules.mighty(trump)));
+    boolean mightyControlled = trump == Trump.NO_TRUMP && view.hand().contains(Rules.mighty(trump))
+        || view.friendSelection().equals(new CardFriend(Rules.mighty(trump)));
     boolean plannedCall = mightyControlled && !view.hand().contains(Joker.INSTANCE)
         && info.secondLead().filter(Rules.gun(trump)::equals).isPresent();
     if (view.trickNumber().value() == 2 && info.secondLead().isPresent()

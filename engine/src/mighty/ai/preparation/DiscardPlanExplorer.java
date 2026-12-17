@@ -153,7 +153,7 @@ final class DiscardPlanExplorer {
       var mighty = Rules.mighty(trump);
       boolean nt = trump == Trump.NO_TRUMP;
       boolean draw = nt && !seen.contains(mighty) && !seen.contains(Joker.INSTANCE);
-      if (draw && (
+      if (draw && !seen.contains(Rules.gun(trump)) && (
           seen.stream().filter(c -> c instanceof StandardCard s && s.rank() == Rank.ACE).count() < 2
               || seen.stream().filter(c -> c instanceof StandardCard s && s.suit() == mighty.suit())
               .count() < 2)) {
@@ -186,6 +186,7 @@ final class DiscardPlanExplorer {
           continue;
         }
         if (draw) {
+          offerCall(bids, kept, buried, lines, result);
           offerDraw(bids, kept, buried, lines, result);
           continue;
         }
@@ -246,6 +247,29 @@ final class DiscardPlanExplorer {
       return List.of(emergency(view, awarded, seen));
     }
     return List.copyOf(distinct.values());
+  }
+
+  private static void offerCall(List<Bid> bids, List<Card> kept, List<Card> buried,
+      List<DiscardLine> lines, Map<Purpose, Candidate> result) {
+    var nt = Trump.NO_TRUMP;
+    var opening = mighty.ai.planning.RecoverySequence.callOpening(kept, buried, nt);
+    if (opening.isEmpty()) return;
+    var gun = Rules.gun(nt);
+    var after = mighty.ai.planning.RecoverySequence.after(kept, buried, nt, opening.get(), gun);
+    // 총 이후 마이티 지원 한 번과 별도 물패 한 장으로 처리 가능한 범위만 비교한다.
+    if (kept.size() - 2 - after.winners() > 2) return;
+    var main = lines.stream().max(Comparator.comparingInt(DiscardLine::tops)
+        .thenComparingInt(DiscardLine::size)).orElseThrow();
+    var friend = new CardFriend(Rules.mighty(nt));
+    for (var bid : bids) {
+      var key = new Purpose(bid, main.suit(), Route.CALL_JOKER, opening.get().suit(), friend, Set.of());
+      var plan = new PreparationPlan(bid, buried, friend, Route.CALL_JOKER.name(),
+          opening, Optional.of(gun));
+      var candidate = new Candidate(key, plan, true, lines, 1,
+          kept.size() - 2 - after.winners(), buried.stream().mapToInt(Card::points).sum(),
+          after.entries().size(), main.outside().size());
+      result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
+    }
   }
 
   private static void offerDraw(List<Bid> bids, List<Card> kept, List<Card> buried,

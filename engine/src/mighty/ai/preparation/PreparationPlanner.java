@@ -1,4 +1,5 @@
 package mighty.ai.preparation;
+import mighty.ai.planning.RecoverySequence;
 
 import static mighty.ai.preparation.PreparationDeclarations.declarationSequence;
 import static mighty.ai.preparation.PreparationDeclarations.highRoute;
@@ -178,6 +179,16 @@ public final class PreparationPlanner {
     }
     var mighty = Rules.mighty(Trump.NO_TRUMP);
     var joker = Joker.INSTANCE;
+    if (!kept.contains(mighty) && !candidate.discarded().contains(mighty)
+        && candidate.friend().equals(new CardFriend(mighty))) {
+      var opening = RecoverySequence.callOpening(kept,
+          candidate.discarded(), Trump.NO_TRUMP);
+      if (opening.isPresent() && kept.size() - 2 - RecoverySequence.after(kept,
+          candidate.discarded(), Trump.NO_TRUMP, opening.get(), Rules.gun(Trump.NO_TRUMP)).winners() <= 2) {
+        return Optional.of(new PreparationPlan(candidate.contract(), candidate.discarded(),
+            candidate.friend(), candidate.reason(), opening, Optional.of(Rules.gun(Trump.NO_TRUMP))));
+      }
+    }
     if (kept.contains(mighty) && kept.contains(joker)) {
       return Optional.of(candidate);
     }
@@ -187,9 +198,8 @@ public final class PreparationPlanner {
       }
       var gun = Rules.gun(Trump.NO_TRUMP);
       // 초구 조커는 무효이고, 노기루에서 자기 마이티를 제외한 일반 A는 간을 맞지 않습니다.
-      var opener = kept.stream().filter(StandardCard.class::isInstance)
-          .map(StandardCard.class::cast).filter(card -> card.rank() == Rank.ACE)
-          .filter(card -> !card.equals(mighty)).findFirst();
+      var opener = RecoverySequence.callOpening(kept,
+          candidate.discarded(), Trump.NO_TRUMP);
       if (kept.contains(gun) && opener.isPresent()) {
         return Optional.of(new PreparationPlan(candidate.contract(), candidate.discarded(),
             candidate.friend(), "초구 일반 A로 선을 확보하고 2구에 조커콜을 실행합니다.",
