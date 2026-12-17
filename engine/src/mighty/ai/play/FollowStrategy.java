@@ -296,6 +296,12 @@ public final class FollowStrategy {
       }
     }
     CardResources resources = facts.resources();
+    var ordinaryDiscards = actions.stream().filter(a -> a.card().points()==0).toList();
+    var preserve = mighty.ai.play.opposition.OppositionGuards.discard(view, facts,
+        ordinaryDiscards.isEmpty() ? actions : ordinaryDiscards);
+    if (preserve.isPresent()) {
+      return new PlayDecision(preserve.get(), "다른 야당의 버림과 남은 특수카드를 보고 마지막 수비 묶음을 지킵니다.", true);
+    }
     int priority =
         actions.stream()
             .mapToInt(action -> resources.discardTier(action.card()))
@@ -428,13 +434,8 @@ public final class FollowStrategy {
             .filter(held -> held instanceof StandardCard standard && standard.suit() == card.suit())
             .count();
     int gun = card.equals(Rules.gun(view.contract().trump())) ? 15 : 0;
-    int guard =
-        view.role() == Role.OPPOSITION
-            ? mighty.ai.play.opposition.OppositionGuards.retention(view, facts, card.suit())
-            : 0;
     int coverage = mighty.ai.play.friend.FriendReturnReserve.protects(view, card) ? 80 : 0;
-    return guard
-        + coverage
+    return coverage
         + (int) length * 20
         + card.rank().value()
         + gun
