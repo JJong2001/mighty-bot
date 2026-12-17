@@ -310,8 +310,8 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           }
           return view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE;
         }
+        logCandidates(List.of(offer.get()));
         if (publicBid == null || publicBid.points() < 15) {
-          logCandidates(List.of(offer.get()));
           return offer.get();
         }
         return ContestedSuitAuction.evaluateStanding(
@@ -348,6 +348,16 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     var alternatives = new LinkedHashSet<>(contenders.stream().map(Candidate::offer).toList());
     alternatives.addAll(exploration);
     var offers = List.copyOf(alternatives);
+    AuctionDiagnostics.screen(legal, offers, offer -> {
+      var bid = offer.bid();
+      var plan = assessments.stream().filter(a -> a.trump() == bid.trump()).findFirst();
+      if (plan.isEmpty()) return "NOT_ASSESSED";
+      var a = plan.get();
+      if (!a.canCompete()) return "NO_ENTRY " + a.reasons();
+      if (bid.points() < a.openingPoints()) return "BELOW_ENTRY_" + a.openingPoints();
+      if (bid.points() > a.ceilingPoints()) return "CEILING_" + a.ceilingPoints();
+      return "SAME_TRUMP_LOWER_ENTRY";
+    });
     logCandidates(offers);
     var special = ContestedSuitAuction.specialCompetition(view, hand, legal, offers);
     if (special.isPresent()) {

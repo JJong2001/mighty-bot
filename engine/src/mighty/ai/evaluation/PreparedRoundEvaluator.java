@@ -105,6 +105,15 @@ public final class PreparedRoundEvaluator {
         best = safer;
     }
     var selected = plans.get(best);
+    if (trace.isLoggable(java.util.logging.Level.FINE)) {
+      for (int i = 0; i < plans.size(); i++) {
+        String reason = completed == 0 ? "NO_COMPLETED_SAMPLE"
+            : i == best ? "PROVISIONAL_BEST"
+            : totals[i] > totals[best] ? "MAIN_SUIT_RISK"
+            : totals[i] == totals[best] ? "TIED" : "LOWER_SETTLEMENT";
+        trace.fine(reason + " draws=" + completed + " plan=" + plans.get(i));
+      }
+    }
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
     if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
         || completed == 0) return selected;

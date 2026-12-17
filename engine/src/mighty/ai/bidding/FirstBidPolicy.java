@@ -81,7 +81,16 @@ final class FirstBidPolicy {
                 (BidOffer offer) -> hand.trumpCount(offer.bid().trump())).reversed()))
         .toList();
     var seen = java.util.EnumSet.noneOf(Trump.class);
-    return ordered.stream().filter(offer -> seen.add(offer.bid().trump())).toList();
+    var accepted = ordered.stream().filter(offer -> seen.add(offer.bid().trump())).toList();
+    AuctionDiagnostics.screen(legal, accepted, offer -> {
+      var bid = offer.bid();
+      if (bid.points() < 15 || bid.points() > 17) return "FIRST_BID_RANGE";
+      if (ordered.contains(offer)) return "SAME_TRUMP_LOWER_ENTRY";
+      var plan = assessment(bid.trump());
+      return plan.canCompete() ? "CEILING_" + plan.ceilingPoints()
+          : "NO_ENTRY " + plan.reasons();
+    });
+    return accepted;
   }
 
   static int stage(Bid bid) {

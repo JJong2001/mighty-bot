@@ -27,6 +27,16 @@ final class AuctionDiagnostics {
   volatile Stop stop = Stop.NORMAL;
   volatile Thread worker;
   private final Set<BidOffer> explored = java.util.concurrent.ConcurrentHashMap.newKeySet();
+  private final Map<BidOffer, String> excluded = new java.util.concurrent.ConcurrentHashMap<>();
+
+  static void screen(List<BidOffer> legal, List<BidOffer> accepted,
+      java.util.function.Function<BidOffer, String> reason) {
+    var trace = active();
+    if (trace == null) return;
+    for (var offer : legal) {
+      if (!accepted.contains(offer)) trace.excluded.put(offer, reason.apply(offer));
+    }
+  }
 
   static void offered(Collection<BidOffer> offers) {
     var trace = active();
@@ -42,7 +52,8 @@ final class AuctionDiagnostics {
         results.put(offer.bid(), offer.equals(chosen) ? "SELECTED"
             : stop != Stop.NORMAL ? stop.name()
                 : chosen == DealMiss.INSTANCE ? "DEAL_MISS"
-                    : explored.contains(offer) ? "NOT_SELECTED" : "NOT_SHORTLISTED");
+                    : explored.contains(offer) ? "NOT_SELECTED"
+                        : excluded.getOrDefault(offer, "NOT_SHORTLISTED"));
       }
     }
     return results;

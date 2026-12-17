@@ -19,10 +19,12 @@ class AuctionDiagnosticsTest {
     AuctionDiagnostics.enter(trace);
     try {
       AuctionDiagnostics.offered(List.of(a, b));
+      AuctionDiagnostics.screen(legal.stream().filter(BidOffer.class::isInstance)
+          .map(BidOffer.class::cast).toList(), List.of(a), offer -> "CEILING_16");
     } finally {
       AuctionDiagnostics.exit();
     }
-    assertEquals(List.of("SELECTED", "NOT_SELECTED", "NOT_SHORTLISTED"),
+    assertEquals(List.of("SELECTED", "NOT_SELECTED", "CEILING_16"),
         List.copyOf(trace.outcomes(legal, a).values()));
     trace.stop = AuctionDiagnostics.Stop.HARD_LIMIT;
     assertEquals("HARD_LIMIT", trace.outcomes(legal, a).get(c.bid()));
