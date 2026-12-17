@@ -73,6 +73,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var unblock = FriendStrategy.unblock(view, facts, legal);
+    if (unblock.isPresent()) return unblock.get();
     var draw = MightyDrawPlay.choose(view, facts, legal);
     if (draw.isPresent()) {
       return draw.get();
@@ -164,7 +166,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return MightyDrawPlay.choose(view, facts, legal)
+    return FriendStrategy.unblock(view, facts, legal)
+        .or(() -> MightyDrawPlay.choose(view, facts, legal))
         .or(() -> honorPressure(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))

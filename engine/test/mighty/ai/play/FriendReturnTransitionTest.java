@@ -22,6 +22,27 @@ class FriendReturnTransitionTest {
   private static final CardFriend ACE = new CardFriend(card("DA"));
 
   @Test
+  void returnDevelopedOpeningAndUnblockConfirmedRun() {
+    var first = row(1, NT, p(0, "S6"), p(1, "S10"), p(2, "S3"), p(3, "SK"), p(4, "SQ"));
+    var friend = new CardFriend(Joker.INSTANCE);
+    var v = view(3, 0, NT, 16, "S9 D8 DK C6 C7 CQ H6 HK JK", "",
+        friend, UnrevealedFriend.INSTANCE, List.of(first), List.of());
+    var policy = new RulePlayPolicy();
+    assertEquals(card("S9"), policy.choose(withPriorContract(v, new Bid(15, NT))).card());
+    var second = row(2, NT, new mighty.game.trick.PublicPlay(new Seat(3),
+        new mighty.game.action.JokerLead(Suit.CLUB)), p(4, "C3"), p(0, "C5"), p(1, "C4"), p(2, "C8"));
+    var shown = new RevealedFriend(new Seat(3));
+    var returnView = view(3, 0, NT, 16, "S9 D8 DK C6 C7 CQ H6 HK", "",
+        friend, shown, List.of(first, second), List.of());
+    assertEquals(card("CQ"), policy.choose(returnView).card());
+    var third = row(3, NT, p(3, "C6"), p(4, "H2"), p(0, "CA"), p(1, "C2"), p(2, "D2"));
+    var follow = view(3, 0, NT, 16, "S9 D8 DK C7 CQ H6 HK", "", friend, shown,
+        List.of(first, second, third), List.of(p(0, "CK"), p(1, "D3"), p(2, "D4")));
+    assertEquals(card("CQ"), policy.chooseForContractTrial(follow).card());
+    assertEquals(card("CQ"), policy.choose(follow).card());
+  }
+
+  @Test
   void preserveMightyHandoffAndTheOnlyReturnAfterConversion() {
     var first = row(1, NT, p(0, "HA"), p(1, "H2"), p(2, "H9"), p(3, "H4"), p(4, "H5"));
     for (int points : List.of(16, 17)) {

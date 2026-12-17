@@ -255,6 +255,31 @@ final class FriendFollowStrategy {
   }
 
   /** 이미 공개된 주력 순회를 새 호출로 오인하지 않고 점수 지원과 조커 보존을 판단합니다. */
+  static Optional<PlayDecision> unblockDeclarer(
+      View view, PlayFacts facts, List<Action> legal) {
+    var history = view.context().history();
+    var declarer = view.context().declarer();
+    if (history.isEmpty() || view.contract().trump() != Trump.NO_TRUMP
+        || !view.trick().get(0).seat().equals(declarer)
+        || !(view.trick().get(0).action() instanceof StandardPlay lead)
+        || lead.call() || lead.card().equals(Rules.mighty(Trump.NO_TRUMP))
+        || !facts.currentWinner().orElseThrow().seat().equals(declarer)
+        || !facts.isSuitTop(lead.card())) return Optional.empty();
+    var previous = history.get(history.size() - 1);
+    if (!previous.winner().equals(declarer) || previous.cards().stream().noneMatch(p ->
+        p.seat().equals(declarer) && p.action().card() instanceof StandardCard c
+            && c.suit() == lead.card().suit() && c.rank().value() > lead.card().rank().value()
+            && !c.equals(Rules.mighty(Trump.NO_TRUMP)))) return Optional.empty();
+    var following = PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> ((StandardCard) a.card()).suit() == lead.card().suit()).toList();
+    if (following.size() < 2) return Optional.empty();
+    var high = PlaySupport.highest(following);
+    if (high.card().points() == 0 || !facts.isSuitTop(high.card())
+        || ((StandardCard) high.card()).rank().value() >= lead.card().rank().value())
+      return Optional.empty();
+    return Optional.of(new PlayDecision(high, "주공의 연속 승리를 막을 상위를 먼저 처리합니다.", true));
+  }
+
   private static Optional<PlayDecision> supportContinuingRun(
       View view, PlayFacts facts, List<Action> legal) {
     if (FriendSupportIntent.primaryRunContinuing(view, facts)) {

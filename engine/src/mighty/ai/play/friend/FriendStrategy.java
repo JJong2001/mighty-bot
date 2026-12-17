@@ -17,6 +17,13 @@ import mighty.model.Trump;
  */
 public final class FriendStrategy implements RoleStrategy {
 
+  public static java.util.Optional<PlayDecision> unblock(
+      View view, PlayFacts facts, List<Action> legal) {
+    if (view.role() != mighty.game.Role.FRIEND || view.trick().isEmpty())
+      return java.util.Optional.empty();
+    return FriendFollowStrategy.unblockDeclarer(view, facts, legal);
+  }
+
   /**
    * 조커 선언을 포함한 공통 선출 경로에서도 반환 중단을 유지합니다.
    */
