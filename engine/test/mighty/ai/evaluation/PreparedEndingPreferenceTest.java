@@ -21,6 +21,16 @@ class PreparedEndingPreferenceTest {
   }
 
   @Test
+  void lockInSeventyInsteadOfContinuingWithNinetyOnlyWhenInProfit() {
+    var end = Collections.nCopies(8, outcome(10, true));
+    var playOn = Collections.nCopies(8, outcome(30, false));
+    assertTrue(PreparedRoundEvaluator.securesProfit(60, end, playOn));
+    assertFalse(PreparedRoundEvaluator.securesProfit(30, end, playOn));
+    assertFalse(PreparedRoundEvaluator.securesProfit(10, end, playOn));
+    assertFalse(PreparedRoundEvaluator.securesProfit(60, end, end));
+  }
+
+  @Test
   void establishedEndingCanBeatMoreMoneyWithoutTakingMoreDownside() {
     var end = Collections.nCopies(32, outcome(50, true));
     var money = Collections.nCopies(32, outcome(70, false));

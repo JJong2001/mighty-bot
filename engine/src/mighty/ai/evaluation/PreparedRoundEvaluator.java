@@ -50,11 +50,13 @@ public final class PreparedRoundEvaluator {
         .mapToObj(i -> new MainSuitRisk()).toList();
     var samples = java.util.stream.IntStream.range(0, plans.size())
         .mapToObj(i -> new ArrayList<Integer>()).toList();
+    var outcomes = java.util.stream.IntStream.range(0, plans.size())
+        .mapToObj(i -> new ArrayList<Outcome>()).toList();
     int completed = 0;
     var resolved = new ResolvedPreparation[plans.size()];
     try (var seats = ChipEvaluation.synthetic()) {
       draws: for (int draw = 0; draw < 8; draw++) {
-        var payments = new int[plans.size()];
+        var payments = new Outcome[plans.size()];
         var lostMain = new RoundResult[plans.size()];
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, random);
@@ -71,13 +73,14 @@ public final class PreparedRoundEvaluator {
             // 같은 13장과 공개 이력에서 확정한 선언·버림·초구를 모든 배분에 재사용한다.
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
-            payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
+            payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE);
             var result = round.result().orElseThrow();
             if (MainSuitRisk.collapsed(result, round.history())) lostMain[i] = result;
           }
           for (int i = 0; i < totals.length; i++) {
-            totals[i] += payments[i];
-            samples.get(i).add(payments[i]);
+            outcomes.get(i).add(payments[i]);
+            totals[i] += payments[i].settlement();
+            samples.get(i).add(payments[i].settlement());
             if (lostMain[i] != null) risks.get(i).record(true, lostMain[i]);
           }
             completed++;
@@ -109,6 +112,19 @@ public final class PreparedRoundEvaluator {
       }
       if (safer >= 0 && !PairedSettlementComparison.hasClearGain(samples.get(safer), samples.get(best)))
         best = safer;
+    }
+    var ledger = ChipEvaluation.current();
+    if (ledger != null && completed >= 3) {
+      int balance = ledger.table().balances().get(ledger.declarer());
+      int preferred = best;
+      for (int i = 0; i < plans.size(); i++) {
+        if (!risks.get(i).needsConfirmationOver(risks.get(best))
+            && securesProfit(balance, outcomes.get(i), outcomes.get(best))
+            && (preferred == best || totals[i] > totals[preferred])) preferred = i;
+      }
+      if (preferred != best) trace.fine("SECURE_GAME_PROFIT balance=" + balance
+          + " immediate=" + totals[best] + " ending=" + totals[preferred]);
+      best = preferred;
     }
     var selected = plans.get(best);
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
@@ -251,6 +267,17 @@ public final class PreparedRoundEvaluator {
     if (prefersEnding(right, left)) return true;
     if (prefersEnding(left, right)) return false;
     return gain > 0;
+  }
+
+  /** 정산 후 초기 잔고를 넘기는 종료만 수익 확정으로 취급한다. */
+  static boolean securesProfit(int balance, List<Outcome> candidate, List<Outcome> baseline) {
+    if (candidate.stream().noneMatch(o -> o.gameEnds().orElse(false))) return false;
+    return prefersEnding(profitableEnds(balance, candidate), profitableEnds(balance, baseline));
+  }
+
+  private static List<Outcome> profitableEnds(int balance, List<Outcome> samples) {
+    return samples.stream().map(o -> new Outcome(o.settlement(), o.succeeded(), o.nominal(),
+        o.gameEnds().map(end -> end && balance + o.settlement() > 40))).toList();
   }
 
   static boolean prefersEnding(List<Outcome> candidate, List<Outcome> baseline) {
