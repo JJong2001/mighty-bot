@@ -388,7 +388,24 @@ public final class FriendSupportIntent {
     return true;
   }
 
-  /** 주공의 요청을 지정 카드와 자기 특수카드의 조합으로 해석합니다. */
+  /** 선 회수와 유일한 반환패를 잃을 수 있는 직접 요청은 가상 대국으로 뒤집지 않는다. */
+  static boolean protectMightyHandoff(View view, PlayFacts facts, Action chosen) {
+    if (view.role() != Role.FRIEND || view.contract().trump() != Trump.NO_TRUMP
+        || view.trick().isEmpty() || view.trickNumber().isFirst()) return false;
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var lead = view.trick().get(0);
+    if (!chosen.card().equals(mighty) || !view.friendSelection().equals(new CardFriend(mighty))
+        || !lead.seat().equals(view.context().declarer())
+        || !(lead.action() instanceof StandardPlay play)
+        || play.card().suit() != mighty.suit() || play.card().points() != 0
+        || facts.allyWinning() && facts.isSecured(facts.currentWinner().orElseThrow())) return false;
+    var outside = facts.cards().outsideCards();
+    boolean exposed = outside.contains(Joker.INSTANCE) && outside.contains(Rules.gun(Trump.NO_TRUMP));
+    long returns = view.hand().stream().filter(c -> c instanceof StandardCard s
+        && s.suit() == mighty.suit() && !c.equals(mighty)).count();
+    return exposed || returns == 1 || view.contract().points() >= 17 || facts.trickPoints() > 0;
+  }
+
   public static Optional<Action> requestedSpecial(View view, PlayFacts facts) {
     if (view.role() != Role.FRIEND
         || view.contract().trump() != Trump.NO_TRUMP

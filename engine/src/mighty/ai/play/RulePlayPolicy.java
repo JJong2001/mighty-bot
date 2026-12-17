@@ -128,6 +128,9 @@ public final class RulePlayPolicy implements PlayPolicy {
           HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this));
     }
     var usual = usualDecision(view, facts, legal);
+    if (FriendSupportIntent.protectMightyHandoff(view, facts, usual.action())) {
+      return usual;
+    }
     var top = spreadTopLead(view, facts, legal);
     if (top.isPresent() && !top.get().action().equals(usual.action())) {
       return TurnTrace.changed(

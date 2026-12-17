@@ -22,6 +22,20 @@ class FriendReturnTransitionTest {
   private static final CardFriend ACE = new CardFriend(card("DA"));
 
   @Test
+  void preserveMightyHandoffAndTheOnlyReturnAfterConversion() {
+    var first = row(1, NT, p(0, "HA"), p(1, "H2"), p(2, "H9"), p(3, "H4"), p(4, "H5"));
+    for (int points : List.of(16, 17)) {
+      var v = view(2, 0, NT, points, "S4 SA D4 D6 D10 DK DA C6 C8", "",
+          new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, List.of(first),
+          List.of(p(0, "S2"), p(1, "S3")));
+      if (points == 17) v = withPriorContract(v, new Bid(16, Trump.CLUB));
+      var policy = new RulePlayPolicy();
+      assertEquals(card("SA"), policy.chooseForContractTrial(v).card());
+      assertEquals(card("SA"), policy.choose(v).card());
+    }
+  }
+
+  @Test
   void soloKeepsMightyWhileAnOrdinaryRunCanAbsorbJoker() {
     var first = row(1, NT, p(0, "HA"), p(1, "H3"), p(2, "H5"), p(3, "H7"), p(4, "H9"));
     var v = view(0, 0, NT, 17, "SA SK SQ SJ S10 DA DK DQ HK", "C4 C6 C9",
