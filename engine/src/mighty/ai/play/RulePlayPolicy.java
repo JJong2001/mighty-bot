@@ -66,6 +66,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
     var mightyDraw = MightyDrawJokerPlay.choose(view, facts, legal);
     if (mightyDraw.isPresent()) return mightyDraw.get();
+    var promotion = designatedKingOpeningResponse(view, facts, legal);
+    if (promotion.isPresent()) return promotion.get();
     var handoff = explicitNoTrumpMightyHandoff(view, facts, legal);
     if (handoff.isPresent()) return handoff.get();
     var pressure = honorPressure(view, facts, legal);
@@ -140,6 +142,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return MightyDrawJokerPlay.choose(view, facts, legal)
+        .or(() -> designatedKingOpeningResponse(view, facts, legal))
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
         .or(() -> honorPressure(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
@@ -147,6 +150,36 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
+  }
+
+  private static Optional<PlayDecision> designatedKingOpeningResponse(
+      View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    if (view.role() != Role.FRIEND || !view.trickNumber().isFirst() || view.trick().isEmpty()
+        || !(view.friendSelection() instanceof CardFriend selected)
+        || !(selected.card() instanceof StandardCard king) || king.rank() != Rank.KING
+        || trump.matches(king.suit()) || !view.hand().contains(king)) return Optional.empty();
+
+    var first = view.trick().get(0);
+    if (!first.seat().equals(view.context().declarer())
+        || !(first.action() instanceof StandardPlay lead) || lead.call()
+        || lead.card().suit() != king.suit() || lead.card().points() != 0
+        || lead.card().equals(Rules.mighty(trump))) {
+      return Optional.empty();
+    }
+    if (facts.isAllyTrickSecured()) {
+      return legal.stream()
+          .filter(a -> a instanceof StandardPlay ordinary && !ordinary.card().equals(king)
+              && !ordinary.card().equals(Rules.mighty(trump))
+              && !facts.winningActions().contains(a))
+          .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+          .map(a -> new PlayDecision(a, "이미 여당이 확보한 초구에서는 지정 K를 남깁니다.", true));
+    }
+    return facts.winningActions().stream()
+        .filter(legal::contains)
+        .filter(a -> a.card().equals(king))
+        .findFirst()
+        .map(a -> new PlayDecision(a, "주공의 낮은 초구에 지정 K로 응답해 같은 문양의 상위 승격을 돕습니다.", true));
   }
 
   // A low lead of the Mighty suit after declarer cashes an outside ace is a handoff,
@@ -250,6 +283,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return MightyDrawJokerPlay.choose(view, facts, legal)
+        .or(() -> designatedKingOpeningResponse(view, facts, legal))
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))

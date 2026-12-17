@@ -3,6 +3,8 @@ package mighty.ai.evaluation;
 import java.util.Comparator;
 import java.util.List;
 import mighty.ai.preparation.PreparationPlan;
+import mighty.ai.planning.NamedKingEntryPlan;
+import mighty.ai.analysis.HoldingControl;
 import mighty.game.bidding.Bid;
 import mighty.game.deal.DeckFactory;
 import mighty.game.rule.Rules;
@@ -17,6 +19,25 @@ public final class NoTrumpRebidRisk {
   private NoTrumpRebidRisk() {}
 
   public static boolean requiresPreparedConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
+    return requiresFastFallback(current, seen, plan)
+        || namedReturnNeedsConfirmation(current, seen, plan)
+        || TrumpInsuranceComparison.applies(current, plan.contract())
+            && TrumpInsuranceComparison.analyze(current, seen, plan)
+                .needsConfirmation(plan.contract().points());
+  }
+
+  private static boolean namedReturnNeedsConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
+    var next = plan.contract();
+    if (next.points() <= current.points() || !plan.reason().equals(NamedKingEntryPlan.ROUTE)) return false;
+    if (next.points() == Bid.MAX_POINTS) return true;
+    if (next.trump() == Trump.NO_TRUMP) return false;
+    var kept = seen.stream().filter(c -> !plan.discarded().contains(c)).toList();
+    var line = HoldingControl.analyze(kept, plan.discarded(), next.trump(), Suit.valueOf(next.trump().name()));
+    return line.length() == 4 || line.topRun() == 0;
+  }
+
+  /** Outer auction samples play the drawn deal; do not prune the added recheck inside every sample. */
+  public static boolean requiresFastFallback(Bid current, List<Card> seen, PreparationPlan plan) {
     return requiresConfirmation(current, seen, plan) || riskySameSuitFull(current, seen, plan);
   }
 

@@ -5,6 +5,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import mighty.ai.preparation.*;
+import mighty.ai.planning.NamedKingEntryPlan;
 import mighty.application.round.RoundPreparation;
 import mighty.application.round.RoundService;
 import mighty.game.*;
@@ -117,8 +118,15 @@ public final class PreparedRoundEvaluator {
         trace.fine("PREPARED_UPGRADE_CONFIRM contract=" + plans.get(best).contract()
             + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
             + " accepted=" + confirmation.accepted());
-        return plans.get(confirmation.accepted() ? best : stay);
+        if (confirmation.accepted()) return plans.get(best);
+        return alternateNamedEntry(history, seen, unseen, auction, plans, totals, completed, stay, best, key)
+            .orElse(plans.get(stay));
       }
+    }
+    if (plans.get(best).contract().equals(activeContract)) {
+      var alternate = alternateNamedEntry(
+          history, seen, unseen, auction, plans, totals, completed, best, -1, key);
+      if (alternate.isPresent()) return alternate.get();
     }
     var selected = plans.get(best);
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
@@ -154,18 +162,58 @@ public final class PreparedRoundEvaluator {
     return selected;
   }
 
+  // The small screen orders explicit friend/lead alternatives, but must not
+  // veto all of them before a paired confirmation against the current bid.
+  private static Optional<PreparationPlan> alternateNamedEntry(List<Bid> history,
+      List<Card> seen, List<Card> unseen, List<PublicBid> auction, List<PreparationPlan> plans,
+      int[] totals, int completed, int stay, int rejected, String key) {
+    if (completed < 3 || plans.stream().noneMatch(p -> p.reason().equals(NamedKingEntryPlan.ROUTE)))
+      return Optional.empty();
+    var options = new LinkedHashMap<Bid, Integer>();
+    for (int i = 0; i < plans.size(); i++) {
+      var p = plans.get(i);
+      if (i == rejected || !p.reason().equals(NamedKingEntryPlan.ROUTE)
+          || p.contract().points() <= plans.get(stay).contract().points()) continue;
+      options.merge(p.contract(), i, (a,b) -> totals[a] >= totals[b] ? a : b);
+    }
+    var shortlist = options.values().stream()
+        .sorted(Comparator.<Integer>comparingInt(i -> totals[i]).reversed()).limit(2).toList();
+    PreparationPlan selected = null;
+    double strongest = 0;
+    var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    for (int i : shortlist) {
+      var alternative = plans.get(i);
+      var confirmation = confirmRiskyUpgrade(
+          history, seen, unseen, auction, plans.get(stay), alternative, key);
+      trace.fine("NAMED_KING_ALTERNATIVE contract=" + alternative.contract()
+          + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
+          + " accepted=" + confirmation.accepted());
+      if (confirmation.accepted() && confirmation.lowerBound() > strongest) {
+        selected = alternative;
+        strongest = confirmation.lowerBound();
+      }
+    }
+    return Optional.ofNullable(selected);
+  }
+
   private record RebidConfirmation(boolean accepted, int pairs, double lowerBound) {}
 
   private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
       List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
       String key) {
-    final int requiredPairs = 24;
+    var insured = TrumpInsuranceComparison.mainForConfirmation(
+        history.get(history.size() - 1), seen, upgrade);
+    final int requiredPairs = insured.isPresent() && upgrade.contract().points() == 19 ? 32 : 24;
     final long budget = 2_000_000_000L;
     long start = System.nanoTime();
     var oldPayments = new ArrayList<Integer>();
     var newPayments = new ArrayList<Integer>();
     var stayRisk = new MainSuitRisk();
     var upgradeRisk = new MainSuitRisk();
+    var covered = new ArrayList<TrumpInsuranceComparison.Outcome>();
+    var exposed = new ArrayList<TrumpInsuranceComparison.Outcome>();
+    var outside = new ArrayList<TrumpInsuranceComparison.OutsideShape>();
+    var kept = plansKept(seen, stay, upgrade);
     var random = new Random((key + "|prepared-upgrade-confirm").hashCode());
     var plans = List.of(stay, upgrade);
     var resolved = new ResolvedPreparation[2];
@@ -193,6 +241,13 @@ public final class PreparedRoundEvaluator {
             payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
             var result = round.result().orElseThrow();
             (i == 0 ? stayRisk : upgradeRisk).record(MainSuitRisk.collapsed(result, round.history()), result);
+            if (insured.isPresent()) {
+              var suit = i == 0 ? Suit.valueOf(history.get(history.size() - 1).trump().name())
+                  : insured.get().suit();
+              (i == 0 ? covered : exposed).add(TrumpInsuranceComparison.audit(
+                  result, round.history(), suit, plans.get(i), kept.get(i)));
+              if (i == 1) outside.add(TrumpInsuranceComparison.sampleOutside(pool, result, insured.get()));
+            }
           }
         }
         oldPayments.add(payments[0]);
@@ -200,11 +255,46 @@ public final class PreparedRoundEvaluator {
       }
     }
     double lower = PairedSettlementComparison.lowerGainBound(oldPayments, newPayments);
-    return new RebidConfirmation(lower > 0 && !upgradeRisk.needsConfirmationOver(stayRisk),
+    boolean acceptableTail = insured.isPresent()
+        ? noEvidenceOfExtraCollapse(covered, exposed) : !upgradeRisk.needsConfirmationOver(stayRisk);
+    if (insured.isPresent()) {
+      var log = java.util.logging.Logger.getLogger("mighty.ai.contract");
+      log.fine(() -> "TRUMP_INSURANCE " + history.get(history.size() - 1) + " -> "
+          + upgrade.contract() + " main=" + insured.get().suit()
+          + " paired=" + oldPayments.size() + " lowerGain=" + lower
+          + " suited=" + insuranceTotals(covered) + " nt=" + insuranceTotals(exposed)
+          + " concentrated:" + outside.stream().filter(TrumpInsuranceComparison.OutsideShape::concentrated).count()
+          + " topWithFriend:" + outside.stream().filter(TrumpInsuranceComparison.OutsideShape::topWithFriend).count()
+          + " acceptableTail=" + acceptableTail);
+    }
+    return new RebidConfirmation(lower > 0 && acceptableTail,
         oldPayments.size(), lower);
   }
 
 
+  private static List<List<Card>> plansKept(List<Card> seen, PreparationPlan stay, PreparationPlan upgrade) {
+    return List.of(stay, upgrade).stream()
+        .map(plan -> seen.stream().filter(c -> !plan.discarded().contains(c)).toList()).toList();
+  }
+
+  private static String insuranceTotals(List<TrumpInsuranceComparison.Outcome> outcomes) {
+    return "mainLost:" + outcomes.stream().filter(TrumpInsuranceComparison.Outcome::mainInterrupted).count()
+        + ",plannedYield:" + outcomes.stream().filter(TrumpInsuranceComparison.Outcome::plannedYield).count()
+        + ",recoveredMain:" + outcomes.stream().filter(TrumpInsuranceComparison.Outcome::recoveredMain).count()
+        + ",severe:" + outcomes.stream().filter(TrumpInsuranceComparison.Outcome::severe).count()
+        + ",friendDiscard:" + outcomes.stream().filter(TrumpInsuranceComparison.Outcome::friendEnabledDiscard).count()
+        + ",sidePointsLost:" + outcomes.stream().mapToInt(TrumpInsuranceComparison.Outcome::lostSidePoints).sum();
+  }
+
+  static boolean noEvidenceOfExtraCollapse(List<TrumpInsuranceComparison.Outcome> suited,
+      List<TrumpInsuranceComparison.Outcome> noTrump) {
+    if (suited.size() != noTrump.size() || suited.isEmpty()) return false;
+    var oldFailures = suited.stream().map(o -> o.severe() ? 1 : 0).toList();
+    var newFailures = noTrump.stream().map(o -> o.severe() ? 1 : 0).toList();
+    // Judge excess severe losses as paired events; both avoided and additional
+    // collapses count. Recovered concessions belong only in the chip result.
+    return !PairedSettlementComparison.hasClearGain(oldFailures, newFailures);
+  }
   public record Outcome(
       int settlement, boolean succeeded, int nominal, Optional<Boolean> gameEnds) {
     public Outcome(int settlement, boolean succeeded) {
@@ -344,6 +434,13 @@ public final class PreparedRoundEvaluator {
   public double compareContracts(
       Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline,
       List<PublicBid> auction) {
+    if (baseline.contract().equals(current) && TrumpInsuranceComparison.applies(current, candidate.contract())
+        && NoTrumpRebidRisk.requiresPreparedConfirmation(current, seen, candidate)) {
+      var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
+      var key = seen.stream().map(Card::toCode).sorted().toList().toString();
+      var confirmation = confirmRiskyUpgrade(List.of(current), seen, unseen, auction, baseline, candidate, key);
+      return confirmation.accepted() ? confirmation.lowerBound() : Double.NEGATIVE_INFINITY;
+    }
     return compare(current, seen, candidate, baseline, auction, true);
   }
 

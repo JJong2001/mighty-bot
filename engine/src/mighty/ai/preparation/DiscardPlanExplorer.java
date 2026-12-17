@@ -3,6 +3,8 @@ package mighty.ai.preparation;
 import java.util.*;
 import mighty.ai.evaluation.NoTrumpRebidRisk;
 import mighty.ai.planning.MightyDrawJokerPlan;
+import mighty.ai.planning.NamedKingEntryPlan;
+import mighty.ai.planning.SuitedReturnPressure;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
@@ -25,7 +27,7 @@ final class DiscardPlanExplorer {
 
   // 비교 실험에서 선별 전과 동일한 버림 대표안을 복원한다.
   DiscardPlanExplorer(boolean prune) { this.prune = prune; }
-  enum Route { MIGHTY_DRAW_JOKER, RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
+  enum Route { MIGHTY_DRAW_JOKER, NAMED_KING_ENTRY, RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
       Set<Suit> cleared) {}
   record Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
@@ -40,7 +42,7 @@ final class DiscardPlanExplorer {
     var options = explore(view, awarded, true);
     var order = preference(view);
     var best = options.stream().min(order).orElseThrow();
-    if (NoTrumpRebidRisk.requiresPreparedConfirmation(view.contract(), view.hand(), best.plan()))
+    if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan()))
       best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
           .min(order).orElse(best);
     if (view.contract().trump() != Trump.NO_TRUMP || view.contract().points() != 15)
@@ -383,6 +385,13 @@ final class DiscardPlanExplorer {
     }
 
     void generate() {
+      // A low side card is an entry, not a conceded trick, when we keep
+      // its ace and can explicitly call the external king to take over.
+      var namedShape = nt ? main.size() >= 5 && main.tops() > 0 : main.size() >= 4;
+      if (namedShape && view.contract().points() >= (nt ? 16 : 15))
+        NamedKingEntryPlan.candidates(kept, buried, trump, main.suit()).forEach(entry ->
+            offer(Route.NAMED_KING_ENTRY, entry.opening().suit(), new CardFriend(entry.friend()),
+                entry.opening(), null, false));
       // 현재 기루 공약은 뚜렷한 승격 문양이 없어도 합법적인 지원 요청을 남긴다.
       if (!nt && view.contract().trump() == trump) {
         FriendSelection helper = !mighty ? new CardFriend(Rules.mighty(trump))
@@ -513,8 +522,19 @@ final class DiscardPlanExplorer {
               || f.card().equals(Rules.mighty(trump))) ? 1 : 0);
       int projectedLosses = nt && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
+      SuitedReturnPressure returnPressure = route == Route.NAMED_KING_ENTRY && !nt
+          ? SuitedReturnPressure.forOutside(main.outside().size()) : null;
+      // Count the named friend entry once on the side. The two controls are
+      // reserved for main rounds, not double-counted as side recoveries.
+      int namedSideConcessions = Math.max(0, sideLosses - 1);
+      int namedMainConcessions = returnPressure == null ? 0 : returnPressure.expectedConcessions(controls);
+      boolean trialOnReturn = returnPressure != null && returnPressure.friendMayReturn() > 0
+          && namedMainConcessions <= 1 && namedSideConcessions <= 1;
+      if (returnPressure != null && returnPressure.friendMayReturn() > 0)
+        projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
         if (route == Route.HANDOFF && !bid.equals(view.contract())) continue;
+        if (route == Route.NAMED_KING_ENTRY && nt && bid.points() < 18) continue;
         // 풀노에서 사이드 K를 즉시 승격해 주력으로 돌아와야 하면 A 보유자를 지정한다.
         // 다른 자리가 초구를 따면 외부 A가 남고 주력 반환 신호도 달라진다.
         if (nt && bid.points() == Bid.MAX_POINTS && route == Route.FIRST_TRICK && side != null) {
@@ -535,9 +555,14 @@ final class DiscardPlanExplorer {
             && friend instanceof CardFriend target
             && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
             && losses == allowance + 1;
-        if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback) continue;
-        if (bid.points() == 20 && (route == Route.CONCEDE || losses > 0
+        boolean speculativeReturn = trialOnReturn
+            && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
+        if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback
+            && !speculativeReturn) continue;
+        if (bid.points() == 20 && !speculativeReturn && (route == Route.CONCEDE || losses > 0
             || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
+        if (bid.points() == 20 && returnPressure != null && !speculativeReturn
+            && !bid.equals(view.contract())) continue;
         // 주력에서 특수 카드를 요청하면 별도 물패까지 맡길 수 없다.
         if (prune && bid.points() == 20 && !bid.equals(view.contract())) {
           if (route == Route.RECOVER || (route == Route.SPECIAL || route == Route.SIDE_ENTRY)

@@ -21,6 +21,7 @@ import java.util.function.LongConsumer;
 import java.util.stream.Stream;
 import mighty.ai.bidding.BidExpectedScoreEvaluator.ScoreSamples;
 import mighty.ai.planning.HighNoTrumpPlan;
+import mighty.ai.planning.NamedKingEntryPlan;
 import mighty.ai.planning.SpreadNoTrumpPlan;
 import mighty.game.bidding.Bid;
 import mighty.game.bidding.BidOffer;
@@ -30,6 +31,9 @@ import mighty.game.bidding.LegalBiddingActions;
 import mighty.game.bidding.PublicBid;
 import mighty.game.observation.BiddingView;
 import mighty.model.Trump;
+import mighty.model.Suit;
+import mighty.model.StandardCard;
+import mighty.game.rule.Rules;
 
 /** 자발적 입찰 자격과 강제 첫 공약을 분리하고 운영 가능한 후보만 경쟁시킵니다. */
 public final class RuleBiddingPolicy implements BiddingPolicy {
@@ -223,6 +227,31 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     return List.copyOf(offers);
   }
 
+  /** First response only. This adds a candidate, never a bid or opening shortcut. */
+  static Optional<BidOffer> namedKingCounterOffer(BiddingView view, PublicBid standing,
+      List<BidOffer> legal, java.util.Collection<BidOffer> existing) {
+    if (standing.seat().equals(view.self())
+        || !(standing.action() instanceof BidOffer rival)
+        || rival.bid().points() != 16 || rival.bid().trump() == Trump.NO_TRUMP
+        || view.bidding().hasOffered(view.self())
+        || view.bidding().participants().format() != mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
+        || view.bidding().history().stream().filter(bid -> bid.seat().equals(standing.seat())
+            && bid.action() instanceof BidOffer).count() != 1) return Optional.empty();
+    var cards = view.hand();
+    return legal.stream()
+        .filter(o -> o.bid().points() == 17 && o.bid().trump() != Trump.NO_TRUMP)
+        .filter(o -> existing.stream().noneMatch(before -> before.bid().trump() == o.bid().trump()))
+        .filter(o -> ordinaryTrumps(cards, o.bid().trump()) >= 4)
+        .filter(o -> NamedKingEntryPlan.candidates(cards, List.of(), o.bid().trump(),
+            Suit.valueOf(o.bid().trump().name())).findFirst().isPresent())
+        .max(Comparator.comparingLong((BidOffer o) -> ordinaryTrumps(cards, o.bid().trump())));
+  }
+
+  private static long ordinaryTrumps(List<mighty.model.Card> cards, Trump trump) {
+    return cards.stream().filter(c -> c instanceof StandardCard card && trump.matches(card.suit())
+        && !card.equals(Rules.mighty(trump))).count();
+  }
+
   private BiddingAction choose(
       BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback, long deadline,
       LongConsumer shorten) {
@@ -268,7 +297,13 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
                   && policy.restoreDisguise(offer.bid()).isEmpty())
           .filter(offer -> offers.stream().noneMatch(bid -> bid.bid().trump() == offer.bid().trump()))
           .forEach(offers::add);
+      var promotionCounter = namedKingCounterOffer(view, standing.orElseThrow(), legal, offers);
+      promotionCounter.ifPresent(offers::add);
       logCandidates(offers);
+      if (promotionCounter.isPresent()) {
+        return ContestedSuitAuction.evaluateNamedKingCounter(
+            view, standing.orElseThrow(), List.copyOf(offers), fallback, deadline, shorten).choice();
+      }
       if (offers.isEmpty() && kittyDevelopment.isEmpty()) return BidPass.INSTANCE;
       return ContestedSuitAuction.evaluateFirst(
           view, List.copyOf(offers), kittyDevelopment, policy, fallback, deadline, shorten,
