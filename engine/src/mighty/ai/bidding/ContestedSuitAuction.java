@@ -204,8 +204,11 @@ public final class ContestedSuitAuction {
     }
     kittyDevelopment.ifPresent(alternatives::add);
     var comparedOffers = List.copyOf(alternatives);
-    deadline = Math.min(deadline,
-        start + (uncontested ? FIRST_OPENING_MAX_NANOS : FIRST_CONTEST_MAX_NANOS));
+    // 동등성 검사에서는 실전용 단축 예산 대신 호출자의 제한 안에서 같은 표본을 완주한다.
+    if (!Boolean.getBoolean("mighty.verification.fixedAuctionSample")) {
+      deadline = Math.min(deadline,
+          start + (uncontested ? FIRST_OPENING_MAX_NANOS : FIRST_CONTEST_MAX_NANOS));
+    }
     shorten.accept(deadline);
     AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_CANDIDATES,
         comparedOffers.size() + (passAllowed ? 1 : 0));
@@ -533,7 +536,9 @@ public final class ContestedSuitAuction {
     // A faster opening screen should leave time to confirm at least three pairs.
     long extension = Math.min(EXTRA_MAX_NANOS, (now - start) / 4);
     if (!disguises.isEmpty()) extension *= 2;
-    long stop = openingScreen(view, first != null) ? deadline : Math.min(deadline, now + extension);
+    long stop = openingScreen(view, first != null)
+        || Boolean.getBoolean("mighty.verification.fixedAuctionSample")
+        ? deadline : Math.min(deadline, now + extension);
     shorten.accept(stop);
     var service = defense ? trialService() : auctionService(view, first != null);
     boolean guard = view.bidding().highestBid()

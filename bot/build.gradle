@@ -40,6 +40,8 @@ tasks.register('policyParity', JavaExec) {
     dependsOn tasks.named('parityClasses'), tasks.named('botJar')
     classpath = files(tasks.named('botJar').flatMap { it.archiveFile }, sourceSets.parity.output)
     mainClass = 'mighty.bridge.PolicyParityCheck'
+    systemProperty 'mighty.verification.fixedDiscardSample', 'true'
+    systemProperty 'mighty.verification.fixedAuctionSample', 'true'
     jvmArgs '-Dfile.encoding=UTF-8'
 }
 

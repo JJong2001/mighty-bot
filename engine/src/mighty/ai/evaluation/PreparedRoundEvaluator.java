@@ -18,6 +18,9 @@ import mighty.model.*;
 /** 준비를 확정한 후보의 대국 평가를 공유합니다. 배분 순서·표본 수·정산 기준을 보존합니다. */
 public final class PreparedRoundEvaluator {
 
+  // 브리지 동등성 검사는 두 호출 모두 같은 8개 배분을 완료해야 한다.
+  private static final boolean FIXED_DISCARD_SAMPLE =
+      Boolean.getBoolean("mighty.verification.fixedDiscardSample");
   private static final int KNOWN_KITTY_SAMPLES = 32;
   private static final int CONFIRM_KNOWN_KITTY_SAMPLES = 128;
   private static final Map<PreparedEvaluationKey, List<Outcome>> PREPARED_CACHE =
@@ -63,7 +66,7 @@ public final class PreparedRoundEvaluator {
         try (var allocation = ChipEvaluation.withDraw(pool, key)) {
           for (int i = 0; i < plans.size(); i++) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-            if (System.nanoTime() - start > 2_000_000_000L) break draws;
+            if (!FIXED_DISCARD_SAMPLE && System.nanoTime() - start > 2_000_000_000L) break draws;
             var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
             for (int h = 1; h < history.size(); h++) {
               var bid = history.get(h);
