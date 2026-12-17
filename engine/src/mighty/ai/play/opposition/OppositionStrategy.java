@@ -7,6 +7,7 @@ import mighty.ai.play.PlayFacts;
 import mighty.ai.play.RoleStrategy;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
+import mighty.game.friend.CardFriend;
 import mighty.game.friend.UnrevealedFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
@@ -38,6 +39,29 @@ public final class OppositionStrategy implements RoleStrategy {
   public static List<Action> followCandidates(View view, PlayFacts facts, List<Action> legal) {
     var trump = view.contract().trump();
     var winner = facts.currentWinner().orElseThrow();
+    var mighty = Rules.mighty(trump);
+    if (trump == Trump.NO_TRUMP && view.hand().contains(mighty)
+        && view.friendSelection().equals(new CardFriend(Joker.INSTANCE))
+        && winner.seat().equals(view.context().declarer())
+        && view.trick().get(0).seat().equals(winner.seat())
+        && facts.conditions().leadSuit() == mighty.suit()) {
+      var capture = legal.stream().filter(a -> a.card().equals(mighty)).toList();
+      var covers = legal.stream().filter(a -> a.card() instanceof StandardCard c
+          && c.suit() == mighty.suit() && !c.equals(mighty)
+          && c.points() == 0 && !facts.winningActions().contains(a)).toList();
+      if (!capture.isEmpty() && !covers.isEmpty()) {
+        int secured = facts.trickPoints() + mighty.points();
+        int needed = ContractFailurePressure.pointsToDefeat(view, facts);
+        // 지금 공약을 깨거나 마이티와 선출 외에 추가 점수가 실렸으면 확보한다.
+        if (secured >= needed || (secured >= 3 && covers.size() <
+            facts.locations().countRange(winner.seat(), mighty.suit()).maximum())) {
+          return capture;
+        }
+        if (secured < 3 && facts.winningActions().stream().noneMatch(a -> !a.card().equals(mighty))) {
+          return covers;
+        }
+      }
+    }
     if (trump != Trump.NO_TRUMP
         && winner.action().card() instanceof Joker
         && facts.allyWinning() && facts.isSecured(winner)) {

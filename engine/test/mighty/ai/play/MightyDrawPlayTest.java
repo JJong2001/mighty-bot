@@ -100,6 +100,15 @@ class MightyDrawPlayTest {
   }
 
   @Test
+  void oppositionWaitsForLoadedPointsUnlessTheContractAlreadyBreaks() {
+    String own = "SA S5 S2 D2 D3 H3 H4 CK C7 C9";
+    expect(view(1, 0, NT, 17, own, "", FRIEND, HIDDEN, List.of(), List.of(p(0, "SK"))), "S2");
+    expect(view(1, 0, NT, 19, own, "", FRIEND, HIDDEN, List.of(), List.of(p(0, "SK"))), "SA");
+    expect(view(2, 0, NT, 16, own, "", FRIEND, HIDDEN, List.of(), List.of(p(0, "SK"), p(1, "S10"))),
+        "SA");
+  }
+
+  @Test
   void ordinaryJokerFriendDoesNotReadAnUnrelatedDiscard() {
     var v = view(1, 0, NT, 17, "JK S5 D4 H2 H3 C8 C9 C10 CQ CA", "", FRIEND, HIDDEN, List.of(),
         List.of(p(0, "H5")));
