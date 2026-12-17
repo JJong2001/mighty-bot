@@ -10,6 +10,12 @@ public final class PairedSettlementComparison {
 
   private PairedSettlementComparison() {}
 
+  /** 정상 위험 비교에 필요한 세 배분을 못 채웠으면 일관된 개선이 있어야 전환한다. */
+  public static boolean enoughForSwitch(List<Integer> baseline, List<Integer> alternative) {
+    return baseline.size() == alternative.size()
+        && (baseline.size() >= 3 || hasClearGain(baseline, alternative));
+  }
+
   public static boolean hasClearGain(List<? extends Number> baseline, List<? extends Number> alternative) {
     return lowerGainBound(baseline, alternative) > 0;
   }

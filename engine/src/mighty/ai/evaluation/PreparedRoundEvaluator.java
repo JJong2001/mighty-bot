@@ -94,6 +94,12 @@ public final class PreparedRoundEvaluator {
             + " opening=" + plans.get(i).openingLead() + " second=" + plans.get(i).secondLead());
     }
     for (int i = 1; i < totals.length; i++) if (totals[i] > totals[best]) best = i;
+    // 한 배분의 대박만으로 공약이나 팀 구성을 바꾸지 않는다.
+    if (switchesPlan(baseline, plans.get(best))
+        && !PairedSettlementComparison.enoughForSwitch(samples.get(0), samples.get(best))) {
+      trace.fine("INSUFFICIENT_PAIRED_EVIDENCE draws=" + completed);
+      best = 0;
+    }
     if (completed >= 3) {
       int safer = -1;
       for (int i = 0; i < totals.length; i++) {
@@ -116,7 +122,7 @@ public final class PreparedRoundEvaluator {
     }
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
     if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
-        || completed == 0) return selected;
+        || completed < 2) return selected;
     var current = history.get(0);
     // 초구를 위임한 경우 실전 프렌드 결정이 후보 생성 시 지정과 다를 수 있다.
     var finalists = new ArrayList<>(plans);
@@ -144,6 +150,11 @@ public final class PreparedRoundEvaluator {
     var confirmed = selected;
     trace.fine(() -> "CONFIRMED_PLAN " + confirmed);
     return selected;
+  }
+
+  private static boolean switchesPlan(PreparationPlan current, PreparationPlan alternative) {
+    return !current.contract().equals(alternative.contract())
+        || !current.friend().equals(alternative.friend());
   }
 
   public record Outcome(
