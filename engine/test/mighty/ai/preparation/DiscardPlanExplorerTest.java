@@ -22,6 +22,23 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
   @Test
+  void compareJokerLossSoloAndFullJokerFriendOnTheSameBurial() {
+    var bid = new Bid(16, Trump.NO_TRUMP);
+    var cards = CardParser.parseList("SA SK SQ SJ S10 DA DK DQ HA HK C4 C6 C9");
+    var view = new DiscardView(new Seat(0), bid, cards);
+    var plans = new DiscardPlanExplorer().explore(view, bid).stream()
+        .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.discarded().containsAll(CardParser.parseList("C4 C6 C9")))
+        .filter(p -> p.contract().trump() == Trump.NO_TRUMP).toList();
+    assertTrue(plans.stream().anyMatch(p -> p.friend() == SpecialFriend.NONE
+        && p.contract().points() == 17 && p.openingLead().equals(Optional.of(CardParser.parse("HA")))));
+    assertTrue(plans.stream().anyMatch(p -> p.contract().points() == 20
+        && p.friend().equals(new CardFriend(Joker.INSTANCE))));
+    assertFalse(plans.stream().anyMatch(p -> p.contract().points() == 20
+        && p.friend() == SpecialFriend.NONE));
+  }
+
+  @Test
   void keepLongSideQueenWhenTwoSuitsCanBeCleared() {
     var bid = new Bid(15, Trump.SPADE);
     var view = new DiscardView(new Seat(0), bid,

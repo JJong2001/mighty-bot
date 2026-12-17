@@ -21,6 +21,16 @@ class FriendReturnTransitionTest {
   private static final Trump NT = Trump.NO_TRUMP;
   private static final CardFriend ACE = new CardFriend(card("DA"));
 
+  @Test
+  void soloKeepsMightyWhileAnOrdinaryRunCanAbsorbJoker() {
+    var first = row(1, NT, p(0, "HA"), p(1, "H3"), p(2, "H5"), p(3, "H7"), p(4, "H9"));
+    var v = view(0, 0, NT, 17, "SA SK SQ SJ S10 DA DK DQ HK", "C4 C6 C9",
+        SpecialFriend.NONE, NoFriend.INSTANCE, List.of(first), List.of());
+    var policy = new RulePlayPolicy();
+    assertEquals(card("HK"), policy.choose(v).card());
+    assertEquals(card("HK"), policy.chooseForContractTrial(v).card());
+  }
+
   private static List<PublicTrick> returnedPrimary(String discarded) {
     return List.of(
         row(1, NT, p(0, "C6"), p(1, "CA"), p(2, "C2"), p(3, "C4"), p(4, "C5")),

@@ -12,6 +12,7 @@ import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
 import mighty.game.action.StandardPlay;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
@@ -260,9 +261,33 @@ public final class RulePlayPolicy implements PlayPolicy {
         .orElseGet(() -> usualDecision(view, facts, legal));
   }
 
+  private static Optional<PlayDecision> soloJokerRecovery(
+      View view, PlayFacts facts, List<Action> legal) {
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (view.role() != Role.DECLARER || view.contract().trump() != Trump.NO_TRUMP
+        || view.friendSelection() != SpecialFriend.NONE || !view.hand().contains(mighty)
+        || view.hand().contains(Rules.gun(Trump.NO_TRUMP))
+        || !view.hand().stream().allMatch(facts::isSuitTop)) {
+      return Optional.empty();
+    }
+    boolean external = facts.cards().outsideCards().contains(Joker.INSTANCE);
+    if (!view.trick().isEmpty() || view.hand().size() == 2 && external) {
+      return legal.stream().filter(a -> a.card().equals(mighty)).findFirst()
+          .map(a -> new PlayDecision(a, "마이티로 회수하거나 마지막 조커 사용 기회를 막습니다.", true));
+    }
+    if (!external || view.trickNumber().isFirst()) return Optional.empty();
+    return legal.stream().filter(a -> !a.card().equals(mighty))
+        .min(java.util.Comparator.comparingLong((Action a) -> view.hand().stream()
+            .filter(c -> c instanceof StandardCard s && s.suit() == ((StandardCard) a.card()).suit())
+            .count()).thenComparingInt(a -> -((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "짧은 문양의 탑부터 쓰고 마이티를 남깁니다.", true));
+  }
+
   // 흘릴 패가 한 장뿐이면 회수보다 먼저 주력의 확정 승구를 모두 챙긴다.
   private static Optional<PlayDecision> finishNoTrumpRun(
       View view, PlayFacts facts, List<Action> legal) {
+    var solo = soloJokerRecovery(view, facts, legal);
+    if (solo.isPresent()) return solo;
     if (view.role() != Role.DECLARER || !view.trick().isEmpty()
         || view.contract().trump() != Trump.NO_TRUMP || view.hand().size() < 2
         || view.trickNumber().value() <= 2 || view.hand().contains(Joker.INSTANCE)

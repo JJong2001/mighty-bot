@@ -3,6 +3,7 @@ package mighty.ai.preparation;
 import java.util.*;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.SuitFriendPlan;
+import mighty.ai.planning.NoTrumpSoloPlan;
 import mighty.ai.planning.SideSupport;
 import mighty.ai.planning.MightyDrawPlan;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
@@ -35,7 +36,7 @@ final class DiscardPlanExplorer {
     this.prune = prune;
   }
 
-  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, DRAW_MIGHTY}
+  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -548,6 +549,14 @@ final class DiscardPlanExplorer {
 
     void generate() {
       offerCurrentSuitHandoff();
+      if (nt && !joker && mighty && !kept.contains(gun)
+          && lines.stream().allMatch(line -> line.loose() == 0)) {
+        // 조커 한 구를 허용하고 마이티로 회수한다. 조커프 무실점 경로도 남긴다.
+        var opening = lines.stream().filter(line -> line.size() > 0)
+            .min(Comparator.comparingInt(DiscardLine::size)).orElseThrow();
+        offer(Route.JOKER_LOSS, null, SpecialFriend.NONE, opening.high(), null, false);
+        offer(Route.RUN, null, new CardFriend(Joker.INSTANCE), opening.high(), null, false);
+      }
       if (nt && !joker && mighty && !kept.contains(gun)) {
         request(new CardFriend(Joker.INSTANCE));
         return;
@@ -701,7 +710,7 @@ final class DiscardPlanExplorer {
       }
       boolean solo = friend == SpecialFriend.NONE;
       int help = solo ? 0 : supported(side == null ? main.suit() : side, friend) ? 2 : 1;
-      int losses = loose;
+      int losses = loose + (route == Route.JOKER_LOSS ? 1 : 0);
       for (var line : sides) {
         if (line.developable() && (line.suit() == side || route == Route.SPECIAL
             || route == Route.SIDE_ENTRY)) {
@@ -724,6 +733,9 @@ final class DiscardPlanExplorer {
       int projectedLosses = (nt || main.tops() > 0) && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
       for (var bid : bids) {
+        if (route == Route.JOKER_LOSS && !NoTrumpSoloPlan.supports(bid)) {
+          continue;
+        }
         if ((route == Route.HANDOFF || route == Route.TWO_SUITS) && !bid.equals(view.contract())) {
           continue;
         }
