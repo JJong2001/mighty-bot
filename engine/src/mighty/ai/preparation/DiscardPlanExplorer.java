@@ -27,7 +27,7 @@ final class DiscardPlanExplorer {
 
   // 비교 실험에서 선별 전과 동일한 버림 대표안을 복원한다.
   DiscardPlanExplorer(boolean prune) { this.prune = prune; }
-  enum Route { MIGHTY_DRAW_JOKER, NAMED_KING_ENTRY, RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
+  enum Route { MIGHTY_DRAW_JOKER, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS, RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
       Set<Suit> cleared) {}
   record Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
@@ -385,6 +385,34 @@ final class DiscardPlanExplorer {
     }
 
     void generate() {
+      // Compare the one-extra-trick line only when the main already stands.
+      // The low entry empties its suit; the partner's secured top is not assumed.
+      if (nt && mighty && !joker && main.size() >= 4
+          && main.tops() >= 3 && main.loose() <= 1 && loose >= 2 && loose <= 3) {
+        var mightyCard = Rules.mighty(trump);
+        for (var side : sides) {
+          if (side.size() == 1 && side.hasWater() && side.suit() != mightyCard.suit()
+              && !side.low().equals(gun)) {
+            offer(Route.ONE_TRICK_SHEDDING, side.suit(), new CardFriend(Joker.INSTANCE),
+                mightyCard, side.low(), false);
+          }
+        }
+      }
+      // A toss is not another entry: own main must already be a run and
+      // there must be no independent side top to receive a return.
+      if (nt && mighty && joker && main.size() >= 4 && main.tops() == main.size()
+          && sides.size() >= 2 && tops == 0) {
+        for (var side : sides) {
+          var ace = new StandardCard(side.suit(), Rank.ACE);
+          if (ace.equals(Rules.mighty(trump)) || !side.outside().contains(ace)
+              || !side.hasWater() || side.low().equals(gun)
+              || !view.auction().stream().anyMatch(p -> !p.seat().equals(view.self())
+                  && p.action() instanceof BidOffer bid && bid.bid().points() >= 15
+                  && bid.bid().trump().matches(side.suit()))) continue;
+          offer(Route.NO_TRUMP_TOSS, side.suit(), new CardFriend(ace),
+              main.high(), null, false);
+        }
+      }
       // A low side card is an entry, not a conceded trick, when we keep
       // its ace and can explicitly call the external king to take over.
       var namedShape = nt ? main.size() >= 5 && main.tops() > 0 : main.size() >= 4;
@@ -511,10 +539,12 @@ final class DiscardPlanExplorer {
           losses -= Math.min(line.loose(), line.promoted());
       }
       int controls = (mighty ? 1 : 0) + (joker ? 1 : 0);
-      int entry = route == Route.CONCEDE ? 1 : 0;
+      int entry = route == Route.CONCEDE || route == Route.ONE_TRICK_SHEDDING ? 1 : 0;
       int uncovered = Math.max(0, main.blockers() - Math.max(0, controls - entry));
       int sideLosses = losses;
-      losses = Math.max(0, losses + uncovered - help);
+      // A completed line absorbs the low entry and at most one other water.
+      int relief = route == Route.ONE_TRICK_SHEDDING ? 2 : route == Route.NO_TRUMP_TOSS ? 1 : help;
+      losses = Math.max(0, losses + uncovered - relief);
       // A distribution risk affects discard preference, not contract legality or the
       // hard loss allowance. Keep the risky plan in the paired settlement comparison.
       int sweeps = Math.max(0, controls - entry)
@@ -534,6 +564,7 @@ final class DiscardPlanExplorer {
         projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
         if (route == Route.HANDOFF && !bid.equals(view.contract())) continue;
+        if ((route == Route.ONE_TRICK_SHEDDING || route == Route.NO_TRUMP_TOSS) && bid.points() < 15) continue;
         if (route == Route.NAMED_KING_ENTRY && nt && bid.points() < 18) continue;
         // 풀노에서 사이드 K를 즉시 승격해 주력으로 돌아와야 하면 A 보유자를 지정한다.
         // 다른 자리가 초구를 따면 외부 A가 남고 주력 반환 신호도 달라진다.
@@ -557,8 +588,10 @@ final class DiscardPlanExplorer {
             && losses == allowance + 1;
         boolean speculativeReturn = trialOnReturn
             && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
+        boolean trialToss = route == Route.NO_TRUMP_TOSS && bid.points() < Bid.MAX_POINTS
+            && sideLosses <= 3; // Admission to trial, not credit for unobserved friend winners.
         if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback
-            && !speculativeReturn) continue;
+            && !speculativeReturn && !trialToss) continue;
         if (bid.points() == 20 && !speculativeReturn && (route == Route.CONCEDE || losses > 0
             || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
         if (bid.points() == 20 && returnPressure != null && !speculativeReturn
@@ -640,6 +673,11 @@ final class DiscardPlanExplorer {
       if (weakA != weakB) return weakA < weakB;
     }
     if (next.buriedPoints() != old.buriedPoints()) return next.buriedPoints() > old.buriedPoints();
+    if (route == Route.ONE_TRICK_SHEDDING) {
+      int low = next.plan().secondLead().orElseThrow().rank().value();
+      int other = old.plan().secondLead().orElseThrow().rank().value();
+      if (low != other) return low < other;
+    }
     if (route == Route.CONCEDE) {
       int low = next.plan().openingLead().orElseThrow().rank().value();
       int other = old.plan().openingLead().orElseThrow().rank().value();

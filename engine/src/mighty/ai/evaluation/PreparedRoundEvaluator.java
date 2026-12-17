@@ -110,6 +110,7 @@ public final class PreparedRoundEvaluator {
       int stay = -1;
       for (int i = 0; i < plans.size(); i++) {
         if (plans.get(i).contract().equals(activeContract)
+            && (!plans.get(best).requestsNoTrumpSupportTrial() || !plans.get(i).requestsNoTrumpSupportTrial())
             && (stay < 0 || totals[i] > totals[stay])) stay = i;
       }
       if (stay >= 0) {
@@ -167,12 +168,12 @@ public final class PreparedRoundEvaluator {
   private static Optional<PreparationPlan> alternateNamedEntry(List<Bid> history,
       List<Card> seen, List<Card> unseen, List<PublicBid> auction, List<PreparationPlan> plans,
       int[] totals, int completed, int stay, int rejected, String key) {
-    if (completed < 3 || plans.stream().noneMatch(p -> p.reason().equals(NamedKingEntryPlan.ROUTE)))
+    if (completed < 3 || plans.stream().noneMatch(PreparedRoundEvaluator::explicitFriendAlternative))
       return Optional.empty();
     var options = new LinkedHashMap<Bid, Integer>();
     for (int i = 0; i < plans.size(); i++) {
       var p = plans.get(i);
-      if (i == rejected || !p.reason().equals(NamedKingEntryPlan.ROUTE)
+      if (i == rejected || !explicitFriendAlternative(p)
           || p.contract().points() <= plans.get(stay).contract().points()) continue;
       options.merge(p.contract(), i, (a,b) -> totals[a] >= totals[b] ? a : b);
     }
@@ -185,7 +186,7 @@ public final class PreparedRoundEvaluator {
       var alternative = plans.get(i);
       var confirmation = confirmRiskyUpgrade(
           history, seen, unseen, auction, plans.get(stay), alternative, key);
-      trace.fine("NAMED_KING_ALTERNATIVE contract=" + alternative.contract()
+      trace.fine("EXPLICIT_FRIEND_ALTERNATIVE route=" + alternative.reason() + " contract=" + alternative.contract()
           + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
           + " accepted=" + confirmation.accepted());
       if (confirmation.accepted() && confirmation.lowerBound() > strongest) {
@@ -194,6 +195,11 @@ public final class PreparedRoundEvaluator {
       }
     }
     return Optional.ofNullable(selected);
+  }
+
+  private static boolean explicitFriendAlternative(PreparationPlan plan) {
+    return plan.reason().equals(NamedKingEntryPlan.ROUTE)
+        || plan.requestsNoTrumpSupportTrial();
   }
 
   private record RebidConfirmation(boolean accepted, int pairs, double lowerBound) {}
@@ -346,10 +352,11 @@ public final class PreparedRoundEvaluator {
       List<Bid> afterDiscard,
       FriendSelection friend,
       Optional<mighty.model.StandardCard> openingLead,
-      Optional<mighty.model.StandardCard> secondLead) {
+      Optional<mighty.model.StandardCard> secondLead,
+      Optional<mighty.model.Suit> lateTossMain) {
     public ResolvedPreparation(List<Bid> beforeDiscard, List<Card> discarded,
         List<Bid> afterDiscard, FriendSelection friend) {
-      this(beforeDiscard, discarded, afterDiscard, friend, Optional.empty(), Optional.empty());
+      this(beforeDiscard, discarded, afterDiscard, friend, Optional.empty(), Optional.empty(), Optional.empty());
     }
   }
 
@@ -564,7 +571,7 @@ public final class PreparedRoundEvaluator {
       }
       round.chooseFriend(DECLARER, preparation.friend());
       preparation.openingLead().ifPresent(
-          card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead()));
+          card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead(), preparation.lateTossMain()));
     } else {
       ROUND_PREPARATION.choosePreparedFriend(
           round, preparation.contract(), bid -> round.reviseContract(DECLARER, bid),
@@ -574,7 +581,8 @@ public final class PreparedRoundEvaluator {
     return new ResolvedPreparation(
         List.copyOf(history.subList(first, middle)), preparation.discarded(),
         List.copyOf(history.subList(middle, history.size())),
-            round.friendSelection().orElseThrow(), preparation.openingLead(), preparation.secondLead());
+            round.friendSelection().orElseThrow(), preparation.openingLead(), preparation.secondLead(),
+            preparation.lateTossMain());
   }
 
   public static Outcome playPrepared(RoundState round, ResolvedPreparation preparation) {
@@ -594,7 +602,7 @@ public final class PreparedRoundEvaluator {
     for (var bid : preparation.afterDiscard()) round.reviseContract(DECLARER, bid);
     round.chooseFriend(DECLARER, preparation.friend());
     preparation.openingLead().ifPresent(
-        card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead()));
+        card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead(), preparation.lateTossMain()));
   }
 
   private static Outcome playResolved(RoundState round) {
@@ -624,7 +632,7 @@ public final class PreparedRoundEvaluator {
     }
     round.chooseFriend(actor, preparation.friend());
     preparation.openingLead().ifPresent(
-        card -> round.planOpeningLeads(actor, card, preparation.secondLead()));
+        card -> round.planOpeningLeads(actor, card, preparation.secondLead(), preparation.lateTossMain()));
   }
 
   private static void discard(RoundState round, PreparationPlan preparation) {

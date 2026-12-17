@@ -78,7 +78,7 @@ public final class RoundPreparation {
             view, history.get(0), history, plan.contract(), java.util.Optional.of(plan.friend()));
         for (var bid : declarations) revise.apply(bid);
         submit.apply(plan.friend());
-        plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead()));
+        plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead(), plan.lateTossMain()));
       } else {
         choosePreparedFriend(round, plan.contract(), revise, submit);
       }
@@ -111,7 +111,7 @@ public final class RoundPreparation {
     if (view.contract().trump() == mighty.model.Trump.NO_TRUMP) {
       var plan = planner.finalNoTrumpFriend(view);
       submit.apply(plan.friend());
-      plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead()));
+      plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead(), plan.lateTossMain()));
     } else {
       submit.apply(friendPolicy.choose(view));
     }

@@ -20,6 +20,7 @@ public final class NoTrumpRebidRisk {
 
   public static boolean requiresPreparedConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
     return requiresFastFallback(current, seen, plan)
+        || plan.requestsNoTrumpSupportTrial()
         || namedReturnNeedsConfirmation(current, seen, plan)
         || TrumpInsuranceComparison.applies(current, plan.contract())
             && TrumpInsuranceComparison.analyze(current, seen, plan)

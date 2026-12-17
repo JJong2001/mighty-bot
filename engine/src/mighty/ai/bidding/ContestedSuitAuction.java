@@ -241,6 +241,111 @@ public final class ContestedSuitAuction {
         shorten, policy, allowDisguise, false).choice();
   }
 
+  /**
+   * Paired comparison of a new recovery route. Incomplete samples leave the
+   * original policy in charge; they do not publish a speculative NT.
+   */
+  static Optional<BiddingAction> evaluateRecoveryContest(BiddingView view, PublicBid standing,
+      List<BidOffer> alternatives, AtomicReference<BiddingAction> fallback, long deadline) {
+    long stop = Math.min(deadline, System.nanoTime() + FIRST_CONTEST_MAX_NANOS);
+    var seats = view.bidding().participants().seats();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
+    var pool = new ArrayList<>(DeckFactory.create().stream()
+        .filter(c -> !view.hand().contains(c)).toList());
+    var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
+    var observed = modeledHistory(view, standing);
+    var rivalBid = ((BidOffer) standing.action()).bid();
+    var totals = estimates(alternatives);
+    var service = trialService();
+    AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_CANDIDATES, totals.size());
+    BiddingAction best = BidPass.INSTANCE;
+    int completed = 0;
+    for (int attempt = 0; attempt < CONTEST_DRAW_LIMIT && completed < NAMED_COUNTER_MAX_PAIRS
+        && System.nanoTime() < stop; attempt++) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+      AuctionDiagnostics.count(AuctionDiagnostics.Counter.DRAWS, 1);
+      Collections.shuffle(pool, random);
+      var sampledRival = BiddingHand.from(pool.subList(0, 10));
+      double likelihood = recoveryRivalLikelihood(sampledRival, rivalBid, observed);
+      if (random.nextDouble() >= likelihood) continue;
+      var hands = dealHands(seats, view.self(), view.hand(), standing.seat(), pool);
+      var kitty = List.copyOf(pool.subList(40, 43));
+      AuctionDiagnostics.count(AuctionDiagnostics.Counter.ACCEPTED, 1);
+      var batch = new LinkedHashMap<BiddingAction, AuctionOutcome>();
+      for (var action : totals.keySet()) {
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+        if (System.nanoTime() >= stop) break;
+        var responses = AuctionContinuation.lightPolicy(view.self());
+        var next = AuctionContinuation.finish(view, action, hands, responses);
+        batch.put(action, playQuickAward(view, next, order, hands, kitty, service));
+      }
+      if (batch.size() != totals.size()) break;
+      batch.forEach((action, outcome) -> totals.get(action).add(outcome,
+          onDeclarerTeam(outcome.result(), view.self()) == onDeclarerTeam(outcome.result(), standing.seat())));
+      AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
+      completed++;
+      if (completed >= NAMED_COUNTER_MIN_PAIRS) {
+        best = confirmedRecoveryReentry(totals);
+        publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
+      }
+    }
+    var trace = java.util.logging.Logger.getLogger("mighty.ai.bidding");
+    trace.fine("RECOVERY_REENTRY standing=" + rivalBid + " matchedPairs=" + completed + " choice=" + best);
+    if (trace.isLoggable(java.util.logging.Level.FINE) && completed > 0) {
+      final int pairs = completed;
+      var pass = totals.get(BidPass.INSTANCE);
+      totals.forEach((action, estimate) -> trace.fine("RECOVERY_REENTRY_REVIEW action=" + action
+          + " mean=" + estimate.total() / pairs + " lowerVsPass="
+          + PairedSettlementComparison.lowerGainBound(pass.sampleSettlements, estimate.sampleSettlements)
+          + " severe=" + estimate.risk.hasCollapsedBackRun()));
+    }
+    return completed < NAMED_COUNTER_MIN_PAIRS ? Optional.empty() : Optional.of(best);
+  }
+
+  private static double recoveryRivalLikelihood(BiddingHand hand, Bid latest, List<ObservedBid> observed) {
+    var early = EarlyAuctionPlan.assess(hand);
+    boolean includedLatest = false;
+    double likelihood = 1.0;
+    for (var entry : observed) {
+      boolean latestEntry = entry.offered().equals(latest);
+      includedLatest |= latestEntry;
+      double weight = early.likelihood(entry.previous(), entry.offered());
+      // Some natural jumps are not emitted by the early random model. Admit
+      // real support for this suit/height, never an unconditioned rival hand.
+      if (weight == 0 && latestEntry && genuinelySupportsReentryRival(hand, latest)) weight = 1;
+      likelihood *= weight;
+    }
+    return includedLatest || genuinelySupportsReentryRival(hand, latest) ? likelihood : 0;
+  }
+
+  static boolean genuinelySupportsReentryRival(BiddingHand hand, Bid latest) {
+    if (latest.trump() == Trump.NO_TRUMP || latest.points() < 16 || latest.points() > 17) return false;
+    var suited = SuitBidEvaluator.assess(CandidateResources.from(hand, latest.trump()));
+    return suited.canCompete() && suited.ceilingPoints() >= latest.points();
+  }
+
+  static BiddingAction confirmedRecoveryReentry(Map<BiddingAction, Estimate> totals) {
+    var pass = totals.get(BidPass.INSTANCE);
+    int pairs = pass.sampleSettlements.size();
+    if (pairs < NAMED_COUNTER_MIN_PAIRS) return BidPass.INSTANCE;
+    BiddingAction bestSuit = BidPass.INSTANCE;
+    BiddingAction bestNt = BidPass.INSTANCE;
+    for (var item : totals.entrySet()) {
+      if (!(item.getKey() instanceof BidOffer offer)) continue;
+      var estimate = item.getValue();
+      if (estimate.sampleSettlements.size() != pairs || estimate.risk.hasCollapsedBackRun()
+          || !estimate.confirmsRaiseOver(pass)) continue;
+      if (offer.bid().trump() == Trump.NO_TRUMP) {
+        if (estimate.total() > totals.get(bestNt).total()) bestNt = offer;
+      } else if (estimate.total() > totals.get(bestSuit).total()) {
+        bestSuit = offer;
+      }
+    }
+    return bestNt != BidPass.INSTANCE && totals.get(bestNt).confirmsRaiseOver(totals.get(bestSuit))
+        ? bestNt : bestSuit;
+  }
+
+
   private static StandingComparison evaluateHigher(
       BiddingView view, PublicBid standing, List<BidOffer> alternatives,
       AtomicReference<BiddingAction> fallback, long deadline,

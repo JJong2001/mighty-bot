@@ -66,6 +66,10 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
     var mightyDraw = MightyDrawJokerPlay.choose(view, facts, legal);
     if (mightyDraw.isPresent()) return mightyDraw.get();
+    var toss = NoTrumpTossPlay.choose(view, facts, legal);
+    if (toss.isPresent()) return toss.get();
+    var shedding = OneTrickShedding.choose(view, facts, legal);
+    if (shedding.isPresent()) return shedding.get();
     var promotion = designatedKingOpeningResponse(view, facts, legal);
     if (promotion.isPresent()) return promotion.get();
     var handoff = explicitNoTrumpMightyHandoff(view, facts, legal);
@@ -142,6 +146,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return MightyDrawJokerPlay.choose(view, facts, legal)
+        .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
+        .or(() -> OneTrickShedding.choose(view, facts, legal))
         .or(() -> designatedKingOpeningResponse(view, facts, legal))
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
         .or(() -> honorPressure(view, facts, legal))
@@ -283,6 +289,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
     return MightyDrawJokerPlay.choose(view, facts, legal)
+        .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
+        .or(() -> OneTrickShedding.choose(view, facts, legal))
         .or(() -> designatedKingOpeningResponse(view, facts, legal))
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
