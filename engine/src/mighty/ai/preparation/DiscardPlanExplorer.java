@@ -710,6 +710,12 @@ final class DiscardPlanExplorer {
       }
       boolean solo = friend == SpecialFriend.NONE;
       int help = solo ? 0 : supported(side == null ? main.suit() : side, friend) ? 2 : 1;
+      // 주력의 여러 상위를 지우는 데 특수카드가 모두 필요하면 상대 입찰만으로
+      // 그 프렌드가 다른 문양의 물패까지 처리한다고 가정하지 않는다.
+      if (nt && help > 1 && main.blockers() >= 2 && main.tops() == 0
+          && sides.stream().anyMatch(line -> line.blockers() >= 2 && line.hasWater())) {
+        help = 1;
+      }
       int losses = loose + (route == Route.JOKER_LOSS ? 1 : 0);
       for (var line : sides) {
         if (line.developable() && (line.suit() == side || route == Route.SPECIAL

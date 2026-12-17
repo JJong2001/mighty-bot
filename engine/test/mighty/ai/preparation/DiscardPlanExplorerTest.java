@@ -22,6 +22,18 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
   @Test
+  void opposingBidCannotCoverTwoSeparateBrokenSuits() {
+    var bid = new Bid(16, Trump.CLUB);
+    var auction = List.of(new PublicBid(new Seat(4), new BidOffer(new Bid(15, Trump.SPADE))),
+        new PublicBid(new Seat(0), new BidOffer(bid)));
+    var view = new DiscardView(new Seat(0), bid,
+        CardParser.parseList("S2 S7 SJ D9 DQ HA C4 C5 CA JK S10 D2 HJ"), auction);
+    var options = new DiscardPlanExplorer().explore(view, bid);
+    assertTrue(options.stream().anyMatch(c -> c.plan().contract().equals(bid)));
+    assertFalse(options.stream().anyMatch(c -> c.plan().contract().trump() == Trump.NO_TRUMP));
+  }
+
+  @Test
   void compareJokerLossSoloAndFullJokerFriendOnTheSameBurial() {
     var bid = new Bid(16, Trump.NO_TRUMP);
     var cards = CardParser.parseList("SA SK SQ SJ S10 DA DK DQ HA HK C4 C6 C9");
