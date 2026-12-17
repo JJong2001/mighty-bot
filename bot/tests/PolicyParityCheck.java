@@ -660,7 +660,6 @@ public final class PolicyParityCheck {
     var buried = cards("S7 S8 D5");
     var kept = new ArrayList<>(hand);
     kept.removeAll(buried);
-    var plans = new BridgePreparationPlans(LOCAL.preparation());
     var fifteen = new Bid(15, Trump.NO_TRUMP);
     var hearts = new Bid(17, Trump.HEART);
     var spades = new Bid(20, Trump.SPADE);
@@ -672,6 +671,7 @@ public final class PolicyParityCheck {
             List.of(fifteen, spades, full),
             List.of(clubs),
             List.of(clubs, new Bid(18, Trump.DIAMOND)))) {
+      var plans = new BridgePreparationPlans(LOCAL.preparation());
       var award = sequence.get(0);
       var chosen = sequence.get(sequence.size() - 1);
       var remaining = sequence.subList(1, sequence.size());
@@ -684,6 +684,22 @@ public final class PolicyParityCheck {
       require(resumed.declarations().stream().limit(remaining.size()).toList().equals(remaining));
       require(plans.resume("table-1", order, after).orElseThrow().equals(resumed));
       require(plans.resume("other-table", order, after).isEmpty());
+      var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+      var balances = Map.of(self, 60, seats.get(1), 2, seats.get(2), 40,
+          seats.get(3), 43, seats.get(4), 45);
+      var table = new mighty.game.round.ChipEvaluation.Table(seats, balances, 10);
+      try (var scope = mighty.game.round.ChipEvaluation.bind(table, self)) {
+        require(plans.resume("table-1", order, after).isEmpty());
+        plans.remember("table-1", order, new DiscardView(self, award, hand), shown, plan, remaining);
+        require(plans.resume("table-1", order, after).orElseThrow().equals(resumed));
+        var transferred = new java.util.HashMap<>(balances);
+        transferred.put(seats.get(1), 40);
+        transferred.put(seats.get(2), 2);
+        try (var changed = mighty.game.round.ChipEvaluation.bind(
+            new mighty.game.round.ChipEvaluation.Table(seats, transferred, 10), self)) {
+          require(plans.resume("table-1", order, after).isEmpty());
+        }
+      }
       var published = new ArrayList<>(shown);
       published.addAll(resumed.declarations());
       var alreadyApplied = new FriendView(self, chosen, kept, buried, published);
