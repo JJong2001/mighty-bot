@@ -527,7 +527,7 @@ final class DiscardPlanExplorer {
       }
     }
 
-    void generate() {
+    private void offerCurrentSuitHandoff() {
       // 현재 기루 공약은 뚜렷한 승격 문양이 없어도 합법적인 지원 요청을 남긴다.
       if (!nt && view.contract().trump() == trump) {
         FriendSelection helper = !mighty ? new CardFriend(Rules.mighty(trump))
@@ -538,6 +538,10 @@ final class DiscardPlanExplorer {
                 .thenComparing(Card::toCode));
         opening.ifPresent(c -> offer(Route.HANDOFF, null, helper, c, null, false));
       }
+    }
+
+    void generate() {
+      offerCurrentSuitHandoff();
       if (nt && !joker && mighty && !kept.contains(gun)) {
         request(new CardFriend(Joker.INSTANCE));
         return;
