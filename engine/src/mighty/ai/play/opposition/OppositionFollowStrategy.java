@@ -98,7 +98,8 @@ final class OppositionFollowStrategy {
       return deferredRuff.get();
     }
     if (!facts.allyWinning() && !view.contract().trump().matches(facts.conditions().leadSuit())) {
-      List<Action> winners = PlaySupport.ordinary(facts.winningActions(), view);
+      List<Action> winners = PlaySupport.ordinary(facts.winningActions(), view).stream()
+          .filter(legal::contains).toList();
       if (!winners.isEmpty()) {
         var chosen =
             RuffPlan.choose(view, facts, winners)

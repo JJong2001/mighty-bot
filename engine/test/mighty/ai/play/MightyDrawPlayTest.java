@@ -109,6 +109,14 @@ class MightyDrawPlayTest {
   }
 
   @Test
+  void ordinaryWinnerDoesNotOverrideTheMightyWhenJokerCanOvertake() {
+    var opening = row(1, NT, p(0, "SK"), p(1, "S3"), p(2, "S4"), p(3, "S5"), p(4, "S6"));
+    var v = view(3, 0, NT, 16, "SA SJ S2 D2 D3 H3 H4 CK C7", "", FRIEND, HIDDEN,
+        List.of(opening), List.of(p(0, "S8"), p(1, "C10"), p(2, "D10")));
+    expect(v, "SA");
+  }
+
+  @Test
   void ordinaryJokerFriendDoesNotReadAnUnrelatedDiscard() {
     var v = view(1, 0, NT, 17, "JK S5 D4 H2 H3 C8 C9 C10 CQ CA", "", FRIEND, HIDDEN, List.of(),
         List.of(p(0, "H5")));

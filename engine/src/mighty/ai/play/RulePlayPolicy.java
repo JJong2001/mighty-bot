@@ -631,7 +631,8 @@ public final class RulePlayPolicy implements PlayPolicy {
               mighty.ai.play.opposition.OppositionStrategy.refine(view, facts, legal, decision));
     }
     if (!legal.contains(decision.action())) {
-      throw new IllegalStateException("전략이 합법 행동 밖의 선택을 반환했습니다.");
+      throw new IllegalStateException("전략 후보와 최종 선택 불일치 " + view.role() + " " + view.trickNumber()
+          + " " + view.trick() + " " + legal + " " + decision.action());
     }
     // 주공의 보존 기루는 7~9구의 별도 검증에만 다시 넣습니다.
     var finishCandidates =
