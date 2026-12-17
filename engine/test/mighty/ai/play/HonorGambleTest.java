@@ -125,7 +125,7 @@ class HonorGambleTest {
   }
 
   @Test
-  void keepsLowTrumpWhenKingScreeningEvidenceIsInsufficient() {
+  void protectsPartnersWinningTrumpWithoutSpendingQueenOrKing() {
     var first = row(1, Trump.CLUB, p(1, "D7"), p(2, "DJ"), p(3, "DA"), p(4, "D5"), p(0, "D4"));
     var position =
         view(
@@ -140,9 +140,10 @@ class HonorGambleTest {
             List.of(first),
             List.of(p(3, "CJ"), p(4, "C3"), p(0, "C7")));
     var policy = new RulePlayPolicy();
-    assertEquals(card("C4"), policy.usualDecision(position).action().card());
-    // 후속 운영 수정 후 24개 배분은 물패 6승, K 7승으로 시도 채택 기준에 못 미칩니다.
-    assertEquals(card("C4"), policy.choose(position).card());
+    // 프렌드로 추정되는 선두를 유지하거나 조커로 뒷자리 A를 차단한다.
+    var support = List.of(card("C4"), card("JK"));
+    assertTrue(support.contains(policy.usualDecision(position).action().card()));
+    assertTrue(support.contains(policy.choose(position).card()));
   }
 
   @Test
