@@ -22,6 +22,19 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
   @Test
+  void keepLongSideQueenWhenTwoSuitsCanBeCleared() {
+    var bid = new Bid(15, Trump.SPADE);
+    var view = new DiscardView(new Seat(0), bid,
+        CardParser.parseList("S4 S5 S6 S8 S9 SK D6 D8 D9 DQ H2 C9 CJ"));
+    var options = new DiscardPlanExplorer().explore(view, bid);
+    assertTrue(options.stream().map(DiscardPlanExplorer.Candidate::plan)
+        .anyMatch(p -> p.contract().equals(bid)
+            && p.discarded().containsAll(CardParser.parseList("H2 C9 CJ"))
+            && p.friend().equals(new CardFriend(CardParser.parse("DA")))
+            && p.openingLead().equals(Optional.of(CardParser.parse("D6")))));
+  }
+
+  @Test
   void twoBrokenHonorLinesKeepTheSuitedContract() {
     var bid = new Bid(15, Trump.DIAMOND);
     var view = new DiscardView(new Seat(1), bid,

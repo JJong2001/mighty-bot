@@ -35,7 +35,7 @@ final class DiscardPlanExplorer {
     this.prune = prune;
   }
 
-  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, DRAW_MIGHTY}
+  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, DRAW_MIGHTY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -536,6 +536,12 @@ final class DiscardPlanExplorer {
             .min(Comparator.comparingInt((StandardCard c) -> c.equals(Rules.mighty(trump)) ? 1 : 0)
                 .thenComparingInt(Card::points).thenComparingInt(c -> c.rank().value())
                 .thenComparing(Card::toCode));
+        if (!mighty && sides.size() == 1 && main.size() > kept.size() / 2) {
+          var side = sides.get(0);
+          if (side.hasWater() && side.developable() && side.high().points() > 0) {
+            offer(Route.TWO_SUITS, side.suit(), helper, side.low(), null, false);
+          }
+        }
         opening.ifPresent(c -> offer(Route.HANDOFF, null, helper, c, null, false));
       }
     }
@@ -718,7 +724,7 @@ final class DiscardPlanExplorer {
       int projectedLosses = (nt || main.tops() > 0) && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
       for (var bid : bids) {
-        if (route == Route.HANDOFF && !bid.equals(view.contract())) {
+        if ((route == Route.HANDOFF || route == Route.TWO_SUITS) && !bid.equals(view.contract())) {
           continue;
         }
         // 풀노에서 사이드 K를 즉시 승격해 주력으로 돌아와야 하면 A 보유자를 지정한다.
