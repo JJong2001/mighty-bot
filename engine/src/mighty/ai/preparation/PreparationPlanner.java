@@ -174,7 +174,7 @@ public final class PreparationPlanner {
       if (draw.isPresent()) {
         return Optional.of(new PreparationPlan(candidate.contract(),
             candidate.discarded(), candidate.friend(), candidate.reason(),
-            Optional.of(draw.get().run().get(0))));
+            Optional.of(draw.get().leads().get(0))));
       }
     }
     var mighty = Rules.mighty(Trump.NO_TRUMP);

@@ -29,9 +29,20 @@ class MightyDrawPlayTest {
   @Test
   void continuesUntilMightyAppears() {
     var start = view(0, 0, NT, 17, "SK " + REST, BURIED, FRIEND, HIDDEN, List.of(), List.of());
-    expect(start, "SK");
+    expect(start, "S9");
     var won = row(1, NT, p(0, "SK"), p(1, "S8"), p(2, "S2"), p(3, "S3"), p(4, "S4"));
     expect(view(0, 0, NT, 17, REST, BURIED, FRIEND, HIDDEN, List.of(won), List.of()), "SQ");
+  }
+
+  @Test
+  void ascendingLowWinnersDoNotAskForJoker() {
+    var won = row(1, NT, p(0, "S8"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
+    expect(view(0, 0, NT, 17, "SK SQ SJ S10 S9 S8 DA D2 HA HK", BURIED, FRIEND, HIDDEN, List.of(),
+        List.of()), "S8");
+    expect(view(0, 0, NT, 17, "SK SQ SJ S10 S9 DA D2 HA HK", BURIED, FRIEND, HIDDEN, List.of(won),
+        List.of()), "S9");
+    expect(view(1, 0, NT, 17, "JK S6 DA D3 H3 H4 CK C7 C9", "", FRIEND, HIDDEN, List.of(won),
+        List.of(p(0, "S9"))), "S6");
   }
 
   @Test

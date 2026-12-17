@@ -291,7 +291,7 @@ final class DiscardPlanExplorer {
       }
       var key = new Purpose(bid, primary.suit(), Route.DRAW_MIGHTY, null, friend, Set.of());
       var plan = new PreparationPlan(bid, buried, friend, Route.DRAW_MIGHTY.name(),
-          Optional.of(path.run().get(0)));
+          Optional.of(path.leads().get(0)));
       var candidate = new Candidate(key, plan, false, lines, 1, 1 + Math.max(0, path.loose() - 1),
           buried.stream().mapToInt(Card::points).sum(), entries, primary.outside().size());
       result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);

@@ -34,7 +34,7 @@ class MightyDrawPlanTest {
         plans.stream().anyMatch(c -> c.purpose().route() == DiscardPlanExplorer.Route.DRAW_MIGHTY
             && c.plan().friend().equals(new CardFriend(Joker.INSTANCE))
             && c.plan().contract().equals(BID)
-            && c.plan().openingLead().orElseThrow().equals(CardParser.parse("SK"))));
+            && c.plan().openingLead().orElseThrow().equals(CardParser.parse("S9"))));
   }
 
   @Test

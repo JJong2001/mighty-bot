@@ -70,6 +70,15 @@ public record MightyDrawPlan(List<StandardCard> run, List<StandardCard> signals,
     return Optional.of(new MightyDrawPlan(List.copyOf(run), List.copyOf(signals), loose, control));
   }
 
+  public List<StandardCard> leads() {
+    if (run.get(run.size() - 1).points() > 0) {
+      return run;
+    }
+    var lowFirst = new ArrayList<>(run);
+    Collections.reverse(lowFirst);
+    return List.copyOf(lowFirst);
+  }
+
   public boolean allows(Bid bid) {
     // 홉노는 마쪼프나 비점수 피격 경로까지 실제 정산에서 비교한다.
     return bid.trump() == NT && bid.points() < Bid.MAX_POINTS;

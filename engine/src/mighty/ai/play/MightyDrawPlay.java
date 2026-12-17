@@ -29,12 +29,14 @@ final class MightyDrawPlay {
     var history = view.context().history();
     var declarer = view.context().declarer();
     if (view.role() == Role.FRIEND) {
-      // 조커프에게는 묻은 카드가 보이지 않는다. 첫 삽이 일반 최고가 아니면
-      // 주공의 강제 소모 수순을 단정하지 않고 평소의 지원 판단에 맡긴다.
+      // 낮은 삽의 승리와 후속 선출은 공개 기록만으로 확인한다.
       var opening = history.isEmpty() ? view.trick() : history.get(0).cards();
       if (opening.isEmpty() || !opening.get(0).seat().equals(declarer)
-          || !pressure(opening.get(0))
-          || ((StandardCard) opening.get(0).action().card()).rank() != Rank.KING) {
+          || !pressure(opening.get(0))) {
+        return Optional.empty();
+      }
+      var first = (StandardCard) opening.get(0).action().card();
+      if (first.rank() != Rank.KING && (first.points() > 0 || history.isEmpty())) {
         return Optional.empty();
       }
     }
@@ -72,7 +74,15 @@ final class MightyDrawPlay {
         return Optional.empty();
       }
       if (!took && view.trick().isEmpty() && draw < path.get().run().size()) {
-        var next = path.get().run().get(draw);
+        var order = draw > 0 && history.get(0).cards().get(0).action().card()
+            .equals(path.get().run().get(0))
+            ? path.get().run() : path.get().leads();
+        for (int i = 0; i < draw; i++) {
+          if (!history.get(i).cards().get(0).action().card().equals(order.get(i))) {
+            return Optional.empty();
+          }
+        }
+        var next = order.get(draw);
         return use(legal, next, "독립 회수 문양을 남기고 삽 상위로 마이티를 유도합니다.");
       }
       if (took && !view.trick().isEmpty() && !facts.conditions().jokerCalled()) {
@@ -98,6 +108,21 @@ final class MightyDrawPlay {
     }
 
     // 프렌드는 주공의 손패나 준비 계획을 받지 않는다.
+    if (!took && draw > 0 && !view.trick().isEmpty() && view.trick().get(0).seat().equals(declarer)
+        && pressure(view.trick().get(0)) && facts.currentWinner().orElseThrow().seat()
+        .equals(declarer)
+        && view.hand().contains(Joker.INSTANCE) && !view.hand().contains(MIGHTY)) {
+      var previous = (StandardCard) last.cards().get(0).action().card();
+      var next = (StandardCard) view.trick().get(0).action().card();
+      if (previous.points() == 0 && next.rank().value() > previous.rank().value()) {
+        var ordinary = PlaySupport.ordinary(legal, view);
+        if (!ordinary.isEmpty()) {
+          return FollowStrategy.protectAlly(view, facts, ordinary)
+              .or(() -> Optional.of(new PlayDecision(PlaySupport.cheapest(ordinary, view),
+                  "이미 이긴 삽보다 높은 선출이므로 조커를 보존합니다.", true)));
+        }
+      }
+    }
     if (!took && !view.trick().isEmpty() && view.trick().get(0).seat().equals(declarer)
         && pressure(view.trick().get(0)) && view.hand().contains(Joker.INSTANCE)
         && view.hand().contains(MIGHTY) && legal.stream()
@@ -142,7 +167,7 @@ final class MightyDrawPlay {
 
   private static boolean pressure(PublicPlay play) {
     return play.action() instanceof StandardPlay p && p.card().suit() == PRIMARY
-        && !p.card().equals(MIGHTY) && p.card().points() > 0;
+        && !p.card().equals(MIGHTY);
   }
 
   private static Optional<PlayDecision> send(List<Action> legal, Suit suit) {
