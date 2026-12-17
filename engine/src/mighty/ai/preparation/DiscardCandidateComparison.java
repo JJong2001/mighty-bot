@@ -67,6 +67,17 @@ final class DiscardCandidateComparison {
   static List<PublicBid> relativeAuction(Seat self, List<PublicBid> history) {
     // 평가 대국은 주공을 0번에 둡니다. 오마 공개 입찰도 같은 자리 순서로 옮깁니다.
     int seats = GameMode.PLAYING_PLAYER_COUNT;
+    var frame = mighty.game.round.ChipEvaluation.current();
+    if (frame != null && frame.numbering().isEmpty()) {
+      var active = frame.table().active();
+      int start = active.indexOf(self);
+      if (start < 0 || active.size() != seats) return List.of();
+      // 육마의 휴식자는 이번 가상 대국의 어느 자리에도 대응하지 않는다.
+      return history.stream().filter(b -> active.contains(b.seat()))
+          .map(b -> new PublicBid(
+              new Seat(Math.floorMod(active.indexOf(b.seat()) - start, seats)), b.action()))
+          .toList();
+    }
     return self.index() < seats && history.stream().allMatch(b -> b.seat().index() < seats)
             ? history.stream()
                 .map(

@@ -22,6 +22,20 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
   @Test
+  void auctionAndLedgerUseTheSameRotationWhenASeatRests() {
+    var seats = java.util.stream.IntStream.range(0, 6).mapToObj(Seat::new).toList();
+    var active = seats.stream().filter(s -> s.index() != 1).toList();
+    var balances = seats.stream().collect(java.util.stream.Collectors.toMap(s -> s, s -> 40));
+    var self = seats.get(5);
+    var auction = seats.stream().map(s -> new PublicBid(s, BidPass.INSTANCE)).toList();
+    try (var scope = ChipEvaluation.bind(new ChipEvaluation.Table(active, balances, 0), self)) {
+      var relative = DiscardCandidateComparison.relativeAuction(self, auction);
+      assertEquals(List.of(1, 2, 3, 4, 0),
+          relative.stream().map(b -> b.seat().index()).toList());
+    }
+  }
+
+  @Test
   void opposingBidCannotCoverTwoSeparateBrokenSuits() {
     var bid = new Bid(16, Trump.CLUB);
     var auction = List.of(new PublicBid(new Seat(4), new BidOffer(new Bid(15, Trump.SPADE))),
