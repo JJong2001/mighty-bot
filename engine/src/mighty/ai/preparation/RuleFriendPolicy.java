@@ -4,6 +4,8 @@ import java.util.Objects;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.bidding.ContestedSuitAuction;
 import mighty.ai.planning.HighNoTrumpPlan;
+import mighty.ai.planning.MightyDrawPlan;
+import mighty.ai.planning.RecoverySequence;
 import mighty.ai.planning.TumbleNoTrumpPlan;
 import mighty.ai.planning.BidderSupportPlan;
 import mighty.ai.planning.NoTrumpPlanner;
@@ -28,6 +30,12 @@ public final class RuleFriendPolicy implements FriendPolicy {
     // 외부 마이티를 부를 수 있으면 별도 지원 후보의 기대값 비교보다 우선합니다.
     var mighty = Rules.mighty(view.contract().trump());
     if (!owns(view, mighty)) {
+      if (view.contract().trump() == Trump.NO_TRUMP
+          && RecoverySequence.mightyFriendOpening(view.hand(), view.discardedCards()).isEmpty()
+          && MightyDrawPlan.find(view.hand(), view.discardedCards())
+              .filter(path -> path.allows(view.contract())).isPresent()) {
+        return new CardFriend(Joker.INSTANCE);
+      }
       return new CardFriend(mighty);
     }
     if (NoTrumpSoloPlan.find(view.hand(), view.discardedCards(), view.contract()).isPresent()) {

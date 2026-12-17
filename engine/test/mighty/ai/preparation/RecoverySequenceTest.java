@@ -11,6 +11,23 @@ import org.junit.jupiter.api.Test;
 class RecoverySequenceTest {
 
   @Test
+  void restoresFriendAndOpeningWhenResumingFromDiscard() {
+    var bid = new mighty.game.bidding.Bid(17, Trump.NO_TRUMP);
+    var planner = new PreparationPlanner();
+    for (var last : List.of("C3", "CA")) {
+      var kept = CardParser.parseList("SK SQ SJ S10 S9 DA D2 HA HK " + last);
+      var view = new mighty.game.observation.FriendView(new mighty.game.Seat(0), bid, kept,
+          CardParser.parseList("C5 C6 C7"));
+      var plan = planner.finalNoTrumpFriend(view);
+      boolean call = last.equals("C3");
+      assertEquals(new mighty.game.friend.CardFriend(CardParser.parse(call ? "SA" : "JK")),
+          plan.friend());
+      assertEquals(CardParser.parse(call ? "HA" : "S9"), plan.openingLead().orElseThrow());
+      assertEquals(call, plan.secondLead().isPresent());
+    }
+  }
+
+  @Test
   void exploresTheCallWithMightyFriend() {
     var bid = new mighty.game.bidding.Bid(17, Trump.NO_TRUMP);
     var all = CardParser.parseList("SK SQ SJ S10 S9 DA D2 HA HK C3 C5 C6 C7");

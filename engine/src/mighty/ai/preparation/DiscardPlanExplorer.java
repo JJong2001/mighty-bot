@@ -252,12 +252,10 @@ final class DiscardPlanExplorer {
   private static void offerCall(List<Bid> bids, List<Card> kept, List<Card> buried,
       List<DiscardLine> lines, Map<Purpose, Candidate> result) {
     var nt = Trump.NO_TRUMP;
-    var opening = mighty.ai.planning.RecoverySequence.callOpening(kept, buried, nt);
+    var opening = mighty.ai.planning.RecoverySequence.mightyFriendOpening(kept, buried);
     if (opening.isEmpty()) return;
     var gun = Rules.gun(nt);
     var after = mighty.ai.planning.RecoverySequence.after(kept, buried, nt, opening.get(), gun);
-    // 총 이후 마이티 지원 한 번과 별도 물패 한 장으로 처리 가능한 범위만 비교한다.
-    if (kept.size() - 2 - after.winners() > 2) return;
     var main = lines.stream().max(Comparator.comparingInt(DiscardLine::tops)
         .thenComparingInt(DiscardLine::size)).orElseThrow();
     var friend = new CardFriend(Rules.mighty(nt));

@@ -35,6 +35,12 @@ public record RecoverySequence(Set<Suit> entries, int winners) {
   /**
    * 일반 탑카 기준이다. 실제 조커콜의 승패는 대국 평가에서 확인한다.
    */
+  public static Optional<StandardCard> mightyFriendOpening(List<Card> own, List<Card> removed) {
+    var nt = Trump.NO_TRUMP;
+    return callOpening(own, removed, nt).filter(first -> own.size() - 2
+        - after(own, removed, nt, first, Rules.gun(nt)).winners() <= 2);
+  }
+
   public static Optional<StandardCard> callOpening(List<Card> own, List<Card> removed,
       Trump trump) {
     var gun = Rules.gun(trump);
