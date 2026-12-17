@@ -24,7 +24,7 @@ class MightyDrawPlanTest {
     var kept = CardParser.parseList("SK SQ SJ S10 S9 DA D2 HA HK CA");
     var path = MightyDrawPlan.find(kept, BURIED).orElseThrow();
     assertEquals(List.of(CardParser.parse("D2")), path.signals());
-    assertEquals(0.9630109661069414, path.controlProbability(), 1e-12);
+    assertEquals(0.9962703182517424, path.controlProbability(), 1e-12);
     assertFalse(path.allows(new Bid(20, Trump.NO_TRUMP)));
     assertFalse(path.allows(new Bid(17, Trump.DIAMOND)));
     var all = new ArrayList<>(kept);
@@ -49,7 +49,7 @@ class MightyDrawPlanTest {
     var kept = CardParser.parseList("SK SQ SJ S10 S8 DA D2 HA HK CA");
     var path = MightyDrawPlan.find(kept, BURIED).orElseThrow();
     // 외부 삽 7장 중 9가 다섯 장 이상 가진 자리에 있으면 8을 이긴다.
-    assertEquals(0.7980483243641139, path.controlProbability(), 1e-12);
+    assertEquals(0.9477154090157186, path.controlProbability(), 1e-12);
     var buried = CardParser.parseList("S9 C5 C6");
     assertTrue(MightyDrawPlan.find(kept, buried).orElseThrow().controlProbability()
         > path.controlProbability());
@@ -63,12 +63,39 @@ class MightyDrawPlanTest {
     assertEquals(2, plan.signals().size());
   }
 
+  @Test
+  void lastTopMayExhaustTheSuitAndLeaveOnlySideWinners() {
+    var path = MightyDrawPlan.find(CardParser.parseList("SK SQ SJ DA DK DQ D2 HA HK CA"), BURIED)
+        .orElseThrow();
+    assertEquals(0.6619266575074025, path.controlProbability(), 1e-12);
+    assertTrue(path.allows(new Bid(19, Trump.NO_TRUMP)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"SK SQ SJ S8 DA DK D2 HA HK CA", "SK SQ SJ S9 S8 DA D2 HA HK CA",
+      "SK SQ SJ S10 DA DK D2 HA HK CA", "SK SQ SJ S10 S9 DA D2 HA CA C7",
+      "SK SQ SJ DA DK D2 HA HK CA CK"})
+  void retainsDrawBeforeAndAfterKitty(String cards) {
+    var kept = CardParser.parseList(cards);
+    assertTrue(MightyDrawPlan.find(kept, BURIED).isPresent());
+    assertTrue(new mighty.ai.bidding.BiddingHandEvaluator().assess(
+            mighty.ai.bidding.BiddingHand.from(kept)).stream()
+        .anyMatch(b -> b.trump() == Trump.NO_TRUMP && b.canCompete() && b.ceilingPoints() >= 17));
+  }
+
+  @Test
+  void buriedBlockerRestoresTheRun() {
+    var kept = CardParser.parseList("SK SQ S10 S9 S8 DA D2 HA HK CA");
+    assertTrue(MightyDrawPlan.find(kept, BURIED).isEmpty());
+    assertTrue(MightyDrawPlan.find(kept, CardParser.parseList("SJ C5 C6")).isPresent());
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {
       "SA SK SQ SJ S10 DA D2 HA HK CA",
       "JK SK SQ SJ S10 DA D2 HA HK CA",
       "SK SJ S10 S9 S8 DA D2 HA HK CA",
-      "SK SQ SJ DA DK D2 HA HK CA CK",
+      "SK SQ S10 S9 S8 DA D2 HA HK CA",
       "SK SQ SJ S10 S9 DA DK DQ DJ D2",
       "SK SQ SJ S10 S9 DA HA C7 C8 C9",
       "SK SQ SJ S10 S9 DA HA HK C7 C8"

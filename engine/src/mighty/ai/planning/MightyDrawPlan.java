@@ -25,7 +25,8 @@ public record MightyDrawPlan(List<StandardCard> run, List<StandardCard> signals,
         .sorted(Comparator.comparingInt((StandardCard c) -> c.rank().value()).reversed()).toList();
     var spades = held.stream().filter(c -> c.suit() == PRIMARY).toList();
     int length = HoldingControl.analyze(kept, buried, NT, PRIMARY).topRun();
-    if (length < 2) {
+    // 연속 상위 세 장을 확보해야 두 장의 받침을 가진 마이티까지 뽑을 수 있다.
+    if (length < 3) {
       return Optional.empty();
     }
     var run = spades.subList(0, length);
@@ -34,7 +35,7 @@ public record MightyDrawPlan(List<StandardCard> run, List<StandardCard> signals,
         .count();
 
     int entries = 0;
-    int loose = spades.size() - length;
+    int loose = 0;
     var signals = new ArrayList<StandardCard>();
     for (var suit : Suit.values()) {
       if (suit == PRIMARY) {
@@ -57,24 +58,20 @@ public record MightyDrawPlan(List<StandardCard> run, List<StandardCard> signals,
     if (entries < 2 || loose > 2 || loose > 0 && signals.isEmpty()) {
       return Optional.empty();
     }
-    // 신호용 사이드 물패를 제외하면 비연속 삽은 최대 한 장이다.
+    // 주력의 하위 묶음은 확정 물패로 세지 않고 외부 장벽이 남는 분포를 계산한다.
     int blockers = 0;
     if (spades.size() > length) {
-      int low = spades.get(length).rank().value();
-      blockers = Rank.KING.value() - low - length
+      int low = spades.get(spades.size() - 1).rank().value();
+      blockers = Rank.KING.value() - low - (spades.size() - 1)
           - (int) buried.stream().filter(c -> c instanceof StandardCard s && s.suit() == PRIMARY
           && s.rank().value() > low).count();
     }
     double control = DrawDistribution.controlProbability(length, remaining, blockers);
-    if (control <= 0.5) {
-      return Optional.empty();
-    }
     return Optional.of(new MightyDrawPlan(List.copyOf(run), List.copyOf(signals), loose, control));
   }
 
   public boolean allows(Bid bid) {
-    // 야당 마이티와 주공이 낸 삽 점수를 함께 잃는 경우를 감당한다.
-    return bid.trump() == NT && Bid.MAX_POINTS - bid.points() >= MIGHTY.points() + run.get(0)
-        .points();
+    // 홉노는 마쪼프나 비점수 피격 경로까지 실제 정산에서 비교한다.
+    return bid.trump() == NT && bid.points() < Bid.MAX_POINTS;
   }
 }

@@ -275,7 +275,7 @@ final class DiscardPlanExplorer {
   private static void offerDraw(List<Bid> bids, List<Card> kept, List<Card> buried,
       List<DiscardLine> lines, Map<Purpose, Candidate> result) {
     var primary = lines.get(MightyDrawPlan.PRIMARY.ordinal());
-    if (primary.tops() < 2) {
+    if (primary.tops() < 3) {
       return;
     }
     var draw = MightyDrawPlan.find(kept, buried);
@@ -296,6 +296,11 @@ final class DiscardPlanExplorer {
           buried.stream().mapToInt(Card::points).sum(), entries, primary.outside().size());
       result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
     }
+  }
+
+  private static double drawControl(Candidate candidate) {
+    var kept = candidate.lines().stream().flatMap(line -> line.held().stream()).map(Card.class::cast).toList();
+    return MightyDrawPlan.find(kept,candidate.plan().discarded()).orElseThrow().controlProbability();
   }
 
   private static boolean splitDevelopment(List<DiscardLine> lines) {
@@ -787,6 +792,10 @@ final class DiscardPlanExplorer {
     var route = next.purpose().route();
     if (next.estimatedLosses() != old.estimatedLosses()) {
       return next.estimatedLosses() < old.estimatedLosses();
+    }
+    if (route == Route.DRAW_MIGHTY) {
+      int control = Double.compare(drawControl(next), drawControl(old));
+      if (control != 0) return control > 0;
     }
     if (route == Route.SIDE_ENTRY && next.purpose().side() != null
         && next.buriedPoints() == old.buriedPoints() && a.held().equals(b.held())) {

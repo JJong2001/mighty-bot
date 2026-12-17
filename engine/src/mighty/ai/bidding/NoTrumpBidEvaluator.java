@@ -13,6 +13,16 @@ final class NoTrumpBidEvaluator {
   private NoTrumpBidEvaluator() {}
 
   static BidAssessment assess(CandidateResources resources, Collection<? extends Card> excluded) {
+    var hand = resources.hand();
+    if (!hand.hasJoker() && !hand.hasMighty(Trump.NO_TRUMP)
+        && hand.holding(mighty.ai.planning.MightyDrawPlan.PRIMARY).size() >= 3) {
+      var own = Arrays.stream(Suit.values()).flatMap(s -> hand.holding(s).ranks().stream()
+          .<Card>map(r -> new StandardCard(s, r))).toList();
+      if (own.size() == 10 && mighty.ai.planning.MightyDrawPlan.find(own,List.copyOf(excluded)).isPresent()) {
+        return new BidAssessment(Trump.NO_TRUMP, true, 16, 19, 0,
+            List.of("주력 연속 상위로 마이티를 유도하고 독립적인 두 문양으로 회수합니다."), true);
+      }
+    }
     if (!BiddingHandEvaluator.hasNoTrumpControl(resources.hand())) {
       return unavailable(resources);
     }

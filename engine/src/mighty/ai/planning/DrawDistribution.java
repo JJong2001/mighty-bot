@@ -3,12 +3,14 @@ package mighty.ai.planning;
 import static mighty.ai.analysis.Combinations.choose;
 
 final class DrawDistribution {
-  private DrawDistribution() {}
+
+  private DrawDistribution() {
+  }
 
   static double controlProbability(int length, int remaining, int blockers) {
-    // 마이티를 끝까지 숨겨도 주공에게 연속 탑카가 한 장 이상 남아야 한다.
+    // 마지막 연속 탑을 낼 때 마이티가 빠져도 이후 외부 상위가 없으면 된다.
     double safe = 0;
-    for (int held = 0; held <= length - 2; held++) {
+    for (int held = 0; held < length; held++) {
       double ways = choose(9, held) * choose(30, remaining - held);
       if (ways == 0 || blockers == 0) {
         safe += ways;
