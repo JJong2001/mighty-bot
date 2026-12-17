@@ -96,7 +96,14 @@ public final class PreparationPlanner {
 
   /** 비딩 표본에서는 공약을 다시 탐색하지 않고 한 공약의 준비만 근사합니다. */
   public PreparationPlan chooseSampled(DiscardView view, List<Bid> history) {
-    return new DiscardPlanExplorer().sampled(view, history.isEmpty() ? view.contract() : history.get(0));
+    return sampledWithSharedOpening(view, history.isEmpty() ? view.contract() : history.get(0));
+  }
+
+  private static PreparationPlan sampledWithSharedOpening(DiscardView view, Bid awarded) {
+    var plan = new DiscardPlanExplorer().sampled(view, awarded);
+    // The fast bidding loop uses the same deterministic opening policy as the
+    // live planner, without running the optional paired trial in each inner deal.
+    return PromotionFriendComparison.preferLowOpening(view, plan);
   }
 
   public PreparationPlan choose(DiscardView view) {
@@ -112,7 +119,7 @@ public final class PreparationPlanner {
     var frame = mighty.game.round.ChipEvaluation.current();
     // 가상 배분 안에서는 다시 대국을 펼치지 않고 같은 운영 후보의 대표안을 쓴다.
     if (frame != null && (!frame.numbering().isEmpty() || !frame.declarer().equals(view.self()))) {
-      return new DiscardPlanExplorer().sampled(view, awarded);
+      return sampledWithSharedOpening(view, awarded);
     }
     var current = view.contract();
     var plans = new DiscardPlanExplorer().explore(view, awarded).stream()
@@ -130,8 +137,10 @@ public final class PreparationPlanner {
         + plans.stream().map(p -> p.contract().trump()).distinct().sorted().toList());
     trace.fine(() -> "DISCARD rankings=" + plans.stream().map(PreparationPlan::contract).toList());
     var declarations = history.isEmpty() ? List.of(awarded, current) : history;
-    return preparedScores.chooseDiscard(declarations, view.hand(), plans,
+    var selected = preparedScores.chooseDiscard(declarations, view.hand(), plans,
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
+    return PromotionFriendComparison.refine(view, selected,
+        declarations.stream().distinct().count() == 1);
   }
 
   private static PreparationPlan executablePlan(DiscardPlanExplorer.Candidate candidate) {

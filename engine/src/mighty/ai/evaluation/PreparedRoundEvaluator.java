@@ -104,6 +104,22 @@ public final class PreparedRoundEvaluator {
       if (safer >= 0 && !PairedSettlementComparison.hasClearGain(samples.get(safer), samples.get(best)))
         best = safer;
     }
+    var activeContract = history.get(history.size() - 1);
+    if (NoTrumpRebidRisk.requiresPreparedConfirmation(activeContract, seen, plans.get(best))) {
+      int stay = -1;
+      for (int i = 0; i < plans.size(); i++) {
+        if (plans.get(i).contract().equals(activeContract)
+            && (stay < 0 || totals[i] > totals[stay])) stay = i;
+      }
+      if (stay >= 0) {
+        var confirmation = confirmRiskyUpgrade(history, seen, unseen, auction,
+            plans.get(stay), plans.get(best), key);
+        trace.fine("PREPARED_UPGRADE_CONFIRM contract=" + plans.get(best).contract()
+            + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
+            + " accepted=" + confirmation.accepted());
+        return plans.get(confirmation.accepted() ? best : stay);
+      }
+    }
     var selected = plans.get(best);
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
     if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
@@ -125,6 +141,7 @@ public final class PreparedRoundEvaluator {
           && risks.get(i).needsConfirmationOver(risks.get(best))
           && !PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
       var other = finalists.get(i);
+      if (NoTrumpRebidRisk.requiresPreparedConfirmation(activeContract, seen, other)) continue;
       boolean fallback = other.openingLead().isEmpty() || initial.openingLead().isEmpty();
       boolean sharedPlan = other.contract().equals(initial.contract())
           && (other.openingLead().equals(initial.openingLead())
@@ -136,6 +153,57 @@ public final class PreparedRoundEvaluator {
     trace.fine(() -> "CONFIRMED_PLAN " + confirmed);
     return selected;
   }
+
+  private record RebidConfirmation(boolean accepted, int pairs, double lowerBound) {}
+
+  private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
+      List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
+      String key) {
+    final int requiredPairs = 24;
+    final long budget = 2_000_000_000L;
+    long start = System.nanoTime();
+    var oldPayments = new ArrayList<Integer>();
+    var newPayments = new ArrayList<Integer>();
+    var stayRisk = new MainSuitRisk();
+    var upgradeRisk = new MainSuitRisk();
+    var random = new Random((key + "|prepared-upgrade-confirm").hashCode());
+    var plans = List.of(stay, upgrade);
+    var resolved = new ResolvedPreparation[2];
+    try (var seats = ChipEvaluation.synthetic()) {
+      for (int draw = 0; draw < requiredPairs; draw++) {
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+        if (System.nanoTime() - start > budget)
+          return new RebidConfirmation(false, oldPayments.size(), Double.NEGATIVE_INFINITY);
+        var pool = new ArrayList<>(unseen);
+        Collections.shuffle(pool, random);
+        var payments = new int[2];
+        try (var allocation = ChipEvaluation.withDraw(pool, key)) {
+          for (int i = 0; i < plans.size(); i++) {
+            if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+            if (System.nanoTime() - start > budget)
+              return new RebidConfirmation(false, oldPayments.size(), Double.NEGATIVE_INFINITY);
+            var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
+            for (int h = 1; h < history.size(); h++) {
+              var bid = history.get(h);
+              if (!bid.equals(round.contract())) round.reviseContract(DECLARER, bid);
+            }
+            round.takeKitty(DECLARER);
+            if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
+            else applyPreparation(round, resolved[i]);
+            payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
+            var result = round.result().orElseThrow();
+            (i == 0 ? stayRisk : upgradeRisk).record(MainSuitRisk.collapsed(result, round.history()), result);
+          }
+        }
+        oldPayments.add(payments[0]);
+        newPayments.add(payments[1]);
+      }
+    }
+    double lower = PairedSettlementComparison.lowerGainBound(oldPayments, newPayments);
+    return new RebidConfirmation(lower > 0 && !upgradeRisk.needsConfirmationOver(stayRisk),
+        oldPayments.size(), lower);
+  }
+
 
   public record Outcome(
       int settlement, boolean succeeded, int nominal, Optional<Boolean> gameEnds) {

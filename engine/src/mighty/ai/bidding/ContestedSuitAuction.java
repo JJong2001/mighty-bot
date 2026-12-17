@@ -214,7 +214,14 @@ public final class ContestedSuitAuction {
     if (completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
       return base.choice();
     }
-    return compareRebids(view, comparedOffers, base, completed, order, fallback, deadline, start,
+    var safeOffers = comparedOffers.stream().filter(offer -> !kittyDevelopment.equals(Optional.of(offer))
+        || completed.stream().map(deal -> deal.outcomes().get(offer))
+            .filter(java.util.Objects::nonNull)
+            .noneMatch(outcome -> outcome.lostMain()
+                && outcome.result().teamPoints() <= outcome.result().contract().points() - 10))
+        .toList();
+    if (safeOffers.isEmpty()) return base.choice();
+    return compareRebids(view, safeOffers, base, completed, order, fallback, deadline, start,
         shorten, policy, allowDisguise, false).choice();
   }
 
@@ -501,10 +508,15 @@ public final class ContestedSuitAuction {
 
   static BiddingAction bestScreenedChoice(
       Map<BiddingAction, Estimate> totals, Optional<BidOffer> kittyDevelopment, int completed) {
-    if (kittyDevelopment.isEmpty() || completed >= CONTEST_SCREEN_PER_PROFILE)
+    if (kittyDevelopment.isEmpty()) return bestFirstChoice(totals);
+    var development = kittyDevelopment.orElseThrow();
+    var estimate = totals.get(development);
+    // A kitty-only route must not buy upside at the cost of an observed collapse and backrun.
+    if (completed >= CONTEST_SCREEN_PER_PROFILE
+        && (estimate == null || !estimate.risk.hasCollapsedBackRun()))
       return bestFirstChoice(totals);
     var existing = new LinkedHashMap<>(totals);
-    existing.remove(kittyDevelopment.orElseThrow());
+    existing.remove(development);
     return bestFirstChoice(existing);
   }
 
@@ -1003,6 +1015,11 @@ public final class ContestedSuitAuction {
     }
     var settlement = ChipEvaluation.bidScore(
         result, round.friendSelection().orElseThrow() == SpecialFriend.NONE, view.self());
+    var diagnostics = AuctionDiagnostics.active();
+    if (diagnostics != null && result.declarer().equals(view.self())) {
+      mighty.ai.evaluation.FriendTrumpEntryAudit.observe(result, round.history())
+          .ifPresent(stage -> diagnostics.friendEntry(result.contract(), stage, settlement, result.succeeded()));
+    }
     return new AuctionOutcome(result, settlement, auction, round.contractHistory(),
         result.declarer().equals(view.self()) && MainSuitRisk.collapsed(result, round.history()));
   }

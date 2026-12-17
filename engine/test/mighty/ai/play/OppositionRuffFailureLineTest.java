@@ -33,6 +33,24 @@ class OppositionRuffFailureLineTest {
   private static final RulePlayPolicy POLICY = new RulePlayPolicy();
 
   @Test
+  void keepsLosingLowTrumpWhenAFreeSideDiscardIsAvailable() {
+    var history = List.of(
+        row(1, TRUMP, p(0, "C9"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "D2")),
+        row(2, TRUMP, p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6"), p(0, "DA")));
+    var view = view(4, 0, TRUMP, 18, "HA H2 H3 H5 H6 H7 H8 S7", "",
+        new CardFriend(card("C4")), new mighty.game.friend.RevealedFriend(SEATS.get(3)), history,
+        List.of(p(0, "C2"), p(1, "HK"), p(2, "S5"), p(3, "C5")));
+    var facts = new PlayFacts(view);
+    assertTrue(facts.allyRuffWinning());
+    assertTrue(facts.isSecured(facts.currentWinner().orElseThrow()));
+    var candidates = mighty.ai.play.opposition.OppositionStrategy.followCandidates(
+        view, facts, facts.legalActions());
+    assertTrue(candidates.stream().anyMatch(a -> a.card().equals(card("S7"))));
+    assertTrue(candidates.stream().noneMatch(a -> a.card().equals(card("H2"))));
+    assertTrue(candidates.contains(traced("secured higher allied ruff / free discard", view).action()));
+  }
+
+  @Test
   void leavesAceForAnotherTrickWhenTheAlliedLowRuffHasTheEmptyTrick() {
     var history = List.of(
         row(1, TRUMP, p(0, "C9"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "D2")),

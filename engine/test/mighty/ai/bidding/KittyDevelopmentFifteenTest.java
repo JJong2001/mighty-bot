@@ -39,6 +39,27 @@ class KittyDevelopmentFifteenTest {
   }
 
   @Test
+  void collapsedBackrunDisqualifiesKittyOnlyFifteenEvenWithAnAverageGain() {
+    var success = new RoundResult(new Seat(0), FIFTEEN.bid(), Optional.empty(),
+        Map.of(new Seat(0), 20, new Seat(1), 0, new Seat(2), 0, new Seat(3), 0, new Seat(4), 0), 0);
+    var failure = new RoundResult(new Seat(0), FIFTEEN.bid(), Optional.empty(),
+        Map.of(new Seat(0), 5, new Seat(1), 15, new Seat(2), 0, new Seat(3), 0, new Seat(4), 0), 0);
+    var low = new ContestedSuitAuction.Estimate();
+    var high = new ContestedSuitAuction.Estimate();
+    for (int i = 0; i < 6; i++) low.add(success, 0, false);
+    for (int i = 0; i < 5; i++) high.add(success, 10, false);
+    high.add(failure, -2, false);
+    var totals = new LinkedHashMap<BiddingAction, ContestedSuitAuction.Estimate>();
+    totals.put(THIRTEEN, low);
+    totals.put(FIFTEEN, high);
+    assertEquals(FIFTEEN,
+        ContestedSuitAuction.bestScreenedChoice(totals, Optional.of(FIFTEEN), 6));
+    high.risk.record(true, failure);
+    assertEquals(THIRTEEN,
+        ContestedSuitAuction.bestScreenedChoice(totals, Optional.of(FIFTEEN), 6));
+  }
+
+  @Test
   void partialPairsCannotPublishTheKittyDependentOffer() {
     var result = new RoundResult(new Seat(0), FIFTEEN.bid(), Optional.empty(),
         Map.of(new Seat(0), 16, new Seat(1), 4, new Seat(2), 0, new Seat(3), 0, new Seat(4), 0), 0);

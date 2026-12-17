@@ -8,6 +8,7 @@ import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
 import mighty.game.action.Action;
+import mighty.game.action.JokerLead;
 import mighty.game.action.StandardPlay;
 import mighty.game.bidding.*;
 import mighty.game.friend.CardFriend;
@@ -252,6 +253,10 @@ final class NoTrumpReturn {
     if (longSuit.isPresent()) {
       return longSuit;
     }
+    var explicitJokerReturn = confirmedReturnAfterOwnJoker(view, ordinary);
+    if (explicitJokerReturn.isPresent()) return explicitJokerReturn;
+    var probeReturn = ordinaryOpeningProbeReturn(view, facts, ordinary);
+    if (probeReturn.isPresent()) return probeReturn;
     var requested = new LinkedHashSet<Suit>();
     var first = history.get(0).cards().get(0).action().card();
     requested.addAll(fullReturnRequests(view));
@@ -394,6 +399,67 @@ final class NoTrumpReturn {
                                     "주력 반환 카드가 없어 초구의 연결 상위 보유 신호 문양으로 선을 돌립니다."))
                     : Optional.empty());
   }
+
+  private static Optional<PlayDecision> confirmedReturnAfterOwnJoker(
+      View view, List<Action> ordinary) {
+    if (!isJokerFriend(view)) return Optional.empty();
+    var history = view.context().history();
+    var last = history.get(history.size() - 1);
+    if (!last.leader().equals(view.self()) || !last.winner().equals(view.self())
+        || !(last.cards().get(0).action() instanceof JokerLead joker)) return Optional.empty();
+    var suit = joker.declaredSuit();
+    // Following the suit called by us is compulsory, not a declarer request.
+    // Require independent public support before repeating it from the top.
+    boolean supported = FriendSupportIntent.disclosedPrimary(view).filter(suit::equals).isPresent()
+        || FriendSupportIntent.sideRequest(view).filter(suit::equals).isPresent()
+        || FriendSupportIntent.supportedSuit(view).filter(suit::equals).isPresent();
+    return supported ? returning(ordinary, suit) : Optional.empty();
+  }
+
+  private static Optional<PlayDecision> ordinaryOpeningProbeReturn(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    var history = view.context().history();
+    if (!isJokerFriend(view) || view.contract().points() >= Bid.MAX_POINTS || history.size() > 2)
+      return Optional.empty();
+    var first = history.get(0);
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!first.leader().equals(view.context().declarer()) || !first.winner().equals(view.self())
+        || !(first.cards().get(0).action() instanceof StandardPlay opener)
+        || opener.call() || opener.card().points() != 0
+        || first.cards().stream().noneMatch(play -> play.seat().equals(view.self())
+            && play.action().card() instanceof StandardCard win && !win.equals(mighty)))
+      return Optional.empty();
+    if (history.size() == 2) {
+      var last = history.get(1);
+      if (!last.leader().equals(view.self()) || !last.winner().equals(view.self())
+          || !(last.cards().get(0).action() instanceof JokerLead)) return Optional.empty();
+    }
+    var suit = opener.card().suit();
+    if (FriendSupportIntent.disclosedPrimary(view).filter(primary -> primary != suit).isPresent())
+      return Optional.empty();
+    var answer = returning(ordinary, suit);
+    if (answer.isEmpty()) return answer;
+    var returned = (StandardCard) answer.orElseThrow().action().card();
+    // Prefer the visible opening signal over guessing a Joker suit only after
+    // multiple ordinary blockers were removed. The possible remaining blocker
+    // is not treated as known to belong to the declarer.
+    long removed = first.cards().stream().map(play -> play.action().card())
+        .filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(card -> card.suit() == suit && !card.equals(mighty)
+            && card.rank().value() > returned.rank().value())
+        .count();
+    long blockers = facts.cards().outsideCards(suit).stream()
+        .filter(card -> !card.equals(mighty) && card.rank().value() > returned.rank().value())
+        .count();
+    if (removed < 2 || blockers > 1) return Optional.empty();
+    return answer.map(decision -> new PlayDecision(decision.action(),
+        "주공이 연 문양의 상위가 여러 장 빠져 그 문양을 높은 카드로 돌려줍니다."));
+  }
+
+  private static boolean isJokerFriend(View view) {
+    return view.friendSelection() instanceof CardFriend friend && friend.card() instanceof Joker;
+  }
+
 
   private static List<Suit> fullReturnRequests(View view) {
     if (view.contract().points() != 20

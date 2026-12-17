@@ -114,6 +114,39 @@ class RulePlayPolicyTest {
         trick);
   }
 
+  @Test
+  void acceptsExplicitSecondTrickNoTrumpMightyHandoffEvenWithHigherLowSpade() {
+    var observed = noTrumpMightyHandoff(2, "S4 SA D4 D6 D10 DK DA C6 C8",
+        List.of(play(0, "S2"), play(1, "S3")));
+    assertEquals(card("SA"), policy.recommend(observed).action().card());
+    assertEquals(card("SA"), policy.chooseForContractTrial(observed).card());
+  }
+
+  @Test
+  void savesMightyWhenOrdinaryCardSecuresExplicitHandoff() {
+    var observed = noTrumpMightyHandoff(4, "S6 SA D4 D6 D10 DK DA C6 C8",
+        List.of(play(0, "S2"), play(1, "S3"), play(2, "S4"), play(3, "S5")));
+    assertEquals(card("S6"), policy.recommend(observed).action().card());
+  }
+
+  @Test
+  void savesMightyWhenDeclarerHasAlreadySecuredTrick() {
+    var observed = noTrumpMightyHandoff(4, "S2 SA D4 D6 D10 DK DA C6 C8",
+        List.of(play(0, "S5"), play(1, "S3"), play(2, "S4"), play(3, "HQ")));
+    assertEquals(card("S2"), policy.recommend(observed).action().card());
+  }
+
+  private static View noTrumpMightyHandoff(int self, String hand, List<PublicPlay> second) {
+    var first = new PublicTrick(new TrickNumber(1),
+        List.of(play(0, "HA"), play(1, "H2"), play(2, "H9"), play(3, "H3"), play(4, "H4")),
+        new Seat(0));
+    var finalBid = new Bid(17, Trump.NO_TRUMP);
+    var base = view(self, 0, UnrevealedFriend.INSTANCE, new CardFriend(card("SA")),
+        Trump.NO_TRUMP, hand, second, List.of(first), List.of(new Bid(16, Trump.CLUB), finalBid));
+    return ObservationFactory.create(base.self(), base.privateInfo(), finalBid,
+        base.friendSelection(), base.context(), base.trick());
+  }
+
   private static Set<Card> reserved(String owned, List<PublicPlay> trick) {
     Set<Card> cards = new HashSet<>();
     for (String code : owned.split(" ")) {
