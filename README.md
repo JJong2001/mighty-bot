@@ -3,6 +3,8 @@
 Tabletop Simulator에서 마이티 AI를 사용할 수 있도록 연결하는 로컬 봇입니다. 
 비딩, 바닥 정리, 프렌드 선택과 카드 플레이를 판단합니다.
 
+전략을 검토할 때는 [마이티 운영 원리와 실제 패](docs/mighty-strategy.md), [회귀 검사 검토 기록](docs/strategy-review.md), [역할별 대국과 공약 비교 결과](docs/strategy-comparison.md)를 참고하세요.
+
 ## 다운로드
 
 **[최신 실행기 다운로드](https://github.com/JJong2001/mighty-bot/releases/latest)**
