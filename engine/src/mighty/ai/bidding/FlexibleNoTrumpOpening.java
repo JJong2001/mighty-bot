@@ -29,6 +29,11 @@ final class FlexibleNoTrumpOpening {
     if ((hand.hasMighty(Trump.NO_TRUMP) || hand.hasJoker()) && ordinaryWins(hand) >= 5) {
       return true;
     }
+    // 마이티를 요청할 수 있고 서로 다른 두 문양에서 연속 승구를 확보한다.
+    if (hand.hasJoker() && !hand.hasMighty(Trump.NO_TRUMP)
+        && Arrays.stream(Suit.values())
+            .filter(s -> hand.ordinaryTopRunLength(s, Trump.NO_TRUMP) >= 2)
+            .count() >= 2) return true;
     // 일반 탑의 분산 회수와 콜 제어가 함께 있으면 조커 미보유도 기본 진입만 검토합니다.
     if (hand.hasMighty(Trump.NO_TRUMP)
         && hand.hasGun(Trump.NO_TRUMP)

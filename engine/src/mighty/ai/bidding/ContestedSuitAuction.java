@@ -100,7 +100,8 @@ public final class ContestedSuitAuction {
           return SuitBidEvaluator.assess(shape).canCompete()
               || shape.length() >= 3
                   && (shape.has(Rank.ACE) || shape.has(Rank.KING))
-                  && (shape.hasSideOpening() || shape.mighty() || shape.joker());
+                  && (shape.hasSideOpening() || shape.mighty()
+                      || shape.joker() && shape.length() >= 5);
         })
         .forEach(offer -> lowest.merge(
             offer.bid().trump(), offer,

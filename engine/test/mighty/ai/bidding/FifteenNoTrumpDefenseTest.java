@@ -35,6 +35,25 @@ class FifteenNoTrumpDefenseTest {
     return RuleBiddingPolicy.defenseOffers(v, hand, EarlyAuctionPlan.assess(hand), legal);
   }
 
+  @Test void jokerAndTwoIndependentRunsCanEnterAtFifteen() {
+    var hand = BiddingHand.from(CardParser.parseList("S3 SQ SK D2 DK DA H4 H6 C5 JK"));
+    assertTrue(new FirstBidPolicy(hand).genuineOffers(
+        List.of(new BidOffer(new Bid(15, NO_TRUMP)))).contains(new BidOffer(new Bid(15, NO_TRUMP))));
+    assertFalse(FlexibleNoTrumpOpening.available(
+        BiddingHand.from(CardParser.parseList("S3 SJ SK D2 DK DA H4 H6 C5 JK"))));
+  }
+
+  @Test void shortTrumpWithoutSideEntryCannotRaiseOnJokerAlone() {
+    var seats = AuctionDisguiseReplay.SEATS;
+    var opening = new PublicBid(seats.get(0), new BidOffer(new Bid(15, HEART)));
+    var state = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats),
+        seats.get(0)).submit(opening);
+    var cards = CardParser.parseList("S9 S10 SA D7 D8 D10 H10 C8 CJ JK");
+    var v = new BiddingView(seats.get(1), cards, 40, state);
+    assertTrue(ContestedSuitAuction.raiseOffers(v, BiddingHand.from(cards), opening,
+        List.of(new BidOffer(new Bid(16, SPADE)))).isEmpty());
+  }
+
   @Test void doubleControlKeepsBothRoutes() {
     var offers = candidates("H2 HQ DA D2 JK SA SQ C9 D10 H3");
     assertEquals(2, offers.size());
