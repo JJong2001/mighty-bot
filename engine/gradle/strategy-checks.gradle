@@ -1,0 +1,177 @@
+// 개발 전용 도구는 기본 test 및 배포용 런타임에 넣지 않는다.
+sourceSets {
+    benchmark {
+        java.srcDir 'benchmark'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    strategy {
+        java.srcDir 'strategy'
+        compileClasspath += sourceSets.main.output + sourceSets.test.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.test.output
+    }
+}
+configurations {
+    strategyImplementation.extendsFrom testImplementation
+    strategyRuntimeOnly.extendsFrom testRuntimeOnly
+    pitTools { canBeConsumed = false }
+}
+dependencies {
+    benchmarkImplementation 'org.openjdk.jmh:jmh-core:1.37'
+    benchmarkAnnotationProcessor 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
+    strategyImplementation 'com.tngtech.archunit:archunit:1.4.1'
+    pitTools 'org.apache.commons:commons-text:1.14.0'
+    strategyImplementation 'net.jqwik:jqwik-api:1.10.2'
+    strategyRuntimeOnly 'net.jqwik:jqwik-engine:1.10.2'
+    // CLI 배포본에는 실행기와 HTML 보고서가 포함된다. JUnit 플랫폼은 엔진과 공유한다.
+    pitTools('org.pitest:pitest-command-line:1.31.0') { transitive = false }
+    pitTools('org.pitest:pitest-entry:1.31.0') { transitive = false }
+    pitTools('org.pitest:pitest:1.31.0') { transitive = false }
+    pitTools('org.pitest:pitest-junit5-plugin:1.2.3') { transitive = false }
+}
+
+tasks.register('compareDrawRoutes', JavaExec) {
+    group = 'verification'
+    description = '노기루 강제 소모와 홉삽 및 총 보유 시의 마이티프 운영을 동일한 배분에서 비교한다.'
+    classpath = sourceSets.strategy.runtimeClasspath
+    mainClass = 'mighty.ai.play.DrawSeries'
+    maxHeapSize = '1500m'
+    systemProperty 'java.util.concurrent.ForkJoinPool.common.parallelism', '5'
+    args layout.buildDirectory.dir('reports/drawSeries').get().asFile.absolutePath,
+        providers.gradleProperty('deals').getOrElse('100'), providers.gradleProperty('seed').getOrElse('1217')
+}
+
+tasks.register('compareRoles', JavaExec) {
+    group = 'verification'
+    description = '고정 배분에서 기존·개선 공약 평가용 정책을 역할별로 교체한다.'
+    classpath = sourceSets.strategy.runtimeClasspath
+    mainClass = 'mighty.ai.play.RoleSeries'
+    maxHeapSize = '1500m'
+    systemProperty 'java.util.concurrent.ForkJoinPool.common.parallelism', '5'
+    args layout.buildDirectory.dir('reports/compareRoles').get().asFile.absolutePath,
+        providers.gradleProperty('seed').getOrElse('1217'),
+        providers.gradleProperty('deals').getOrElse('100'),
+        providers.gradleProperty('baselineJar').map { file(it).absolutePath }.getOrElse('')
+}
+
+tasks.register('comparePlay', JavaExec) {
+    group = 'verification'
+    description = '공약을 고정하고 한 자리의 플레이 정책만 바꿔 칩 차이를 측정한다.'
+    classpath = sourceSets.strategy.runtimeClasspath
+    mainClass = 'mighty.ai.play.PairedPlay'
+    maxHeapSize = '1g'
+    def baseline = providers.gradleProperty('baselineJar')
+    def mode = providers.gradleProperty('auction').getOrElse('false')
+    if (!(mode in ['true','false'])) throw new GradleException('auction 값은 true 또는 false입니다.')
+    def reference = baseline.isPresent() ? 'previous' : 'basic'
+    def subdir = mode == 'true' ? 'auction/' + reference : reference
+    args layout.buildDirectory.dir('reports/comparePlay/' + subdir).get().asFile.absolutePath,
+         providers.gradleProperty('seed').getOrElse('1216'),
+         providers.gradleProperty('deals').getOrElse('20'),
+         baseline.map { file(it).absolutePath }.getOrElse(''), mode
+}
+
+tasks.register('chipSeries', JavaExec) {
+    group = 'verification'
+    description = '비딩부터 실제 칩 정산까지 잔고와 팟을 이어 대국한다.'
+    def baseline = providers.gradleProperty('baselineJar')
+    classpath = baseline.isPresent() ? files(file(baseline.get())) + sourceSets.strategy.runtimeClasspath :
+        sourceSets.strategy.runtimeClasspath
+    doFirst {
+        if (baseline.isPresent() && !file(baseline.get()).isFile()) {
+            throw new GradleException('비교할 기준 JAR을 찾을 수 없습니다.')
+        }
+    }
+    mainClass = 'mighty.ai.bidding.ChipSeries'
+    maxHeapSize = '1g'
+    def output = baseline.isPresent() ? 'reports/chipSeries/previous' :
+        (providers.gradleProperty('pairedSeries').isPresent() ? 'reports/chipSeries/current' : 'reports/chipSeries')
+    args layout.buildDirectory.dir(output).get().asFile.absolutePath,
+         providers.gradleProperty('seed').getOrElse('1216'),
+         providers.gradleProperty('rounds').getOrElse('5')
+}
+
+tasks.register('benchmarkBidding', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.benchmark.runtimeClasspath
+    mainClass = 'org.openjdk.jmh.Main'
+    args 'BiddingBenchmark', '-f', '1', '-wi', '3', '-i', '5', '-w', '1s', '-r', '1s'
+}
+
+tasks.register('replayStrategy', Test) {
+    group = 'verification'
+    description = '기존 고정 대국과 제보 회귀 검사를 재생한다.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching 'mighty.ai.play.PlayPolicyCharacterizationTest'
+        includeTestsMatching 'mighty.ai.play.PlayFeedbackRegressionTest'
+        includeTestsMatching 'mighty.ai.play.ReportedPlayRegressionTest'
+        includeTestsMatching 'mighty.ai.bidding.ReportedEntryRegressionTest'
+        includeTestsMatching 'mighty.ai.preparation.ReportedPreparationRegressionTest'
+    }
+    systemProperty 'file.encoding', 'UTF-8'
+}
+
+tasks.register('evaluateStrategy', Test) {
+    group = 'verification'
+    description = '전략 사례와 좌석·손패 변형을 검사한다.'
+    testClassesDirs = sourceSets.strategy.output.classesDirs + sourceSets.test.output.classesDirs
+    classpath = sourceSets.strategy.runtimeClasspath
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching 'mighty.architecture.EngineBoundaryTest'
+        includeTestsMatching 'mighty.application.round.StrategicRoundIntegrationTest.recommendationsDoNotUseHiddenHands'
+        includeTestsMatching 'mighty.ai.play.*Properties'
+        includeTestsMatching 'mighty.ai.play.StrategyMetricsTest'
+        includeTestsMatching 'mighty.ai.play.ScoreOpportunityTest'
+        includeTestsMatching 'mighty.ai.play.ForcedFinishComparisonTest'
+        includeTestsMatching 'mighty.ai.play.ControlHorizonRegressionTest'
+    }
+    systemProperty 'jqwik.database', layout.buildDirectory.file('jqwik/strategy.db').get().asFile
+    systemProperty 'file.encoding', 'UTF-8'
+    doFirst { layout.buildDirectory.dir('jqwik').get().asFile.mkdirs() }
+}
+
+// Windows의 PIT 하위 JVM이 한글 경로의 클래스와 javaagent를 읽지 못한다.
+// 실행마다 전용 임시 폴더를 만들고 실패해도 정리한다.
+abstract class PitCheck extends JavaExec {
+    @javax.inject.Inject
+    abstract org.gradle.api.file.FileSystemOperations getFileOps()
+
+    @org.gradle.api.tasks.Classpath
+    abstract ConfigurableFileCollection getEngineClasses()
+
+    @Override
+    void exec() {
+        def classes = java.nio.file.Files.createTempDirectory('mighty-pit-').toFile()
+        try {
+            fileOps.copy {
+                from engineClasses
+                into classes
+            }
+            classpath(classes)
+            super.exec()
+        } finally {
+            fileOps.delete { delete classes }
+        }
+    }
+}
+
+tasks.register('mutationStrategy', PitCheck) {
+    group = 'verification'
+    description = '지정한 판단 코드에 변이를 넣고 선택한 JUnit 검사의 탐지력을 확인한다.'
+    dependsOn testClasses
+    classpath = configurations.pitTools + configurations.testRuntimeClasspath
+    engineClasses.from(sourceSets.main.output, sourceSets.test.output)
+    mainClass = 'org.pitest.mutationtest.commandline.MutationCoverageReport'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    systemProperty 'file.encoding', 'UTF-8'
+    args '--coverageThreshold', '1',
+         '--targetClasses', providers.gradleProperty('pitClass').getOrElse('mighty.ai.play.ScoreOpportunity'),
+         '--targetTests', providers.gradleProperty('pitTest').getOrElse('mighty.ai.play.ScoreOpportunityTest'),
+         '--sourceDirs', file('src').absolutePath,
+         '--reportDir', layout.buildDirectory.dir('reports/pit').get().asFile.absolutePath,
+         '--outputFormats', 'HTML,XML', '--threads', '2'
+}
