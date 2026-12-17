@@ -18,6 +18,7 @@ public final class DeclarerSuitInference {
 
   public enum Evidence {
     DECLARED_SUIT,
+    AUCTION_AND_LEAD,
     OPENING_POINT_SIGNAL,
     MIGHTY_SUPPORTED_OPENING,
     LATER_LEAD,
@@ -44,6 +45,7 @@ public final class DeclarerSuitInference {
     public boolean reinforced() {
       return operating()
           && (evidence.contains(Evidence.DECLARED_SUIT)
+              || evidence.contains(Evidence.AUCTION_AND_LEAD)
               || evidence.contains(Evidence.REPEATED_LEAD)
               || evidence.contains(Evidence.MIGHTY_SUPPORTED_OPENING));
     }
@@ -72,6 +74,15 @@ public final class DeclarerSuitInference {
       observe(view, trick.number(), trick.cards(), evidence, counts);
     }
     observe(view, view.trickNumber(), view.trick(), evidence, counts);
+    // 경매의 위장 가능성을 남긴다. 같은 사람이 실제로 선출한 뒤에만 운영 근거로 쓴다.
+    for (var entry : view.context().auction()) {
+      if (entry.seat().equals(view.context().declarer())
+          && entry.action() instanceof mighty.game.bidding.BidOffer offer) {
+        mighty.game.bidding.PublicContractHistory.suitOf(offer.bid().trump())
+            .filter(s -> counts.get(s) > 0 && !cards.isVoid(entry.seat(), s))
+            .ifPresent(s -> evidence.get(s).add(Evidence.AUCTION_AND_LEAD));
+      }
+    }
     for (Suit suit : Suit.values()) {
       if (counts.get(suit) >= 2) {
         evidence.get(suit).add(Evidence.REPEATED_LEAD);

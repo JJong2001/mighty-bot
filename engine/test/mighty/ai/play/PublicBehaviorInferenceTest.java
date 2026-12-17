@@ -16,6 +16,28 @@ class PublicBehaviorInferenceTest {
   private final RulePlayPolicy policy = new RulePlayPolicy();
 
   @Test
+  void corroboratesOnlyTheActualBiddersLead() {
+    var nt = Trump.NO_TRUMP;
+    var original = view(1, 0, nt, 17, "SK S2 DA DK C4 C5 C6 H3 H5 H6", "",
+        SpecialFriend.NONE, NoFriend.INSTANCE, List.of(), List.of(p(0, "H2")));
+    var ctx = original.context();
+    for (int seat : List.of(0, 2)) {
+      var offer = new mighty.game.bidding.BidOffer(new mighty.game.bidding.Bid(15, Trump.HEART));
+      var auction = List.of(new mighty.game.bidding.PublicBid(new Seat(seat), offer));
+      var changed = new mighty.game.observation.Context(ctx.playOrder(), ctx.declarer(),
+          ctx.friendStatus(), ctx.history(), ctx.contractHistory(), auction);
+      var v = new mighty.game.observation.View(original.self(), original.privateInfo(),
+          original.role(),
+          original.contract(), original.friendSelection(), changed, original.trick());
+      var facts = new PlayFacts(v);
+      assertEquals(seat == 0, facts.declarerSuits().assess(Suit.HEART).reinforced());
+      assertFalse(facts.declarerSuits().assess(Suit.DIAMOND).reinforced());
+      assertEquals(new PlayFacts(original).locations().possibleHolders(card("HA")),
+          facts.locations().possibleHolders(card("HA")));
+    }
+  }
+
+  @Test
   void ordinaryLastSeatSupportAndTopContinuationIdentifyCandidateWithoutRuff() {
     var history =
         List.of(
