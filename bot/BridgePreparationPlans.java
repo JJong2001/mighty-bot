@@ -125,11 +125,13 @@ final class BridgePreparationPlans {
       String roundId, List<String> order, Seat self, List<Card> seen, List<PublicBid> auction) {
     return new Key(
         roundId, List.copyOf(order), self, Set.copyOf(seen),
-        roundId.isBlank() ? List.copyOf(auction) : List.of());
+        roundId.isBlank() ? List.copyOf(auction) : List.of(),
+        mighty.game.round.ChipEvaluation.cacheKey());
   }
 
   private record Key(
-      String roundId, List<String> order, Seat self, Set<Card> seen, List<PublicBid> auction) {}
+      String roundId, List<String> order, Seat self, Set<Card> seen, List<PublicBid> auction,
+      mighty.game.round.ChipEvaluation.Frame ledger) {}
 
   private record Pending(
       long created, Bid contract, Set<Card> discarded, int originalHistorySize, List<Bid> history,

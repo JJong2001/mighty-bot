@@ -71,6 +71,23 @@ class ActualChipSettlementTest {
     assertNull(ChipEvaluation.current());
   }
 
+  @Test
+  void friendBankruptcyAwardsRemainderByPreSettlementBalance() {
+    var ending = settle(losing(), false, balances(40, 1, 40, 10, 20), 5);
+    assertEquals(Map.of(A, 1, B, 2, C, 2), ending.bonus());
+    assertEquals(0, ending.potRemaining());
+  }
+
+  @Test
+  void fullNoTrumpCollectsOnlyAvailableChips() {
+    var win = new RoundResult(D, new Bid(20, Trump.NO_TRUMP), Optional.of(F),
+        Map.of(D, 20, F, 0, A, 0, B, 0, C, 0), 0);
+    var payment = settle(win, false, balances(40, 40, 40, 40, 40), 0);
+    assertEquals(112, RoundSettlement.nominal(win, false).get(D));
+    assertEquals(80, payment.net(D));
+    assertEquals(40, payment.net(F));
+  }
+
   private static RoundResult winning(Seat friend) {
     return new RoundResult(D, new Bid(16, Trump.HEART), Optional.ofNullable(friend),
         Map.of(D, 17, F, 0, A, 0, B, 2, C, 1), 0);
