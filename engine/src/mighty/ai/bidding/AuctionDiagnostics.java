@@ -1,14 +1,24 @@
 package mighty.ai.bidding;
 
 import java.util.concurrent.atomic.AtomicLongArray;
+import java.util.*;
+import mighty.game.bidding.*;
 
-/** 요청 단위의 선택과 가상 대국 단계를 계측합니다. 실전 요청은 계측을 생략합니다. */
+/**
+ * 요청 단위의 선택과 가상 대국 단계를 계측합니다. 실전 요청은 계측을 생략합니다.
+ */
 final class AuctionDiagnostics {
-  enum Counter { BASE_CANDIDATES, EXTRA_CANDIDATES, DRAWS, ACCEPTED, REACTION_CALLS,
-    ROUNDS, REUSED, BASE_PAIRS, EXTRA_PAIRS }
-  enum Phase { DRAW, REACTION, BEFORE_KITTY, DISCARD, FRIEND, PLAY }
-  enum Choice { NO_BASELINE, BASELINE, ADDITIONAL }
-  enum Stop { NORMAL, EXTRA_LIMIT, HARD_LIMIT }
+
+  enum Counter {
+    BASE_CANDIDATES, EXTRA_CANDIDATES, DRAWS, ACCEPTED, REACTION_CALLS,
+    ROUNDS, REUSED, BASE_PAIRS, EXTRA_PAIRS
+  }
+
+  enum Phase {DRAW, REACTION, BEFORE_KITTY, DISCARD, FRIEND, PLAY}
+
+  enum Choice {NO_BASELINE, BASELINE, ADDITIONAL}
+
+  enum Stop {NORMAL, EXTRA_LIMIT, HARD_LIMIT}
 
   private static final ThreadLocal<AuctionDiagnostics> ACTIVE = new ThreadLocal<>();
   final AtomicLongArray counts = new AtomicLongArray(Counter.values().length);
@@ -16,12 +26,36 @@ final class AuctionDiagnostics {
   volatile Choice choice = Choice.NO_BASELINE;
   volatile Stop stop = Stop.NORMAL;
   volatile Thread worker;
+  private final Set<BidOffer> explored = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  static void offered(Collection<BidOffer> offers) {
+    var trace = active();
+    if (trace != null) {
+      trace.explored.addAll(offers);
+    }
+  }
+
+  Map<Bid, String> outcomes(List<BiddingAction> legal, BiddingAction chosen) {
+    var results = new LinkedHashMap<Bid, String>();
+    for (var action : legal) {
+      if (action instanceof BidOffer offer) {
+        results.put(offer.bid(), offer.equals(chosen) ? "SELECTED"
+            : stop != Stop.NORMAL ? stop.name()
+                : chosen == DealMiss.INSTANCE ? "DEAL_MISS"
+                    : explored.contains(offer) ? "NOT_SELECTED" : "NOT_SHORTLISTED");
+      }
+    }
+    return results;
+  }
+
   volatile String baseline = "";
   volatile String additional = "";
   volatile String disguise = "not completed";
 
   static void enter(AuctionDiagnostics trace) {
-    if (trace != null) ACTIVE.set(trace);
+    if (trace != null) {
+      ACTIVE.set(trace);
+    }
   }
 
   static void exit() {
@@ -34,7 +68,9 @@ final class AuctionDiagnostics {
 
   static void count(Counter counter, int value) {
     var trace = active();
-    if (trace != null) trace.counts.addAndGet(counter.ordinal(), value);
+    if (trace != null) {
+      trace.counts.addAndGet(counter.ordinal(), value);
+    }
   }
 
   static long start() {
@@ -42,6 +78,8 @@ final class AuctionDiagnostics {
   }
 
   static void end(Phase phase, long started) {
-    if (started != 0) active().nanos.addAndGet(phase.ordinal(), System.nanoTime() - started);
+    if (started != 0) {
+      active().nanos.addAndGet(phase.ordinal(), System.nanoTime() - started);
+    }
   }
 }

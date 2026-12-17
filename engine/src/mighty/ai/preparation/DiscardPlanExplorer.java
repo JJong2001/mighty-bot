@@ -226,6 +226,22 @@ final class DiscardPlanExplorer {
       var planned = pressurePlan(c);
       distinct.putIfAbsent(new Actions(planned), planned);
     }
+    var logger = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    if (!sampled && logger.isLoggable(java.util.logging.Level.FINE)) {
+      for (var trump : Trump.values()) {
+        for (var bid : contracts(awarded, view.contract(), trump)) {
+          var generated = result.values().stream().filter(c -> c.plan().contract().equals(bid)).toList();
+          if (generated.isEmpty()) logger.fine("NO_OPERATING_PLAN " + bid);
+          for (var candidate : generated) {
+            var plan = distinct.get(new Actions(pressurePlan(candidate)));
+            String reason = plan == null ? candidate.purpose().route() == Route.HANDOFF
+                ? "HANDOFF_REPLACED" : "PRESERVE_CALL"
+                : plan.purpose().equals(candidate.purpose()) ? "SHORTLISTED" : "DUPLICATE_ACTION";
+            logger.fine(reason + " " + candidate.purpose());
+          }
+        }
+      }
+    }
     if (distinct.isEmpty()) {
       return List.of(emergency(view, awarded, seen));
     }

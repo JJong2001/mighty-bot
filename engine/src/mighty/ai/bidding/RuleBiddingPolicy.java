@@ -126,6 +126,18 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   }
 
   private BiddingAction chooseUntil(BiddingView view, long deadline, AuctionDiagnostics trace) {
+    var logger = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    if (trace == null && !logger.isLoggable(java.util.logging.Level.FINE)) {
+      return decide(view, deadline, null);
+    }
+    var diagnostics = trace == null ? new AuctionDiagnostics() : trace;
+    var chosen = decide(view, deadline, diagnostics);
+    logger.fine(() -> "AUCTION_RESULT " + diagnostics.outcomes(
+        LegalBiddingActions.bidAndPassActions(view.bidding()), chosen));
+    return chosen;
+  }
+
+  private BiddingAction decide(BiddingView view, long deadline, AuctionDiagnostics trace) {
     Objects.requireNonNull(view);
     if (dealMiss.shouldDeclare(view)) {
       return mighty.game.bidding.DealMiss.INSTANCE;
@@ -249,6 +261,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       if (publicBid == null || publicBid.points() < 15) {
         candidates = policy.openingOffers(candidates);
       }
+      kittyDevelopment.ifPresent(o -> AuctionDiagnostics.offered(List.of(o)));
       logCandidates(candidates);
       if (publicBid == null || publicBid.points() < 15) {
         if (candidates.isEmpty() && kittyDevelopment.isEmpty()) {
@@ -298,6 +311,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           return view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE;
         }
         if (publicBid == null || publicBid.points() < 15) {
+          logCandidates(List.of(offer.get()));
           return offer.get();
         }
         return ContestedSuitAuction.evaluateStanding(
@@ -565,6 +579,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   }
 
   private static void logCandidates(java.util.Collection<BidOffer> offers) {
+    AuctionDiagnostics.offered(offers);
     java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
         () -> "AUCTION offers=" + offers);
   }

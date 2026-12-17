@@ -145,8 +145,10 @@ public final class PreparationPlanner {
         + plans.stream().map(p -> p.contract().trump()).distinct().sorted().toList());
     trace.fine(() -> "DISCARD rankings=" + plans.stream().map(PreparationPlan::contract).toList());
     var declarations = history.isEmpty() ? List.of(awarded, current) : history;
-    return preparedScores.chooseDiscard(declarations, view.hand(), plans,
+    var selected = preparedScores.chooseDiscard(declarations, view.hand(), plans,
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
+    trace.fine(() -> "FINAL_PREPARATION " + selected);
+    return selected;
   }
 
   private static PreparationPlan executablePlan(DiscardPlanExplorer.Candidate candidate) {
