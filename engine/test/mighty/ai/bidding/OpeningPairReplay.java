@@ -54,8 +54,28 @@ public final class OpeningPairReplay {
   private static void play(int id, int draw, boolean old, Trump opening, List<Card> deck) {
     var ledger = new HashMap<Seat,Integer>();
     SEATS.forEach(s -> ledger.put(s, 40));
-    int pot = 0, soft = 0, hard = 0;
-    var bidder = SELF;
+    var auction = auction(deck, SELF, ledger, 0, opening, 98230001L + id*100000L + draw*100L);
+    var round = auction.round();
+    try (var scope = ChipEvaluation.bind(auction.table(), round.declarer());
+         var hidden = ChipEvaluation.withDraw(auction.hands(), auction.kitty())) {
+      var result = RoundService.strategic().playToEnd(round);
+      boolean solo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
+      int chips = auction.table().balances().get(SELF) - 40
+          + ChipEvaluation.projection(result, solo, SELF).immediate();
+      System.out.printf("%d\t%d\t%s\t%s\t%d\t%d\t%s\t%d\t%b\t%d\t%d\t%d\t%s%n",
+          id, draw, old ? "old" : "new", opening, chips, result.declarer().index(),
+          result.contract(), result.teamPoints(), result.teamPoints() <= result.contract().points()-10,
+          auction.misses(), auction.soft(), auction.hard(), auction.history());
+    }
+  }
+
+  record Auction(RoundState round, ChipEvaluation.Table table, int misses, int soft, int hard,
+                 String history, Map<Seat,List<Card>> hands, List<Card> kitty) {}
+
+  static Auction auction(List<Card> deck, Seat bidder, Map<Seat,Integer> balances, int pot,
+                         Trump opening, long redealSeed) {
+    var ledger = new HashMap<>(balances);
+    int soft = 0, hard = 0;
     var history = new StringBuilder();
     for (int miss = 0; ; miss++) {
       var hands = new HashMap<Seat,List<Card>>();
@@ -63,7 +83,7 @@ public final class OpeningPairReplay {
       var kitty = List.copyOf(deck.subList(50, 53));
       var table = new ChipEvaluation.Table(SEATS, Map.copyOf(ledger), pot);
       var state = BiddingState.start(TABLE, bidder);
-      if (miss == 0) state = state.submit(new PublicBid(SELF, new BidOffer(new Bid(15, opening))),
+      if (miss == 0 && opening != null) state = state.submit(new PublicBid(SELF, new BidOffer(new Bid(15, opening))),
           hands.get(SELF), 40);
       while (!state.isFinished()) {
         var actor = state.currentSeat().orElseThrow();
@@ -82,22 +102,12 @@ public final class OpeningPairReplay {
         ledger.merge(bidder, -5, Integer::sum);
         pot += 5;
         deck = new ArrayList<>(DeckFactory.create());
-        Collections.shuffle(deck, new Random(98230001L + id*100000L + draw*100L + miss));
+        Collections.shuffle(deck, new Random(redealSeed + miss));
         continue;
       }
       var award = (BiddingResult) state.result().orElseThrow();
       var round = RoundState.start(ORDER, award, hands, kitty, state.history());
-      try (var scope = ChipEvaluation.bind(table, award.declarer());
-           var hidden = ChipEvaluation.withDraw(hands, kitty)) {
-        var result = RoundService.strategic().playToEnd(round);
-        boolean solo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
-        int chips = ledger.get(SELF) - 40 + ChipEvaluation.projection(result, solo, SELF).immediate();
-        System.out.printf("%d\t%d\t%s\t%s\t%d\t%d\t%s\t%d\t%b\t%d\t%d\t%d\t%s%n",
-            id, draw, old ? "old" : "new", opening, chips, award.declarer().index(),
-            result.contract(), result.teamPoints(), result.teamPoints() <= result.contract().points()-10,
-            miss, soft, hard, history);
-        return;
-      }
+      return new Auction(round, table, miss, soft, hard, history.toString(), hands, kitty);
     }
   }
 }

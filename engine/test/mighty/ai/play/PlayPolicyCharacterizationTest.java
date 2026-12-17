@@ -59,63 +59,7 @@ public class PlayPolicyCharacterizationTest {
       return trump + ":friend=" + friend + ":six=" + sixSeats + ":seed=" + seed;
     }
 
-    View viewAtTurn(int targetTurn) {
-      var seats = IntStream.range(0, sixSeats ? 6 : 5).mapToObj(Seat::new).toList();
-      var active = new HashSet<>(seats);
-      if (sixSeats) {
-        active.remove(new Seat(2));
-      }
-      var order =
-          PlayOrder.from(
-              new TableLayout(sixSeats ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER, seats),
-              active);
-      List<Card> deck = new ArrayList<>(DeckFactory.create());
-      Collections.shuffle(deck, new Random(seed));
-      var hands = new HashMap<Seat, List<Card>>();
-      for (int index = 0; index < 5; index++) {
-        hands.put(order.seats().get(index), List.copyOf(deck.subList(index * 10, index * 10 + 10)));
-      }
-      var declarer = order.seats().get(seed % 5);
-      var round =
-          RoundState.start(
-              order,
-              new BiddingResult(declarer, new Bid(15, trump)),
-              hands,
-              List.copyOf(deck.subList(50, 53)));
-      round.takeKitty(declarer);
-      round.discard(declarer, List.copyOf(deck.subList(50, 53)));
-      FriendSelection selection =
-          switch (friend) {
-            case 0 -> new CardFriend(Rules.mighty(trump));
-            case 1 -> new CardFriend(Joker.INSTANCE);
-            case 2 -> SpecialFriend.FIRST_TRICK;
-            default -> SpecialFriend.NONE;
-          };
-      round.chooseFriend(declarer, selection);
-      List<String> baseline;
-      try {
-        baseline = baselineTraces();
-      } catch (Exception failure) {
-        throw new IllegalStateException("의도 검사에 사용할 기존 공개 진행을 읽을 수 없습니다.", failure);
-      }
-      String[] recorded =
-          baseline.stream()
-              .filter(line -> line.startsWith(id() + "\t"))
-              .findFirst()
-              .orElseThrow()
-              .split("\t")[1]
-              .split("\\|");
-      for (int turn = 1; turn < targetTurn; turn++) {
-        var view = round.currentView();
-        // 앞 차례의 새 정책 때문에 검사할 손패 자체가 달라지지 않도록 입력을 고정합니다.
-        String[] entry = recorded[turn - 1].split(":", 2);
-        assertEquals(view.self().index(), Integer.parseInt(entry[0]));
-        round.play(new PublicPlay(view.self(), recordedAction(entry[1])));
-      }
-      return round.currentView();
-    }
-
-    String trace() throws Exception {
+    RoundState preparedRound() {
       var seats = IntStream.range(0, sixSeats ? 6 : 5).mapToObj(Seat::new).toList();
       var active = new HashSet<>(seats);
       if (sixSeats) {
@@ -146,6 +90,37 @@ public class PlayPolicyCharacterizationTest {
             default -> SpecialFriend.NONE;
           };
       round.chooseFriend(declarer, selection);
+      return round;
+    }
+
+    View viewAtTurn(int targetTurn) {
+      var round = preparedRound();
+      List<String> baseline;
+      try {
+        baseline = baselineTraces();
+      } catch (Exception failure) {
+        throw new IllegalStateException("의도 검사에 사용할 기존 공개 진행을 읽을 수 없습니다.", failure);
+      }
+      String[] recorded =
+          baseline.stream()
+              .filter(line -> line.startsWith(id() + "\t"))
+              .findFirst()
+              .orElseThrow()
+              .split("\t")[1]
+              .split("\\|");
+      for (int turn = 1; turn < targetTurn; turn++) {
+        var view = round.currentView();
+        // 앞 차례의 새 정책 때문에 검사할 손패 자체가 달라지지 않도록 입력을 고정합니다.
+        String[] entry = recorded[turn - 1].split(":", 2);
+        assertEquals(view.self().index(), Integer.parseInt(entry[0]));
+        round.play(new PublicPlay(view.self(), recordedAction(entry[1])));
+      }
+      return round.currentView();
+    }
+
+    String trace() throws Exception {
+      var round = preparedRound();
+      var order = round.currentView().context().playOrder();
       var policy = new RulePlayPolicy();
       var actions = new ArrayList<String>();
       var reasons = new StringBuilder();
