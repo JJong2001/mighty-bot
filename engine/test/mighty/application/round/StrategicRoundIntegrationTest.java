@@ -120,24 +120,28 @@ class StrategicRoundIntegrationTest {
     }
   }
 
-  @Test
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.EnumSource(Trump.class)
   @DisplayName("다른 두 사람의 패를 교환해도 자기 관측과 추천은 바뀌지 않는다")
-  void recommendationsDoNotUseHiddenHands() {
+  void recommendationsDoNotUseHiddenHands(Trump trump) {
     Fixture fixture = deal(11, false);
     Map<Seat, List<Card>> changed = new HashMap<>(fixture.hands());
     changed.put(new Seat(2), fixture.hands().get(new Seat(3)));
     changed.put(new Seat(3), fixture.hands().get(new Seat(2)));
-    BiddingResult award = new BiddingResult(new Seat(0), new Bid(15, Trump.NO_TRUMP));
+    BiddingResult award = new BiddingResult(new Seat(0), new Bid(15, trump));
     RoundState first = RoundState.start(fixture.order(), award, fixture.hands(), fixture.kitty());
     RoundState second = RoundState.start(fixture.order(), award, changed, fixture.kitty());
     RoundService service = RoundService.strategic();
+    RoundService other = RoundService.strategic();
     for (int step = 0; step < 3; step++) {
       service.advance(first);
-      service.advance(second);
+      other.advance(second);
     }
     RulePlayPolicy policy = new RulePlayPolicy();
-    var opening = policy.choose(first.currentView());
-    assertEquals(opening, policy.choose(second.currentView()));
+    assertEquals(first.currentView(), second.currentView());
+    var decision = policy.recommend(first.currentView());
+    assertEquals(decision, new RulePlayPolicy().recommend(second.currentView()));
+    var opening = decision.action();
     first.play(new PublicPlay(new Seat(0), opening));
     second.play(new PublicPlay(new Seat(0), opening));
     assertEquals(first.currentView(), second.currentView());
