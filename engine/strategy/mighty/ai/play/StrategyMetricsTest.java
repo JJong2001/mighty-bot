@@ -21,6 +21,17 @@ import org.junit.jupiter.api.io.TempDir;
 
 class StrategyMetricsTest {
   @Test
+  void onlyFinishedGamesRecordGainsAndNegativeDeclarerBalancesRemain() {
+    assertTrue(ChipSeries.terminalGains(List.of(90, 10, 30, 30, 40)).isEmpty());
+    assertEquals(List.of(30, -40, 0, 10, 0),
+        ChipSeries.terminalGains(List.of(70, 0, 40, 50, 40)).orElseThrow());
+    assertEquals(List.of(-22, -44, 24, -4, 46),
+        ChipSeries.terminalGains(List.of(18, -4, 64, 36, 86)).orElseThrow());
+    assertThrows(IllegalStateException.class,
+        () -> ChipSeries.terminalGains(List.of(70, 0, 40, 45, 40)));
+  }
+
+  @Test
   void identicalPoliciesGiveIdenticalScoresAndTransfers() {
     var deal = new Scenario(Trump.HEART, 0, false, 3);
     var scenario = new PlaySample(deal.id(), deal.seed(), ChipSeries.newGame(), deal::preparedRound);

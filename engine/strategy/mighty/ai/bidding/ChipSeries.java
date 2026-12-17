@@ -27,6 +27,17 @@ public final class ChipSeries {
     return new ChipEvaluation.Table(SEATS, balances, 0);
   }
 
+  /** 미종료 잔고를 확정 수익에 합산하지 않는다. 주공의 음수 잔고도 그대로 보존한다. */
+  public static java.util.Optional<List<Integer>> terminalGains(List<Integer> balances) {
+    if (balances.size() != SEATS.size()) throw new IllegalArgumentException("좌석 수 불일치");
+    if (balances.stream().allMatch(balance -> balance > 0)) return java.util.Optional.empty();
+    var initial = newGame().balances();
+    var gains = SEATS.stream().map(s -> balances.get(s.index()) - initial.get(s)).toList();
+    if (gains.stream().mapToInt(Integer::intValue).sum() != 0)
+      throw new IllegalStateException("종료 정산에 미분배 칩이 남았습니다.");
+    return java.util.Optional.of(gains);
+  }
+
   public static void main(String[] args) throws IOException {
     Path directory = Path.of(args[0]);
     long seed = Long.parseLong(args[1]);
@@ -37,7 +48,9 @@ public final class ChipSeries {
     var table = newGame();
     Seat opening = SEATS.get(0);
     try (var report = new StrategyReport(directory);
-         var ledger = Files.newBufferedWriter(directory.resolve("ledger.tsv"))) {
+         var ledger = Files.newBufferedWriter(directory.resolve("ledger.tsv"));
+         var games = Files.newBufferedWriter(directory.resolve("games.tsv"))) {
+      games.write("game\tlastCase\tseat\tfinalBalance\tnetChips\n");
       ledger.write("case\tgame\topening\tmisses\tsoftLimit\thardLimit\tpot\tended\tbalances0to4\n");
       for (int n = 0; n < rounds; n++) {
         String id = seed + ":" + n;
@@ -66,6 +79,13 @@ public final class ChipSeries {
           ledger.flush();
           opening = ChipEvaluation.nextBidder(result);
           if (next == null) {
+            var gains = terminalGains(balances).orElseThrow();
+            for (var seat : SEATS) {
+              int index = seat.index();
+              games.write(game + "\t" + id + "\t" + index + "\t" + balances.get(index)
+                  + "\t" + gains.get(index) + "\n");
+            }
+            games.flush();
             opening = SEATS.get(game % 5);
             game++;
             table = newGame();
