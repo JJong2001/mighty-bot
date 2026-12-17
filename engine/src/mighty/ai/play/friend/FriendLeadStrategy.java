@@ -56,6 +56,17 @@ final class FriendLeadStrategy {
       if (firstReturn.isPresent() && (!view.hand().contains(Joker.INSTANCE)
           || facts.isSuitTop(firstReturn.get().action().card()))) return firstReturn.get();
     }
+    var openingNoTrumpReturn = NoTrumpReturn.afterFirstFriendNonMainOpening(view, facts, ordinary);
+    if (openingNoTrumpReturn.isPresent()) return openingNoTrumpReturn.get();
+    // Continue a live trump draw instead of opening an unsecured side into an enemy Joker.
+    var drawing = liveTrumpReturnAgainstJoker(view, facts, ordinary);
+    if (drawing.isPresent()) {
+      var securedCash = FriendSideCash.choose(view, facts, ordinary.stream()
+          .filter(a -> facts.board().planAfter(view, a).leadProspect()
+              == BoardInference.LeadProspect.OWN_SIDE)
+          .toList());
+      return securedCash.orElseGet(drawing::orElseThrow);
+    }
     var cash = FriendSideCash.choose(view, facts, ordinary);
     if (cash.isPresent()) {
       return cash.get();
@@ -243,6 +254,24 @@ final class FriendLeadStrategy {
     return decision(
         PlaySupport.cheapest(!low.isEmpty() ? low : !ordinary.isEmpty() ? ordinary : legal, view),
         "확인되지 않은 사이드 점수카드의 도박성 선취를 피합니다.");
+  }
+
+  private static Optional<PlayDecision> liveTrumpReturnAgainstJoker(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    var history = view.context().history();
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || history.size() < 2
+        || facts.locations().possibleHolders(Joker.INSTANCE).stream().noneMatch(seat ->
+            !facts.teams().isAlly(seat))) return Optional.empty();
+    var last = history.get(history.size() - 1);
+    var led = last.cards().get(0).action();
+    if (!last.winner().equals(view.self())
+        || !(last.leader().equals(view.self()) || last.leader().equals(view.context().declarer()))
+        || !trump.matches(Rules.conditionsFor(trump, last.number(), led).leadSuit())) {
+      return Optional.empty();
+    }
+    return FriendReturnPlan.choose(view, facts, ordinary)
+        .map(d -> new PlayDecision(d.action(), "야당 조커가 남은 기루 회수는 불확실한 사이드보다 높은 기루 반환을 먼저 합니다.", true));
   }
 
   private static boolean needsJokerToKeepPointTrumps(

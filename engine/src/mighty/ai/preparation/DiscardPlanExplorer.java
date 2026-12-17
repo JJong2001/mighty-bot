@@ -446,7 +446,10 @@ final class DiscardPlanExplorer {
         if (loose == 0)
           offer(Route.RUN, null, SpecialFriend.NONE, main.high(), null, false);
         for (var side : sides) {
-          if (side.hasWater() && loose > 0)
+          // One deliberate concession needs a source of later winners. A thin
+          // main plus water in multiple side suits is not a one-loss solo line.
+          if (side.hasWater() && loose > 0
+              && (main.tops() >= 3 || sides.stream().filter(l -> l.loose() > 0).count() <= 1))
             offer(Route.CONCEDE, null, SpecialFriend.NONE, side.low(), null, false);
         }
       }

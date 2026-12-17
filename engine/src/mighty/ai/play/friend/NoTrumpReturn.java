@@ -21,6 +21,27 @@ final class NoTrumpReturn {
 
   private NoTrumpReturn() {}
 
+  /** After taking the opening lead, return the public main suit before a side continuation. */
+  static Optional<PlayDecision> afterFirstFriendNonMainOpening(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    var history = view.context().history();
+    if (view.contract().trump() != Trump.NO_TRUMP
+        || view.contract().points() >= Bid.MAX_POINTS
+        || view.friendSelection() != mighty.game.friend.SpecialFriend.FIRST_TRICK
+        || history.size() != 1) return Optional.empty();
+    var first = history.get(0);
+    if (!first.leader().equals(view.context().declarer()) || !first.winner().equals(view.self())
+        || !(first.cards().get(0).action() instanceof StandardPlay led) || led.call()) {
+      return Optional.empty();
+    }
+    return PlaySupport.announcedReturnSuit(view)
+        .filter(suit -> suit != led.card().suit())
+        .filter(suit -> FriendReturnSafety.allows(suit, view, facts))
+        .flatMap(suit -> returning(ordinary, suit))
+        .map(decision -> new PlayDecision(decision.action(),
+            "초구를 받은 프렌드는 사이드를 이어가기 전에 공개 공약의 주력 문양을 반환합니다.", true));
+  }
+
   static Optional<PlayDecision> preservePromotedTop(
       View view, PlayFacts facts, List<Action> legal) {
     if (NoTrumpExtraSupport.specialFriend(view).filter(view.hand()::contains).isEmpty()) {
