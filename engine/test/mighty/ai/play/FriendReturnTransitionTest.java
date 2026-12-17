@@ -82,6 +82,28 @@ class FriendReturnTransitionTest {
   }
 
   @Test
+  void soloCoversLastEffectiveJokerTurnOrRecoversAfterTheLoss() {
+    var history = new ArrayList<>(List.of(
+        row(1, NT, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+        row(2, NT, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+        row(3, NT, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+        row(4, NT, p(0, "DK"), p(1, "D6"), p(2, "D7"), p(3, "D8"), p(4, "D9")),
+        row(5, NT, p(0, "DQ"), p(1, "D10"), p(2, "DJ"), p(3, "C2"), p(4, "C3")),
+        row(6, NT, p(0, "SK"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+        row(7, NT, p(0, "SQ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9"))));
+    for (boolean lost : List.of(false, true)) {
+      history.add(row(8, NT, p(0, "SJ"), p(1, "C5"), p(2, "C7"), p(3, "C8"),
+          p(4, lost ? "JK" : "C10")));
+      var v = view(0, 0, NT, 17, "SA S10", "C4 C6 C9", SpecialFriend.NONE, NoFriend.INSTANCE,
+          history, lost ? List.of(p(4, "HQ")) : List.of());
+      var policy = new RulePlayPolicy();
+      assertEquals(card("SA"), policy.chooseForContractTrial(v).card());
+      assertEquals(card("SA"), policy.choose(v).card());
+      history.remove(history.size() - 1);
+    }
+  }
+
+  @Test
   void soloKeepsMightyWhileAnOrdinaryRunCanAbsorbJoker() {
     var first = row(1, NT, p(0, "HA"), p(1, "H3"), p(2, "H5"), p(3, "H7"), p(4, "H9"));
     var v = view(0, 0, NT, 17, "SA SK SQ SJ S10 DA DK DQ HK", "C4 C6 C9",
