@@ -74,6 +74,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (promotion.isPresent()) return promotion.get();
     var handoff = explicitNoTrumpMightyHandoff(view, facts, legal);
     if (handoff.isPresent()) return handoff.get();
+    var closeout = MightyFriendTrumpCloseout.choose(view, facts, legal);
+    if (closeout.isPresent()) return closeout.get();
     var openingFriendReturn = FirstFriendNoTrumpHandoff.choose(view, facts, legal);
     if (openingFriendReturn.isPresent()) return openingFriendReturn.get();
     var pressure = honorPressure(view, facts, legal);
@@ -152,6 +154,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> OneTrickShedding.choose(view, facts, legal))
         .or(() -> designatedKingOpeningResponse(view, facts, legal))
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
+        .or(() -> MightyFriendTrumpCloseout.choose(view, facts, legal))
         .or(() -> FirstFriendNoTrumpHandoff.choose(view, facts, legal))
         .or(() -> honorPressure(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
