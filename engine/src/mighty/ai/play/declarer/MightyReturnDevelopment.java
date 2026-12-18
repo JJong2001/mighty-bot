@@ -1,6 +1,5 @@
 package mighty.ai.play.declarer;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import mighty.ai.play.PlayDecision;
@@ -45,11 +44,14 @@ final class MightyReturnDevelopment {
     var takeNormally = ordinary.map(a -> new PlayDecision(a,
         "프렌드의 반환을 확실한 일반 승구로 받고 마이티와 조커를 남깁니다.", true));
     if (securedPoints >= v.contract().points()) return takeNormally;
-    // Another long suit competes only when it still actually needs control.
-    if (Arrays.stream(Suit.values()).filter(s -> s != main).anyMatch(s -> {
-      var side = held(p, s);
-      return side.size() >= held.size() && side.stream().anyMatch(c -> !facts.isSuitTop(c));
-    })) return takeNormally;
+    // A lone water card in another suit can still hand away the lead and
+    // expose several points. It need not be a long suit or a point card.
+    // Spend the only reactive control on development only when the rest
+    // of our holding is already guaranteed without it.
+    for (var suit : Suit.values()) {
+      if (suit != main && held(p, suit).stream().anyMatch(c -> !facts.isSuitTop(c)))
+        return takeNormally;
+    }
 
     // The retained top must actually bridge a gap below it. A ready main can
     // receive the return with its ordinary winner and save both special cards.
@@ -60,16 +62,7 @@ final class MightyReturnDevelopment {
         .anyMatch(o -> o.rank().value() > c.rank().value())).count();
     if (blocked < 2 || blocked >= held.size()) return takeNormally;
 
-    // A long blocked side (including the ordinary spades under Mighty), or
-    // two exposed point honors on the side, can still need Mighty as insurance.
-    int exposedSidePoints = 0;
-    for (var suit : Suit.values()) {
-      if (suit == main) continue;
-      var side = held(p, suit);
-      if (side.size() >= 3 && side.stream().noneMatch(facts::isSuitTop)) return takeNormally;
-      exposedSidePoints += side.stream().filter(c -> c.points() > 0 && !facts.isSuitTop(c)).count();
-    }
-    if (exposedSidePoints >= 2) return takeNormally;
+
     return mightyAction.map(a -> new PlayDecision(a,
         "프렌드가 되돌린 유일한 주력이 아직 막혀 있어서 마이티로 선을 받고, 주력 탑과 조커는 소거에 남깁니다.",
         true, PlayDecision.Purpose.MIGHTY_MAIN_DEVELOPMENT));

@@ -60,6 +60,18 @@ class MightyReturnDevelopmentTest {
     assertNotEquals(card("SA"), policy.chooseForContractTrial(spadeAnchor).card());
   }
 
+  @Test
+  void evenASingleUnestablishedSideCardNeedsTheMightyEntry() {
+    var first = row(1, NT, p(0, "HA"), p(1, "H4"), p(2, "H3"), p(3, "H7"), p(4, "H2"));
+    var second = row(2, NT, p(0, "C2"), p(1, "CA"), p(2, "C10"), p(3, "C5"), p(4, "CJ"));
+    var view = view(0, 0, NT, 18, "SA S5 CK C9 C8 C6 C4 JK", "S4 D2 H10",
+        new CardFriend(card("CA")), new RevealedFriend(new Seat(1)), List.of(first, second),
+        List.of(p(1, "C3"), p(2, "H9"), p(3, "C7"), p(4, "D3")));
+    var policy = new RulePlayPolicy();
+    assertEquals(card("CK"), policy.choose(view).card());
+    assertEquals(card("CK"), policy.chooseForContractTrial(view).card());
+  }
+
   private static View position(String hand, String friendLead, String opponent) {
     var first = row(1, NT, p(0, "D8"), p(1, "DA"), p(2, "D2"), p(3, "D3"), p(4, "D4"));
     var base = view(0, 0, NT, 20, hand, "S8 SJ C4", new CardFriend(card("DA")),
