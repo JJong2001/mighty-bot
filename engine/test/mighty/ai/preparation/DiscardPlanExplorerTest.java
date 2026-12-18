@@ -22,6 +22,49 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
   @Test
+  void sampledSoloRecoversWithBothControlsAndNoFriend() {
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var seat = new Seat(0);
+    var hand = CardParser.parseList("S2 SK S3 CA S4 SA HA CJ JK D6 H10 SQ DJ");
+    var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var balances = new HashMap<Seat, Integer>();
+    seats.forEach(s -> balances.put(s, 40));
+    var planner = new PreparationPlanner();
+    var view = new DiscardView(seat, current, hand);
+    try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(seats, balances, 0), seat)) {
+      var chosen = planner.chooseSampled(view, List.of(current));
+      assertEquals(current, chosen.contract());
+      assertEquals(SpecialFriend.NONE, chosen.friend());
+      assertEquals(CardParser.parse("D6"), chosen.openingLead().orElseThrow());
+      assertTrue(Collections.disjoint(chosen.discarded(), CardParser.parseList("SA JK")));
+    }
+  }
+
+  @Test
+  void sampledSoloDoesNotAssumeAnExternalJokerIsControlled() {
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var hand = CardParser.parseList("SK H9 SJ S9 SQ C6 SA CA S6 S10 HJ DJ D4");
+    var chosen = new PreparationPlanner().chooseSampled(
+        new DiscardView(new Seat(0), current, hand), List.of(current));
+    assertEquals(new CardFriend(Joker.INSTANCE), chosen.friend());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "HK H7 S7 HA C4 S8 H10 JK HQ H9 SJ H6 SQ, HEART, C4 S7 S8",
+      "DA DQ CJ CA DJ DK S5 SA D4 C6 D7 CQ D6, NO_TRUMP, C6 CJ S5"
+  })
+  void sampledBurialKeepsSideHonorsWithoutForcingFull(String cards, Trump trump, String burial) {
+    var bid = new Bid(16, Trump.NO_TRUMP);
+    var view = new DiscardView(new Seat(0), bid, CardParser.parseList(cards));
+    var explorer = new DiscardPlanExplorer();
+    var candidates = explorer.sampledCandidates(view, bid);
+    assertTrue(candidates.stream().anyMatch(c -> c.plan().contract().equals(new Bid(20, trump))
+        && c.plan().discarded().equals(CardParser.parseList(burial))));
+    assertTrue(candidates.stream().anyMatch(c -> c.plan().contract().equals(bid)));
+  }
+
+  @Test
   void twoBrokenHonorLinesKeepTheSuitedContract() {
     var bid = new Bid(15, Trump.DIAMOND);
     var view = new DiscardView(new Seat(1), bid,

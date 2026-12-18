@@ -38,13 +38,36 @@ final class DiscardPlanExplorer {
     return explore(view, awarded, false);
   }
 
+  List<Candidate> sampledCandidates(DiscardView view, Bid awarded) {
+    return explore(view, awarded, true);
+  }
+
   PreparationPlan sampled(DiscardView view, Bid awarded) {
-    var options = explore(view, awarded, true);
+    return sampled(view, sampledCandidates(view, awarded));
+  }
+
+  PreparationPlan sampled(DiscardView view, List<Candidate> options) {
     var order = preference(view);
     var best = options.stream().min(order).orElseThrow();
     if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan()))
       best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
           .min(order).orElse(best);
+    // When the Mighty anchors the main suit, cash a side ace and call the
+    // Joker on a low main card. Keep shedding available without that entry.
+    if (best.plan().requestsOneTrickShedding()
+        && main(best).suit() == Rules.mighty(best.plan().contract().trump()).suit()) {
+      var shedding = best;
+      best = options.stream()
+          .filter(c -> c.purpose().route() == Route.SPECIAL)
+          .filter(c -> c.purpose().primary() == shedding.purpose().primary())
+          .filter(c -> c.plan().contract().equals(shedding.plan().contract()))
+          .filter(c -> c.plan().friend().equals(shedding.plan().friend()))
+          .filter(c -> c.plan().discarded().equals(shedding.plan().discarded()))
+          .filter(c -> c.plan().openingLead().filter(card ->
+              card.rank() == Rank.ACE && card.suit() != main(c).suit()).isPresent())
+          .filter(c -> c.plan().secondLead().filter(main(c).low()::equals).isPresent())
+          .findFirst().orElse(shedding);
+    }
     if (view.contract().trump() != Trump.NO_TRUMP || view.contract().points() != 15)
       return best.plan();
     var stay = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
@@ -261,6 +284,16 @@ final class DiscardPlanExplorer {
           .thenComparingInt(c -> c.rank().value());
       result.add(cards.stream().map(StandardCard.class::cast).sorted(order).limit(3)
           .map(Card.class::cast).sorted(Comparator.comparing(Card::toCode)).toList());
+    }
+    // A side pair may become winners after one outside honor falls. Try it
+    // only if the three discards clear every other unprotected side card.
+    for (var side : original) {
+      if (side == main || side.size() < 2 || side.tops() >= 2 || side.runAfterSupport() < 2)
+        continue;
+      var pair = side.held().subList(0, 2);
+      var buried = cards.stream().filter(card -> !tops.contains(card) && !pair.contains(card)
+          && ((StandardCard) card).suit() != main.suit()).toList();
+      if (buried.size() == 3 && result.add(buried)) break;
     }
     return result;
   }

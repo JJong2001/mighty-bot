@@ -40,6 +40,16 @@ public final class PreparedRoundEvaluator {
   /** 모든 후보의 정산을 끝낸 배분만 누적한다. 동률이면 앞선 후보를 유지한다. */
   public PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen, List<PreparationPlan> plans,
       List<PublicBid> auction) {
+    return chooseDiscard(history, seen, plans, auction, false);
+  }
+
+  public PreparationPlan compareSampledSolo(List<Bid> history, List<Card> seen,
+      PreparationPlan baseline, PreparationPlan solo, List<PublicBid> auction) {
+    return chooseDiscard(history, seen, List.of(baseline, solo), auction, true);
+  }
+
+  private PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen,
+      List<PreparationPlan> plans, List<PublicBid> auction, boolean sampledSolo) {
     var baseline = plans.get(0);
     if (plans.size() == 1) return baseline;
     long start = System.nanoTime();
@@ -84,6 +94,12 @@ public final class PreparedRoundEvaluator {
             completed++;
         }
       }
+    }
+    if (sampledSolo) {
+      // Require every paired deal. Never promote on a lucky time-limited prefix.
+      return completed == 8 && !risks.get(1).needsConfirmationOver(risks.get(0))
+          && PairedSettlementComparison.hasClearGain(samples.get(0), samples.get(1))
+          ? plans.get(1) : baseline;
     }
     int best = 0;
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");

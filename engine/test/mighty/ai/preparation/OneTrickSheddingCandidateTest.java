@@ -14,6 +14,19 @@ import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
 class OneTrickSheddingCandidateTest {
+  @Test void sampledKeepsMainMightyAndUsesSideAce() {
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var view = new DiscardView(new Seat(0), current,
+        CardParser.parseList("SK H9 SJ S9 SQ C6 SA CA S6 S10 HJ DJ D4"));
+    var plan = new PreparationPlanner().chooseSampled(view, List.of(current));
+    assertEquals(current, plan.contract());
+    assertEquals(new CardFriend(Joker.INSTANCE), plan.friend());
+    assertEquals(CardParser.parseList("D4 DJ HJ"), plan.discarded());
+    assertEquals(CardParser.parse("CA"), plan.openingLead().orElseThrow());
+    assertEquals(CardParser.parse("S6"), plan.secondLead().orElseThrow());
+    assertFalse(plan.requestsOneTrickShedding());
+  }
+
   private static final String STRONG = "SA CA CK CQ CJ C10 H2 DA DQ D4 S7 H9 H8";
 
   @Test void addsTheOneTrickLineAtDifferentLegalContractsWithoutReplacingTheSuitedFallback() {

@@ -94,9 +94,30 @@ public final class PreparationPlanner {
     return Optional.empty();
   }
 
-  /** 비딩 표본에서는 공약을 다시 탐색하지 않고 한 공약의 준비만 근사합니다. */
+  /** 비딩 표본에서 두 특수 카드를 직접 보유한 경우에만 현재 노기루 독박을 추가 비교합니다. */
   public PreparationPlan chooseSampled(DiscardView view, List<Bid> history) {
-    return sampledWithSharedOpening(view, history.isEmpty() ? view.contract() : history.get(0));
+    var current = view.contract();
+    var awarded = history.isEmpty() ? current : history.get(0);
+    if (current.trump() != Trump.NO_TRUMP || current.points() == Bid.MAX_POINTS
+        || !view.hand().contains(mighty.game.rule.Rules.mighty(Trump.NO_TRUMP))
+        || !view.hand().contains(mighty.model.Joker.INSTANCE))
+      return sampledWithSharedOpening(view, awarded);
+    var explorer = new DiscardPlanExplorer();
+    var options = explorer.sampledCandidates(view, awarded);
+    var baseline = PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, options));
+    if (baseline.friend() == mighty.game.friend.SpecialFriend.NONE) return baseline;
+    // A solo with one planned concession can lose the structural comparison
+    // even when retaining both controls makes its actual payout preferable.
+    var solo = options.stream().filter(c -> c.plan().contract().equals(current)
+        && c.plan().friend() == mighty.game.friend.SpecialFriend.NONE
+        && (c.purpose().route() == DiscardPlanExplorer.Route.CONCEDE
+            || c.purpose().route() == DiscardPlanExplorer.Route.RUN))
+        .min(DiscardPlanExplorer.preference(view));
+    if (solo.isEmpty()) return baseline;
+    var alternative = PromotionFriendComparison.preferLowOpening(view, solo.get().plan());
+    return preparedScores.compareSampledSolo(history.isEmpty() ? List.of(current) : history,
+        view.hand(), baseline, alternative,
+        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
   }
 
   private static PreparationPlan sampledWithSharedOpening(DiscardView view, Bid awarded) {
