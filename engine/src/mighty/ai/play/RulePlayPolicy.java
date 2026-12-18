@@ -72,6 +72,14 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
                                            boolean traced) {
     var baseline = compareScoreOpportunity(view, facts, legal);
+    if (Boolean.getBoolean(NoTrumpJokerFriendTiming.EXPERIMENT)) {
+      baseline = TurnTrace.changed(view, "declarer:joker-friend-timing", baseline,
+          NoTrumpJokerFriendTiming.prefer(view, facts, legal, baseline));
+    }
+    if (Boolean.getBoolean(NoTrumpJokerFriendTiming.RETURN_EXPERIMENT)) {
+      baseline = TurnTrace.changed(view, "friend:joker-ordinary-return", baseline,
+          NoTrumpJokerFriendTiming.preferOrdinaryReturn(view, facts, legal, baseline));
+    }
     if (traced && view.role() == Role.FRIEND && Boolean.getBoolean("mighty.diagnostic.friendIntent")) {
       var frame = FriendIntentAssessment.inspect(view, facts, facts.legalActions());
       var agreement = FriendIntentAssessment.compare(frame, legal, baseline.action());
