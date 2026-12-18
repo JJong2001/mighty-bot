@@ -370,6 +370,69 @@ final class HonorGambleTrial {
     }
   }
 
+  /** Compare two generic main leads only when retaining Joker exposes a public call risk. */
+  static PlayDecision compareMainPressure(
+      View view, PlayFacts facts, PlayDecision sweep, PlayDecision pressure, RulePlayPolicy policy) {
+    if (!(view.privateInfo() instanceof DeclarerInfo)) return sweep;
+    final int pairs = 24;
+    final int backrunLimit = 30 - view.contract().points();
+    long deadline = System.nanoTime() + 1_500_000_000L;
+    var past = facts.cards().publicHistory().completedPlays();
+    var pool = new ArrayList<>(facts.cards().outsideCards());
+    long seed = java.util.Objects.hash(view.hand().stream().map(Card::toCode).sorted().toList(), past);
+    var random = new Random(seed);
+    var existing = new ArrayList<Integer>(pairs);
+    var alternative = new ArrayList<Integer>(pairs);
+    int oldBackruns = 0, newBackruns = 0;
+    for (int attempt = 0; existing.size() < pairs && attempt < pairs * 16; attempt++) {
+      if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
+      if (System.nanoTime() - deadline >= 0) break;
+      var deal = uniformPressureDeal(view, pool, past, random);
+      var left = position(view, deal, past);
+      if (left.isEmpty()) continue;
+      try (var chipDraw = mighty.game.round.ChipEvaluation.withDraw(deal.hands(), deal.buried())) {
+        var a = finish(left.orElseThrow(), view, sweep.action(), policy::usualDecision, true);
+        var b = finish(position(view, deal, past).orElseThrow(),
+            view, pressure.action(), policy::usualDecision, true);
+        existing.add(a.settlement());
+        alternative.add(b.settlement());
+        if (a.oppositionPoints() >= backrunLimit) oldBackruns++;
+        if (b.oppositionPoints() >= backrunLimit) newBackruns++;
+      }
+    }
+    int complete = existing.size();
+    double delta = alternative.stream().mapToInt(Integer::intValue).average().orElse(0)
+        - existing.stream().mapToInt(Integer::intValue).average().orElse(0);
+    boolean accept = complete == pairs && newBackruns <= oldBackruns
+        && mighty.ai.evaluation.PairedSettlementComparison.hasClearGain(existing, alternative);
+    String evidence = String.format(java.util.Locale.ROOT,
+        "공개 조건 %d/%d쌍, 압박 쪽 칩 차이 %+.2f, 백런 %d→%d: %s.",
+        complete, pairs, delta, oldBackruns, newBackruns, accept ? "압박 선택" : "조커 선택 유지");
+    TurnTrace.compared(view, "노기루 조커콜 위험이 남은 주력 비교", sweep.action(), pressure.action(), evidence);
+    return accept ? new PlayDecision(pressure.action(), evidence, true) : sweep;
+  }
+
+  // Draw from the legal public-prefix range without using actual hidden hands.
+  // Exact history replay rejects impossible follows before either arm is played.
+  private static Deal uniformPressureDeal(View view, List<Card> pool, List<PublicPlay> past, Random random) {
+    Collections.shuffle(pool, random);
+    var hands = new HashMap<Seat, List<Card>>();
+    int offset = 0;
+    for (var seat : view.context().playOrder().seats()) {
+      var hand = new ArrayList<Card>();
+      for (var play : past) if (play.seat().equals(seat)) hand.add(play.action().card());
+      if (seat.equals(view.self())) {
+        hand.addAll(view.hand());
+      } else {
+        int end = offset + 10 - hand.size();
+        hand.addAll(pool.subList(offset, end));
+        offset = end;
+      }
+      hands.put(seat, hand);
+    }
+    return new Deal(hands, ((DeclarerInfo) view.privateInfo()).discardedCards());
+  }
+
   static PlayDecision compareSpreadLead(
       View view, PlayFacts facts, PlayDecision usual, PlayDecision top, RulePlayPolicy policy) {
     var past = new ArrayList<PublicPlay>();

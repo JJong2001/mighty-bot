@@ -804,6 +804,26 @@ final class NoTrumpOperations {
   }
 
   /** 탑카로 한 번 더 돌릴 수 없다면 남은 상위를 조커로 뺄 가치부터 확인합니다. */
+  static Optional<PlayDecision> observeMainBeforeSpendingJoker(DeclarerPosition position) {
+    var view = position.view();
+    var facts = position.facts();
+    var suit = position.primarySuit();
+    if (view.contract().trump() != Trump.NO_TRUMP || !view.trick().isEmpty()
+        || view.hand().size() < 3 || !SpecialCardPlan.usedOwnMighty(view)
+        || position.needsFriendCall()
+        || position.legal().stream().noneMatch(a -> a instanceof JokerLead j && j.declaredSuit() == suit)
+        || facts.cards().outsideCards(suit).stream().noneMatch(c -> !facts.locations().possibleHolders(c).isEmpty())) {
+      return Optional.empty();
+    }
+    // Spend a sure ordinary winner while Joker remains usable on a later trick.
+    // No guess about a defender's distribution is carried into that next turn.
+    return position.inSuit(suit).stream().filter(facts::isMasterLead)
+        .filter(a -> a instanceof StandardPlay play && !play.call())
+        .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a,
+            "확정 주력 승구로 외부 카드를 확인하고, 조커의 문양 지정과 회수 선택권을 남깁니다.", true));
+  }
+
   static Optional<mighty.ai.play.PlayDecision> sweepReachableBlocker(DeclarerPosition position) {
     var view = position.view();
     var facts = position.facts();
@@ -847,7 +867,8 @@ final class NoTrumpOperations {
     return Optional.ofNullable(best)
         .map(
             action ->
-                new mighty.ai.play.PlayDecision(action, "물패를 내주기 전에 조커컴으로 남은 상위를 빼서 뒤의 카드를 살립니다."));
+                new PlayDecision(action, "조커로 주력의 외부 상위 제거를 시도합니다.", false,
+                    PlayDecision.Purpose.GENERIC_MAIN_SWEEP));
   }
 
   /** 회수가 확보된 한 장짜리 물패는 야당이 점수만 남기기 전에 처리합니다. */

@@ -82,6 +82,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (pressure.isPresent()) return pressure.get();
     var run = finishNoTrumpRun(view, facts, legal);
     if (run.isPresent()) return run.get();
+    var recoveryWithMainToDevelop = NoTrumpFriendReturnRecovery.choose(view, facts, legal);
+    if (recoveryWithMainToDevelop.isPresent()) return recoveryWithMainToDevelop.get();
     if (view.role() == Role.DECLARER && !view.trick().isEmpty()
         && view.hand().contains(Joker.INSTANCE)) {
       var recovery = HonorGambleTrial.declarerRecovery(view, facts, legal, this);
@@ -119,6 +121,11 @@ public final class RulePlayPolicy implements PlayPolicy {
           HonorGamble.compareOpeningResponse(view, facts, legal, openingResponse.get(), this));
     }
     var usual = usualDecision(view, facts, legal);
+    var pressure = NoTrumpMainPressure.considerAgainstRiskySweep(view, facts, legal, usual);
+    if (pressure.isPresent()) {
+      return TurnTrace.changed(view, "노기루 주력 압박과 조커콜 위험 비교", usual,
+          HonorGambleTrial.compareMainPressure(view, facts, usual, pressure.orElseThrow(), this));
+    }
     var top = spreadTopLead(view, facts, legal);
     if (top.isPresent() && !top.get().action().equals(usual.action())) {
       return TurnTrace.changed(
@@ -159,6 +166,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> honorPressure(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
+        .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal));
@@ -301,6 +309,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
+        .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .or(() -> spreadTopLead(view, facts, legal))
@@ -646,6 +655,8 @@ public final class RulePlayPolicy implements PlayPolicy {
               decision,
               ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
                   .orElse(decision));
+    decision = TurnTrace.changed(view, "노기루 주력 상위 소진 압박", decision,
+        NoTrumpMainPressure.prefer(view, facts, legal, decision).orElse(decision));
     if (view.role() == Role.FRIEND && view.trick().isEmpty()) {
       var sweep = new TrumpControl(view, facts).sweepBeforeSide(decision.action(), legal);
       if (sweep.isPresent())
