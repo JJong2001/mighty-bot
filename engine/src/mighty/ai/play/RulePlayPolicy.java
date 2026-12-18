@@ -72,6 +72,12 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
                                            boolean traced) {
     var baseline = compareScoreOpportunity(view, facts, legal);
+    if (traced && view.role() == Role.FRIEND && Boolean.getBoolean("mighty.diagnostic.friendIntent")) {
+      var frame = FriendIntentAssessment.inspect(view, facts, facts.legalActions());
+      var agreement = FriendIntentAssessment.compare(frame, legal, baseline.action());
+      TurnTrace.compared(view, "friend-intent:shadow", baseline.action(), baseline.action(),
+          agreement + " " + frame);
+    }
     if (view.role() != Role.OPPOSITION || !OPPOSITION_FORECAST && !(traced && OPPOSITION_FORECAST_TRACE)) {
       return validate(facts, baseline);
     }
