@@ -143,7 +143,7 @@ public final class BidExpectedScoreEvaluator {
       // 장시간 가상 대국 중에는 다른 입찰 계산이 같은 캐시 키에서 대기하지 않게 합니다.
       Bid before = confirmed ? contract : sampledBeforeKitty(own, contract);
       var completed = evaluate(own, contract, before, auction, handKey.hashCode(), kittyCount,
-          dealsPerKitty, totals);
+          dealsPerKitty, totals, confirmed);
       totals = CACHE.merge(key, completed, (cached, trial) -> cached.size() >= trial.size() ? cached : trial);
     }
     return new ScoreSamples(totals.subList(0, kittyCount), dealsPerKitty);
@@ -157,7 +157,7 @@ public final class BidExpectedScoreEvaluator {
       long seed,
       int kittyCount,
       int dealsPerKitty,
-      List<Double> previous) {
+      List<Double> previous, boolean confirmed) {
     Random random = new Random(seed);
     List<Card> unseen = DeckFactory.create().stream().filter(card -> !own.contains(card)).toList();
     List<Double> totals = new ArrayList<>(previous);
@@ -176,7 +176,7 @@ public final class BidExpectedScoreEvaluator {
       // 이미 계산한 바닥의 난수 순서만 재현하고 대국은 새 바닥부터 이어갑니다.
       if (kittySample >= previous.size()) {
         try (var scoring = ChipEvaluation.synthetic()) {
-          totals.add(evaluateKitty(own, contract, before, auction, kitty, opponentPool, opponentDeals));
+          totals.add(evaluateKitty(own, contract, before, auction, kitty, opponentPool, opponentDeals, confirmed));
         }
       }
     }
@@ -190,11 +190,11 @@ public final class BidExpectedScoreEvaluator {
       List<PublicBid> auction,
       List<Card> kitty,
       List<Card> opponentPool,
-      List<List<Card>> opponentDeals) {
+      List<List<Card>> opponentDeals, boolean confirmed) {
     RoundState preparationRound = createRound(own, contract, kitty, opponentPool, auction);
     PreparedRoundEvaluator.ResolvedPreparation preparation;
     try (var immediate = ChipEvaluation.roundOnly()) {
-      var plan = sampledPreparation(preparationRound, contract, before);
+      var plan = sampledPreparation(preparationRound, contract, before, confirmed);
       preparation = PreparedRoundEvaluator.resolvePreparation(preparationRound, plan);
     }
     double totalSettlement = 0;
@@ -218,10 +218,17 @@ public final class BidExpectedScoreEvaluator {
   }
 
   static PreparationPlan sampledPreparation(RoundState round, Bid contract, Bid before) {
+    return sampledPreparation(round, contract, before, false);
+  }
+
+  private static PreparationPlan sampledPreparation(
+      RoundState round, Bid contract, Bid before, boolean confirmed) {
     if (!before.equals(contract)) {
       round.reviseContract(DECLARER, before);
     }
     round.takeKitty(DECLARER);
-    return PREPARATION_PLANNER.chooseSampled(round.discardView(DECLARER), round.contractHistory());
+    var view = round.discardView(DECLARER);
+    return confirmed ? PREPARATION_PLANNER.chooseSampledConfirmed(view, round.contractHistory())
+        : PREPARATION_PLANNER.chooseSampled(view, round.contractHistory());
   }
 }

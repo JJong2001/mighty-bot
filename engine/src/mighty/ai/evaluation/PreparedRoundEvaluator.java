@@ -35,26 +35,42 @@ public final class PreparedRoundEvaluator {
   private static final RoundPreparation ROUND_PREPARATION =
       new RoundPreparation(new PreparationPlanner(), new RuleFriendPolicy());
 
+  private final java.util.function.LongSupplier nanoTime;
+
+  public PreparedRoundEvaluator() {
+    this(System::nanoTime);
+  }
+
+  public PreparedRoundEvaluator(java.util.function.LongSupplier nanoTime) {
+    this.nanoTime = Objects.requireNonNull(nanoTime);
+  }
+
   public record Score(double mean, int wins) {}
 
   /** 모든 후보의 정산을 끝낸 배분만 누적한다. 동률이면 앞선 후보를 유지한다. */
   public PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen, List<PreparationPlan> plans,
       List<PublicBid> auction) {
-    return chooseDiscard(history, seen, plans, auction, false);
+    return chooseDiscard(history, seen, plans, auction, ComparisonMode.LIVE, nanoTime.getAsLong() + CHOICE_BUDGET_NANOS);
   }
 
-  public PreparationPlan compareSampledSolo(List<Bid> history, List<Card> seen,
-      PreparationPlan baseline, PreparationPlan solo, List<PublicBid> auction) {
-    return chooseDiscard(history, seen, List.of(baseline, solo), auction, true);
+  public PreparationPlan compareSampledFinalists(List<Bid> history, List<Card> seen,
+      List<PreparationPlan> finalists, List<PublicBid> auction) {
+    return chooseDiscard(history, seen, finalists, auction, ComparisonMode.SAMPLED,
+        nanoTime.getAsLong() + CHOICE_BUDGET_NANOS);
   }
+
+  private enum ComparisonMode { LIVE, SAMPLED, CONFIRM_FULL_NT }
+
+  private static final long CHOICE_BUDGET_NANOS = 2_000_000_000L;
+  private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
 
   private PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen,
-      List<PreparationPlan> plans, List<PublicBid> auction, boolean sampledSolo) {
+      List<PreparationPlan> plans, List<PublicBid> auction, ComparisonMode mode, long deadline) {
     var baseline = plans.get(0);
     if (plans.size() == 1) return baseline;
-    long start = System.nanoTime();
     var key = seen.stream().map(Card::toCode).sorted().toList().toString();
-    var random = new Random(key.hashCode());
+    var random = new Random(mode == ComparisonMode.CONFIRM_FULL_NT
+        ? key.hashCode() ^ 0x4f2b38a1 : key.hashCode());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
     var totals = new int[plans.size()];
     var risks = java.util.stream.IntStream.range(0, plans.size())
@@ -62,17 +78,22 @@ public final class PreparedRoundEvaluator {
     var samples = java.util.stream.IntStream.range(0, plans.size())
         .mapToObj(i -> new ArrayList<Integer>()).toList();
     int completed = 0;
+    var backruns = new int[plans.size()];
+    boolean includesFull = plans.stream().skip(1).anyMatch(plan -> plan.contract().points() == Bid.MAX_POINTS);
+    int sampleLimit = mode == ComparisonMode.CONFIRM_FULL_NT || (mode == ComparisonMode.SAMPLED && includesFull)
+        ? 24 : 8;
     var resolved = new ResolvedPreparation[plans.size()];
     try (var seats = ChipEvaluation.synthetic()) {
-      draws: for (int draw = 0; draw < 8; draw++) {
+      draws: for (int draw = 0; draw < sampleLimit; draw++) {
         var payments = new int[plans.size()];
         var lostMain = new RoundResult[plans.size()];
+        var backrun = new boolean[plans.size()];
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, random);
         try (var allocation = ChipEvaluation.withDraw(pool, key)) {
           for (int i = 0; i < plans.size(); i++) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-            if (System.nanoTime() - start > 2_000_000_000L) break draws;
+            if (nanoTime.getAsLong() - deadline >= 0) break draws;
             var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
             for (int h = 1; h < history.size(); h++) {
               var bid = history.get(h);
@@ -82,24 +103,45 @@ public final class PreparedRoundEvaluator {
             // 같은 13장과 공개 이력에서 확정한 선언·버림·초구를 모든 배분에 재사용한다.
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
-            payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
+            payments[i] = playResolved(round,
+                mode == ComparisonMode.CONFIRM_FULL_NT ? ROUND_SERVICE : CONTRACT_TRIAL_SERVICE).settlement();
             var result = round.result().orElseThrow();
             if (MainSuitRisk.collapsed(result, round.history())) lostMain[i] = result;
+            backrun[i] = result.teamPoints() <= result.contract().points() - 10;
           }
           for (int i = 0; i < totals.length; i++) {
             totals[i] += payments[i];
             samples.get(i).add(payments[i]);
             if (lostMain[i] != null) risks.get(i).record(true, lostMain[i]);
+            if (backrun[i]) backruns[i]++;
           }
             completed++;
         }
       }
     }
-    if (sampledSolo) {
+    if (mode != ComparisonMode.LIVE) {
       // Require every paired deal. Never promote on a lucky time-limited prefix.
-      return completed == 8 && !risks.get(1).needsConfirmationOver(risks.get(0))
-          && PairedSettlementComparison.hasClearGain(samples.get(0), samples.get(1))
-          ? plans.get(1) : baseline;
+      var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+      trace.fine(() -> "SAMPLED_FINALISTS mode=" + mode + " cap=" + sampleLimit
+          + " samples=" + samples + " backruns=" + Arrays.toString(backruns) + " plans=" + plans);
+      if (completed != sampleLimit) return baseline;
+      int best = 0;
+      for (int i = 1; i < plans.size(); i++) {
+        boolean full = plans.get(i).contract().points() == Bid.MAX_POINTS;
+        if ((full && backruns[i] > backruns[best]) || risks.get(i).needsConfirmationOver(risks.get(best)))
+          continue;
+        if (!PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
+        var candidate = plans.get(i);
+        if (mode == ComparisonMode.SAMPLED && candidate.contract().equals(FULL_NO_TRUMP)) {
+          // Confirm a fast 20NT winner on fresh deals using actual play. If the
+          // restricted trial cannot finish, keep the best already-tested fallback.
+          var confirmed = chooseDiscard(history, seen, List.of(plans.get(best), candidate),
+              auction, ComparisonMode.CONFIRM_FULL_NT, deadline);
+          if (!confirmed.equals(candidate)) continue;
+        }
+        best = i;
+      }
+      return plans.get(best);
     }
     int best = 0;
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");

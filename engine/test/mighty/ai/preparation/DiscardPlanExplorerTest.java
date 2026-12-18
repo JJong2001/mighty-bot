@@ -21,6 +21,37 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
+  @ParameterizedTest
+  @CsvSource({
+      "HK H7 S7 HA C4 S8 H10 JK HQ H9 SJ H6 SQ, DIAMOND, 20, HEART",
+      "DA DQ CJ CA DJ DK S5 SA D4 C6 D7 CQ D6, HEART, 16, NO_TRUMP"
+  })
+  void sampledComparesFullBySettlementRatherThanStructuralRank(
+      String cards, Trump awardedTrump, int points, Trump trump) {
+    var seat = new Seat(0);
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var auction = List.of(
+        new PublicBid(seat, new BidOffer(new Bid(15, Trump.NO_TRUMP))),
+        new PublicBid(new Seat(1), new BidOffer(new Bid(16, awardedTrump))),
+        new PublicBid(new Seat(2), BidPass.INSTANCE), new PublicBid(new Seat(3), BidPass.INSTANCE),
+        new PublicBid(new Seat(4), BidPass.INSTANCE), new PublicBid(seat, new BidOffer(current)),
+        new PublicBid(new Seat(1), BidPass.INSTANCE));
+    var view = new DiscardView(seat, current, CardParser.parseList(cards), auction);
+    var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var balances = new HashMap<Seat, Integer>();
+    seats.forEach(s -> balances.put(s, 40));
+    try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(seats, balances, 0), seat)) {
+      var planner = new PreparationPlanner(new PreparedRoundEvaluator(() -> 0L));
+      assertEquals(current, planner.chooseSampled(view, List.of(current)).contract());
+      var plan = planner.chooseSampledConfirmed(view, List.of(current));
+      var reads = new java.util.concurrent.atomic.AtomicInteger();
+      var timed = new PreparationPlanner(new PreparedRoundEvaluator(
+          () -> reads.getAndIncrement() == 0 ? 0L : 3_000_000_000L));
+      assertEquals(current, timed.chooseSampledConfirmed(view, List.of(current)).contract());
+      assertEquals(new Bid(points, trump), plan.contract());
+    }
+  }
+
   @Test
   void sampledSoloRecoversWithBothControlsAndNoFriend() {
     var current = new Bid(16, Trump.NO_TRUMP);

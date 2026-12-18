@@ -31,7 +31,15 @@ public final class PreparationPlanner {
   private final RuleFriendPolicy friend = new RuleFriendPolicy();
   private final BiddingHandEvaluator bids = new BiddingHandEvaluator();
   private final BidExpectedScoreEvaluator expectedScores = new BidExpectedScoreEvaluator();
-  private final PreparedRoundEvaluator preparedScores = new PreparedRoundEvaluator();
+  private final PreparedRoundEvaluator preparedScores;
+
+  public PreparationPlanner() {
+    this(new PreparedRoundEvaluator());
+  }
+
+  PreparationPlanner(PreparedRoundEvaluator preparedScores) {
+    this.preparedScores = Objects.requireNonNull(preparedScores);
+  }
 
   /** 낙찰 뒤에는 공개 입찰을 반영하되 바닥을 받기 전까지 열 장만 사용합니다. */
   public Bid beforeKittyContract(List<Card> hand, Bid awarded, Bid current) {
@@ -96,28 +104,54 @@ public final class PreparationPlanner {
 
   /** 비딩 표본에서 두 특수 카드를 직접 보유한 경우에만 현재 노기루 독박을 추가 비교합니다. */
   public PreparationPlan chooseSampled(DiscardView view, List<Bid> history) {
+    return chooseSampled(view, history, false);
+  }
+
+  /** More expensive full-contract comparison, reserved for confirmed scoring. */
+  public PreparationPlan chooseSampledConfirmed(DiscardView view, List<Bid> history) {
+    return chooseSampled(view, history, true);
+  }
+
+  private PreparationPlan chooseSampled(DiscardView view, List<Bid> history, boolean compareFull) {
     var current = view.contract();
     var awarded = history.isEmpty() ? current : history.get(0);
-    if (current.trump() != Trump.NO_TRUMP || current.points() == Bid.MAX_POINTS
-        || !view.hand().contains(mighty.game.rule.Rules.mighty(Trump.NO_TRUMP))
-        || !view.hand().contains(mighty.model.Joker.INSTANCE))
+    boolean canCompareSolo = current.trump() == Trump.NO_TRUMP
+        && view.hand().contains(Rules.mighty(Trump.NO_TRUMP)) && view.hand().contains(Joker.INSTANCE);
+    if (current.points() == Bid.MAX_POINTS || !compareFull && !canCompareSolo)
       return sampledWithSharedOpening(view, awarded);
     var explorer = new DiscardPlanExplorer();
     var options = explorer.sampledCandidates(view, awarded);
     var baseline = PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, options));
-    if (baseline.friend() == mighty.game.friend.SpecialFriend.NONE) return baseline;
-    // A solo with one planned concession can lose the structural comparison
-    // even when retaining both controls makes its actual payout preferable.
-    var solo = options.stream().filter(c -> c.plan().contract().equals(current)
-        && c.plan().friend() == mighty.game.friend.SpecialFriend.NONE
-        && (c.purpose().route() == DiscardPlanExplorer.Route.CONCEDE
-            || c.purpose().route() == DiscardPlanExplorer.Route.RUN))
-        .min(DiscardPlanExplorer.preference(view));
-    if (solo.isEmpty()) return baseline;
-    var alternative = PromotionFriendComparison.preferLowOpening(view, solo.get().plan());
-    return preparedScores.compareSampledSolo(history.isEmpty() ? List.of(current) : history,
-        view.hand(), baseline, alternative,
-        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
+    var finalists = new ArrayList<PreparationPlan>();
+    finalists.add(baseline);
+    var order = DiscardPlanExplorer.preference(view);
+    if (canCompareSolo && baseline.friend() != SpecialFriend.NONE) {
+      // The known controls may make a one-concession solo profitable despite its structural rank.
+      options.stream().filter(c -> c.plan().contract().equals(current)
+          && c.plan().friend() == SpecialFriend.NONE
+          && (c.purpose().route() == DiscardPlanExplorer.Route.CONCEDE
+              || c.purpose().route() == DiscardPlanExplorer.Route.RUN))
+          .min(order).map(DiscardPlanExplorer.Candidate::plan)
+          .map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+          .ifPresent(finalists::add);
+    }
+    if (compareFull && baseline.contract().points() < Bid.MAX_POINTS) {
+      // Only trial admitted, executable plans: one suited and one no-trump full bid.
+      // A tied structural loss estimate admits comparison; it does not imply a sweep.
+      for (boolean noTrump : new boolean[] {false, true}) {
+        var full = options.stream()
+            .filter(c -> c.plan().contract().points() == Bid.MAX_POINTS
+                && (c.plan().contract().trump() == Trump.NO_TRUMP) == noTrump)
+            .filter(c -> !mighty.ai.evaluation.NoTrumpRebidRisk.requiresFastFallback(
+                current, view.hand(), c.plan()))
+            .min(order).map(PreparationPlanner::executablePlan);
+        full.map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+            .ifPresent(finalists::add);
+      }
+    }
+    if (finalists.size() == 1) return baseline;
+    return preparedScores.compareSampledFinalists(history.isEmpty() ? List.of(current) : history,
+        view.hand(), finalists, DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
   }
 
   private static PreparationPlan sampledWithSharedOpening(DiscardView view, Bid awarded) {
