@@ -10,6 +10,7 @@ import mighty.ai.play.PlaySupport;
 import mighty.ai.play.SpecialCardPlan;
 import mighty.game.action.*;
 import mighty.game.bidding.Bid;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.DeclarerInfo;
@@ -330,6 +331,8 @@ final class NoTrumpOperations {
     if (view.contract().trump() != Trump.NO_TRUMP) {
       return Optional.empty();
     }
+    var declaredHandoff = cashReturnedMainTop(position);
+    if (declaredHandoff.isPresent()) return declaredHandoff;
     var plan = openingPlan(position);
     if ((plan.purpose() == NoTrumpOpeningPlan.Purpose.JOKER_SIDE_HANDOFF
             || plan.purpose() == NoTrumpOpeningPlan.Purpose.MIGHTY_HANDOFF
@@ -444,6 +447,32 @@ final class NoTrumpOperations {
                     promotion
                         ? "내 탑을 소모한 뒤 프렌드가 추가 승리를 맡을 수 있도록 선을 넘깁니다."
                         : "자력 주력은 남기고 사이드에서 마이티 지원을 요청합니다."));
+  }
+
+  private static Optional<PlayDecision> cashReturnedMainTop(DeclarerPosition position) {
+    var view = position.view();
+    var history = view.context().history();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (view.contract().points() != Bid.MAX_POINTS || history.size() < 2
+        || !(view.friendSelection() instanceof CardFriend named)
+        || !(named.card() instanceof StandardCard target) || target.equals(mighty)
+        || !view.hand().contains(Joker.INSTANCE)) return Optional.empty();
+    var first = history.get(history.size() - 2);
+    var received = history.get(history.size() - 1);
+    if (!first.leader().equals(view.self()) || !received.leader().equals(first.winner())
+        || !received.winner().equals(view.self())
+        || !(first.cards().get(0).action() instanceof StandardPlay probe)
+        || probe.call() || probe.card().suit() != target.suit()
+        || first.cards().stream().noneMatch(a -> a.seat().equals(first.winner())
+            && a.action().card().equals(target))
+        || !(received.cards().get(0).action() instanceof StandardPlay returnLead)
+        || returnLead.call() || returnLead.card().suit() == target.suit()) return Optional.empty();
+    return PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()).stream()
+        .findFirst().filter(suit -> suit == returnLead.card().suit())
+        .flatMap(suit -> position.inSuit(suit).stream()
+            .filter(position.facts()::isMasterLead)
+            .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value())))
+        .map(a -> new PlayDecision(a, "프렌드가 돌려준 주력 문양의 확정 승구부터 써서 외부 카드를 확인합니다.", true));
   }
 
   private static NoTrumpPlan initialPlan(DeclarerPosition position) {

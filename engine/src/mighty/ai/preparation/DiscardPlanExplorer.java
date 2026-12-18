@@ -27,7 +27,7 @@ final class DiscardPlanExplorer {
 
   // 비교 실험에서 선별 전과 동일한 버림 대표안을 복원한다.
   DiscardPlanExplorer(boolean prune) { this.prune = prune; }
-  enum Route { MIGHTY_DRAW_JOKER, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS, RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
+  enum Route { MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS, RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF }
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
       Set<Suit> cleared) {}
   record Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
@@ -48,7 +48,10 @@ final class DiscardPlanExplorer {
 
   PreparationPlan sampled(DiscardView view, List<Candidate> options) {
     var order = preference(view);
-    var best = options.stream().min(order).orElseThrow();
+    // A named ace can open the line, but the partner's return is not known.
+    // Keep this route out of the unconfirmed fallback choice.
+    var best = options.stream().filter(c -> c.plan().publicReturn().isEmpty()).min(order)
+        .orElseGet(() -> options.stream().min(order).orElseThrow());
     if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan()))
       best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
           .min(order).orElse(best);
@@ -209,7 +212,18 @@ final class DiscardPlanExplorer {
             .thenComparingInt(c -> c.plan().discarded().contains(Rules.gun(Trump.NO_TRUMP)) ? 0 : 1))
         .limit(2).forEach(c -> distinct.putIfAbsent(new Actions(c), c));
     if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
+    if (distinct.values().stream().allMatch(c -> c.plan().publicReturn().isPresent())) {
+      var fallback = emergency(view, awarded, seen);
+      distinct.put(new Actions(fallback), fallback);
+    }
     return List.copyOf(distinct.values());
+  }
+
+  private static int promotedByAce(DiscardLine line) {
+    if (!line.hasWater() || line.outside().isEmpty() || line.outside().get(0).rank() != Rank.ACE)
+      return 0;
+    // Only count cards that stand after the actual called ace is played.
+    return Math.min(line.size() - 1, line.runAfterSupport());
   }
 
   private static boolean splitDevelopment(List<DiscardLine> lines) {
@@ -295,6 +309,24 @@ final class DiscardPlanExplorer {
       result.add(cards.stream().map(StandardCard.class::cast).sorted(order).limit(3)
           .map(Card.class::cast).sorted(Comparator.comparing(Card::toCode)).toList());
     }
+    if (trump == Trump.NO_TRUMP && !externalJoker) {
+      for (var side : original) {
+        if (side == main || !side.hasWater() || promotedByAce(side) < 2) continue;
+        // Keep the low call and the consecutive ranks it actually promotes.
+        var protect = new HashSet<Card>(side.held().subList(0, promotedByAce(side)));
+        protect.add(side.low());
+        for (boolean reservePromotedMain : new boolean[] {true, false}) {
+          var mainRun = reservePromotedMain ? main.held().subList(0, main.runAfterSupport()) : List.of();
+          var buried = cards.stream().map(StandardCard.class::cast)
+              .filter(card -> !tops.contains(card) && !protect.contains(card) && !mainRun.contains(card))
+              .sorted(Comparator.comparing((StandardCard card) -> card.suit() == main.suit())
+                  .thenComparing(Comparator.comparingInt(StandardCard::points).reversed())
+                  .thenComparingInt(card -> card.rank().value()).thenComparing(Card::toCode))
+              .limit(3).map(Card.class::cast).sorted(Comparator.comparing(Card::toCode)).toList();
+          if (buried.size() == 3) result.add(buried);
+        }
+      }
+    }
     // A side pair may become winners after one outside honor falls. Try it
     // only if the three discards clear every other unprotected side card.
     for (var side : original) {
@@ -364,10 +396,10 @@ final class DiscardPlanExplorer {
   }
 
   private record Actions(Bid contract, List<Card> buried, FriendSelection friend,
-      Optional<StandardCard> first, Optional<StandardCard> second, boolean call) {
+      Optional<StandardCard> first, Optional<StandardCard> second, boolean call, Optional<Suit> returnSuit) {
     Actions(Candidate c) {
       this(c.plan().contract(), c.plan().discarded(), c.plan().friend(),
-          c.plan().openingLead(), c.plan().secondLead(), c.secondCallsJoker());
+          c.plan().openingLead(), c.plan().secondLead(), c.secondCallsJoker(), c.plan().publicReturn());
     }
   }
 
@@ -428,6 +460,26 @@ final class DiscardPlanExplorer {
     }
 
     void generate() {
+      if (nt && mighty && joker && main.tops() > 0 && main.loose() > 0) {
+        for (var bid : bids) {
+          if (bid.points() != Bid.MAX_POINTS) continue;
+          for (var line : sides) {
+            int promoted = promotedByAce(line);
+            if (promoted < 2 || !openings.contains(line.low())
+                || lines.stream().anyMatch(other -> other != main && other != line && other.loose() != 0)
+                || line.loose() - promoted - 1 != 0) continue;
+            var friend = new CardFriend(line.outside().get(0));
+            var key = new Purpose(bid, main.suit(), Route.NAMED_ACE_PROMOTION, line.suit(), friend, Set.of());
+            // Two controls are reserved for the handoff and main. The return
+            // and its ranks still have to work in the paired rollout.
+            var plan = new PreparationPlan(bid, buried, friend, Route.NAMED_ACE_PROMOTION.name(),
+                Optional.of(line.low()), Optional.empty(), Optional.of(main.suit()));
+            var option = new Candidate(key, plan, false, lines, 0, 0,
+                buried.stream().mapToInt(Card::points).sum(), tops + promoted, main.outside().size());
+            result.merge(key, option, (old, next) -> preferablePromotion(next, old) ? next : old);
+          }
+        }
+      }
       // Compare the one-extra-trick line only when the main already stands.
       // The low entry empties its suit; the partner's secured top is not assumed.
       if (nt && mighty && !joker && main.size() >= 4
@@ -609,6 +661,7 @@ final class DiscardPlanExplorer {
       if (returnPressure != null && returnPressure.friendMayReturn() > 0)
         projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
+        if (!SuitedFullAdmission.allows(view.contract(), bid, kept, buried)) continue;
         if (route == Route.HANDOFF && !bid.equals(view.contract())) continue;
         if ((route == Route.ONE_TRICK_SHEDDING || route == Route.NO_TRUMP_TOSS) && bid.points() < 15) continue;
         if (route == Route.NAMED_KING_ENTRY && nt && bid.points() < 18) continue;
@@ -735,6 +788,22 @@ final class DiscardPlanExplorer {
     for (int i = 0; i < first.length; i++)
       if (first[i] != second[i]) return first[i] < second[i];
     return false;
+  }
+
+  private static boolean preferablePromotion(Candidate a, Candidate b) {
+    int establishedA = a.recoveryTops() + main(a).tops();
+    int establishedB = b.recoveryTops() + main(b).tops();
+    if (establishedA != establishedB) return establishedA > establishedB;
+    var aMain = main(a);
+    var bMain = main(b);
+    if (aMain.runAfterSupport() != bMain.runAfterSupport())
+      return aMain.runAfterSupport() > bMain.runAfterSupport();
+    if (a.outsidePrimary() != b.outsidePrimary()) return a.outsidePrimary() < b.outsidePrimary();
+    for (int i = 0; i < Math.min(aMain.size(), bMain.size()); i++) {
+      int difference = aMain.held().get(i).rank().value() - bMain.held().get(i).rank().value();
+      if (difference != 0) return difference > 0;
+    }
+    return prefer(a, b);
   }
 
   private static int stranded(Candidate candidate) {

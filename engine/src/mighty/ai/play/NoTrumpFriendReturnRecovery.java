@@ -7,6 +7,8 @@ import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
 import mighty.game.friend.CardFriend;
+import mighty.game.bidding.Bid;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
@@ -42,11 +44,16 @@ final class NoTrumpFriendReturnRecovery {
         || returned.card().suit() == named.suit()) {
       return Optional.empty();
     }
+    var mainSuit = view.contract().points() == Bid.MAX_POINTS
+        ? PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()).stream()
+            .filter(suit -> suit == returned.card().suit() && suit != mighty.suit()).findFirst()
+            .orElse(named.suit())
+        : named.suit();
     var main = view.hand().stream().filter(StandardCard.class::isInstance)
-        .map(StandardCard.class::cast).filter(c -> c.suit() == named.suit())
+        .map(StandardCard.class::cast).filter(c -> c.suit() == mainSuit)
         .sorted(Comparator.comparingInt((StandardCard c) -> c.rank().value()).reversed())
         .toList();
-    if (main.size() < 4 || facts.cards().outsideCards(named.suit()).stream().noneMatch(out ->
+    if (main.size() < 4 || facts.cards().outsideCards(mainSuit).stream().noneMatch(out ->
         out.rank().value() > main.get(1).rank().value()
         && facts.locations().possibleHolders(out).stream().anyMatch(s -> !facts.teams().isAlly(s)))) {
       return Optional.empty();

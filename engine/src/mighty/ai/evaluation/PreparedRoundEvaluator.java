@@ -155,7 +155,8 @@ public final class PreparedRoundEvaluator {
       for (int i = 1; i < plans.size(); i++) {
         boolean changesContract = mode != ComparisonMode.SAMPLED_SOLO
             && !plans.get(i).contract().equals(plans.get(best).contract());
-        if ((changesContract && backruns[i] > backruns[best]) || risks.get(i).needsConfirmationOver(risks.get(best)))
+        if (((changesContract || plans.get(i).publicReturn().isPresent()) && backruns[i] > backruns[best])
+            || risks.get(i).needsConfirmationOver(risks.get(best)))
           continue;
         if (!PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
         var candidate = plans.get(i);
@@ -179,11 +180,23 @@ public final class PreparedRoundEvaluator {
             + " discarded=" + plans.get(i).discarded() + " friend=" + plans.get(i).friend()
             + " opening=" + plans.get(i).openingLead() + " second=" + plans.get(i).secondLead());
     }
-    for (int i = 1; i < totals.length; i++) if (totals[i] > totals[best]) best = i;
+    for (int i = 1; i < totals.length; i++) {
+      if (plans.get(i).publicReturn().isEmpty() && totals[i] > totals[best]) best = i;
+    }
+    // A new public handoff competes with the best executable ordinary plan,
+    // even when both end at the same denomination; an opening screen is
+    // not enough to price the unobserved friend return.
+    int returnArm = -1;
+    if (completed >= 3) {
+      for (int i = 0; i < plans.size(); i++)
+        if (plans.get(i).publicReturn().isPresent() && totals[i] > totals[best]
+            && (returnArm < 0 || totals[i] > totals[returnArm])) returnArm = i;
+    }
     if (completed >= 3) {
       int safer = -1;
       for (int i = 0; i < totals.length; i++) {
-        if (!plans.get(i).contract().equals(plans.get(best).contract())
+        if (plans.get(i).publicReturn().isEmpty()
+            && !plans.get(i).contract().equals(plans.get(best).contract())
             && risks.get(best).needsConfirmationOver(risks.get(i))
             && (safer < 0 || totals[i] > totals[safer])) safer = i;
       }
@@ -214,6 +227,11 @@ public final class PreparedRoundEvaluator {
           history, seen, unseen, auction, plans, totals, completed, best, -1, key);
       if (alternate.isPresent()) return alternate.get();
     }
+    if (returnArm >= 0 && nanoTime.getAsLong() - deadline < 0) {
+      var challenger = plans.get(returnArm);
+      return chooseDiscard(history, seen, List.of(plans.get(best), challenger),
+          auction, ComparisonMode.CONFIRM_FULL_NT, deadline);
+    }
     var selected = plans.get(best);
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
     if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
@@ -225,7 +243,7 @@ public final class PreparedRoundEvaluator {
       var plan = plans.get(i);
       if (!plan.friend().equals(resolved[i].friend()))
         finalists.set(i, new PreparationPlan(plan.contract(), plan.discarded(),
-            resolved[i].friend(), plan.reason(), plan.openingLead(), plan.secondLead()));
+            resolved[i].friend(), plan.reason(), plan.openingLead(), plan.secondLead(), plan.publicReturn()));
     }
     selected = finalists.get(best);
     var initial = selected;
@@ -235,6 +253,7 @@ public final class PreparedRoundEvaluator {
           && risks.get(i).needsConfirmationOver(risks.get(best))
           && !PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
       var other = finalists.get(i);
+      if (other.publicReturn().isPresent()) continue;
       if (NoTrumpRebidRisk.requiresPreparedConfirmation(activeContract, seen, other)) continue;
       boolean fallback = other.openingLead().isEmpty() || initial.openingLead().isEmpty();
       boolean sharedPlan = other.contract().equals(initial.contract())
@@ -650,8 +669,7 @@ public final class PreparedRoundEvaluator {
     if (preparation.openingLead().isPresent()
         || preparation.contract().trump() == Trump.NO_TRUMP) {
       for (var declaration : PreparationDeclarations.declarationSequence(
-          round.friendView(DECLARER), round.contractHistory().get(0), round.contractHistory(),
-          preparation.contract(), Optional.of(preparation.friend()))) {
+          round.friendView(DECLARER), round.contractHistory().get(0), round.contractHistory(), preparation)) {
         round.reviseContract(DECLARER, declaration);
       }
       round.chooseFriend(DECLARER, preparation.friend());
@@ -711,8 +729,7 @@ public final class PreparedRoundEvaluator {
             round.friendView(actor),
             history.get(0),
             history,
-            preparation.contract(),
-            Optional.of(preparation.friend()))) {
+            preparation)) {
       round.reviseContract(actor, bid);
     }
     round.chooseFriend(actor, preparation.friend());

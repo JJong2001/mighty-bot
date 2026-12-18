@@ -145,12 +145,17 @@ public final class PreparationPlanner {
         var full = options.stream()
             .filter(c -> c.plan().contract().points() == Bid.MAX_POINTS
                 && (c.plan().contract().trump() == Trump.NO_TRUMP) == noTrump)
+            .filter(c -> c.plan().publicReturn().isEmpty())
             .filter(c -> !mighty.ai.evaluation.NoTrumpRebidRisk.requiresFastFallback(
                 current, view.hand(), c.plan()))
             .min(order).map(PreparationPlanner::executablePlan);
         full.map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
             .ifPresent(finalists::add);
       }
+    }
+    if (compareContracts) {
+      options.stream().filter(c -> c.plan().publicReturn().isPresent()).min(order)
+          .map(PreparationPlanner::executablePlan).ifPresent(finalists::add);
     }
     if (finalists.size() == 1 && alternateDenomination.isEmpty()) return baseline;
     return preparedScores.compareSampledFinalists(history.isEmpty() ? List.of(current) : history,
@@ -219,7 +224,8 @@ public final class PreparationPlanner {
     }
     var current = view.contract();
     var plans = new DiscardPlanExplorer().explore(view, awarded).stream()
-        .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> !c.plan().contract().equals(current))
+        .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
+            .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
         .map(PreparationPlanner::executablePlan)
         .toList();

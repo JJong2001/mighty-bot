@@ -6,11 +6,16 @@ import mighty.game.bidding.Bid;
 import mighty.game.friend.FriendSelection;
 import mighty.model.Card;
 import mighty.model.StandardCard;
+import mighty.model.Suit;
 
 /** 주공 자기 13장으로 비교한 공약·버리기·프렌드의 일관된 선택입니다. */
 public record PreparationPlan(
     Bid contract, List<Card> discarded, FriendSelection friend, String reason,
-    Optional<StandardCard> openingLead, Optional<StandardCard> secondLead) {
+    Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn) {
+  public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
+      Optional<StandardCard> openingLead, Optional<StandardCard> secondLead) {
+    this(contract, discarded, friend, reason, openingLead, secondLead, Optional.empty());
+  }
   public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
       Optional<StandardCard> openingLead) {
     this(contract, discarded, friend, reason, openingLead, Optional.empty());
