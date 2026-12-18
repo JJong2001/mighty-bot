@@ -87,6 +87,10 @@ public final class PreparedRoundEvaluator {
     // which seat can return the suit, while keeping the uniform unknown-deck prior.
     var returnDeals = mode == ComparisonMode.CONFIRM_MIDRANGE
         ? ReturnStratifiedDeals.create(seen, plans.get(1), key.hashCode()) : Optional.<ReturnStratifiedDeals>empty();
+    // Shadow experiment only, and never stack auction resampling on top of
+    // the established named-friend return stratification.
+    var auctionDeals = returnDeals.isEmpty() && mode != ComparisonMode.SAMPLED_SOLO
+        ? AuctionPosteriorDeals.experimental(unseen, auction) : Optional.<AuctionPosteriorDeals>empty();
     var totals = new int[plans.size()];
     var risks = java.util.stream.IntStream.range(0, plans.size())
         .mapToObj(i -> new MainSuitRisk()).toList();
@@ -105,7 +109,7 @@ public final class PreparedRoundEvaluator {
         var payments = new int[plans.size()];
         var lostMain = new RoundResult[plans.size()];
         var backrun = new boolean[plans.size()];
-        var pool = returnDeals.map(ReturnStratifiedDeals::next).orElseGet(() -> {
+        var pool = returnDeals.map(ReturnStratifiedDeals::next).or(() -> auctionDeals.map(d -> d.next(random))).orElseGet(() -> {
           var shuffled = new ArrayList<>(unseen);
           Collections.shuffle(shuffled, random);
           return shuffled;
