@@ -20,6 +20,7 @@ import mighty.model.*;
 /** A bounded public forecast. Conditional windows are alternatives, not extra points to add. */
 public final class OppositionFutureForecast {
   public static final String EXPERIMENT = "mighty.experimental.oppositionForecast";
+  public static final String ATTACK_REFRESH = "mighty.experimental.oppositionAttackRefresh";
   private static final int CASH_HORIZON = 2;
   private static final int LIVE_FINALISTS = 3;
 
@@ -139,6 +140,90 @@ public final class OppositionFutureForecast {
       }
       if (keepsIndependentGuard(stored, next)) {
         return selected(candidate, "현재 점수와 다음 선은 같아 주공 운영 문양을 막을 상위를 남깁니다.");
+      }
+    }
+    return existing;
+  }
+
+  /** Re-read the board after our own scoring lead, instead of carrying over a reserve decision. */
+  public static PlayDecision refreshAfterAttack(View view, PlayFacts facts, List<Action> legal,
+                                                PlayDecision existing) {
+    if (!eligible(view) || !view.trick().isEmpty() || legal.size() < 2
+        || view.context().history().isEmpty()) return existing;
+    var history = view.context().history();
+    var attack = history.get(history.size() - 1);
+    if (!attack.leader().equals(view.self()) || !attack.winner().equals(view.self())
+        || attack.points() == 0) return existing;
+    int needed = Math.max(0, ContractFailurePressure.pointsToDefeat(view, facts));
+    if (!(existing.action() instanceof StandardPlay low) || low.call()
+        || low.card().points() != 0) return existing;
+    var suit = low.card().suit();
+    var trumps = view.contract().trump();
+    // Compare one ordinary cash candidate per side suit. A different-suit change needs
+    // a proof; a conditional pressure comparison is restricted to the original suit.
+    // Trump draws and Joker calls still belong to the ordinary forecast.
+    if (trumps.matches(suit) || low.card().equals(Rules.mighty(trumps))) return existing;
+    var topsBySuit = new EnumMap<Suit,Action>(Suit.class);
+    for (Action a : legal) {
+      if (!(a instanceof StandardPlay p) || p.call() || p.card().points() == 0
+          || trumps.matches(p.card().suit()) || p.card().equals(Rules.mighty(trumps))
+          || !facts.isSuitTop(p.card())) continue;
+      topsBySuit.merge(p.card().suit(), a,
+          (first, second) -> PlaySupport.cost(first, view) <= PlaySupport.cost(second, view) ? first : second);
+    }
+    var tops = topsBySuit.values().stream()
+        .sorted(Comparator.comparing((Action a) -> ((StandardCard) a.card()).suit() != suit)
+            .thenComparingInt(a -> PlaySupport.cost(a, view))).toList();
+    if (tops.isEmpty()) return existing;
+
+    var frame = new Frame(view, facts, false);
+    var stored = frame.forecast(existing.action());
+    // Existing sole proof must never be traded for a promising pressure or payout line.
+    boolean alreadyProved = stored.guaranteesSetWithinHorizon();
+    // A teammate could have the last trump, but the same unknown card may be on the
+    // declaring side. Only a publicly supported, certain holder vetoes the same-suit cash.
+    boolean alliedContinuation = frame.continuation.alliedLeadAfter(low)
+        .filter(line -> !line.counterRisk()
+            && facts.locations().guaranteedInHand(line.ally(), line.control())).isPresent();
+    for (Action top : tops) {
+      var high = frame.forecast(top);
+      if (high.now().guaranteedPoints() < stored.now().guaranteedPoints()) continue;
+      if (alreadyProved) {
+        boolean keepsCertifiedWinners = stored.securedLater().stream()
+            .allMatch(card -> card.equals(top.card()) || high.securedLater().contains(card));
+        if (high.guaranteesSetWithinHorizon() && keepsCertifiedWinners
+            && high.securedPoints() > stored.securedPoints()) {
+          return selected(top, "두 수가 모두 공약 실패를 확정하며, 기존 확정 승구를 잃지 않고 점수를 더 확보합니다.");
+        }
+        continue;
+      }
+      if (high.guaranteesSetWithinHorizon()) {
+        return selected(top, "앞 구의 득점과 갱신된 공개 승구로 공약 실패를 확정합니다.");
+      }
+      var highCard = (StandardCard) top.card();
+      var waits = stored.conditionalLater().stream()
+          .filter(w -> w.control().equals(top.card()))
+          .anyMatch(w -> w.entry() == Entry.DECLARER_RETURNS_SUIT);
+      boolean lastPoint = needed > 0 && needed <= highCard.points();
+      boolean nowControls = high.now().lead() == Lead.SELF;
+      // Positive points just earned can make a formerly useful guard worth cashing.
+      // Where the top is contested, compare only within the same suit, at the last point,
+      // and only if passing had no established allied line and creates the same or worse
+      // opponent cover. Do not deliberately feed a credible ruff or a special recovery.
+      if (highCard.suit() == suit && lastPoint && waits && !stored.guaranteesSetNow()
+          && !alliedContinuation
+          && stored.now().lead() != Lead.ALLY && stored.now().lead() != Lead.OUR_SIDE
+          && high.now().lead() != Lead.OTHER_SIDE
+          && stored.now().enemyCover().containsAll(high.now().enemyCover())
+          && !frame.continuation.enemyRuffRisk(suit)
+          && !frame.possible(frame.mighty).stream().anyMatch(s -> !facts.teams().isAlly(s))
+          && !frame.possible(Joker.INSTANCE).stream().anyMatch(s -> !facts.teams().isAlly(s))) {
+        return selected(top, "앞 구 득점으로 마지막 한 점이 남아 같은 문양의 보존 탑을 바로 공격에 씁니다.");
+      }
+      if (needed == 0 && nowControls
+          && high.securedPoints() > stored.now().possiblePoints()
+          && facts.board().opponentsControlRemainder(view, stored.action())) {
+        return selected(top, "공약 실패가 확정됐고 기존 수는 남은 선을 잃어 현재 추가 점수를 확보합니다.");
       }
     }
     return existing;

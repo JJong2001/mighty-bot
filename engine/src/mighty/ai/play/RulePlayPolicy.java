@@ -25,6 +25,8 @@ import mighty.model.Rank;
 public final class RulePlayPolicy implements PlayPolicy {
 
   private static final boolean OPPOSITION_FORECAST = Boolean.getBoolean(OppositionFutureForecast.EXPERIMENT);
+  private static final boolean OPPOSITION_ATTACK_REFRESH =
+      Boolean.getBoolean(OppositionFutureForecast.ATTACK_REFRESH);
   private static final boolean OPPOSITION_FORECAST_TRACE =
       Boolean.getBoolean("mighty.diagnostic.oppositionForecast");
   private final boolean reuse;
@@ -79,8 +81,13 @@ public final class RulePlayPolicy implements PlayPolicy {
       TurnTrace.compared(view, "야당 미래 승구 진단 (선택 전후)", baseline.action(), trial.action(),
           (OPPOSITION_FORECAST ? "실험 활성: " : "진단 전용: ") + lines);
     }
-    return validate(facts, OPPOSITION_FORECAST
-        ? TurnTrace.changed(view, "야당 공통 승구 전망 최종 비교", baseline, trial) : baseline);
+    if (!OPPOSITION_FORECAST) return validate(facts, baseline);
+    var confirmed = TurnTrace.changed(view, "야당 공통 승구 전망 최종 비교", baseline, trial);
+    if (OPPOSITION_ATTACK_REFRESH) {
+      confirmed = TurnTrace.changed(view, "야당 득점 뒤 공격 재평가", confirmed,
+          OppositionFutureForecast.refreshAfterAttack(view, facts, legal, confirmed));
+    }
+    return validate(facts, confirmed);
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
