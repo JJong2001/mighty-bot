@@ -14,20 +14,28 @@ import mighty.model.Card;
 /** Opt-in samples complete legal opponent deals for a known post-kitty holding. */
 final class AuctionPosteriorDeals {
   static final String EXPERIMENT = "mighty.experimental.auctionPosterior";
+  static final String HYBRID_EXPERIMENT = "mighty.experimental.auctionPosteriorHybrid";
   static final int PROPOSALS = 4;
   private static final Seat DECLARER = new Seat(0);
   private final AuctionDealWeights model;
   private final List<Card> unseen;
 
   static Optional<AuctionPosteriorDeals> experimental(List<Card> unseen, List<PublicBid> virtualAuction) {
-    if (!Boolean.getBoolean(EXPERIMENT)) return Optional.empty();
-    return forPublicAuction(unseen, virtualAuction);
+    boolean hybrid = Boolean.getBoolean(HYBRID_EXPERIMENT);
+    if (!hybrid && !Boolean.getBoolean(EXPERIMENT)) return Optional.empty();
+    return forPublicAuction(unseen, virtualAuction, hybrid);
   }
 
   static Optional<AuctionPosteriorDeals> forPublicAuction(List<Card> unseen, List<PublicBid> virtualAuction) {
+    return forPublicAuction(unseen, virtualAuction, false);
+  }
+
+  private static Optional<AuctionPosteriorDeals> forPublicAuction(
+      List<Card> unseen, List<PublicBid> virtualAuction, boolean hybrid) {
     if (unseen.size() != 40 || virtualAuction.stream().anyMatch(e -> e.seat().index() >= 5))
       return Optional.empty();
-    var weights = AuctionDealWeights.from(virtualAuction, DECLARER);
+    var weights = hybrid ? AuctionDealWeights.hybridFrom(virtualAuction, DECLARER)
+        : AuctionDealWeights.from(virtualAuction, DECLARER);
     return weights.hasEvidence() ? Optional.of(new AuctionPosteriorDeals(weights, unseen)) : Optional.empty();
   }
 
