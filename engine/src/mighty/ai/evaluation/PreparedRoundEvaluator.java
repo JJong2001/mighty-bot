@@ -83,6 +83,10 @@ public final class PreparedRoundEvaluator {
     var random = new Random(mode == ComparisonMode.CONFIRM_FULL_NT
         ? key.hashCode() ^ 0x4f2b38a1 : key.hashCode());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
+    // For a named ordinary-card handoff, reduce accidental imbalance in
+    // which seat can return the suit, while keeping the uniform unknown-deck prior.
+    var returnDeals = mode == ComparisonMode.CONFIRM_MIDRANGE
+        ? ReturnStratifiedDeals.create(seen, plans.get(1), key.hashCode()) : Optional.<ReturnStratifiedDeals>empty();
     var totals = new int[plans.size()];
     var risks = java.util.stream.IntStream.range(0, plans.size())
         .mapToObj(i -> new MainSuitRisk()).toList();
@@ -101,8 +105,11 @@ public final class PreparedRoundEvaluator {
         var payments = new int[plans.size()];
         var lostMain = new RoundResult[plans.size()];
         var backrun = new boolean[plans.size()];
-        var pool = new ArrayList<>(unseen);
-        Collections.shuffle(pool, random);
+        var pool = returnDeals.map(ReturnStratifiedDeals::next).orElseGet(() -> {
+          var shuffled = new ArrayList<>(unseen);
+          Collections.shuffle(shuffled, random);
+          return shuffled;
+        });
         try (var allocation = ChipEvaluation.withDraw(pool, key)) {
           for (int i = 0; i < plans.size(); i++) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
