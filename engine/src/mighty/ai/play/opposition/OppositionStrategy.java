@@ -20,9 +20,14 @@ public final class OppositionStrategy implements RoleStrategy {
 
   @Override
   public PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    return choose(view, facts, legal, true);
+  }
+
+  // Keep preparation and bidding rollouts on their unchanged comparison policy.
+  public PlayDecision choose(View view, PlayFacts facts, List<Action> legal, boolean planAttack) {
     return view.trick().isEmpty()
-        ? OppositionLeadStrategy.choose(view, facts, legal)
-        : OppositionFollowStrategy.choose(view, facts, legal);
+        ? OppositionLeadStrategy.choose(view, facts, legal, planAttack)
+        : OppositionFollowStrategy.choose(view, facts, legal, planAttack);
   }
 
   public static Optional<PlayDecision> lastJokerCapture(

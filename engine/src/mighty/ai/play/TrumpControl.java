@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import mighty.game.Role;
+import mighty.game.TrickNumber;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
 import mighty.game.friend.CardFriend;
@@ -122,8 +123,31 @@ public final class TrumpControl {
         .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
   }
 
-  /** 주공 외의 자리가 모두 공개 무기루이고 연속 상위로 전부 이길 때만 탈기시킵니다. */
-  public boolean canStripDeclarer(Action action) {
+  /**
+   * A reverse sweep is a sequence of secured rounds, not a speculative trump lead.
+   * Enemies may have different depths; one round removes at most one trump per seat.
+   */
+  public Optional<Action> oppositionSweep(List<Action> legal) {
+    int rounds = oppositionSweepRounds();
+    if (rounds == 0) return Optional.empty();
+    int outsideTop = outside().stream().mapToInt(c -> c.rank().value()).max().orElseThrow();
+    var winners = legal.stream()
+        .filter(a -> a instanceof StandardPlay p && !p.call() && own().contains(p.card()))
+        .filter(a -> ((StandardCard) a.card()).rank().value() > outsideTop)
+        .toList();
+    if (winners.size() >= rounds) {
+      return winners.stream().max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    }
+    // Use the extra controlled round only when it completes the sweep. A different
+    // opposition player's possible Joker is not a draw we can schedule ourselves.
+    if (winners.size() + 1 != rounds || !view.hand().contains(mighty.model.Joker.INSTANCE)) {
+      return Optional.empty();
+    }
+    return legal.stream().filter(a -> a instanceof mighty.game.action.JokerLead lead
+        && view.contract().trump().matches(lead.declaredSuit())).findFirst();
+  }
+
+  public boolean canStripDeclarerForTrial(Action action) {
     if (!(action.card() instanceof StandardCard card)
         || !view.contract().trump().matches(card.suit())
         || outside().isEmpty()
@@ -157,6 +181,43 @@ public final class TrumpControl {
               return supported && !alliedDepth;
             });
   }
+
+  public boolean canStripDeclarer(Action action) {
+    int rounds = oppositionSweepRounds();
+    if (!(action instanceof StandardPlay play) || play.call() || !own().contains(play.card())
+        || rounds == 0) return false;
+    int outsideTop = outside().stream().mapToInt(c -> c.rank().value()).max().orElseThrow();
+    return play.card().rank().value() > outsideTop
+        && own().stream().filter(c -> c.rank().value() > outsideTop).count() >= rounds;
+  }
+
+  private int oppositionSweepRounds() {
+    var trump = view.contract().trump();
+    if (trump == mighty.model.Trump.NO_TRUMP || outside().isEmpty() || own().isEmpty()
+        || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend) return 0;
+    var declarer = view.context().declarer();
+    var suit = own().get(0).suit();
+    if (facts.locations().countRange(declarer, suit).maximum() == 0) return 0;
+    var mightyCard = Rules.mighty(trump);
+    if (view.hand().contains(mightyCard) || facts.cards().outsideCards().contains(mightyCard)) return 0;
+    if (facts.cards().outsideCards().contains(mighty.model.Joker.INSTANCE)) {
+      var holders = facts.locations().possibleHolders(mighty.model.Joker.INSTANCE);
+      if (holders.isEmpty() || !holders.stream().allMatch(facts.teams()::isAlly)) return 0;
+    }
+    if (outside().stream().noneMatch(c -> facts.locations().possibleHolders(c).contains(declarer)))
+      return 0;
+    var seats = view.context().playOrder().seats();
+    int depth = seats.stream().filter(s -> !facts.teams().isAlly(s))
+        .mapToInt(s -> facts.locations().countRange(s, suit).maximum()).max().orElse(0);
+    // Don't burn deep allied trump control without evidence that the opponents
+    // actually have a holding to remove.
+    boolean deepAlly = seats.stream().filter(s -> !s.equals(view.self()) && facts.teams().isAlly(s))
+        .anyMatch(s -> facts.locations().countRange(s, suit).maximum() > 1);
+    if (deepAlly && facts.locations().countRange(declarer, suit).minimum() == 0) return 0;
+
+    return depth <= TrickNumber.LAST - view.trickNumber().value() + 1 ? depth : 0;
+  }
+
 
   /** 마지막 자기 기루는 사이드 전개 가치와 정리 후 선 유지가 모두 있을 때만 소모합니다. */
   public boolean shouldPreserveLastTrump() {

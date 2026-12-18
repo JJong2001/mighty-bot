@@ -77,4 +77,30 @@ class OppositionStripControlTest {
             || f.locations().countRange(new Seat(2), Suit.HEART).maximum() > 1);
     assertFalse(new TrumpControl(v, f).canStripDeclarer(p(0, "HK").action()));
   }
+  @Test
+  void unresolvedMightyOrOpposingJokerStopsAReverseSweep() {
+    assertFalse(specialSweep("HK C2", "SA", "JK", "S2"));
+    assertFalse(specialSweep("HK C2", "JK", "SA", "S2"));
+  }
+
+  @Test
+  void anOwnedJokerDoesNotPreventAControlledReverseSweep() {
+    assertTrue(specialSweep("HK JK", "SA", "S2", "C2"));
+  }
+
+  private static boolean specialSweep(String hand, String used, String outsideSpecial, String other) {
+    var seven = row(7, Trump.HEART, p(3, "H3"), p(4, "C9"), p(0, "H2"), p(1, "HA"), p(2, "CJ"));
+    var eight = row(8, Trump.HEART, p(4, "D2"), p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"));
+    var h = new ArrayList<>(countedHistory(Trump.HEART, hand+" HA C9", "D7 D8 D9",
+        used+" H4 H5 H7 H8 H9 H10 HJ HQ",
+        "H6 S3 S4 H2 H3 CJ D2 D3 DA D4 D5 "+outsideSpecial+" "+other,
+        List.of(), null));
+    h.add(seven);
+    h.add(eight);
+    var v = view(0, 3, Trump.HEART, 16, hand, "", SpecialFriend.NONE, NoFriend.INSTANCE,
+        h, List.of());
+    var f = new PlayFacts(v);
+    return new TrumpControl(v,f).oppositionSweep(f.legalActions()).isPresent();
+  }
+
 }

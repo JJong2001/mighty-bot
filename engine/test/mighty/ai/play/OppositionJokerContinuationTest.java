@@ -113,8 +113,10 @@ class OppositionJokerContinuationTest {
           assertEquals(card("DK"), joker.history().get(3).cards().get(0).action().card());
           assertEquals(JOKER_SEAT, joker.history().get(3).winner());
           assertEquals(JOKER_SEAT, joker.history().get(9).winner());
-          assertEquals(8,
-              joker.result().orElseThrow().oppositionPoints() - ordinary.result().orElseThrow().oppositionPoints());
+          // Both lines now exploit later defense opportunities. The Joker line
+          // must still win more points, rather than preserve a stale exact margin.
+          assertTrue(joker.result().orElseThrow().oppositionPoints()
+              > ordinary.result().orElseThrow().oppositionPoints());
         }
       }
     }

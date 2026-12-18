@@ -35,7 +35,7 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   private final DeclarerStrategy declarerStrategy = new DeclarerStrategy();
   private final RoleStrategy friendStrategy = new FriendStrategy();
-  private final RoleStrategy oppositionStrategy = new OppositionStrategy();
+  private final OppositionStrategy oppositionStrategy = new OppositionStrategy();
 
   @Override
   public Action choose(View view) {
@@ -149,10 +149,14 @@ public final class RulePlayPolicy implements PlayPolicy {
   // 비교 대국은 각 자리의 관측만 사용하고 평가 중 다시 가상 대국을 열지 않습니다.
   /** 공약 비교용 대국에서 추가 가상 대국 없이 관측 기반 규칙으로 카드를 고릅니다. */
   public Action chooseForContractTrial(View view) {
-    return usualDecision(view).action();
+    return usualDecision(view, false).action();
   }
 
   PlayDecision usualDecision(View view) {
+    return usualDecision(view, true);
+  }
+
+  private PlayDecision usualDecision(View view, boolean planOpposition) {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
@@ -169,7 +173,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
-        .orElseGet(() -> usualDecision(view, facts, legal));
+        .orElseGet(() -> usualDecision(view, facts, legal, planOpposition));
   }
 
   private static Optional<PlayDecision> designatedKingOpeningResponse(
@@ -431,6 +435,11 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision usualDecision(View view, PlayFacts facts, List<Action> legal) {
+    return usualDecision(view, facts, legal, true);
+  }
+
+  private PlayDecision usualDecision(
+      View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
     if (JokerCallPlan.openingCallFriendMayDiscardJoker(view, facts)) {
       var joker = legal.stream().filter(action -> action.card() instanceof Joker).findFirst();
       if (joker.isPresent()) {
@@ -475,7 +484,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     var sideReturn = view.role() == Role.DECLARER
         ? declarerStrategy.plannedSideReturn(view, facts, legal) : Optional.<PlayDecision>empty();
-    var decision = sideReturn.orElseGet(() -> chooseRole(view, facts, legal));
+    var decision = sideReturn.orElseGet(() -> chooseRole(view, facts, legal, planOpposition));
     if (sideReturn.isEmpty()) {
       decision = TurnTrace.changed(view, "조커 자원 보호", decision,
           facts.resources().protectiveJoker(legal, decision).orElse(decision));
@@ -624,11 +633,11 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   /** 역할은 판단 책임만 선택합니다. 역할 내부의 우선순위는 각 전략이 소유합니다. */
-  private PlayDecision chooseRole(View view, PlayFacts facts, List<Action> legal) {
+  private PlayDecision chooseRole(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
     return switch (view.role()) {
       case DECLARER -> declarerStrategy.choose(view, facts, legal);
       case FRIEND -> friendStrategy.choose(view, facts, legal);
-      case OPPOSITION -> oppositionStrategy.choose(view, facts, legal);
+      case OPPOSITION -> oppositionStrategy.choose(view, facts, legal, planOpposition);
       default ->
           view.trick().isEmpty()
               ? LeadStrategy.choose(view, facts, legal)
