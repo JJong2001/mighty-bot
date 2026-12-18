@@ -21,6 +21,7 @@ import java.util.function.LongConsumer;
 import java.util.stream.Stream;
 import mighty.ai.bidding.BidExpectedScoreEvaluator.ScoreSamples;
 import mighty.ai.planning.HighNoTrumpPlan;
+import mighty.ai.planning.NamedKingEntryPlan;
 import mighty.ai.planning.SpreadNoTrumpPlan;
 import mighty.game.bidding.Bid;
 import mighty.game.bidding.BidOffer;
@@ -30,6 +31,9 @@ import mighty.game.bidding.LegalBiddingActions;
 import mighty.game.bidding.PublicBid;
 import mighty.game.observation.BiddingView;
 import mighty.model.Trump;
+import mighty.model.Suit;
+import mighty.model.StandardCard;
+import mighty.game.rule.Rules;
 
 /** 자발적 입찰 자격과 강제 첫 공약을 분리하고 운영 가능한 후보만 경쟁시킵니다. */
 public final class RuleBiddingPolicy implements BiddingPolicy {
@@ -235,6 +239,80 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     return List.copyOf(offers);
   }
 
+  /** First response only. This adds a candidate, never a bid or opening shortcut. */
+  static Optional<BidOffer> namedKingCounterOffer(BiddingView view, PublicBid standing,
+      List<BidOffer> legal, java.util.Collection<BidOffer> existing) {
+    if (standing.seat().equals(view.self())
+        || !(standing.action() instanceof BidOffer rival)
+        || rival.bid().points() != 16 || rival.bid().trump() == Trump.NO_TRUMP
+        || view.bidding().hasOffered(view.self())
+        || view.bidding().participants().format() != mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
+        || view.bidding().history().stream().filter(bid -> bid.seat().equals(standing.seat())
+            && bid.action() instanceof BidOffer).count() != 1) return Optional.empty();
+    var cards = view.hand();
+    return legal.stream()
+        .filter(o -> o.bid().points() == 17 && o.bid().trump() != Trump.NO_TRUMP)
+        .filter(o -> existing.stream().noneMatch(before -> before.bid().trump() == o.bid().trump()))
+        .filter(o -> ordinaryTrumps(cards, o.bid().trump()) >= 4)
+        .filter(o -> NamedKingEntryPlan.candidates(cards, List.of(), o.bid().trump(),
+            Suit.valueOf(o.bid().trump().name())).findFirst().isPresent())
+        .max(Comparator.comparingLong((BidOffer o) -> ordinaryTrumps(cards, o.bid().trump())));
+  }
+
+  static Optional<BidOffer> recoveryNoTrumpOffer(BiddingView view, List<BidOffer> legal,
+      java.util.Collection<BidOffer> existing) {
+    if (view.bidding().hasOffered(view.self())
+        || view.bidding().participants().format() != mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
+        || !LegalBiddingActions.bidAndPassActions(view.bidding()).contains(BidPass.INSTANCE))
+      return Optional.empty();
+    var standing = view.bidding().highestBid();
+    if (standing.isEmpty() || standing.get().seat().equals(view.self())
+        || !(standing.get().action() instanceof BidOffer rival)
+        || rival.bid().trump() == Trump.NO_TRUMP || rival.bid().points() > 16)
+      return Optional.empty();
+    var candidate = new BidOffer(new Bid(Math.max(15, rival.bid().points()), Trump.NO_TRUMP));
+    if (rival.bid().points() < 16
+        ? existing.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP)
+        : existing.contains(candidate)) return Optional.empty();
+    return legal.contains(candidate) && FlexibleNoTrumpOpening.recoverableFirstTrickOrToss(view)
+        ? Optional.of(candidate) : Optional.empty();
+  }
+
+  // A single already-made genuine suit bid does not commit us to a bidding war.
+  // Reopen only the same-height NT and a few plausible one-step suited options.
+  static List<BidOffer> recoveryReentryOffers(BiddingView view, List<BidOffer> legal) {
+    var state = view.bidding();
+    if (state.participants().format() != mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
+        || state.currentSeat().filter(view.self()::equals).isEmpty()
+        || !LegalBiddingActions.bidAndPassActions(state).contains(BidPass.INSTANCE)) return List.of();
+    var standing = state.highestBid().orElse(null);
+    if (standing == null || standing.seat().equals(view.self())
+        || !(standing.action() instanceof BidOffer rival) || rival.bid().trump() == Trump.NO_TRUMP
+        || rival.bid().points() < 16 || rival.bid().points() > 17) return List.of();
+    var own = state.history().stream().filter(entry -> entry.seat().equals(view.self()))
+        .filter(entry -> entry.action() instanceof BidOffer)
+        .map(entry -> ((BidOffer) entry.action()).bid()).toList();
+    var hand = BiddingHand.from(view.hand());
+    var policy = new FirstBidPolicy(hand);
+    if (own.size() != 1 || own.get(0).trump() == Trump.NO_TRUMP || own.get(0).points() < 15
+        || !policy.genuine(own.get(0)) || !FlexibleNoTrumpOpening.recoverableFirstTrickOrToss(view))
+      return List.of();
+    var counter = new BidOffer(new Bid(rival.bid().points(), Trump.NO_TRUMP));
+    if (!legal.contains(counter)) return List.of();
+    var offers = new java.util.ArrayList<BidOffer>();
+    offers.add(counter);
+    legal.stream().filter(o -> o.bid().trump() != Trump.NO_TRUMP
+            && o.bid().points() == rival.bid().points() + 1 && policy.genuine(o.bid()))
+        .sorted(Comparator.<BidOffer>comparingLong(o -> ordinaryTrumps(view.hand(), o.bid().trump())).reversed())
+        .limit(2).forEach(offers::add);
+    return List.copyOf(offers);
+  }
+
+  private static long ordinaryTrumps(List<mighty.model.Card> cards, Trump trump) {
+    return cards.stream().filter(c -> c instanceof StandardCard card && trump.matches(card.suit())
+        && !card.equals(Rules.mighty(trump))).count();
+  }
+
   private BiddingAction choose(
       BiddingView view, BiddingHand hand, AtomicReference<BiddingAction> fallback, long deadline,
       LongConsumer shorten) {
@@ -258,6 +336,8 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       var policy = new FirstBidPolicy(hand);
       var candidates = policy.genuineOffers(legal);
       var kittyDevelopment = policy.kittyDevelopmentOffer(legal, candidates);
+      if (kittyDevelopment.isEmpty() && (publicBid == null || publicBid.points() <= 15))
+        kittyDevelopment = recoveryNoTrumpOffer(view, legal, candidates);
       if (publicBid == null || publicBid.points() < 15) {
         candidates = policy.openingOffers(candidates);
       }
@@ -281,11 +361,40 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
                   && policy.restoreDisguise(offer.bid()).isEmpty())
           .filter(offer -> offers.stream().noneMatch(bid -> bid.bid().trump() == offer.bid().trump()))
           .forEach(offers::add);
+      var recovery = publicBid.points() == 16
+          ? recoveryNoTrumpOffer(view, legal, offers) : Optional.<BidOffer>empty();
+      var promotionCounter = namedKingCounterOffer(view, standing.orElseThrow(), legal, offers);
+      promotionCounter.ifPresent(offers::add);
+      boolean strictRecovery = recovery.filter(o -> o.bid().points() == 16).isPresent();
+      if (strictRecovery) {
+        var compared = new LinkedHashSet<>(offers);
+        recovery.ifPresent(compared::add);
+        logCandidates(compared);
+        // Compare the extra 16NT (and any competing 17NT) with the same
+        // opponent continuation, including when we do not hold Joker.
+        var verified = ContestedSuitAuction.evaluateRecoveryContest(
+            view, standing.orElseThrow(), List.copyOf(compared), fallback, deadline);
+        if (verified.isPresent()) return verified.orElseThrow();
+      }
+      if (promotionCounter.isPresent()) {
+        logCandidates(offers);
+        return ContestedSuitAuction.evaluateNamedKingCounter(
+            view, standing.orElseThrow(), List.copyOf(offers), fallback, deadline, shorten).choice();
+      }
       logCandidates(offers);
       if (offers.isEmpty() && kittyDevelopment.isEmpty()) return BidPass.INSTANCE;
       return ContestedSuitAuction.evaluateFirst(
           view, List.copyOf(offers), kittyDevelopment, policy, fallback, deadline, shorten,
           weakFifteenPercent < 0);
+    }
+    if (!first && standing.isPresent()) {
+      var recovery = recoveryReentryOffers(view, legal);
+      if (!recovery.isEmpty()) {
+        logCandidates(recovery);
+        var verified = ContestedSuitAuction.evaluateRecoveryContest(
+            view, standing.orElseThrow(), recovery, fallback, deadline);
+        if (verified.isPresent()) return verified.orElseThrow();
+      }
     }
     boolean defending = standing.isPresent() && defendingFifteenNoTrump(view, standing.get())
         && view.bidding().participants().format() == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING;

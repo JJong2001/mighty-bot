@@ -45,6 +45,17 @@ final class FriendLeadStrategy {
         return firstReturn.get();
       }
     }
+    var openingNoTrumpReturn = NoTrumpReturn.afterFirstFriendNonMainOpening(view, facts, ordinary);
+    if (openingNoTrumpReturn.isPresent()) return openingNoTrumpReturn.get();
+    // Continue a live trump draw instead of opening an unsecured side into an enemy Joker.
+    var drawing = liveTrumpReturnAgainstJoker(view, facts, ordinary);
+    if (drawing.isPresent()) {
+      var securedCash = FriendSideCash.choose(view, facts, ordinary.stream()
+          .filter(a -> facts.board().planAfter(view, a).leadProspect()
+              == BoardInference.LeadProspect.OWN_SIDE)
+          .toList());
+      return securedCash.orElseGet(drawing::orElseThrow);
+    }
     var cash = FriendSideCash.choose(view, facts, ordinary);
     if (cash.isPresent()) {
       return cash.get();
@@ -79,20 +90,20 @@ final class FriendLeadStrategy {
                   trick ->
                       trick.winner().equals(view.self())
                           && view.contract()
-                          .trump()
-                          .matches(
-                              Rules.conditionsFor(
-                                      view.contract().trump(),
-                                      trick.number(),
-                                      trick.cards().get(0).action())
-                                  .leadSuit())
+                              .trump()
+                              .matches(
+                                  Rules.conditionsFor(
+                                          view.contract().trump(),
+                                          trick.number(),
+                                          trick.cards().get(0).action())
+                                      .leadSuit())
                           && trick.cards().stream()
-                          .anyMatch(
-                              play ->
-                                  play.seat().equals(view.self())
-                                      && play.action().card() instanceof StandardCard card
-                                      && view.contract().trump().matches(card.suit())
-                                      && !card.equals(Rules.mighty(view.contract().trump()))));
+                              .anyMatch(
+                                  play ->
+                                      play.seat().equals(view.self())
+                                          && play.action().card() instanceof StandardCard card
+                                          && view.contract().trump().matches(card.suit())
+                                          && !card.equals(Rules.mighty(view.contract().trump()))));
       List<Action> trumps =
           ordinary.stream()
               .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
@@ -102,20 +113,20 @@ final class FriendLeadStrategy {
               .anyMatch(
                   t ->
                       view.contract()
-                          .trump()
-                          .matches(
-                              Rules.conditionsFor(
-                                      view.contract().trump(),
-                                      t.number(),
-                                      t.cards().get(0).action())
-                                  .leadSuit())
+                              .trump()
+                              .matches(
+                                  Rules.conditionsFor(
+                                          view.contract().trump(),
+                                          t.number(),
+                                          t.cards().get(0).action())
+                                      .leadSuit())
                           && t.cards().stream()
-                          .anyMatch(
-                              p ->
-                                  p.seat().equals(view.self())
-                                      && p.action()
-                                      .card()
-                                      .equals(Rules.mighty(view.contract().trump()))));
+                              .anyMatch(
+                                  p ->
+                                      p.seat().equals(view.self())
+                                          && p.action()
+                                              .card()
+                                              .equals(Rules.mighty(view.contract().trump()))));
       // 일반 탑카가 이어지면 먼저 확인합니다. 조커는 그 연결이 막힐 때 씁니다.
       if (mightyOnTrump && !trumps.isEmpty() && JokerSuitPlan.enemiesMayHoldTrump(view, facts)) {
         Action highest = PlaySupport.highest(trumps);
@@ -191,9 +202,7 @@ final class FriendLeadStrategy {
       return decision(PlaySupport.highest(safeSide), "장수·문양 소모·간 위험을 확인한 사이드 승리를 확보합니다.");
     }
     var developed = FriendReturnPlan.developedSide(view, facts, ordinary);
-    if (developed.isPresent()) {
-      return developed.get();
-    }
+    if (developed.isPresent()) return developed.get();
     if (view.contract().trump() != Trump.NO_TRUMP
         && facts.cards().trumps().own().isEmpty()
         && facts.cards().outsideCards().contains(Rules.mighty(view.contract().trump()))) {
@@ -235,47 +244,27 @@ final class FriendLeadStrategy {
       return decision(joker, "일반 반환 경로가 없어 조커의 문양 선택권으로 연결합니다.");
     }
     List<Action> low = ordinary.stream().filter(a -> a.card().points() == 0).toList();
-    var fallback = PlaySupport.cheapest(!low.isEmpty() ? low : !ordinary.isEmpty() ? ordinary : legal, view);
-    var history = view.context().history();
-    if (view.contract().trump() == Trump.NO_TRUMP && !history.isEmpty()
-        && fallback.card() instanceof StandardCard card) {
-      var last = history.get(history.size() - 1);
-      if (last.leader().equals(view.self()) && last.cards().get(0).action() instanceof JokerLead call
-          && call.declaredSuit() == card.suit() && last.cards().stream().anyMatch(p ->
-              p.seat().equals(view.context().declarer()) && p.action().card() instanceof StandardCard c
-                  && c.suit() == card.suit() && c.points() == 0)) {
-        var sameSuit = ordinary.stream()
-            .filter(a -> ((StandardCard) a.card()).suit() == card.suit()).toList();
-        if (!sameSuit.isEmpty()) return decision(PlaySupport.highest(sameSuit),
-            "조커컴과 같은 문양을 반환할 때 상위부터 알려 주공의 선을 지킵니다.");
-      }
-    }
-    return decision(fallback, "확인되지 않은 사이드 점수카드의 도박성 선취를 피합니다.");
+    return decision(
+        PlaySupport.cheapest(!low.isEmpty() ? low : !ordinary.isEmpty() ? ordinary : legal, view),
+        "확인되지 않은 사이드 점수카드의 도박성 선취를 피합니다.");
   }
 
-  private static Optional<PlayDecision> returnDevelopedOpening(
+  private static Optional<PlayDecision> liveTrumpReturnAgainstJoker(
       View view, PlayFacts facts, List<Action> ordinary) {
-    if (view.contract().trump() != Trump.NO_TRUMP || view.context().history().size() != 1
-        || !view.friendSelection().equals(new CardFriend(Joker.INSTANCE))
-        || FriendSupportIntent.mightyRemovalRoute(view)) return Optional.empty();
-    var first = view.context().history().get(0);
-    if (!first.leader().equals(view.context().declarer())
-        || !(first.cards().get(0).action().card() instanceof StandardCard lead)
-        || lead.points() != 0 || FriendSupportIntent.disclosedPrimary(view)
-            .filter(suit -> suit != lead.suit()).isPresent())
+    var history = view.context().history();
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || history.size() < 2
+        || facts.locations().possibleHolders(Joker.INSTANCE).stream().noneMatch(seat ->
+            !facts.teams().isAlly(seat))) return Optional.empty();
+    var last = history.get(history.size() - 1);
+    var led = last.cards().get(0).action();
+    if (!last.winner().equals(view.self())
+        || !(last.leader().equals(view.self()) || last.leader().equals(view.context().declarer()))
+        || !trump.matches(Rules.conditionsFor(trump, last.number(), led).leadSuit())) {
       return Optional.empty();
-    var returning = ordinary.stream()
-        .filter(a -> ((StandardCard) a.card()).suit() == lead.suit()).toList();
-    if (returning.isEmpty()) return Optional.empty();
-    var high = PlaySupport.highest(returning);
-    long spent = first.cards().stream().filter(p -> p.action().card() instanceof StandardCard c
-        && c.suit() == lead.suit() && c.points() > 0 && !c.equals(Rules.mighty(Trump.NO_TRUMP))
-        && c.rank().value() > ((StandardCard) high.card()).rank().value()).count();
-    if (spent < 2) return Optional.empty();
-    if (!FriendReturnSafety.allows(lead.suit(), view, facts)
-        && (high.card().points() > 0 || view.hand().contains(Rules.mighty(Trump.NO_TRUMP))))
-      return Optional.empty();
-    return Optional.of(decision(high, "초구의 상위 카드가 여러 장 빠져 같은 문양을 돌리고 조커를 보존합니다."));
+    }
+    return FriendReturnPlan.choose(view, facts, ordinary)
+        .map(d -> new PlayDecision(d.action(), "야당 조커가 남은 기루 회수는 불확실한 사이드보다 높은 기루 반환을 먼저 합니다.", true));
   }
 
   private static boolean needsJokerToKeepPointTrumps(
@@ -284,20 +273,18 @@ final class FriendLeadStrategy {
     // 점수 기루를 남기면서 사이드 탑을 이어 낼 선택이 생깁니다.
     return trumps.stream().allMatch(action -> action.card().points() > 0)
         && facts.board().planAfter(view, highest).leadProspect()
-        != BoardInference.LeadProspect.OWN_SIDE
+            != BoardInference.LeadProspect.OWN_SIDE
         && ordinary.stream()
-        .anyMatch(
-            action -> {
-              var suit = ((StandardCard) action.card()).suit();
-              return !view.contract().trump().matches(suit)
-                  && facts.isSuitTop(action.card())
-                  && FriendReturnSafety.allows(suit, view, facts);
-            });
+            .anyMatch(
+                action -> {
+                  var suit = ((StandardCard) action.card()).suit();
+                  return !view.contract().trump().matches(suit)
+                      && facts.isSuitTop(action.card())
+                      && FriendReturnSafety.allows(suit, view, facts);
+                });
   }
 
-  /**
-   * 기존 선출 후보가 모두 소진된 뒤에만 일반 카드로 선을 넘길 경로를 한 번 더 확인합니다.
-   */
+  /** 기존 선출 후보가 모두 소진된 뒤에만 일반 카드로 선을 넘길 경로를 한 번 더 확인합니다. */
   private static Optional<Action> returnBeforeJoker(
       View view, PlayFacts facts, List<Action> ordinary, Action joker, Optional<Suit> sideRequest) {
     if (view.contract().trump() == Trump.NO_TRUMP
@@ -356,11 +343,11 @@ final class FriendLeadStrategy {
     // 바닥에 묻혔을 가능성까지 감안해 주공에게 더 높은 카드가 최소 한 장은 남아야 합니다.
     return facts.locations().countRange(declarer, lead.suit()).minimum() > possibleLower
         && outside.stream()
-        .filter(card -> card.rank().value() > rank)
-        .noneMatch(
-            card ->
-                facts.locations().possibleHolders(card).stream()
-                    .anyMatch(seat -> !facts.teams().isAlly(seat)));
+            .filter(card -> card.rank().value() > rank)
+            .noneMatch(
+                card ->
+                    facts.locations().possibleHolders(card).stream()
+                        .anyMatch(seat -> !facts.teams().isAlly(seat)));
   }
 
   private static boolean leadsTrump(Action action, View view) {
@@ -389,5 +376,29 @@ final class FriendLeadStrategy {
 
   private static PlayDecision decision(Action action, String reason) {
     return new PlayDecision(action, reason);
+  }
+  private static Optional<PlayDecision> returnDevelopedOpening(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    if (view.contract().trump() != Trump.NO_TRUMP || view.context().history().size() != 1
+        || !view.friendSelection().equals(new CardFriend(Joker.INSTANCE))
+        || FriendSupportIntent.mightyRemovalRoute(view)) return Optional.empty();
+    var first = view.context().history().get(0);
+    if (!first.leader().equals(view.context().declarer())
+        || !(first.cards().get(0).action().card() instanceof StandardCard lead)
+        || lead.points() != 0 || FriendSupportIntent.disclosedPrimary(view)
+            .filter(suit -> suit != lead.suit()).isPresent())
+      return Optional.empty();
+    var returning = ordinary.stream()
+        .filter(a -> ((StandardCard) a.card()).suit() == lead.suit()).toList();
+    if (returning.isEmpty()) return Optional.empty();
+    var high = PlaySupport.highest(returning);
+    long spent = first.cards().stream().filter(p -> p.action().card() instanceof StandardCard c
+        && c.suit() == lead.suit() && c.points() > 0 && !c.equals(Rules.mighty(Trump.NO_TRUMP))
+        && c.rank().value() > ((StandardCard) high.card()).rank().value()).count();
+    if (spent < 2) return Optional.empty();
+    if (!FriendReturnSafety.allows(lead.suit(), view, facts)
+        && (high.card().points() > 0 || view.hand().contains(Rules.mighty(Trump.NO_TRUMP))))
+      return Optional.empty();
+    return Optional.of(decision(high, "초구의 상위 카드가 여러 장 빠져 같은 문양을 돌리고 조커를 보존합니다."));
   }
 }

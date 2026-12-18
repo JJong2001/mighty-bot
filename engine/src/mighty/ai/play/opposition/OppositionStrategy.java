@@ -23,9 +23,14 @@ public final class OppositionStrategy implements RoleStrategy {
 
   @Override
   public PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+    return choose(view, facts, legal, true);
+  }
+
+  // Keep preparation and bidding rollouts on their unchanged comparison policy.
+  public PlayDecision choose(View view, PlayFacts facts, List<Action> legal, boolean planAttack) {
     return view.trick().isEmpty()
-        ? OppositionLeadStrategy.choose(view, facts, legal)
-        : OppositionFollowStrategy.choose(view, facts, legal);
+        ? OppositionLeadStrategy.choose(view, facts, legal, planAttack)
+        : OppositionFollowStrategy.choose(view, facts, legal, planAttack);
   }
 
   public static Optional<PlayDecision> lastJokerCapture(
@@ -91,9 +96,8 @@ public final class OppositionStrategy implements RoleStrategy {
       return preserveTrumpAceUnderJoker(view, facts, legal);
     }
     var aceReserve = reserveAceOverAlliedRuff(view, facts, legal);
-    if (aceReserve.size() != legal.size()) {
-      return aceReserve;
-    }
+    var reserved = reserveLosingTrumpUnderSecuredAlliedRuff(view, facts, aceReserve);
+    if (reserved.size() != legal.size()) return reserved;
     var declarer = view.context().declarer();
     if (trump == Trump.NO_TRUMP || trump.matches(facts.conditions().leadSuit())
         || !winner.seat().equals(declarer) || !winner.action().card().equals(Rules.mighty(trump))) {
@@ -120,6 +124,24 @@ public final class OppositionStrategy implements RoleStrategy {
             .filter(outside -> outside.rank().value() > held.rank().value())
             .noneMatch(outside -> facts.locations().possibleHolders(outside).contains(declarer)));
     return coversDeclarer ? withoutTrump : legal;
+  }
+
+  private static List<Action> reserveLosingTrumpUnderSecuredAlliedRuff(
+      View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    if (view.trickNumber().isLast() || !facts.allyRuffWinning()
+        || !facts.isSecured(facts.currentWinner().orElseThrow())) return legal;
+    var ordinary = mighty.ai.play.PlaySupport.ordinary(legal, view);
+    // Keep point support and winning overruffs available; only a wasted trump is removed.
+    boolean freeDiscard = ordinary.stream().anyMatch(action ->
+        action instanceof mighty.game.action.StandardPlay play && !play.call()
+            && play.card().points() == 0 && !trump.matches(play.card().suit())
+            && !play.card().equals(Rules.gun(trump)) && !facts.isSuitTop(play.card()));
+    if (!freeDiscard) return legal;
+    return legal.stream().filter(action ->
+        !(action.card() instanceof StandardCard card) || !trump.matches(card.suit())
+            || card.points() != 0 || card.equals(Rules.mighty(trump))
+            || facts.winningActions().contains(action)).toList();
   }
 
   private static List<Action> reserveAceOverAlliedRuff(

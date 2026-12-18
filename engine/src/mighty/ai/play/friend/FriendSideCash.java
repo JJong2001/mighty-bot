@@ -90,6 +90,18 @@ final class FriendSideCash {
     if (tops.isEmpty()) {
       return Optional.empty();
     }
+    // In NT, after both specials are accounted for, cash a top into a
+    // publicly proven declarer void before an unrelated top. This only reorders
+    // the safe cashes the existing return policy already permitted.
+    if (view.contract().trump() == Trump.NO_TRUMP
+        && !facts.cards().outsideCards().contains(Rules.mighty(Trump.NO_TRUMP))
+        && !facts.cards().outsideCards().contains(Joker.INSTANCE)) {
+      var shedding = tops.stream().filter(a ->
+          facts.cards().isVoid(view.context().declarer(), ((StandardCard) a.card()).suit())).toList();
+      if (!shedding.isEmpty())
+        return Optional.of(new PlayDecision(PlaySupport.highest(shedding),
+            "1구 해줘: 주공의 공개 보이드 문양 탑으로 물패를 털 기회를 줍니다."));
+    }
     var sweep = new TrumpControl(view, facts).sweepBeforeSide(PlaySupport.highest(tops), ordinary);
     if (sweep.isPresent())
       return Optional.of(new PlayDecision(sweep.get(), "사이드 탑을 내기 전에 확보된 기루 탑으로 야당의 간 수단을 소모합니다."));

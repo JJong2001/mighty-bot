@@ -34,7 +34,15 @@ public final class PreparationPlanner {
   private final RuleFriendPolicy friend = new RuleFriendPolicy();
   private final BiddingHandEvaluator bids = new BiddingHandEvaluator();
   private final BidExpectedScoreEvaluator expectedScores = new BidExpectedScoreEvaluator();
-  private final PreparedRoundEvaluator preparedScores = new PreparedRoundEvaluator();
+  private final PreparedRoundEvaluator preparedScores;
+
+  public PreparationPlanner() {
+    this(new PreparedRoundEvaluator());
+  }
+
+  PreparationPlanner(PreparedRoundEvaluator preparedScores) {
+    this.preparedScores = Objects.requireNonNull(preparedScores);
+  }
 
   /**
    * 낙찰 뒤에는 공개 입찰을 반영하되 바닥을 받기 전까지 열 장만 사용합니다.
@@ -100,12 +108,109 @@ public final class PreparationPlanner {
     return Optional.empty();
   }
 
-  /**
-   * 비딩 표본에서는 공약을 다시 탐색하지 않고 한 공약의 준비만 근사합니다.
-   */
+  /** 비딩 표본에서 두 특수 카드를 직접 보유한 경우에만 현재 노기루 독박을 추가 비교합니다. */
   public PreparationPlan chooseSampled(DiscardView view, List<Bid> history) {
-    return new DiscardPlanExplorer().sampled(view,
-        history.isEmpty() ? view.contract() : history.get(0));
+    return chooseSampled(view, history, false);
+  }
+
+  /** More expensive contract comparisons, reserved for confirmed scoring. */
+  public PreparationPlan chooseSampledConfirmed(DiscardView view, List<Bid> history) {
+    return chooseSampled(view, history, true);
+  }
+
+  private PreparationPlan chooseSampled(DiscardView view, List<Bid> history, boolean compareContracts) {
+    var current = view.contract();
+    var awarded = history.isEmpty() ? current : history.get(0);
+    boolean canCompareSolo = current.trump() == Trump.NO_TRUMP
+        && view.hand().contains(Rules.mighty(Trump.NO_TRUMP)) && view.hand().contains(Joker.INSTANCE);
+    if (current.points() == Bid.MAX_POINTS || !compareContracts && !canCompareSolo)
+      return sampledWithSharedOpening(view, awarded);
+    var explorer = new DiscardPlanExplorer();
+    var options = explorer.sampledCandidates(view, awarded);
+    var baseline = PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, options));
+    var finalists = new ArrayList<PreparationPlan>();
+    finalists.add(baseline);
+    var order = DiscardPlanExplorer.preference(view);
+    if (canCompareSolo && baseline.friend() != SpecialFriend.NONE) {
+      // The known controls may make a one-concession solo profitable despite its structural rank.
+      options.stream().filter(c -> c.plan().contract().equals(current)
+          && c.plan().friend() == SpecialFriend.NONE
+          && (c.purpose().route() == DiscardPlanExplorer.Route.CONCEDE
+              || c.purpose().route() == DiscardPlanExplorer.Route.RUN))
+          .min(order).map(DiscardPlanExplorer.Candidate::plan)
+          .map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+          .ifPresent(finalists::add);
+    }
+    Optional<PreparationPlan> alternateDenomination = Optional.empty();
+    if (compareContracts && baseline.contract().points() < Bid.MAX_POINTS) {
+      alternateDenomination = midrangeAlternative(view, awarded, explorer, options, baseline)
+          .filter(plan -> !finalists.contains(plan));
+      // Only trial admitted, executable plans: one suited and one no-trump full bid.
+      // A tied structural loss estimate admits comparison; it does not imply a sweep.
+      for (boolean noTrump : new boolean[] {false, true}) {
+        var full = options.stream()
+            .filter(c -> c.plan().contract().points() == Bid.MAX_POINTS
+                && (c.plan().contract().trump() == Trump.NO_TRUMP) == noTrump)
+            .filter(c -> c.plan().publicReturn().isEmpty())
+            .filter(c -> !mighty.ai.evaluation.NoTrumpRebidRisk.requiresFastFallback(
+                current, view.hand(), c.plan()))
+            .min(order).map(PreparationPlanner::executablePlan);
+        full.map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+            .ifPresent(finalists::add);
+      }
+    }
+    if (compareContracts) {
+      options.stream().filter(c -> c.plan().publicReturn().isPresent()).min(order)
+          .map(PreparationPlanner::executablePlan).ifPresent(finalists::add);
+    }
+    if (finalists.size() == 1 && alternateDenomination.isEmpty()) return baseline;
+    return preparedScores.compareSampledFinalists(history.isEmpty() ? List.of(current) : history,
+        view.hand(), finalists, alternateDenomination,
+        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), compareContracts);
+  }
+
+  static Optional<PreparationPlan> midrangeAlternative(DiscardView view, Bid awarded,
+      DiscardPlanExplorer explorer, List<DiscardPlanExplorer.Candidate> options, PreparationPlan baseline) {
+    var order = DiscardPlanExplorer.preference(view);
+    var candidate = options.stream().filter(c -> c.plan().contract().points() < Bid.MAX_POINTS
+        && (c.plan().contract().trump() == Trump.NO_TRUMP) != (baseline.contract().trump() == Trump.NO_TRUMP))
+        .filter(c -> !mighty.ai.evaluation.NoTrumpRebidRisk.requiresFastFallback(
+            view.contract(), view.hand(), c.plan()))
+        .min(order).orElse(null);
+    if (candidate == null) return Optional.empty();
+
+    var contract = candidate.plan().contract();
+    if (contract.trump() != Trump.NO_TRUMP && candidate.plan().friend() == SpecialFriend.NONE) {
+      // The few fast burials may leave only a weak solo. Search normal burials
+      // for this one contract, not for every denomination or level.
+      var solo = candidate;
+      candidate = explorer.candidatesForContract(view, awarded, contract).stream()
+          .filter(c -> c.plan().friend() != SpecialFriend.NONE)
+          .min(order).filter(c -> c.estimatedLosses() < solo.estimatedLosses())
+          .orElse(candidate);
+    } else if (contract.trump() == Trump.NO_TRUMP && candidate.purpose().route() == DiscardPlanExplorer.Route.CALL_TOP) {
+      var direct = candidate;
+      // Keep the same named friend and call, but cash an off-suit ace first
+      // when an otherwise equivalent ready-made entry exists.
+      candidate = options.stream().filter(c -> c.plan().contract().equals(contract)
+          && c.purpose().route() == DiscardPlanExplorer.Route.SIDE_ENTRY
+          && c.estimatedLosses() <= direct.estimatedLosses()
+          && c.plan().friend().equals(direct.plan().friend())
+          && c.plan().discarded().equals(direct.plan().discarded())
+          && c.plan().secondLead().equals(direct.plan().openingLead())
+          && c.plan().openingLead().filter(card -> card.rank() == Rank.ACE
+              && !card.equals(Rules.mighty(Trump.NO_TRUMP))
+              && card.suit() != c.purpose().primary()).isPresent())
+          .min(order).orElse(direct);
+    }
+    return Optional.of(PromotionFriendComparison.preferLowOpening(view, executablePlan(candidate)));
+  }
+
+  private static PreparationPlan sampledWithSharedOpening(DiscardView view, Bid awarded) {
+    var plan = new DiscardPlanExplorer().sampled(view, awarded);
+    // The fast bidding loop uses the same deterministic opening policy as the
+    // live planner, without running the optional paired trial in each inner deal.
+    return PromotionFriendComparison.preferLowOpening(view, plan);
   }
 
   public PreparationPlan choose(DiscardView view) {
@@ -123,7 +228,7 @@ public final class PreparationPlanner {
     var frame = mighty.game.round.ChipEvaluation.current();
     // 가상 배분 안에서는 다시 대국을 펼치지 않고 같은 운영 후보의 대표안을 쓴다.
     if (frame != null && (!frame.numbering().isEmpty() || !frame.declarer().equals(view.self()))) {
-      return new DiscardPlanExplorer().sampled(view, awarded);
+      return sampledWithSharedOpening(view, awarded);
     }
     var current = view.contract();
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
@@ -132,8 +237,8 @@ public final class PreparationPlanner {
       candidates.forEach(c -> trace.fine(c::describe));
     }
     var plans = candidates.stream()
-        .sorted(Comparator.comparing(
-                (DiscardPlanExplorer.Candidate c) -> !c.plan().contract().equals(current))
+        .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
+            .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
         .map(PreparationPlanner::executablePlan)
         .toList();
@@ -148,8 +253,10 @@ public final class PreparationPlanner {
     var declarations = history.isEmpty() ? List.of(awarded, current) : history;
     var selected = preparedScores.chooseDiscard(declarations, view.hand(), plans,
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
-    trace.fine(() -> "FINAL_PREPARATION " + selected);
-    return selected;
+    var refined = PromotionFriendComparison.refine(view, selected,
+        declarations.stream().distinct().count() == 1);
+    trace.fine(() -> "FINAL_PREPARATION " + refined);
+    return refined;
   }
 
   private static PreparationPlan executablePlan(DiscardPlanExplorer.Candidate candidate) {

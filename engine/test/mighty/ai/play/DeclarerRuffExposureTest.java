@@ -48,6 +48,48 @@ class DeclarerRuffExposureTest {
     assertEquals("HQ", choose("D5 D3 D7 HQ D8 C4"));
   }
 
+  @Test
+  void keepsLastTrumpUnderAnAlreadyWinningOppositionRuffWhenWaterIsFree() {
+    var view = lateOppositionRuff("D4 C7 C6");
+    var policy = new RulePlayPolicy();
+    org.junit.jupiter.api.Assertions.assertTrue(
+        Set.of("C6", "C7").contains(ActionConverter.encode(policy.choose(view))));
+    org.junit.jupiter.api.Assertions.assertTrue(
+        Set.of("C6", "C7").contains(ActionConverter.encode(policy.chooseForContractTrial(view))));
+  }
+
+  @Test
+  void keepsLegalLosingTrumpsWhenThereIsNoSideDiscard() {
+    var view = lateOppositionRuff("D4 D7 D8");
+    var policy = new RulePlayPolicy();
+    org.junit.jupiter.api.Assertions.assertTrue(
+        Set.of("D4", "D7", "D8").contains(ActionConverter.encode(policy.choose(view))));
+  }
+
+  private static View lateOppositionRuff(String hand) {
+    var self = new Seat(4);
+    var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
+    var history = List.of(
+        completed(1, 4, "CA CQ D10 C10 SA"),
+        completed(2, 3, "D3 D5 D6 JK DJ"),
+        completed(3, 1, "HQ H4 H2 H3 H10"),
+        completed(4, 1, "HJ H8 HK H5 HA"),
+        completed(5, 0, "S4 S2 S10 SQ S5"),
+        completed(6, 3, "S7 S9 SJ S6 CJ"),
+        completed(7, 0, "H7 H6 C2 S8 C8"));
+    var context = new Context(order, self, new RevealedFriend(new Seat(3)), history);
+    var trick = List.of(
+        new PublicPlay(new Seat(0), ActionConverter.decode("H9")),
+        new PublicPlay(new Seat(1), ActionConverter.decode("DQ")),
+        new PublicPlay(new Seat(2), ActionConverter.decode("C5")),
+        new PublicPlay(new Seat(3), ActionConverter.decode("C3")));
+    return new View(self,
+        new DeclarerInfo(CardParser.parseList(hand), CardParser.parseList("C9 S3 SK")),
+        Role.DECLARER, new Bid(15, Trump.DIAMOND),
+        new CardFriend(CardParser.parse("SA")), context, trick);
+  }
+
   private static String choose(String hand) {
     return ActionConverter.encode(new RulePlayPolicy().choose(observation(hand)));
   }

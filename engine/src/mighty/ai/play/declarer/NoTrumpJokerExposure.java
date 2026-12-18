@@ -49,6 +49,16 @@ final class NoTrumpJokerExposure {
     if (view.hand().contains(mightyCard)) {
       if (!planned.action().card().equals(mightyCard)
           || !view.trick().isEmpty() && facts.conditions().jokerCalled()) return planned;
+      // A guaranteed win now plus a retained master in the returned suit
+      // keeps the opponents from leading the gun before we can use Joker.
+      // Do not apply this to generic Mighty captures or speculative leads.
+      if (planned.purpose() == PlayDecision.Purpose.MIGHTY_MAIN_DEVELOPMENT
+          && !view.trick().isEmpty()
+          && facts.isSecured(new PublicPlay(view.self(), planned.action()))
+          && position.inSuit(facts.conditions().leadSuit()).stream()
+              .anyMatch(a -> !a.card().equals(mightyCard) && facts.isMasterLead(a))) {
+        return planned;
+      }
       return preserveMighty(position, planned, callers, gun);
     }
     // 마이티가 원래 없었던 판과 달리, 스스로 보호를 없앤 뒤에는 보유자 미확정도 위험을 남깁니다.

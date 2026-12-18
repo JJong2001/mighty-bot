@@ -198,9 +198,15 @@ final class DeclarerLeadStrategy {
     if (jokerRoute.isPresent()) {
       return jokerRoute.get();
     }
+    var mainWinnerFirst = NoTrumpOperations.observeMainBeforeSpendingJoker(position);
+    if (mainWinnerFirst.isPresent()) {
+      return mainWinnerFirst.get();
+    }
     var sweep = NoTrumpOperations.sweepReachableBlocker(position);
     if (sweep.isPresent()) {
-      return sweep.get();
+      return mighty.ai.play.NoTrumpMainPressure.preferToGenericJoker(
+              view, position.facts(), position.legal(), sweep.get())
+          .orElseGet(sweep::get);
     }
     var earlyLoss = NoTrumpOperations.shedBeforeOppositionDiscards(position);
     if (earlyLoss.isPresent()) {
@@ -384,11 +390,13 @@ final class DeclarerLeadStrategy {
     if (splitContinuation.isPresent()) {
       return splitContinuation.get();
     }
-    if (!jokers.isEmpty()
-        && !main.isEmpty()
-        && SpecialCardPlan.usedOwnMighty(view)
+    if (!jokers.isEmpty() && !main.isEmpty() && SpecialCardPlan.usedOwnMighty(view)
         && main.stream().noneMatch(action -> position.facts().isSuitTop(action.card()))) {
-      return joker(jokers, position.primarySuit(), "마이티를 사용한 뒤 조커로 주력을 지정해 외부 문양 소모와 선 유지를 연결합니다.");
+      var lead = joker(jokers, position.primarySuit(), "마이티를 사용한 뒤 조커로 주력을 지정해 외부 문양 소모와 선 유지를 연결합니다.");
+      var sweep = new PlayDecision(lead.action(), lead.reason(), false, PlayDecision.Purpose.GENERIC_MAIN_SWEEP);
+      return mighty.ai.play.NoTrumpMainPressure.preferToGenericJoker(
+              view, position.facts(), position.legal(), sweep)
+          .orElse(sweep);
     }
     var sideProbe = NoTrumpOperations.probeSideWithJokerReserve(position);
     if (sideProbe.isPresent()) {

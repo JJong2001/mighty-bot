@@ -23,7 +23,11 @@ final class OppositionLeadStrategy {
 
   private OppositionLeadStrategy() {}
 
-  static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+  static PlayDecision choose(View view, PlayFacts facts, List<Action> legal, boolean planAttack) {
+    if (planAttack) {
+      var set = OppositionAttackPlan.secureSet(view, facts, legal);
+      if (set.isPresent()) return set.get();
+    }
     var call = mighty.ai.play.JokerCallPlan.call(view, facts, legal);
     if (call.isPresent()) {
       var outlook = mighty.ai.play.JokerCallPlan.outlook(view, facts, call.get());
@@ -40,9 +44,8 @@ final class OppositionLeadStrategy {
                           : "콜을 내도 선을 지킬 수 있어 조커를 압박합니다.");
     }
     TrumpControl trumps = new TrumpControl(view, facts);
-    var stripping =
-        legal.stream()
-            .filter(trumps::canStripDeclarer)
+    var stripping = planAttack ? trumps.oppositionSweep(legal)
+        : legal.stream().filter(trumps::canStripDeclarerForTrial)
             .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
     if (stripping.isPresent()) {
       return new PlayDecision(stripping.get(), "공개 위치·장수 제약이 주공 쪽 잔여 기루를 지지해 일반 탑으로 제거합니다.");
@@ -98,6 +101,12 @@ final class OppositionLeadStrategy {
     var openingRuff = openingSuitRuff(view, facts, ordinary, continuation);
     if (openingRuff.isPresent()) {
       return openingRuff.get();
+    }
+    if (planAttack) {
+      var ruffAttack = OppositionAttackPlan.repeatVoid(view, facts, ordinary);
+      if (ruffAttack.isPresent()) return ruffAttack.get();
+      var transfer = OppositionAttackPlan.handoffLead(view, facts, ordinary, continuation);
+      if (transfer.isPresent()) return transfer.get();
     }
     var pointLead = leadPointPressure(view, facts, ordinary, pressure, pointLoad);
     var supported =

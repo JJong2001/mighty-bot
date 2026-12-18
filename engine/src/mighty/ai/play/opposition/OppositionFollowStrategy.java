@@ -12,7 +12,7 @@ import mighty.model.*;
 /** 야당의 기루 압박·장수 수비와 점수 지원을 전용 우선순위로 처리합니다. */
 final class OppositionFollowStrategy {
 
-  static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
+  static PlayDecision choose(View view, PlayFacts facts, List<Action> legal, boolean planAttack) {
     var closingRuff = ContractFailurePressure.closeWithWinningRuff(view, facts, legal);
     if (closingRuff.isPresent()) return closingRuff.get();
     var closingFeed = ContractFailurePressure.supportWinningRuff(view, facts, legal);
@@ -34,10 +34,17 @@ final class OppositionFollowStrategy {
             facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
                 .filter(a -> a.card().points() == 0)
                 .toList();
-        if (!low.isEmpty())
+        if (!low.isEmpty()) {
+          // Do not spend the catcher just because a public overtake is possible.
+          // Compare the actual guarantee of closing the contract first.
+          if (planAttack && !facts.isAllyTrickSecured()) {
+            var closing = OppositionAttackPlan.secureSet(view, facts, points);
+            if (closing.isPresent()) return closing.get();
+          }
           return new PlayDecision(
               PlaySupport.cheapest(low, view),
               "동료가 이미 확보 중인 점수에 마지막 탑까지 겹치지 않고 주공의 다음 점수 카드를 막습니다.", true);
+        }
       }
     }
     if (!view.hand().contains(Joker.INSTANCE) && facts.trickPoints() > 0
@@ -107,6 +114,15 @@ final class OppositionFollowStrategy {
         var securedReturn = OppositionPointCapture.secureFriendReturn(view, facts, winners, chosen);
         if (securedReturn.isPresent()) {
           return securedReturn.get();
+        }
+        if (planAttack) {
+          if (chosen.card() instanceof StandardCard side && side.suit() == facts.conditions().leadSuit()
+              && new DeclarerPressure(view, facts).defense(side)) {
+            var set = OppositionAttackPlan.secureSet(view, facts, winners);
+            if (set.isPresent()) return set.get();
+          }
+          var yield = OppositionAttackPlan.yieldToAlly(view, facts, legal, chosen);
+          if (yield.isPresent()) return yield.get();
         }
         var retained = OppositionRuffTiming.retainTrumpPair(view, facts, legal, winners, chosen);
         if (retained.isPresent()) {

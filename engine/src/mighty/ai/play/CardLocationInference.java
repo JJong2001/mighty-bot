@@ -297,6 +297,14 @@ public final class CardLocationInference {
     return Set.copyOf(result);
   }
 
+  /** Unlike possibleHolders, this also rules out the concealed burial. */
+  public boolean guaranteedInHand(Seat seat, Card card) {
+    if (seat.equals(view.self())) return view.hand().contains(card);
+    var d = distribution();
+    int row = d.seats.indexOf(seat);
+    return d.valid && row >= 0 && d.domains.getOrDefault(card, 0) == (1 << row);
+  }
+
   private Distribution distribution() {
     if (distribution == null) distribution = new Distribution();
     return distribution;

@@ -6,6 +6,10 @@ import mighty.ai.planning.SuitFriendPlan;
 import mighty.ai.planning.NoTrumpSoloPlan;
 import mighty.ai.planning.SideSupport;
 import mighty.ai.planning.MightyDrawPlan;
+import mighty.ai.evaluation.NoTrumpRebidRisk;
+import mighty.ai.planning.MightyDrawJokerPlan;
+import mighty.ai.planning.NamedKingEntryPlan;
+import mighty.ai.planning.SuitedReturnPressure;
 import mighty.ai.planning.NoTrumpOpeningPlanner;
 import mighty.ai.planning.NoTrumpOpeningPlan;
 import mighty.ai.planning.distribution.NoTrumpDistributionEvaluator;
@@ -36,7 +40,9 @@ final class DiscardPlanExplorer {
     this.prune = prune;
   }
 
-  enum Route {RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
+  enum Route {
+    MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
+    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -88,10 +94,39 @@ final class DiscardPlanExplorer {
     return explore(view, awarded, false);
   }
 
+  List<Candidate> sampledCandidates(DiscardView view, Bid awarded) {
+    return explore(view, awarded, true);
+  }
+
   PreparationPlan sampled(DiscardView view, Bid awarded) {
-    var options = explore(view, awarded, true);
+    return sampled(view, sampledCandidates(view, awarded));
+  }
+
+  PreparationPlan sampled(DiscardView view, List<Candidate> options) {
     var order = preference(view);
-    var best = options.stream().min(order).orElseThrow();
+    // A named ace can open the line, but the partner's return is not known.
+    // Keep this route out of the unconfirmed fallback choice.
+    var best = options.stream().filter(c -> c.plan().publicReturn().isEmpty()).min(order)
+        .orElseGet(() -> options.stream().min(order).orElseThrow());
+    if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan()))
+      best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
+          .min(order).orElse(best);
+    // When the Mighty anchors the main suit, cash a side ace and call the
+    // Joker on a low main card. Keep shedding available without that entry.
+    if (best.plan().requestsOneTrickShedding()
+        && main(best).suit() == Rules.mighty(best.plan().contract().trump()).suit()) {
+      var shedding = best;
+      best = options.stream()
+          .filter(c -> c.purpose().route() == Route.SPECIAL)
+          .filter(c -> c.purpose().primary() == shedding.purpose().primary())
+          .filter(c -> c.plan().contract().equals(shedding.plan().contract()))
+          .filter(c -> c.plan().friend().equals(shedding.plan().friend()))
+          .filter(c -> c.plan().discarded().equals(shedding.plan().discarded()))
+          .filter(c -> c.plan().openingLead().filter(card ->
+              card.rank() == Rank.ACE && card.suit() != main(c).suit()).isPresent())
+          .filter(c -> c.plan().secondLead().filter(main(c).low()::equals).isPresent())
+          .findFirst().orElse(shedding);
+    }
     if (view.contract().trump() != Trump.NO_TRUMP || view.contract().points() != 15) {
       return best.plan();
     }
@@ -143,10 +178,22 @@ final class DiscardPlanExplorer {
         .thenComparing(Comparator.comparingInt(Candidate::buriedPoints).reversed());
   }
 
+  List<Candidate> candidatesForContract(DiscardView view, Bid awarded, Bid target) {
+    return explore(view, awarded, false, target.trump()).stream()
+        .filter(c -> c.plan().contract().equals(target)).toList();
+  }
+
   private List<Candidate> explore(DiscardView view, Bid awarded, boolean sampled) {
+    return explore(view, awarded, sampled, null);
+  }
+
+  private List<Candidate> explore(DiscardView view, Bid awarded, boolean sampled, Trump targetTrump) {
     var result = new LinkedHashMap<Purpose, Candidate>();
+    var sideKeep = new LinkedHashMap<Purpose, Candidate>();
+    var drawPlans = new ArrayList<Candidate>();
     var seen = view.hand().stream().sorted(Comparator.comparing(Card::toCode)).toList();
     for (Trump trump : Trump.values()) {
+      if (targetTrump != null && trump != targetTrump) continue;
       var bids = contracts(awarded, view.contract(), trump);
       if (bids.isEmpty()) {
         continue;
@@ -176,7 +223,7 @@ final class DiscardPlanExplorer {
         continue;
       }
       var disposable = seen.stream().filter(c -> !c.equals(mighty) && c != Joker.INSTANCE).toList();
-      for (var buried : discards(disposable, original, trump, sampled,
+      for (var buried : discards(disposable, original, trump, sampled && !draw,
           !seen.contains(Joker.INSTANCE))) {
         var kept = new ArrayList<>(seen);
         kept.removeAll(buried);
@@ -189,6 +236,26 @@ final class DiscardPlanExplorer {
         if (draw) {
           offerCall(bids, kept, buried, lines, result);
           offerDraw(bids, kept, buried, lines, result);
+          if (view.contract().equals(MightyDrawJokerPlan.CONTRACT)) {
+            MightyDrawJokerPlan.opening(kept, buried).ifPresent(first -> {
+              var bid = view.contract();
+              var friend = new CardFriend(Joker.INSTANCE);
+              var plan = new PreparationPlan(bid, buried, friend, Route.MIGHTY_DRAW_JOKER.name(),
+                  Optional.of(first));
+              var key = new Purpose(bid, Suit.SPADE, Route.MIGHTY_DRAW_JOKER, null, friend, Set.of());
+              var spades = lines.get(Suit.SPADE.ordinal());
+              int sideTops = lines.stream().filter(l -> l.suit() != Suit.SPADE)
+                  .mapToInt(DiscardLine::tops).sum();
+              drawPlans.add(new Candidate(key, plan, false, lines, 1,
+                  Math.max(1, kept.size() - spades.runAfterSupport() - sideTops),
+                  buried.stream().mapToInt(Card::points).sum(), sideTops, spades.outside().size()));
+              // Preserve the existing 15NT fallback on the same burial as a comparison,
+              // not as a blanket relaxation of the no-control NT gate.
+              new Hand(view, List.of(bid), kept, buried, lines,
+                  lines.stream().max(Comparator.comparingInt(DiscardLine::size)).orElseThrow(),
+                  result, sideKeep, sampled).generate();
+            });
+          }
           continue;
         }
         for (var main : lines) {
@@ -207,7 +274,7 @@ final class DiscardPlanExplorer {
               main)) {
             continue;
           }
-          new Hand(view, bids, kept, buried, lines, main, result).generate();
+          new Hand(view, bids, kept, buried, lines, main, result, sideKeep, sampled).generate();
         }
       }
     }
@@ -244,8 +311,23 @@ final class DiscardPlanExplorer {
         }
       }
     }
-    if (distinct.isEmpty()) {
-      return List.of(emergency(view, awarded, seen));
+    if (!sampled && result.values().stream().anyMatch(c ->
+        NoTrumpRebidRisk.requiresConfirmation(view.contract(), seen, c.plan()))) {
+      sideKeep.values().stream()
+          .filter(c -> protectedSideRun(c) > protectedSideRun(result.get(c.purpose())))
+          .sorted(Comparator.<Candidate>comparingInt(DiscardPlanExplorer::protectedSideRun).reversed()
+              .thenComparing(preference(view)))
+          .limit(2)
+          .map(DiscardPlanExplorer::pressurePlan)
+          .forEach(c -> distinct.putIfAbsent(new Actions(c), c));
+    }
+    drawPlans.stream().sorted(preference(view)
+            .thenComparingInt(c -> c.plan().discarded().contains(Rules.gun(Trump.NO_TRUMP)) ? 0 : 1))
+        .limit(2).forEach(c -> distinct.putIfAbsent(new Actions(c), c));
+    if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
+    if (distinct.values().stream().allMatch(c -> c.plan().publicReturn().isPresent())) {
+      var fallback = emergency(view, awarded, seen);
+      distinct.put(new Actions(fallback), fallback);
     }
     return List.copyOf(distinct.values());
   }
@@ -302,6 +384,13 @@ final class DiscardPlanExplorer {
     return MightyDrawPlan.find(kept,candidate.plan().discarded()).orElseThrow().controlProbability();
   }
 
+  private static int promotedByAce(DiscardLine line) {
+    if (!line.hasWater() || line.outside().isEmpty() || line.outside().get(0).rank() != Rank.ACE)
+      return 0;
+    // Only count cards that stand after the actual called ace is played.
+    return Math.min(line.size() - 1, line.runAfterSupport());
+  }
+
   private static boolean splitDevelopment(List<DiscardLine> lines) {
     if (lines.stream().anyMatch(l -> l.tops() >= 2 || l.size() >= 6)) {
       return false;
@@ -311,6 +400,14 @@ final class DiscardPlanExplorer {
             && card.rank().value() > l.held().get(l.tops() + 1).rank().value()).count() >= 2)
         .toList();
     return broken.size() >= 2 && lines.stream().noneMatch(l -> !broken.contains(l) && l.tops() > 0);
+  }
+
+  private static int protectedSideRun(Candidate candidate) {
+    return candidate.lines().stream()
+        .filter(line -> line.suit() != candidate.purpose().primary() && line.blockers() == 1)
+        .mapToInt(line -> (int) line.held().stream().limit(line.runAfterSupport())
+            .filter(card -> card.points() > 0).count())
+        .max().orElse(0);
   }
 
   private static Candidate pressurePlan(Candidate c) {
@@ -399,6 +496,34 @@ final class DiscardPlanExplorer {
       result.add(cards.stream().map(StandardCard.class::cast).sorted(order).limit(3)
           .map(Card.class::cast).sorted(Comparator.comparing(Card::toCode)).toList());
     }
+    if (trump == Trump.NO_TRUMP && !externalJoker) {
+      for (var side : original) {
+        if (side == main || !side.hasWater() || promotedByAce(side) < 2) continue;
+        // Keep the low call and the consecutive ranks it actually promotes.
+        var protect = new HashSet<Card>(side.held().subList(0, promotedByAce(side)));
+        protect.add(side.low());
+        for (boolean reservePromotedMain : new boolean[] {true, false}) {
+          var mainRun = reservePromotedMain ? main.held().subList(0, main.runAfterSupport()) : List.of();
+          var buried = cards.stream().map(StandardCard.class::cast)
+              .filter(card -> !tops.contains(card) && !protect.contains(card) && !mainRun.contains(card))
+              .sorted(Comparator.comparing((StandardCard card) -> card.suit() == main.suit())
+                  .thenComparing(Comparator.comparingInt(StandardCard::points).reversed())
+                  .thenComparingInt(card -> card.rank().value()).thenComparing(Card::toCode))
+              .limit(3).map(Card.class::cast).sorted(Comparator.comparing(Card::toCode)).toList();
+          if (buried.size() == 3) result.add(buried);
+        }
+      }
+    }
+    // A side pair may become winners after one outside honor falls. Try it
+    // only if the three discards clear every other unprotected side card.
+    for (var side : original) {
+      if (side == main || side.size() < 2 || side.tops() >= 2 || side.runAfterSupport() < 2)
+        continue;
+      var pair = side.held().subList(0, 2);
+      var buried = cards.stream().filter(card -> !tops.contains(card) && !pair.contains(card)
+          && ((StandardCard) card).suit() != main.suit()).toList();
+      if (buried.size() == 3 && result.add(buried)) break;
+    }
     return result;
   }
 
@@ -467,12 +592,10 @@ final class DiscardPlanExplorer {
   }
 
   private record Actions(Bid contract, List<Card> buried, FriendSelection friend,
-                         Optional<StandardCard> first, Optional<StandardCard> second,
-                         boolean call) {
-
+      Optional<StandardCard> first, Optional<StandardCard> second, boolean call, Optional<Suit> returnSuit) {
     Actions(Candidate c) {
       this(c.plan().contract(), c.plan().discarded(), c.plan().friend(),
-          c.plan().openingLead(), c.plan().secondLead(), c.secondCallsJoker());
+          c.plan().openingLead(), c.plan().secondLead(), c.secondCallsJoker(), c.plan().publicReturn());
     }
   }
 
@@ -495,6 +618,9 @@ final class DiscardPlanExplorer {
     final List<DiscardLine> lines, sides;
     final DiscardLine main;
     final Map<Purpose, Candidate> result;
+    final Map<Purpose, Candidate> sideKeep;
+    final boolean sampled;
+    final boolean riskyNoTrump;
     final Trump trump;
     final boolean mighty, joker, nt;
     final StandardCard gun, sideTop;
@@ -502,7 +628,8 @@ final class DiscardPlanExplorer {
     final Set<Card> openings = new HashSet<>();
 
     Hand(DiscardView view, List<Bid> bids, List<Card> kept, List<Card> buried,
-        List<DiscardLine> lines, DiscardLine main, Map<Purpose, Candidate> result) {
+        List<DiscardLine> lines, DiscardLine main, Map<Purpose, Candidate> result,
+        Map<Purpose, Candidate> sideKeep, boolean sampled) {
       this.view = view;
       this.bids = bids;
       this.kept = kept;
@@ -510,8 +637,12 @@ final class DiscardPlanExplorer {
       this.lines = lines;
       this.main = main;
       this.result = result;
+      this.sideKeep = sideKeep;
+      this.sampled = sampled;
       trump = bids.get(0).trump();
       nt = trump == Trump.NO_TRUMP;
+      riskyNoTrump = nt && NoTrumpRebidRisk.requiresConfirmation(view.contract(), view.hand(),
+          new PreparationPlan(bids.get(0), buried, SpecialFriend.NONE, ""));
       mighty = kept.contains(Rules.mighty(trump));
       joker = kept.contains(Joker.INSTANCE);
       gun = Rules.gun(trump);
@@ -548,6 +679,61 @@ final class DiscardPlanExplorer {
     }
 
     void generate() {
+      if (nt && mighty && joker && main.tops() > 0 && main.loose() > 0) {
+        for (var bid : bids) {
+          if (bid.points() != Bid.MAX_POINTS) continue;
+          for (var line : sides) {
+            int promoted = promotedByAce(line);
+            if (promoted < 2 || !openings.contains(line.low())
+                || lines.stream().anyMatch(other -> other != main && other != line && other.loose() != 0)
+                || line.loose() - promoted - 1 != 0) continue;
+            var friend = new CardFriend(line.outside().get(0));
+            var key = new Purpose(bid, main.suit(), Route.NAMED_ACE_PROMOTION, line.suit(), friend, Set.of());
+            // Two controls are reserved for the handoff and main. The return
+            // and its ranks still have to work in the paired rollout.
+            var plan = new PreparationPlan(bid, buried, friend, Route.NAMED_ACE_PROMOTION.name(),
+                Optional.of(line.low()), Optional.empty(), Optional.of(main.suit()));
+            var option = new Candidate(key, plan, false, lines, 0, 0,
+                buried.stream().mapToInt(Card::points).sum(), tops + promoted, main.outside().size());
+            result.merge(key, option, (old, next) -> preferablePromotion(next, old) ? next : old);
+          }
+        }
+      }
+      // Compare the one-extra-trick line only when the main already stands.
+      // The low entry empties its suit; the partner's secured top is not assumed.
+      if (nt && mighty && !joker && main.size() >= 4
+          && main.tops() >= 3 && main.loose() <= 1 && loose >= 2 && loose <= 3) {
+        var mightyCard = Rules.mighty(trump);
+        for (var side : sides) {
+          if (side.size() == 1 && side.hasWater() && side.suit() != mightyCard.suit()
+              && !side.low().equals(gun)) {
+            offer(Route.ONE_TRICK_SHEDDING, side.suit(), new CardFriend(Joker.INSTANCE),
+                mightyCard, side.low(), false);
+          }
+        }
+      }
+      // A toss is not another entry: own main must already be a run and
+      // there must be no independent side top to receive a return.
+      if (nt && mighty && joker && main.size() >= 4 && main.tops() == main.size()
+          && sides.size() >= 2 && tops == 0) {
+        for (var side : sides) {
+          var ace = new StandardCard(side.suit(), Rank.ACE);
+          if (ace.equals(Rules.mighty(trump)) || !side.outside().contains(ace)
+              || !side.hasWater() || side.low().equals(gun)
+              || !view.auction().stream().anyMatch(p -> !p.seat().equals(view.self())
+                  && p.action() instanceof BidOffer bid && bid.bid().points() >= 15
+                  && bid.bid().trump().matches(side.suit()))) continue;
+          offer(Route.NO_TRUMP_TOSS, side.suit(), new CardFriend(ace),
+              main.high(), null, false);
+        }
+      }
+      // A low side card is an entry, not a conceded trick, when we keep
+      // its ace and can explicitly call the external king to take over.
+      var namedShape = nt ? main.size() >= 5 && main.tops() > 0 : main.size() >= 4;
+      if (namedShape && view.contract().points() >= (nt ? 16 : 15))
+        NamedKingEntryPlan.candidates(kept, buried, trump, main.suit()).forEach(entry ->
+            offer(Route.NAMED_KING_ENTRY, entry.opening().suit(), new CardFriend(entry.friend()),
+                entry.opening(), null, false));
       offerCurrentSuitHandoff();
       if (nt && !joker && mighty && !kept.contains(gun)
           && lines.stream().allMatch(line -> line.loose() == 0)) {
@@ -579,7 +765,10 @@ final class DiscardPlanExplorer {
           offer(Route.RUN, null, SpecialFriend.NONE, main.high(), null, false);
         }
         for (var side : sides) {
-          if (side.hasWater() && loose > 0) {
+          // One deliberate concession needs a source of later winners. A thin
+          // main plus water in multiple side suits is not a one-loss solo line.
+          if (side.hasWater() && loose > 0
+              && (main.tops() >= 3 || sides.stream().filter(l -> l.loose() > 0).count() <= 1)) {
             offer(Route.CONCEDE, null, SpecialFriend.NONE, side.low(), null, false);
           }
         }
@@ -724,10 +913,12 @@ final class DiscardPlanExplorer {
         }
       }
       int controls = (mighty ? 1 : 0) + (joker ? 1 : 0);
-      int entry = route == Route.CONCEDE ? 1 : 0;
+      int entry = route == Route.CONCEDE || route == Route.ONE_TRICK_SHEDDING ? 1 : 0;
       int uncovered = Math.max(0, main.blockers() - Math.max(0, controls - entry));
       int sideLosses = losses;
-      losses = Math.max(0, losses + uncovered - help);
+      // A completed line absorbs the low entry and at most one other water.
+      int relief = route == Route.ONE_TRICK_SHEDDING ? 2 : route == Route.NO_TRUMP_TOSS ? 1 : help;
+      losses = Math.max(0, losses + uncovered - relief);
       // A distribution risk affects discard preference, not contract legality or the
       // hard loss allowance. Keep the risky plan in the paired settlement comparison.
       boolean specialFriend = friend instanceof CardFriend f
@@ -738,6 +929,16 @@ final class DiscardPlanExplorer {
       int sweeps = Math.max(0, controls - entry) + (specialFriend && !coversSide ? 1 : 0);
       int projectedLosses = (nt || main.tops() > 0) && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
+      SuitedReturnPressure returnPressure = route == Route.NAMED_KING_ENTRY && !nt
+          ? SuitedReturnPressure.forOutside(main.outside().size()) : null;
+      // Count the named friend entry once on the side. The two controls are
+      // reserved for main rounds, not double-counted as side recoveries.
+      int namedSideConcessions = Math.max(0, sideLosses - 1);
+      int namedMainConcessions = returnPressure == null ? 0 : returnPressure.expectedConcessions(controls);
+      boolean trialOnReturn = returnPressure != null && returnPressure.friendMayReturn() > 0
+          && namedMainConcessions <= 1 && namedSideConcessions <= 1;
+      if (returnPressure != null && returnPressure.friendMayReturn() > 0)
+        projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
         if (route == Route.JOKER_LOSS && !NoTrumpSoloPlan.supports(bid)) {
           continue;
@@ -745,6 +946,10 @@ final class DiscardPlanExplorer {
         if ((route == Route.HANDOFF || route == Route.TWO_SUITS) && !bid.equals(view.contract())) {
           continue;
         }
+        if (!SuitedFullAdmission.allows(view.contract(), bid, kept, buried)) continue;
+        if (route == Route.HANDOFF && !bid.equals(view.contract())) continue;
+        if ((route == Route.ONE_TRICK_SHEDDING || route == Route.NO_TRUMP_TOSS) && bid.points() < 15) continue;
+        if (route == Route.NAMED_KING_ENTRY && nt && bid.points() < 18) continue;
         // 풀노에서 사이드 K를 즉시 승격해 주력으로 돌아와야 하면 A 보유자를 지정한다.
         // 다른 자리가 초구를 따면 외부 A가 남고 주력 반환 신호도 달라진다.
         if (nt && bid.points() == Bid.MAX_POINTS && route == Route.FIRST_TRICK && side != null) {
@@ -754,6 +959,11 @@ final class DiscardPlanExplorer {
           }
         }
         int allowance = bid.points() == 20 ? 0 : Math.max(1, 18 - bid.points());
+        int contestedFloor = SuitedFullAdmission.contestedRecoveryFloor(view.contract(), bid,
+            view.self(), view.auction(), main, controls,
+            route == Route.RECOVER || route == Route.SPECIAL || route == Route.SIDE_ENTRY
+                || route == Route.LEAD_RUN || route == Route.DEVELOP);
+        if (contestedFloor > allowance) continue;
         // 기루 전환으로 새 마이티가 생기면 부기루 승격과 회수를 함께 시험한다.
         boolean newMighty =
             !nt && mighty && !Rules.mighty(view.contract().trump()).equals(Rules.mighty(trump))
@@ -769,15 +979,16 @@ final class DiscardPlanExplorer {
             && friend instanceof CardFriend target
             && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
             && losses == allowance + 1;
-        if (route != Route.TRUMP_RETURN) {
-          if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback) {
-            continue;
-          }
-          if (bid.points() == 20 && (route == Route.CONCEDE || losses > 0
-              || main.tops() == 0 && main.blockers() > 1 && !main.developable())) {
-            continue;
-          }
-        }
+        boolean speculativeReturn = route == Route.TRUMP_RETURN || trialOnReturn
+            && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
+        boolean trialToss = route == Route.NO_TRUMP_TOSS && bid.points() < Bid.MAX_POINTS
+            && sideLosses <= 3; // Admission to trial, not credit for unobserved friend winners.
+        if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback
+            && !speculativeReturn && !trialToss) continue;
+        if (bid.points() == 20 && !speculativeReturn && (route == Route.CONCEDE || losses > 0
+            || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
+        if (bid.points() == 20 && returnPressure != null && !speculativeReturn
+            && !bid.equals(view.contract())) continue;
         // 주력에서 특수 카드를 요청하면 별도 물패까지 맡길 수 없다.
         if (prune && bid.points() == 20 && !bid.equals(view.contract())) {
           if (route == Route.RECOVER || (route == Route.SPECIAL || route == Route.SIDE_ENTRY)
@@ -799,9 +1010,17 @@ final class DiscardPlanExplorer {
         var key = new Purpose(bid, main.suit(), route, side, friend, cleared);
         var plan = new PreparationPlan(bid, buried, friend, route.name(),
             Optional.of(first), Optional.ofNullable(second));
-        var candidate = new Candidate(key, plan, call, lines, help, projectedLosses,
+        int pricedLosses = riskyNoTrump
+            ? Math.max(1, projectedLosses) : projectedLosses;
+        var candidate = new Candidate(key, plan, call, lines, help, Math.max(pricedLosses, contestedFloor),
             buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
         result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
+        if (!sampled && !nt && bid.equals(view.contract())
+            && (route == Route.SPECIAL || route == Route.LEAD_RUN || route == Route.DEVELOP)
+            && protectedSideRun(candidate) >= 2) {
+          sideKeep.merge(key, candidate, (old, next) -> protectedSideRun(next) > protectedSideRun(old)
+              || protectedSideRun(next) == protectedSideRun(old) && prefer(next, old) ? next : old);
+        }
       }
     }
   }
@@ -884,6 +1103,12 @@ final class DiscardPlanExplorer {
     if (next.buriedPoints() != old.buriedPoints()) {
       return next.buriedPoints() > old.buriedPoints();
     }
+    if (next.buriedPoints() != old.buriedPoints()) return next.buriedPoints() > old.buriedPoints();
+    if (route == Route.ONE_TRICK_SHEDDING) {
+      int low = next.plan().secondLead().orElseThrow().rank().value();
+      int other = old.plan().secondLead().orElseThrow().rank().value();
+      if (low != other) return low < other;
+    }
     if (route == Route.CONCEDE) {
       int low = next.plan().openingLead().orElseThrow().rank().value();
       int other = old.plan().openingLead().orElseThrow().rank().value();
@@ -900,6 +1125,22 @@ final class DiscardPlanExplorer {
       }
     }
     return false;
+  }
+
+  private static boolean preferablePromotion(Candidate a, Candidate b) {
+    int establishedA = a.recoveryTops() + main(a).tops();
+    int establishedB = b.recoveryTops() + main(b).tops();
+    if (establishedA != establishedB) return establishedA > establishedB;
+    var aMain = main(a);
+    var bMain = main(b);
+    if (aMain.runAfterSupport() != bMain.runAfterSupport())
+      return aMain.runAfterSupport() > bMain.runAfterSupport();
+    if (a.outsidePrimary() != b.outsidePrimary()) return a.outsidePrimary() < b.outsidePrimary();
+    for (int i = 0; i < Math.min(aMain.size(), bMain.size()); i++) {
+      int difference = aMain.held().get(i).rank().value() - bMain.held().get(i).rank().value();
+      if (difference != 0) return difference > 0;
+    }
+    return prefer(a, b);
   }
 
   private static int stranded(Candidate candidate) {

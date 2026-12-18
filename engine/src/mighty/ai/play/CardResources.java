@@ -379,6 +379,8 @@ public final class CardResources {
         || water.points() != 0
         || view.contract().trump().matches(water.suit())
         || facts.winningActions().contains(selected.action())) return selected;
+    var friendPoint = collectUnrealizedFriendPromotion(water, legal);
+    if (friendPoint.isPresent()) return friendPoint.get();
     if (independentDevelopment(water.suit(), water)) return selected;
     int exposure = forcedPointExposure(selected.action());
     if (exposure == 0) return selected;
@@ -394,6 +396,44 @@ public final class CardResources {
                 new PlayDecision(
                     a, selected.reason() + " 물패 폐기 후 강제로 노출될 점수를 아군 승리에 처리하고 받침을 남깁니다."))
         .orElse(selected);
+  }
+
+  /** A hypothetical promoted side honor does not outrank a point the friend already owns. */
+  private java.util.Optional<PlayDecision> collectUnrealizedFriendPromotion(
+      StandardCard water, java.util.List<mighty.game.action.Action> legal) {
+    if (view.role() != Role.DECLARER || water.suit() == facts.conditions().leadSuit()
+        || !(view.context().friendStatus() instanceof mighty.game.friend.RevealedFriend friend)
+        || !facts.currentWinner().orElseThrow().seat().equals(friend.seat())) {
+      return java.util.Optional.empty();
+    }
+    var shape = SuitDevelopment.analyze(view, facts, water.suit());
+    // Do not overwrite point ordering within an honor chain or while another low cover remains.
+    if (shape.blockers().isEmpty() || shape.held().isEmpty()
+        || shape.held().stream().filter(c -> !c.equals(water)).skip(1).findAny().isPresent())
+      return java.util.Optional.empty();
+    var high = shape.held().get(0);
+    if (high.points() == 0 || facts.isSuitTop(high)) return java.util.Optional.empty();
+    var pointsNow = PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> a.card().equals(high) && !facts.winningActions().contains(a))
+        .findFirst();
+    if (pointsNow.isEmpty() || forcedPointExposure(pointsNow.get()) >= forcedPointExposure(
+        new mighty.game.action.StandardPlay(water, false))) return java.util.Optional.empty();
+
+    var mighty = Rules.mighty(view.contract().trump());
+    long outsideFollowers = facts.cards().outsideCards(water.suit()).stream()
+        .filter(c -> !c.equals(mighty)).count();
+    long lowerKept = shape.held().stream().filter(c -> !c.equals(high) && !c.equals(water)).count();
+    int left = 10 - view.trickNumber().value();
+    // Count a special at most once; another ordinary top does not itself clear this suit.
+    // Give every available lower card a full round, without assuming blockers follow together.
+    long safeCover = ControlRecoveryPlan.development(view, facts, shape, water).routes().stream()
+        .filter(r -> !r.needsReturn() && !r.callVulnerable() && !r.canBeOvertaken())
+        .count();
+    long maxRoundsBeforePayoff = Math.min(left - 1L, lowerKept + safeCover);
+    if (maxRoundsBeforePayoff >= outsideFollowers) return java.util.Optional.empty();
+
+    return pointsNow.map(a -> new PlayDecision(a,
+        "프렌드가 확보한 구에 막힌 점수를 넣고, 외부 상위를 뺄 수순이 모자라므로 나중에 맞을 물패를 남깁니다.", true));
   }
 
   /** 장수만으로 개발을 확정하지 않고, 상위 제거 뒤 실제로 쓸 자력 회수 수단을 확인합니다. */

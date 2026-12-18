@@ -32,6 +32,20 @@ public final class PreparationDeclarations {
 
   public static List<Bid> discardDeclarations(
       DiscardView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
+    if (plan.publicReturn().isPresent()) {
+      var signal = new Bid(Bid.MAX_POINTS, Trump.valueOf(plan.publicReturn().orElseThrow().name()));
+      var current = view.contract();
+      var full = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
+      if (!plan.contract().equals(full)
+          || !ContractChangeRules.canChange(awarded, current, signal, GamePhase.DISCARD)
+          || !ContractChangeRules.canChange(awarded, signal, full, GamePhase.DISCARD)) {
+        throw new IllegalArgumentException("Invalid public return declaration");
+      }
+      if (current.equals(full)
+          && PublicContractHistory.fullNoTrumpReturns(history).stream()
+              .findFirst().filter(plan.publicReturn().orElseThrow()::equals).isPresent()) return List.of();
+      return current.equals(signal) ? List.of(full) : List.of(signal, full);
+    }
     if (plan.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
       var kept = new ArrayList<>(view.hand());
       kept.removeAll(plan.discarded());
@@ -61,6 +75,13 @@ public final class PreparationDeclarations {
       }
     }
     return plan.contract().equals(view.contract()) ? List.of() : List.of(plan.contract());
+  }
+
+  /** An explicit return request was already published before burying. */
+  public static List<Bid> declarationSequence(
+      FriendView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
+    return plan.publicReturn().isPresent() ? List.of()
+        : declarationSequence(view, awarded, history, plan.contract(), Optional.of(plan.friend()));
   }
 
   static List<Bid> declarationSequence(

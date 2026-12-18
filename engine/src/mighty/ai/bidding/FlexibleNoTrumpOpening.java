@@ -6,6 +6,8 @@ import java.util.Optional;
 import mighty.ai.planning.NoTrumpPlan;
 import mighty.ai.planning.NoTrumpPlanner;
 import mighty.ai.planning.SpreadNoTrumpPlan;
+import mighty.game.bidding.BidOffer;
+import mighty.game.observation.BiddingView;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
@@ -23,6 +25,41 @@ final class FlexibleNoTrumpOpening {
         .filter(suit -> hand.ordinaryTopRunLength(suit, Trump.NO_TRUMP) > 0).toList();
     return topSuits.size() >= 2 && topSuits.stream()
         .anyMatch(suit -> hand.ordinaryHolding(suit, Trump.NO_TRUMP).size() == 3);
+  }
+
+  // This recognizes only a route worth testing with sampled kitties, not a
+  // promise that the original lead, friend, or NT contract survives the kitty.
+  static boolean recoverableFirstTrickOrToss(BiddingView view) {
+    var hand = BiddingHand.from(view.hand());
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!hand.contains(mighty)) return false;
+    var gun = Rules.gun(Trump.NO_TRUMP);
+    for (var main : Suit.values()) {
+      int length = hand.ordinaryHolding(main, Trump.NO_TRUMP).size();
+      int tops = hand.ordinaryTopRunLength(main, Trump.NO_TRUMP);
+      if (length < 4 || tops < 3) continue;
+      if (!hand.hasJoker()) {
+        if (length - tops > 1) continue;
+        if (view.hand().stream().anyMatch(c -> c instanceof StandardCard low
+            && low.suit() != main && low.suit() != mighty.suit() && !low.equals(gun)
+            && low.points() == 0 && hand.ordinaryHolding(low.suit(), Trump.NO_TRUMP).size() == 1))
+          return true;
+        continue;
+      }
+      if (tops != length || Arrays.stream(Suit.values()).anyMatch(s -> s != main
+          && hand.ordinaryTopRunLength(s, Trump.NO_TRUMP) > 0)) continue;
+      for (var entry : view.bidding().history()) {
+        if (entry.seat().equals(view.self()) || !(entry.action() instanceof BidOffer bid)
+            || bid.bid().points() < 15) continue;
+        for (var side : Suit.values()) {
+          if (side == main || side == mighty.suit() || !bid.bid().trump().matches(side)) continue;
+          var ace = new StandardCard(side, Rank.ACE);
+          if (!hand.contains(ace) && view.hand().stream().anyMatch(c -> c instanceof StandardCard low
+              && low.suit() == side && !low.equals(gun) && low.points() == 0)) return true;
+        }
+      }
+    }
+    return false;
   }
 
   static boolean available(BiddingHand hand) {

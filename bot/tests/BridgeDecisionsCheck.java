@@ -71,7 +71,34 @@ public final class BridgeDecisionsCheck {
     bidding.put("auction", List.of(Map.of("color", "Green", "type", "bid",
         "points", opening.get("points"), "trump", opening.get("trump"))));
     require(BotBridge.choose(bidding, expired).get("type").equals("pass"));
-    System.out.println("PASS queued/calculating/completed/failed states and duplicate suppression");
+    explicitReturnSurvivesTabletopDiscardThenAfter(seats);
+    System.out.println("PASS queued/calculating/completed/failed states, duplicate suppression, and public return");
+  }
+
+  private static void explicitReturnSurvivesTabletopDiscardThenAfter(List<String> seats) {
+    var opening = new mighty.game.bidding.Bid(16, mighty.model.Trump.NO_TRUMP);
+    var signal = new mighty.game.bidding.Bid(20, mighty.model.Trump.CLUB);
+    var target = new mighty.game.bidding.Bid(20, mighty.model.Trump.NO_TRUMP);
+    var self = new mighty.game.Seat(0);
+    var kept = mighty.data.CardParser.parseList("SA JK CA CQ C9 C7 DK DQ DJ D8");
+    var buried = mighty.data.CardParser.parseList("C4 S8 SJ");
+    var seen = new ArrayList<>(kept);
+    seen.addAll(buried);
+    var view = new mighty.game.observation.DiscardView(self, opening, seen);
+    var plan = new mighty.ai.preparation.PreparationPlan(target, buried,
+        new mighty.game.friend.CardFriend(mighty.data.CardParser.parse("DA")),
+        "named call", java.util.Optional.of((mighty.model.StandardCard) mighty.data.CardParser.parse("D8")),
+        java.util.Optional.empty(), java.util.Optional.of(mighty.model.Suit.CLUB));
+    var declarations = mighty.ai.preparation.PreparationDeclarations.discardDeclarations(
+        view, opening, List.of(opening), plan);
+    var pending = new BridgePreparationPlans(new mighty.ai.preparation.PreparationPlanner());
+    pending.remember("signal-board", seats, view, List.of(opening), plan, declarations);
+    // Tabletop buries first, then applies AFTER response declarations in order.
+    var after = new mighty.game.observation.FriendView(self, opening, kept, buried, List.of(opening), List.of());
+    require(pending.resume("signal-board", seats, after).orElseThrow().declarations().equals(List.of(signal, target)));
+    var end = new mighty.game.observation.FriendView(self, target, kept, buried, List.of(opening, signal, target), List.of());
+    require(pending.resume("signal-board", seats, end).orElseThrow().declarations().isEmpty());
+    require(pending.promotionPlan("signal-board", seats, end).orElseThrow().equals(plan));
   }
 
   private static void require(boolean condition) {

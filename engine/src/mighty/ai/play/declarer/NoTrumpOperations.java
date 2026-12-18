@@ -10,6 +10,7 @@ import mighty.ai.play.PlaySupport;
 import mighty.ai.play.SpecialCardPlan;
 import mighty.game.action.*;
 import mighty.game.bidding.Bid;
+import mighty.game.bidding.PublicContractHistory;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.observation.DeclarerInfo;
@@ -330,6 +331,8 @@ final class NoTrumpOperations {
     if (view.contract().trump() != Trump.NO_TRUMP) {
       return Optional.empty();
     }
+    var declaredHandoff = cashReturnedMainTop(position);
+    if (declaredHandoff.isPresent()) return declaredHandoff;
     var plan = openingPlan(position);
     if ((plan.purpose() == NoTrumpOpeningPlan.Purpose.JOKER_SIDE_HANDOFF
             || plan.purpose() == NoTrumpOpeningPlan.Purpose.MIGHTY_HANDOFF
@@ -444,6 +447,32 @@ final class NoTrumpOperations {
                     promotion
                         ? "내 탑을 소모한 뒤 프렌드가 추가 승리를 맡을 수 있도록 선을 넘깁니다."
                         : "자력 주력은 남기고 사이드에서 마이티 지원을 요청합니다."));
+  }
+
+  private static Optional<PlayDecision> cashReturnedMainTop(DeclarerPosition position) {
+    var view = position.view();
+    var history = view.context().history();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (view.contract().points() != Bid.MAX_POINTS || history.size() < 2
+        || !(view.friendSelection() instanceof CardFriend named)
+        || !(named.card() instanceof StandardCard target) || target.equals(mighty)
+        || !view.hand().contains(Joker.INSTANCE)) return Optional.empty();
+    var first = history.get(history.size() - 2);
+    var received = history.get(history.size() - 1);
+    if (!first.leader().equals(view.self()) || !received.leader().equals(first.winner())
+        || !received.winner().equals(view.self())
+        || !(first.cards().get(0).action() instanceof StandardPlay probe)
+        || probe.call() || probe.card().suit() != target.suit()
+        || first.cards().stream().noneMatch(a -> a.seat().equals(first.winner())
+            && a.action().card().equals(target))
+        || !(received.cards().get(0).action() instanceof StandardPlay returnLead)
+        || returnLead.call() || returnLead.card().suit() == target.suit()) return Optional.empty();
+    return PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()).stream()
+        .findFirst().filter(suit -> suit == returnLead.card().suit())
+        .flatMap(suit -> position.inSuit(suit).stream()
+            .filter(position.facts()::isMasterLead)
+            .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value())))
+        .map(a -> new PlayDecision(a, "프렌드가 돌려준 주력 문양의 확정 승구부터 써서 외부 카드를 확인합니다.", true));
   }
 
   private static NoTrumpPlan initialPlan(DeclarerPosition position) {
@@ -660,6 +689,15 @@ final class NoTrumpOperations {
         < 4) {
       return Optional.empty();
     }
+    if (facts.isAllyTrickSecured()) return Optional.empty();
+    var ordinary = position.inSuit(main).stream()
+        .filter(facts.winningActions()::contains)
+        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+        .findFirst();
+    if (ordinary.isPresent()) {
+      return ordinary.map(action -> new PlayDecision(action,
+          "나뉜 주력의 반환을 확실한 일반 카드로 받고 마이티는 다른 문양에 남깁니다."));
+    }
     return facts.winningActions().stream()
         .filter(action -> action.card().equals(Rules.mighty(Trump.NO_TRUMP)))
         .findFirst()
@@ -804,6 +842,26 @@ final class NoTrumpOperations {
   }
 
   /** 탑카로 한 번 더 돌릴 수 없다면 남은 상위를 조커로 뺄 가치부터 확인합니다. */
+  static Optional<PlayDecision> observeMainBeforeSpendingJoker(DeclarerPosition position) {
+    var view = position.view();
+    var facts = position.facts();
+    var suit = position.primarySuit();
+    if (view.contract().trump() != Trump.NO_TRUMP || !view.trick().isEmpty()
+        || view.hand().size() < 3 || !SpecialCardPlan.usedOwnMighty(view)
+        || position.needsFriendCall()
+        || position.legal().stream().noneMatch(a -> a instanceof JokerLead j && j.declaredSuit() == suit)
+        || facts.cards().outsideCards(suit).stream().noneMatch(c -> !facts.locations().possibleHolders(c).isEmpty())) {
+      return Optional.empty();
+    }
+    // Spend a sure ordinary winner while Joker remains usable on a later trick.
+    // No guess about a defender's distribution is carried into that next turn.
+    return position.inSuit(suit).stream().filter(facts::isMasterLead)
+        .filter(a -> a instanceof StandardPlay play && !play.call())
+        .max(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a,
+            "확정 주력 승구로 외부 카드를 확인하고, 조커의 문양 지정과 회수 선택권을 남깁니다.", true));
+  }
+
   static Optional<mighty.ai.play.PlayDecision> sweepReachableBlocker(DeclarerPosition position) {
     var view = position.view();
     var facts = position.facts();
@@ -847,7 +905,8 @@ final class NoTrumpOperations {
     return Optional.ofNullable(best)
         .map(
             action ->
-                new mighty.ai.play.PlayDecision(action, "물패를 내주기 전에 조커컴으로 남은 상위를 빼서 뒤의 카드를 살립니다."));
+                new PlayDecision(action, "조커로 주력의 외부 상위 제거를 시도합니다.", false,
+                    PlayDecision.Purpose.GENERIC_MAIN_SWEEP));
   }
 
   /** 회수가 확보된 한 장짜리 물패는 야당이 점수만 남기기 전에 처리합니다. */
@@ -935,7 +994,7 @@ final class NoTrumpOperations {
     }
     Suit suit = facts.conditions().leadSuit();
     var mighty = Rules.mighty(Trump.NO_TRUMP);
-    if (view.contract().points() != Bid.MAX_POINTS) {
+    {
       var winner = facts.currentWinner().orElseThrow();
       if (facts.allyWinning()
           && facts.isSecured(winner)

@@ -4,10 +4,16 @@ import java.util.List;
 import java.util.Optional;
 import mighty.model.Card;
 import mighty.model.StandardCard;
+import mighty.model.Suit;
 
 public record DeclarerInfo(
     List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead,
-    Optional<StandardCard> secondLead) implements PrivateInfo {
+    Optional<StandardCard> secondLead, Optional<Suit> lateTossMain) implements PrivateInfo {
+  public DeclarerInfo(List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead,
+      Optional<StandardCard> secondLead) {
+    this(hand, discardedCards, openingLead, secondLead, Optional.empty());
+  }
+
   public DeclarerInfo(List<Card> hand, List<Card> discardedCards, Optional<StandardCard> openingLead) {
     this(hand, discardedCards, openingLead, Optional.empty());
   }

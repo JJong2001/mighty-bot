@@ -49,6 +49,7 @@ public final class RoundState {
   private Optional<FriendSelection> selection = Optional.empty();
   private Optional<mighty.model.StandardCard> openingLead = Optional.empty();
   private Optional<mighty.model.StandardCard> secondLead = Optional.empty();
+  private Optional<mighty.model.Suit> lateTossMain = Optional.empty();
   private FriendStatus friendStatus = UnrevealedFriend.INSTANCE;
 
   private RoundState(
@@ -245,14 +246,22 @@ public final class RoundState {
 
   public void planOpeningLeads(Seat actor, mighty.model.StandardCard card,
       Optional<mighty.model.StandardCard> followup) {
+    planOpeningLeads(actor, card, followup, Optional.empty());
+  }
+
+  public void planOpeningLeads(Seat actor, mighty.model.StandardCard card,
+      Optional<mighty.model.StandardCard> followup, Optional<mighty.model.Suit> tossMain) {
     requirePhase(GamePhase.PLAY);
     if (!actor.equals(declarer) || !history.isEmpty() || !trick.isEmpty()
         || !hands.get(declarer).contains(card)
-        || followup.filter(next -> next.equals(card) || !hands.get(declarer).contains(next)).isPresent()) {
+        || followup.filter(next -> next.equals(card) || !hands.get(declarer).contains(next)).isPresent()
+        || tossMain.filter(suit -> suit != card.suit()
+            || contract.trump() != mighty.model.Trump.NO_TRUMP).isPresent()) {
       throw new IllegalArgumentException("주공의 초구 계획을 현재 상태에 적용할 수 없습니다.");
     }
     openingLead = Optional.of(card);
     secondLead = followup;
+    lateTossMain = tossMain;
   }
 
   public View currentView() {
@@ -262,7 +271,7 @@ public final class RoundState {
         self.equals(declarer)
             ? new DeclarerInfo(hands.get(self), discarded,
                 history.size() <= 1 && trick.isEmpty() ? openingLead : Optional.empty(),
-                history.size() <= 1 && trick.isEmpty() ? secondLead : Optional.empty())
+                history.size() <= 1 && trick.isEmpty() ? secondLead : Optional.empty(), lateTossMain)
             : new NonDeclarerInfo(hands.get(self));
     return ObservationFactory.create(
         self,

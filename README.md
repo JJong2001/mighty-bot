@@ -1,5 +1,7 @@
 # Mighty Bot
 
+공동 개발자는 [마이티 전략 지식 저장소](docs/strategy/README.md)와 [작업 지침](AGENTS.md)을 먼저 확인하세요.
+
 Tabletop Simulator에서 마이티 AI를 사용할 수 있도록 연결하는 로컬 봇입니다. 
 비딩, 바닥 정리, 프렌드 선택과 카드 플레이를 판단합니다.
 

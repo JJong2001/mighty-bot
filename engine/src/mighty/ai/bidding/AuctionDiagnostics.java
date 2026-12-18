@@ -3,6 +3,8 @@ package mighty.ai.bidding;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.*;
 import mighty.game.bidding.*;
+import java.util.concurrent.ConcurrentHashMap;
+import mighty.ai.evaluation.FriendTrumpEntryAudit;
 
 /**
  * 요청 단위의 선택과 가상 대국 단계를 계측합니다. 실전 요청은 계측을 생략합니다.
@@ -62,6 +64,19 @@ final class AuctionDiagnostics {
   volatile String baseline = "";
   volatile String additional = "";
   volatile String disguise = "not completed";
+
+  record EntryKey(Bid contract, FriendTrumpEntryAudit.Stage stage) {}
+  record EntryOutcome(long deals, double settlement, long made) {}
+  private final ConcurrentHashMap<EntryKey, EntryOutcome> friendEntries = new ConcurrentHashMap<>();
+
+  void friendEntry(Bid contract, FriendTrumpEntryAudit.Stage stage, double settlement, boolean made) {
+    friendEntries.merge(new EntryKey(contract, stage), new EntryOutcome(1L, settlement, made ? 1L : 0L),
+        (a, b) -> new EntryOutcome(a.deals() + b.deals(), a.settlement() + b.settlement(), a.made() + b.made()));
+  }
+
+  java.util.Map<EntryKey, EntryOutcome> friendEntryOutcomes() {
+    return java.util.Map.copyOf(friendEntries);
+  }
 
   static void enter(AuctionDiagnostics trace) {
     if (trace != null) {

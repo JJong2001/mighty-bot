@@ -78,6 +78,64 @@ class PreparationExecutionParityTest {
     assertEquals(live.currentTrick().get(0).action(), opening);
   }
 
+
+  @Test
+  void auctionSamplerExecutesTheSameLowJokerOpeningRuleAsLivePreparation() {
+    var award = new Bid(16, Trump.HEART);
+    String cards = "SA S8 HA HK H8 H4 D5 DK DQ C6 S2 C2 D2";
+    var live = dealt(cards, award);
+    var simulated = dealt(cards, award);
+    var history = simulated.contractHistory();
+    var view = simulated.discardView(DECLARER);
+    var raw = new DiscardPlanExplorer().sampled(view, award);
+    var sampled = planner.chooseSampled(view, history);
+    assertEquals(raw.contract(), sampled.contract());
+    assertEquals(raw.discarded(), sampled.discarded());
+    assertEquals(PromotionFriendComparison.preferLowOpening(view, raw), sampled);
+    PreparedRoundEvaluator.applyPreparation(simulated, sampled);
+    var liveService = RoundService.strategic();
+    liveService.advance(live);
+    liveService.advance(live);
+    liveService.advance(live);
+    var opening = new RulePlayPolicy().chooseForContractTrial(simulated.currentView());
+    assertEquals(new CardFriend(CardParser.parse("JK")), simulated.friendSelection().orElseThrow());
+    assertEquals(new CardFriend(CardParser.parse("JK")), live.friendSelection().orElseThrow());
+    assertEquals(live.currentTrick().get(0).action(), opening);
+    assertEquals(CardParser.parse("D2"), opening.card());
+  }
+
+  @Test
+  void eligibleSampledAndNestedPreparationShareTheSameFallback() {
+    var bid = new Bid(16, Trump.HEART);
+    var round = dealt("SA S8 HA HK H8 H4 D5 DK DQ C6 S2 C2 D2", bid);
+    var view = round.discardView(DECLARER);
+    var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var balances = new java.util.HashMap<Seat, Integer>();
+    seats.forEach(s -> balances.put(s, 40));
+    try (var ledger = mighty.game.round.ChipEvaluation.bind(
+            new mighty.game.round.ChipEvaluation.Table(seats, balances, 0), DECLARER);
+         var nested = mighty.game.round.ChipEvaluation.synthetic()) {
+      assertEquals(planner.chooseSampled(view, round.contractHistory()),
+          planner.choose(view, bid, round.contractHistory()));
+    }
+  }
+
+  @Test
+  void auctionSamplerReplacesAnExposedSideAceWithoutChangingBidOrDiscard() {
+    var bid = new Bid(16, Trump.HEART);
+    var round = dealt("C9 C2 C5 D6 H10 H8 DA D5 C8 H7 C7 DQ SA", bid);
+    var view = round.discardView(DECLARER);
+    var previous = new DiscardPlanExplorer().sampled(view, bid);
+    var revised = planner.chooseSampled(view, round.contractHistory());
+    assertEquals(CardParser.parse("DA"), previous.openingLead().orElseThrow());
+    assertEquals(previous.contract(), revised.contract());
+    assertEquals(previous.discarded(), revised.discarded());
+    assertEquals(new CardFriend(CardParser.parse("JK")), revised.friend());
+    assertEquals(CardParser.parse("D5"), revised.openingLead().orElseThrow());
+    PreparedRoundEvaluator.applyPreparation(round, revised);
+    assertEquals(CardParser.parse("D5"), new RulePlayPolicy().chooseForContractTrial(round.currentView()).card());
+  }
+
   private static RoundState dealt(String cards, Bid award) {
     List<Card> seen = CardParser.parseList(cards);
     var pool = new ArrayList<>(DeckFactory.create());

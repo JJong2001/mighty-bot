@@ -14,6 +14,7 @@ import mighty.game.friend.*;
 import mighty.game.observation.*;
 import mighty.game.round.ChipEvaluation;
 import mighty.game.trick.*;
+import mighty.game.rule.Rules;
 import mighty.model.*;
 
 /** 로컬 테탑의 자기 관측을 현재 엔진 정책에 연결한다. 전체 패나 전체 진행 객체는 받지 않는다. */
@@ -366,21 +367,25 @@ public final class BotBridge {
         var trick = plays(req.get("trick"), order);
         var buried = cards(req.get("discarded"));
         Optional<PreparationPlan> openingPlan = Optional.empty();
-        if (self.equals(declarer) && trick.isEmpty() && history.size() <= 1) {
+        boolean possibleLateToss = bid.trump() == Trump.NO_TRUMP
+            && selectedFriend instanceof CardFriend card && card.card() instanceof StandardCard ace
+            && ace.rank() == Rank.ACE && !ace.equals(Rules.mighty(Trump.NO_TRUMP));
+        if (self.equals(declarer) && trick.isEmpty() && (history.size() <= 1 || possibleLateToss)) {
           var openingHand = new ArrayList<>(hand);
-          if (!history.isEmpty() && history.get(0).leader().equals(self)) {
-            openingHand.add(history.get(0).cards().get(0).action().card());
-          }
+          history.stream().flatMap(t -> t.cards().stream()).filter(p -> p.seat().equals(self))
+              .forEach(p -> openingHand.add(p.action().card()));
           if (openingHand.size() == 10) {
             openingPlan = PREPARATIONS.promotionPlan(str(req, "roundId"), order,
                 new FriendView(self, bid, openingHand, buried, declarations, publicBids))
                 .filter(plan -> plan.friend().equals(selectedFriend));
           }
         }
+        var earlyPlan = history.size() <= 1 ? openingPlan : Optional.<PreparationPlan>empty();
         PrivateInfo info =
             self.equals(declarer)
-                ? new DeclarerInfo(hand, buried, openingPlan.flatMap(PreparationPlan::openingLead),
-                    openingPlan.flatMap(PreparationPlan::secondLead))
+                ? new DeclarerInfo(hand, buried, earlyPlan.flatMap(PreparationPlan::openingLead),
+                    earlyPlan.flatMap(PreparationPlan::secondLead),
+                    openingPlan.flatMap(PreparationPlan::lateTossMain))
                 : new NonDeclarerInfo(hand);
         if (!self.equals(declarer) && !list(req.get("discarded")).isEmpty()) {
           throw new IllegalArgumentException("Discarded cards are private to declarer");

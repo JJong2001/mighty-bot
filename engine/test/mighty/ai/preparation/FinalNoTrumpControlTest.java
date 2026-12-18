@@ -27,6 +27,23 @@ class FinalNoTrumpControlTest {
   private static final Seat SELF = new Seat(0);
 
   @Test
+  void reportedSixteenClubDoesNotBecomeSeventeenNoTrumpAfterKitty() {
+    var club = new Bid(16, Trump.CLUB);
+    var hearts = new Bid(15, Trump.HEART);
+    var self = new Seat(1);
+    var cards = CardParser.parseList("S2 S7 SJ HA D9 DQ C4 C5 CA JK S10 HJ D2");
+    var auction = java.util.List.of(
+        new mighty.game.bidding.PublicBid(new Seat(0), new mighty.game.bidding.BidOffer(hearts)),
+        new mighty.game.bidding.PublicBid(self, new mighty.game.bidding.BidOffer(club)),
+        new mighty.game.bidding.PublicBid(new Seat(2), mighty.game.bidding.BidPass.INSTANCE),
+        new mighty.game.bidding.PublicBid(new Seat(3), mighty.game.bidding.BidPass.INSTANCE),
+        new mighty.game.bidding.PublicBid(new Seat(4), mighty.game.bidding.BidPass.INSTANCE),
+        new mighty.game.bidding.PublicBid(new Seat(0), mighty.game.bidding.BidPass.INSTANCE));
+    var plan = new PreparationPlanner().choose(new DiscardView(self, club, cards, auction));
+    assertNotEquals(new Bid(17, Trump.NO_TRUMP), plan.contract());
+  }
+
+  @Test
   void noSpecialsRulesOutHoldingOrRaisingNoTrumpBeforeRollouts() {
     var cards = CardParser.parseList("SQ S7 HA HT H2 DQ D4 CA CK C9 C8 C6 C4");
     var records = new ArrayList<String>();

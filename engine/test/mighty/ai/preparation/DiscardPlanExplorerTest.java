@@ -21,6 +21,136 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class DiscardPlanExplorerTest {
+  @ParameterizedTest
+  @CsvSource({
+      "HK H7 S7 HA C4 S8 H10 JK HQ H9 SJ H6 SQ, DIAMOND, 20, HEART",
+      "DA DQ CJ CA DJ DK S5 SA D4 C6 D7 CQ D6, HEART, 16, NO_TRUMP"
+  })
+  void sampledComparesFullBySettlementRatherThanStructuralRank(
+      String cards, Trump awardedTrump, int points, Trump trump) {
+    var seat = new Seat(0);
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var auction = List.of(
+        new PublicBid(seat, new BidOffer(new Bid(15, Trump.NO_TRUMP))),
+        new PublicBid(new Seat(1), new BidOffer(new Bid(16, awardedTrump))),
+        new PublicBid(new Seat(2), BidPass.INSTANCE), new PublicBid(new Seat(3), BidPass.INSTANCE),
+        new PublicBid(new Seat(4), BidPass.INSTANCE), new PublicBid(seat, new BidOffer(current)),
+        new PublicBid(new Seat(1), BidPass.INSTANCE));
+    var view = new DiscardView(seat, current, CardParser.parseList(cards), auction);
+    var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var balances = new HashMap<Seat, Integer>();
+    seats.forEach(s -> balances.put(s, 40));
+    try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(seats, balances, 0), seat)) {
+      var planner = new PreparationPlanner(new PreparedRoundEvaluator(() -> 0L));
+      assertEquals(current, planner.chooseSampled(view, List.of(current)).contract());
+      var plan = planner.chooseSampledConfirmed(view, List.of(current));
+      var reads = new java.util.concurrent.atomic.AtomicInteger();
+      var timed = new PreparationPlanner(new PreparedRoundEvaluator(
+          () -> reads.getAndIncrement() == 0 ? 0L : 3_000_000_000L));
+      assertEquals(current, timed.chooseSampledConfirmed(view, List.of(current)).contract());
+      assertEquals(new Bid(points, trump), plan.contract());
+    }
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "C2 SA CQ S8 S10 SQ DJ SK JK S7 DA C10 HK, DIAMOND, 17, SPADE, 18, NO_TRUMP, 17, SPADE, FIRST_TRICK, DJ HK S10, C2, false",
+      "C2 SA C9 JK C4 S5 CK HA S4 C6 C8 D2 H10, HEART, 17, CLUB, 17, CLUB, 18, NO_TRUMP, SIDE_ENTRY, D2 H10 S4, HA, true",
+      "SK DK D10 SA C8 D3 H10 D7 DA S9 C2 SJ C7, HEART, 16, NO_TRUMP, 16, NO_TRUMP, 18, DIAMOND, SPECIAL, C2 C7 C8, SK, false"
+  })
+  void confirmedTrialsRealizableMidrangeRoutesAndRequiresSettlementGain(
+      String cards, Trump opposition, int wonAt, Trump denomination, int quickPoints, Trump quickTrump,
+      int alternativePoints, Trump alternativeTrump, String route, String burial, String opening, boolean switches) {
+    var seat = new Seat(0);
+    var current = new Bid(wonAt, denomination);
+    var auction = List.of(
+        new PublicBid(seat, new BidOffer(new Bid(15, Trump.NO_TRUMP))),
+        new PublicBid(new Seat(1), new BidOffer(new Bid(16, opposition))),
+        new PublicBid(new Seat(2), BidPass.INSTANCE), new PublicBid(new Seat(3), BidPass.INSTANCE),
+        new PublicBid(new Seat(4), BidPass.INSTANCE), new PublicBid(seat, new BidOffer(current)),
+        new PublicBid(new Seat(1), BidPass.INSTANCE));
+    var view = new DiscardView(seat, current, CardParser.parseList(cards), auction);
+    var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var balances = new HashMap<Seat, Integer>();
+    seats.forEach(s -> balances.put(s, 40));
+    try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(seats, balances, 0), seat)) {
+      var planner = new PreparationPlanner(new PreparedRoundEvaluator(() -> 0L));
+      var history = List.of(current);
+      var standard = planner.chooseSampled(view, history);
+      assertEquals(new Bid(quickPoints, quickTrump), standard.contract());
+      var explorer = new DiscardPlanExplorer();
+      var candidate = PreparationPlanner.midrangeAlternative(
+          view, current, explorer, explorer.sampledCandidates(view, current), standard).orElseThrow();
+      assertEquals(new Bid(alternativePoints, alternativeTrump), candidate.contract());
+      assertEquals(route, candidate.reason());
+      assertEquals(Set.copyOf(CardParser.parseList(burial)), Set.copyOf(candidate.discarded()));
+      assertEquals(CardParser.parse(opening), candidate.openingLead().orElseThrow());
+      assertEquals(switches ? candidate : standard, planner.chooseSampledConfirmed(view, history));
+      var reads = new java.util.concurrent.atomic.AtomicInteger();
+      var timed = new PreparationPlanner(new PreparedRoundEvaluator(
+          () -> reads.getAndIncrement() == 0 ? 0L : 3_000_000_000L));
+      assertEquals(new Bid(quickPoints, quickTrump), timed.chooseSampledConfirmed(view, history).contract());
+    }
+  }
+
+  @Test
+  void confirmedAcceptsClearMidrangeGainOnIdenticalDeals() {
+    var seen = CardParser.parseList("SA SK SQ SJ S10 S9 CA DA HA JK CK DK HK");
+    var buried = CardParser.parseList("CK DK HK");
+    var lead = Optional.of((StandardCard) CardParser.parse("HA"));
+    var current = new Bid(17, Trump.SPADE);
+    var stay = new PreparationPlan(current, buried, SpecialFriend.NONE, "RUN", lead);
+    var raise = new PreparationPlan(new Bid(18, Trump.NO_TRUMP), buried, SpecialFriend.NONE, "RUN", lead);
+    var scores = new PreparedRoundEvaluator(() -> 0L);
+    assertEquals(raise, scores.compareSampledFinalists(
+        List.of(current), seen, List.of(stay), Optional.of(raise), List.of(), true));
+    assertEquals(stay, scores.compareSampledFinalists(
+        List.of(current), seen, List.of(stay), Optional.of(raise), List.of(), false));
+  }
+
+  @Test
+  void sampledSoloRecoversWithBothControlsAndNoFriend() {
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var seat = new Seat(0);
+    var hand = CardParser.parseList("S2 SK S3 CA S4 SA HA CJ JK D6 H10 SQ DJ");
+    var seats = java.util.stream.IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var balances = new HashMap<Seat, Integer>();
+    seats.forEach(s -> balances.put(s, 40));
+    var planner = new PreparationPlanner();
+    var view = new DiscardView(seat, current, hand);
+    try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(seats, balances, 0), seat)) {
+      var chosen = planner.chooseSampled(view, List.of(current));
+      assertEquals(current, chosen.contract());
+      assertEquals(SpecialFriend.NONE, chosen.friend());
+      assertEquals(CardParser.parse("D6"), chosen.openingLead().orElseThrow());
+      assertTrue(Collections.disjoint(chosen.discarded(), CardParser.parseList("SA JK")));
+    }
+  }
+
+  @Test
+  void sampledSoloDoesNotAssumeAnExternalJokerIsControlled() {
+    var current = new Bid(16, Trump.NO_TRUMP);
+    var hand = CardParser.parseList("SK H9 SJ S9 SQ C6 SA CA S6 S10 HJ DJ D4");
+    var chosen = new PreparationPlanner().chooseSampled(
+        new DiscardView(new Seat(0), current, hand), List.of(current));
+    assertEquals(new CardFriend(Joker.INSTANCE), chosen.friend());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "HK H7 S7 HA C4 S8 H10 JK HQ H9 SJ H6 SQ, HEART, C4 S7 S8",
+      "DA DQ CJ CA DJ DK S5 SA D4 C6 D7 CQ D6, NO_TRUMP, C6 CJ S5"
+  })
+  void sampledBurialKeepsSideHonorsWithoutForcingFull(String cards, Trump trump, String burial) {
+    var bid = new Bid(16, Trump.NO_TRUMP);
+    var view = new DiscardView(new Seat(0), bid, CardParser.parseList(cards));
+    var explorer = new DiscardPlanExplorer();
+    var candidates = explorer.sampledCandidates(view, bid);
+    assertTrue(candidates.stream().anyMatch(c -> c.plan().contract().equals(new Bid(20, trump))
+        && c.plan().discarded().equals(CardParser.parseList(burial))));
+    assertTrue(candidates.stream().anyMatch(c -> c.plan().contract().equals(bid)));
+  }
+
   @Test
   void auctionAndLedgerUseTheSameRotationWhenASeatRests() {
     var seats = java.util.stream.IntStream.range(0, 6).mapToObj(Seat::new).toList();

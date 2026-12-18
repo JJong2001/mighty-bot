@@ -40,8 +40,10 @@ final class BridgePreparationPlans {
     kept.removeAll(plan.discarded());
     var plannedView = new FriendView(
         view.self(), target, kept, plan.discarded(), published, view.auction());
-    append(published, planner.resolvePreparedContract(
-        plannedView, published.get(0), published, target).declarations());
+    if (plan.publicReturn().isEmpty()) {
+      append(published, planner.resolvePreparedContract(
+          plannedView, published.get(0), published, target).declarations());
+    }
     long now = System.nanoTime();
     var pending = new Pending(
         now, target, Set.copyOf(plan.discarded()), history.size(), List.copyOf(published),
