@@ -54,12 +54,23 @@ public final class PreparedRoundEvaluator {
   }
 
   public PreparationPlan compareSampledFinalists(List<Bid> history, List<Card> seen,
-      List<PreparationPlan> finalists, List<PublicBid> auction) {
-    return chooseDiscard(history, seen, finalists, auction, ComparisonMode.SAMPLED,
-        nanoTime.getAsLong() + CHOICE_BUDGET_NANOS);
+      List<PreparationPlan> finalists, Optional<PreparationPlan> alternateDenomination,
+      List<PublicBid> auction, boolean confirmed) {
+    long deadline = nanoTime.getAsLong() + CHOICE_BUDGET_NANOS;
+    var selected = chooseDiscard(history, seen, finalists, auction,
+        confirmed ? ComparisonMode.SAMPLED : ComparisonMode.SAMPLED_SOLO, deadline);
+    // Keep the existing full-contract refinement. If it kept a non-full
+    // contract, spend the remaining budget checking one other denomination.
+    if (!confirmed || selected.contract().points() == Bid.MAX_POINTS || alternateDenomination.isEmpty())
+      return selected;
+    var challenger = alternateDenomination.orElseThrow();
+    if ((selected.contract().trump() == Trump.NO_TRUMP) == (challenger.contract().trump() == Trump.NO_TRUMP))
+      return selected;
+    return chooseDiscard(history, seen, List.of(selected, challenger), auction,
+        ComparisonMode.CONFIRM_MIDRANGE, deadline);
   }
 
-  private enum ComparisonMode { LIVE, SAMPLED, CONFIRM_FULL_NT }
+  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_MIDRANGE }
 
   private static final long CHOICE_BUDGET_NANOS = 2_000_000_000L;
   private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -80,8 +91,10 @@ public final class PreparedRoundEvaluator {
     int completed = 0;
     var backruns = new int[plans.size()];
     boolean includesFull = plans.stream().skip(1).anyMatch(plan -> plan.contract().points() == Bid.MAX_POINTS);
-    int sampleLimit = mode == ComparisonMode.CONFIRM_FULL_NT || (mode == ComparisonMode.SAMPLED && includesFull)
-        ? 24 : 8;
+    int sampleLimit = mode == ComparisonMode.CONFIRM_MIDRANGE ? 32
+        : mode == ComparisonMode.CONFIRM_FULL_NT || (mode == ComparisonMode.SAMPLED && includesFull) ? 24 : 8;
+    var playPolicy = mode == ComparisonMode.CONFIRM_FULL_NT
+        ? ROUND_SERVICE : CONTRACT_TRIAL_SERVICE;
     var resolved = new ResolvedPreparation[plans.size()];
     try (var seats = ChipEvaluation.synthetic()) {
       draws: for (int draw = 0; draw < sampleLimit; draw++) {
@@ -103,8 +116,7 @@ public final class PreparedRoundEvaluator {
             // 같은 13장과 공개 이력에서 확정한 선언·버림·초구를 모든 배분에 재사용한다.
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
-            payments[i] = playResolved(round,
-                mode == ComparisonMode.CONFIRM_FULL_NT ? ROUND_SERVICE : CONTRACT_TRIAL_SERVICE).settlement();
+            payments[i] = playResolved(round, playPolicy).settlement();
             var result = round.result().orElseThrow();
             if (MainSuitRisk.collapsed(result, round.history())) lostMain[i] = result;
             backrun[i] = result.teamPoints() <= result.contract().points() - 10;
@@ -115,7 +127,10 @@ public final class PreparedRoundEvaluator {
             if (lostMain[i] != null) risks.get(i).record(true, lostMain[i]);
             if (backrun[i]) backruns[i]++;
           }
-            completed++;
+          completed++;
+          // Stop an unpromising comparison early, but never accept on a prefix.
+          if (mode == ComparisonMode.CONFIRM_MIDRANGE && completed == sampleLimit / 2
+              && (totals[1] <= totals[0] || backruns[1] > backruns[0])) break draws;
         }
       }
     }
@@ -127,8 +142,9 @@ public final class PreparedRoundEvaluator {
       if (completed != sampleLimit) return baseline;
       int best = 0;
       for (int i = 1; i < plans.size(); i++) {
-        boolean full = plans.get(i).contract().points() == Bid.MAX_POINTS;
-        if ((full && backruns[i] > backruns[best]) || risks.get(i).needsConfirmationOver(risks.get(best)))
+        boolean changesContract = mode != ComparisonMode.SAMPLED_SOLO
+            && !plans.get(i).contract().equals(plans.get(best).contract());
+        if ((changesContract && backruns[i] > backruns[best]) || risks.get(i).needsConfirmationOver(risks.get(best)))
           continue;
         if (!PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
         var candidate = plans.get(i);

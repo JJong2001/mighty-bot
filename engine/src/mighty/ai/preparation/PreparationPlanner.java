@@ -107,17 +107,17 @@ public final class PreparationPlanner {
     return chooseSampled(view, history, false);
   }
 
-  /** More expensive full-contract comparison, reserved for confirmed scoring. */
+  /** More expensive contract comparisons, reserved for confirmed scoring. */
   public PreparationPlan chooseSampledConfirmed(DiscardView view, List<Bid> history) {
     return chooseSampled(view, history, true);
   }
 
-  private PreparationPlan chooseSampled(DiscardView view, List<Bid> history, boolean compareFull) {
+  private PreparationPlan chooseSampled(DiscardView view, List<Bid> history, boolean compareContracts) {
     var current = view.contract();
     var awarded = history.isEmpty() ? current : history.get(0);
     boolean canCompareSolo = current.trump() == Trump.NO_TRUMP
         && view.hand().contains(Rules.mighty(Trump.NO_TRUMP)) && view.hand().contains(Joker.INSTANCE);
-    if (current.points() == Bid.MAX_POINTS || !compareFull && !canCompareSolo)
+    if (current.points() == Bid.MAX_POINTS || !compareContracts && !canCompareSolo)
       return sampledWithSharedOpening(view, awarded);
     var explorer = new DiscardPlanExplorer();
     var options = explorer.sampledCandidates(view, awarded);
@@ -135,7 +135,10 @@ public final class PreparationPlanner {
           .map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
           .ifPresent(finalists::add);
     }
-    if (compareFull && baseline.contract().points() < Bid.MAX_POINTS) {
+    Optional<PreparationPlan> alternateDenomination = Optional.empty();
+    if (compareContracts && baseline.contract().points() < Bid.MAX_POINTS) {
+      alternateDenomination = midrangeAlternative(view, awarded, explorer, options, baseline)
+          .filter(plan -> !finalists.contains(plan));
       // Only trial admitted, executable plans: one suited and one no-trump full bid.
       // A tied structural loss estimate admits comparison; it does not imply a sweep.
       for (boolean noTrump : new boolean[] {false, true}) {
@@ -149,9 +152,47 @@ public final class PreparationPlanner {
             .ifPresent(finalists::add);
       }
     }
-    if (finalists.size() == 1) return baseline;
+    if (finalists.size() == 1 && alternateDenomination.isEmpty()) return baseline;
     return preparedScores.compareSampledFinalists(history.isEmpty() ? List.of(current) : history,
-        view.hand(), finalists, DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
+        view.hand(), finalists, alternateDenomination,
+        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), compareContracts);
+  }
+
+  static Optional<PreparationPlan> midrangeAlternative(DiscardView view, Bid awarded,
+      DiscardPlanExplorer explorer, List<DiscardPlanExplorer.Candidate> options, PreparationPlan baseline) {
+    var order = DiscardPlanExplorer.preference(view);
+    var candidate = options.stream().filter(c -> c.plan().contract().points() < Bid.MAX_POINTS
+        && (c.plan().contract().trump() == Trump.NO_TRUMP) != (baseline.contract().trump() == Trump.NO_TRUMP))
+        .filter(c -> !mighty.ai.evaluation.NoTrumpRebidRisk.requiresFastFallback(
+            view.contract(), view.hand(), c.plan()))
+        .min(order).orElse(null);
+    if (candidate == null) return Optional.empty();
+
+    var contract = candidate.plan().contract();
+    if (contract.trump() != Trump.NO_TRUMP && candidate.plan().friend() == SpecialFriend.NONE) {
+      // The few fast burials may leave only a weak solo. Search normal burials
+      // for this one contract, not for every denomination or level.
+      var solo = candidate;
+      candidate = explorer.candidatesForContract(view, awarded, contract).stream()
+          .filter(c -> c.plan().friend() != SpecialFriend.NONE)
+          .min(order).filter(c -> c.estimatedLosses() < solo.estimatedLosses())
+          .orElse(candidate);
+    } else if (contract.trump() == Trump.NO_TRUMP && candidate.purpose().route() == DiscardPlanExplorer.Route.CALL_TOP) {
+      var direct = candidate;
+      // Keep the same named friend and call, but cash an off-suit ace first
+      // when an otherwise equivalent ready-made entry exists.
+      candidate = options.stream().filter(c -> c.plan().contract().equals(contract)
+          && c.purpose().route() == DiscardPlanExplorer.Route.SIDE_ENTRY
+          && c.estimatedLosses() <= direct.estimatedLosses()
+          && c.plan().friend().equals(direct.plan().friend())
+          && c.plan().discarded().equals(direct.plan().discarded())
+          && c.plan().secondLead().equals(direct.plan().openingLead())
+          && c.plan().openingLead().filter(card -> card.rank() == Rank.ACE
+              && !card.equals(Rules.mighty(Trump.NO_TRUMP))
+              && card.suit() != c.purpose().primary()).isPresent())
+          .min(order).orElse(direct);
+    }
+    return Optional.of(PromotionFriendComparison.preferLowOpening(view, executablePlan(candidate)));
   }
 
   private static PreparationPlan sampledWithSharedOpening(DiscardView view, Bid awarded) {

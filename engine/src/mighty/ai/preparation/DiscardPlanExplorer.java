@@ -109,12 +109,22 @@ final class DiscardPlanExplorer {
         .thenComparing(Comparator.comparingInt(Candidate::buriedPoints).reversed());
   }
 
+  List<Candidate> candidatesForContract(DiscardView view, Bid awarded, Bid target) {
+    return explore(view, awarded, false, target.trump()).stream()
+        .filter(c -> c.plan().contract().equals(target)).toList();
+  }
+
   private List<Candidate> explore(DiscardView view, Bid awarded, boolean sampled) {
+    return explore(view, awarded, sampled, null);
+  }
+
+  private List<Candidate> explore(DiscardView view, Bid awarded, boolean sampled, Trump targetTrump) {
     var result = new LinkedHashMap<Purpose, Candidate>();
     var sideKeep = new LinkedHashMap<Purpose, Candidate>();
     var drawPlans = new ArrayList<Candidate>();
     var seen = view.hand().stream().sorted(Comparator.comparing(Card::toCode)).toList();
     for (Trump trump : Trump.values()) {
+      if (targetTrump != null && trump != targetTrump) continue;
       var bids = contracts(awarded, view.contract(), trump);
       if (bids.isEmpty()) continue;
       var mighty = Rules.mighty(trump);
