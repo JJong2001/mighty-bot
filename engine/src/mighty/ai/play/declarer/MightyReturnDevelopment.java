@@ -1,5 +1,6 @@
 package mighty.ai.play.declarer;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import mighty.ai.play.PlayDecision;
@@ -35,10 +36,10 @@ final class MightyReturnDevelopment {
     Suit main = lead.card().suit();
     List<StandardCard> held = held(p, main);
     if (held.size() < 3) return Optional.empty();
-    var ordinary = p.inSuit(main).stream().filter(facts.winningActions()::contains)
+    var covers = p.inSuit(main).stream().filter(facts.winningActions()::contains)
         .filter(a -> facts.isSecured(new PublicPlay(v.self(), a)))
-        .filter(a -> !a.card().equals(mighty) && facts.isSuitTop(a.card()))
-        .findFirst();
+        .filter(a -> !a.card().equals(mighty)).toList();
+    var ordinary = covers.stream().filter(facts::isMasterLead).findFirst();
     if (ordinary.isEmpty()) return Optional.empty();
 
     var takeNormally = ordinary.map(a -> new PlayDecision(a,
@@ -52,6 +53,14 @@ final class MightyReturnDevelopment {
       if (suit != main && held(p, suit).stream().anyMatch(c -> !facts.isSuitTop(c)))
         return takeNormally;
     }
+
+    // If a card can win because the remaining seats cannot overtake, but
+    // would not win as a lead, use that cheaper entry and retain the master.
+    // This is not the case when an opponent's higher card forces the master out.
+    var cheaper = covers.stream().filter(a -> !facts.isMasterLead(a))
+        .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    if (cheaper.isPresent()) return cheaper.map(a -> new PlayDecision(a,
+        "지금은 낮은 일반 카드로도 확정 승구를 얻어, 주력 탑과 마이티를 모두 남깁니다.", true));
 
     // The retained top must actually bridge a gap below it. A ready main can
     // receive the return with its ordinary winner and save both special cards.

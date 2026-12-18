@@ -61,6 +61,14 @@ class MightyReturnDevelopmentTest {
   }
 
   @Test
+  void aLowerSecuringCoverKeepsTheMasterLeadWithoutSpendingMighty() {
+    var v = position("SA DK DQ CA CQ C9 C6 C7 JK", "C8", "C10");
+    var policy = new RulePlayPolicy();
+    assertEquals(card("CQ"), policy.choose(v).card());
+    assertEquals(card("CQ"), policy.chooseForContractTrial(v).card());
+  }
+
+  @Test
   void evenASingleUnestablishedSideCardNeedsTheMightyEntry() {
     var first = row(1, NT, p(0, "HA"), p(1, "H4"), p(2, "H3"), p(3, "H7"), p(4, "H2"));
     var second = row(2, NT, p(0, "C2"), p(1, "CA"), p(2, "C10"), p(3, "C5"), p(4, "CJ"));
