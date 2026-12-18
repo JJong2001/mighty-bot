@@ -7,6 +7,7 @@ import java.util.concurrent.CancellationException;
 import mighty.ai.play.declarer.DeclarerStrategy;
 import mighty.ai.play.friend.FriendStrategy;
 import mighty.ai.play.opposition.OppositionStrategy;
+import mighty.ai.play.opposition.OppositionFutureForecast;
 import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
@@ -23,6 +24,9 @@ import mighty.model.Rank;
 /** 문서의 안전·지원 규칙을 선과 따라내기에 적용하는 공통 플레이 정책입니다. */
 public final class RulePlayPolicy implements PlayPolicy {
 
+  private static final boolean OPPOSITION_FORECAST = Boolean.getBoolean(OppositionFutureForecast.EXPERIMENT);
+  private static final boolean OPPOSITION_FORECAST_TRACE =
+      Boolean.getBoolean("mighty.diagnostic.oppositionForecast");
   private final boolean reuse;
 
   public RulePlayPolicy() {
@@ -53,14 +57,30 @@ public final class RulePlayPolicy implements PlayPolicy {
     Objects.requireNonNull(view);
     PlayFacts facts = new PlayFacts(view, reuse);
     List<Action> legal = policyCandidates(view, facts);
-    if (observer == null) return validate(facts, compareScoreOpportunity(view, facts, legal));
+    if (observer == null) return finalRecommendation(view, facts, legal, false);
     return TurnTrace.collect(
         view,
         facts,
         facts.legalActions(),
         legal,
-        () -> validate(facts, compareScoreOpportunity(view, facts, legal)),
+        () -> finalRecommendation(view, facts, legal, true),
         observer);
+  }
+
+  private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
+                                           boolean traced) {
+    var baseline = compareScoreOpportunity(view, facts, legal);
+    if (view.role() != Role.OPPOSITION || !OPPOSITION_FORECAST && !(traced && OPPOSITION_FORECAST_TRACE)) {
+      return validate(facts, baseline);
+    }
+    var trial = OppositionFutureForecast.improve(view, facts, legal, baseline);
+    if (traced && OPPOSITION_FORECAST_TRACE) {
+      var lines = OppositionFutureForecast.inspect(view, facts, facts.legalActions());
+      TurnTrace.compared(view, "야당 미래 승구 진단 (선택 전후)", baseline.action(), trial.action(),
+          (OPPOSITION_FORECAST ? "실험 활성: " : "진단 전용: ") + lines);
+    }
+    return validate(facts, OPPOSITION_FORECAST
+        ? TurnTrace.changed(view, "야당 공통 승구 전망 최종 비교", baseline, trial) : baseline);
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
