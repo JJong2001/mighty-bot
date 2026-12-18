@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import mighty.game.Seat;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
@@ -50,6 +51,27 @@ public final class PublicContractHistory {
     primary.ifPresent(requested::add);
     last.ifPresent(requested::add);
     return List.copyOf(requested);
+  }
+
+  /**
+   * A suited full bid that actually ended the public auction is different from a later
+   * suited revision. If the auction is unavailable or inconsistent, do not guess.
+   */
+  public static Optional<Suit> awardedFullNoTrumpSuit(
+      List<Bid> history, List<PublicBid> auction, Seat declarer) {
+    if (history.size() < 2
+        || !history.get(history.size() - 1).equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
+      return Optional.empty();
+    }
+    for (int i = auction.size() - 1; i >= 0; i--) {
+      var publicBid = auction.get(i);
+      if (!(publicBid.action() instanceof BidOffer offer)) continue;
+      return publicBid.seat().equals(declarer)
+              && offer.bid().points() == Bid.MAX_POINTS
+              && offer.bid().equals(history.get(0))
+          ? suitOf(offer.bid().trump()) : Optional.empty();
+    }
+    return Optional.empty();
   }
 
   public static Optional<Suit> suitOf(Trump trump) {

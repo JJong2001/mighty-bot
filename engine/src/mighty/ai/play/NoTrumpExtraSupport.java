@@ -138,7 +138,8 @@ public final class NoTrumpExtraSupport {
             && !win.card().equals(Rules.mighty(Trump.NO_TRUMP)));
   }
 
-  private static boolean cashedBefore(View view, int callIndex, Suit announced) {
+  /** Two consecutive public master leads before the call can finish a former return target. */
+  public static boolean cashedBefore(View view, int callIndex, Suit announced) {
     var history = view.context().history();
     int index = callIndex - 1;
     var declarer = view.context().declarer();

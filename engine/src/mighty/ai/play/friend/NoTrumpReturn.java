@@ -1,6 +1,7 @@
 package mighty.ai.play.friend;
 
 import java.util.*;
+import mighty.ai.play.CardLocationInference.VoidEvidence;
 import mighty.ai.play.FollowStrategy;
 import mighty.ai.play.FriendSupportIntent;
 import mighty.ai.play.NoTrumpExtraSupport;
@@ -18,6 +19,8 @@ import mighty.model.*;
 
 /** 프렌드에게 보인 공약과 트릭만으로 주공의 반환 요청을 읽습니다. */
 final class NoTrumpReturn {
+
+  static final String FULL_AWARD_EXPERIMENT = "mighty.experimental.friendFullAwardReturn";
 
   private NoTrumpReturn() {}
 
@@ -251,7 +254,9 @@ final class NoTrumpReturn {
     }
     var requested = new LinkedHashSet<Suit>();
     if (tookWithDesignated) {
-      requested.addAll(fullReturnRequests(view));
+      var ordinaryRequests = fullReturnRequests(view);
+      requested.addAll(preferAwardedFullReturn(
+          view, facts, ordinaryRequests, lead.card().suit(), index));
       FriendSupportIntent.disclosedPrimary(view).ifPresent(requested::add);
     } else {
       mightyHandoff.ifPresent(requested::add);
@@ -496,11 +501,7 @@ final class NoTrumpReturn {
     var full = view.context().contractHistory().stream().filter(bid -> bid.points() == 20).toList();
     var declarations = PublicContractHistory.suitsMostRecentFirst(full);
     var requested = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
-    boolean repeatedAtEighteen =
-        !requested.isEmpty()
-            && view.context().contractHistory().stream()
-                .anyMatch(bid -> bid.points() == 18 && bid.trump().matches(requested.get(0)));
-    if (repeatedAtEighteen) {
+    if (hasRepeatedEighteenRequest(view, requested)) {
       return requested;
     }
     // 두 문양을 알렸다면 프렌드를 찾은 초구 문양을 먼저 돌립니다.
@@ -510,6 +511,39 @@ final class NoTrumpReturn {
     }
     suits.addAll(declarations);
     return List.copyOf(suits);
+  }
+
+  private static boolean hasRepeatedEighteenRequest(View view, List<Suit> requested) {
+    return !requested.isEmpty()
+        && view.context().contractHistory().stream()
+            .anyMatch(bid -> bid.points() == 18 && bid.trump().matches(requested.get(0)));
+  }
+
+  /** Try an evidenced awarded suit without replacing later clear calls or fallback suits. */
+  private static List<Suit> preferAwardedFullReturn(
+      View view, PlayFacts facts, List<Suit> requested, Suit call, int callIndex) {
+    if (!Boolean.getBoolean(FULL_AWARD_EXPERIMENT)
+        || requested.isEmpty() || requested.get(0) == call
+        || hasRepeatedEighteenRequest(view,
+            PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()))) {
+      return requested;
+    }
+    var suit = PublicContractHistory.awardedFullNoTrumpSuit(
+        view.context().contractHistory(), view.context().auction(), view.context().declarer());
+    if (suit.isEmpty() || !requested.contains(suit.get())
+        || NoTrumpExtraSupport.cashedBefore(view, callIndex, suit.get())) {
+      return requested;
+    }
+    var declarer = view.context().declarer();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (facts.locations().voidEvidence(declarer, suit.get()) == VoidEvidence.OBSERVED
+        && !facts.locations().possibleHolders(mighty).contains(declarer)) {
+      return requested;
+    }
+    var ordered = new LinkedHashSet<Suit>();
+    ordered.add(suit.get());
+    ordered.addAll(requested);
+    return List.copyOf(ordered);
   }
 
   private static Optional<PlayDecision> returning(List<Action> legal, Suit suit) {
