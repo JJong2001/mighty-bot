@@ -1,16 +1,41 @@
 package mighty.ai.preparation;
 
 import java.util.List;
+import mighty.game.Seat;
 import mighty.game.bidding.Bid;
+import mighty.game.bidding.BidOffer;
+import mighty.game.bidding.PublicBid;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.Suit;
 import mighty.model.Trump;
 
-/** Do not try a voluntary full suited contract on a short, exposed trump run. */
+/** Screen optional suited upgrades by the continuation they can actually control. */
 final class SuitedFullAdmission {
   private SuitedFullAdmission() {}
+
+  /**
+   * Extra main-suit exposure for a generic recovery plan. This is an admission
+   * floor, not a number of points already lost or a claim that a bidder owns a
+   * particular honor. Named operations account for their own return separately.
+   */
+  static int contestedRecoveryFloor(Bid current, Bid proposed, Seat self, List<PublicBid> auction,
+      DiscardLine main, int ownedControls, boolean genericRecovery) {
+    if (!genericRecovery || proposed.trump() == Trump.NO_TRUMP || proposed.equals(current)
+        || proposed.points() < 15 || proposed.points() >= Bid.MAX_POINTS
+        || ownedControls >= 2 || main.tops() >= 2) return 0;
+    boolean pressure = auction.stream().anyMatch(p -> !p.seat().equals(self)
+        && p.action() instanceof BidOffer offered
+        && offered.bid().trump() == proposed.trump() && offered.bid().points() >= 16);
+    if (!pressure) return 0;
+    if (main.size() <= main.tops()) return 0;
+    int continuation = main.held().get(main.tops()).rank().value();
+    long blockers = main.outside().stream().filter(c -> c.rank().value() > continuation).count();
+    // The remaining high cards might share a seat; an anticipated special
+    // friend entry does not pull a separate high card for free.
+    return (int) Math.max(0, blockers - ownedControls + (blockers > ownedControls ? 1 : 0));
+  }
 
   static boolean allows(Bid current, Bid proposed, List<Card> kept, List<Card> buried) {
     var trump = proposed.trump();

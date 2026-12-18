@@ -5,7 +5,7 @@ import mighty.game.action.Action;
 
 /** 선택한 행동과 당시 관측에 대한 설명입니다. */
 public record PlayDecision(Action action, String reason, boolean keepSelectedRank, Purpose purpose) {
-  public enum Purpose { STANDARD, GENERIC_MAIN_SWEEP }
+  public enum Purpose { STANDARD, GENERIC_MAIN_SWEEP, MIGHTY_MAIN_DEVELOPMENT }
 
   public PlayDecision(Action action, String reason, boolean keepSelectedRank) {
     this(action, reason, keepSelectedRank, Purpose.STANDARD);

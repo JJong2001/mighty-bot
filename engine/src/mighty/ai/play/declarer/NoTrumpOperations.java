@@ -689,6 +689,15 @@ final class NoTrumpOperations {
         < 4) {
       return Optional.empty();
     }
+    if (facts.isAllyTrickSecured()) return Optional.empty();
+    var ordinary = position.inSuit(main).stream()
+        .filter(facts.winningActions()::contains)
+        .filter(action -> facts.isSecured(new PublicPlay(view.self(), action)))
+        .findFirst();
+    if (ordinary.isPresent()) {
+      return ordinary.map(action -> new PlayDecision(action,
+          "나뉜 주력의 반환을 확실한 일반 카드로 받고 마이티는 다른 문양에 남깁니다."));
+    }
     return facts.winningActions().stream()
         .filter(action -> action.card().equals(Rules.mighty(Trump.NO_TRUMP)))
         .findFirst()
@@ -985,7 +994,7 @@ final class NoTrumpOperations {
     }
     Suit suit = facts.conditions().leadSuit();
     var mighty = Rules.mighty(Trump.NO_TRUMP);
-    if (view.contract().points() != Bid.MAX_POINTS) {
+    {
       var winner = facts.currentWinner().orElseThrow();
       if (facts.allyWinning()
           && facts.isSecured(winner)

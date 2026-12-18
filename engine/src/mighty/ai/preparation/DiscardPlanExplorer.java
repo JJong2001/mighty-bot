@@ -672,6 +672,11 @@ final class DiscardPlanExplorer {
           if (entryLine.high().rank() == Rank.KING && entryLine.blockers() == 1) continue;
         }
         int allowance = bid.points() == 20 ? 0 : Math.max(1, 18 - bid.points());
+        int contestedFloor = SuitedFullAdmission.contestedRecoveryFloor(view.contract(), bid,
+            view.self(), view.auction(), main, controls,
+            route == Route.RECOVER || route == Route.SPECIAL || route == Route.SIDE_ENTRY
+                || route == Route.LEAD_RUN || route == Route.DEVELOP);
+        if (contestedFloor > allowance) continue;
         // 기루 전환으로 새 마이티가 생기면 부기루 승격과 회수를 함께 시험한다.
         boolean newMighty = !nt && mighty && !Rules.mighty(view.contract().trump()).equals(Rules.mighty(trump))
             && main.blockers() <= 1 && route == Route.DEVELOP && bid.equals(bids.get(0))
@@ -712,7 +717,7 @@ final class DiscardPlanExplorer {
             Optional.of(first), Optional.ofNullable(second));
         int pricedLosses = riskyNoTrump
             ? Math.max(1, projectedLosses) : projectedLosses;
-        var candidate = new Candidate(key, plan, call, lines, help, pricedLosses,
+        var candidate = new Candidate(key, plan, call, lines, help, Math.max(pricedLosses, contestedFloor),
             buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
         result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
         if (!sampled && !nt && bid.equals(view.contract())

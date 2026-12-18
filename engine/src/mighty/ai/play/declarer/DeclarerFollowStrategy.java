@@ -39,6 +39,8 @@ final class DeclarerFollowStrategy {
     if (extraWinner.isPresent()) {
       return extraWinner.get();
     }
+    var mainDevelopment = MightyReturnDevelopment.choose(position);
+    if (mainDevelopment.isPresent()) return mainDevelopment.get();
     var mightyCandidate =
         facts.winningActions().stream()
             .filter(a -> a.card().equals(Rules.mighty(view.contract().trump())))
