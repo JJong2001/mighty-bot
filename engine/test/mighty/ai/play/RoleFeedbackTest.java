@@ -803,20 +803,29 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("주공이 다른 문양을 버렸으면 뒤 프렌드 가능성만으로 야당 지원을 막지 않는다")
-  void feedsWhenDeclarerHasAlreadyShed() {
+  void oppositionRuffsWhenTheVisiblePartnerCardCannotWinThenAttacksDiamonds() {
     var first = row(Trump.SPADE, p(0, "D2"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "DA"));
     var contract = new Bid(17, Trump.SPADE);
-    // Seat 3 is known to be the friend because the designated diamond was shown in trick 1.
-    View view = PlayTestFixture.replay(contract, contract, new CardFriend(card("D5")),
-        List.of("D2 C2 SA S4 S5 S6 S7 S8 S9 S10",
-            "D3 H3 SJ SQ SK HA H4 H5 H6 H7",
-            "D4 CJ C6 D7 D8 S2 S3 C7 C8 D6",
-            "D5 H8 H9 H10 HJ HQ HK D9 D10 DJ",
-            "DA H2 DQ DK C3 C4 C5 CQ CK JK"), "C9 C10 CA", List.of(first),
-        List.of(p(4, "H2"), p(0, "C2"), p(1, "H3")));
+    var friend = new CardFriend(card("D5"));
+    var hands = List.of("D2 C2 SA S4 S5 S6 S7 S8 S9 S10",
+        "D3 H3 SJ SQ SK HA H4 H5 H6 H7", "D4 CJ C6 D7 D8 S2 S3 C7 C8 D6",
+        "D5 H8 H9 H10 HJ HQ HK D9 D10 DJ", "DA H2 DQ DK C3 C4 C5 CQ CK JK");
+    var current = List.of(p(4, "H2"), p(0, "C2"), p(1, "H3"));
+    var view = PlayTestFixture.replay(contract, contract, friend, hands, "C9 C10 CA",
+        List.of(first), current);
     assertEquals(new RevealedFriend(new Seat(3)), view.context().friendStatus());
-    assertEquals(card("CJ"), policy.choose(view).card());
+    var secondNumber = new TrickNumber(2);
+    var completed = List.of(p(4, "H2"), p(0, "C2"), p(1, "H3"), p(2, "S2"), p(3, "H8"));
+    var wonWithRuff = new PublicTrick(secondNumber, completed,
+        Rules.currentWinner(Trump.SPADE, secondNumber, completed).orElseThrow().seat());
+    assertEquals(new Seat(2), wonWithRuff.winner(), "The continuation assumes the ruff won");
+    var afterRuff = PlayTestFixture.replay(contract, contract, friend, hands, "C9 C10 CA",
+        List.of(first, wonWithRuff));
+    assertAll(
+        () -> assertEquals(card("S2"), policy.choose(view).card(),
+            "Use the lowest useful ruff instead of gifting points to the rear friend"),
+        () -> assertEquals(Suit.DIAMOND, ((StandardCard) policy.choose(afterRuff).card()).suit(),
+            "After winning the ruff, continue the pressure in diamonds"));
   }
 
   @Test
