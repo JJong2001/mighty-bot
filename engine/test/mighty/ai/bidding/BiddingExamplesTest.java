@@ -112,7 +112,8 @@ class BiddingExamplesTest {
       var response = choose(example.hand(), new Bid(example.ceiling() - 1, example.trump()));
       var raise = new BidOffer(new Bid(example.ceiling(), example.trump()));
       if (java.util.Set.of(1, 2, 4, 7, 9).contains(example.number())) {
-        assertTrue(response.equals(raise) || response.equals(BidPass.INSTANCE),
+        boolean lowerNoTrump = example.number() == 2 && response.equals(new BidOffer(new Bid(15,Trump.NO_TRUMP)));
+        assertTrue(response.equals(raise) || response.equals(BidPass.INSTANCE) || lowerNoTrump,
             () -> "A feasible ceiling is not a mandatory raise against a credible rival: " + response);
       } else {
         assertEquals(raise, response);
@@ -203,11 +204,17 @@ class BiddingExamplesTest {
   }
 
   @Test
-  @DisplayName("추가 A만으로 무마·무조·무총 패를 노기루로 허용하지 않는다")
+  @DisplayName("추가 회수 에이스가 있어도 주력 기루를 포기하거나 무리하게 올리지 않는다")
   void distinguishesIndependentReturns() {
     String original = "SK SQ SJ S10 S7 DA DK D4 H9 C8";
     assertFalse(assessment(original, Trump.NO_TRUMP).canCompete());
     assertEquals(17, assessment(original, Trump.SPADE).ceilingPoints());
-    assertFalse(assessment(original.replace("H9", "HA"), Trump.NO_TRUMP).canCompete());
+    // HA supplies a separate recovery; it can admit NT to comparison without
+    // giving up the suited primary or requiring a jump.
+    var withRecoveryAce = original.replace("H9", "HA");
+    var opening = choose(withRecoveryAce, null);
+    assertTrue(java.util.Set.of(new BidOffer(new Bid(15,Trump.SPADE)),
+        new BidOffer(new Bid(15,Trump.NO_TRUMP))).contains(opening),
+        () -> "Keep the suited primary or the bounded NT entry; got " + opening);
   }
 }

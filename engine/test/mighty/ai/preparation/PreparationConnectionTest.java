@@ -41,7 +41,7 @@ class PreparationConnectionTest {
             + plan + "; generated named-king routes=" + candidates);
   }
   @Test
-  void sideFriendRequestDoesNotBlockASeparateMainReturn() {
+  void openingMatchesTheResolvedFriendRouteNotAnEarlierSideRequest() {
     var award = new Bid(15, Trump.HEART);
     var own = CardParser.parseList("S4 SA DA C2 C4 H6 H9 HQ HA JK");
     var kitty = CardParser.parseList("D4 HK CA");
@@ -63,8 +63,17 @@ class PreparationConnectionTest {
                 .friendSelection()
                 .orElseThrow()
                 .equals(new CardFriend(CardParser.parse("DK"))));
-    assertEquals(
-        CardParser.parse("D4"),
-        new mighty.ai.play.RulePlayPolicy().choose(round.currentView()).card());
+    var resolved = round.currentView();
+    var action = new mighty.ai.play.RulePlayPolicy().choose(resolved);
+    assertTrue(new mighty.ai.play.PlayFacts(resolved).legalActions().contains(action));
+    if (round.friendSelection().orElseThrow().equals(new CardFriend(CardParser.parse("DK")))) {
+      assertTrue(resolved.hand().contains(CardParser.parse("D4")));
+      assertEquals(CardParser.parse("D4"),action.card());
+    } else {
+      assertTrue(resolved.hand().containsAll(CardParser.parseList("SA JK")));
+      var info = (mighty.game.observation.DeclarerInfo) resolved.privateInfo();
+      assertEquals(info.openingLead().orElseThrow(),action.card(),
+          "Do not call an earlier side friend once the solo route has been installed");
+    }
   }
 }

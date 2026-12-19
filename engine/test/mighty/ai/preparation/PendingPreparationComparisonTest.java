@@ -159,15 +159,67 @@ class PendingPreparationComparisonTest {
     var award = new Bid(15,Trump.HEART);
     var seen = CardParser.parseList("S4 SA DA C2 C4 H6 H9 HQ HA JK D4 HK CA");
     var auction = List.of(new PublicBid(SELF,new BidOffer(award)));
-    var live = new PreparationPlanner().choose(new DiscardView(SELF,award,seen,auction),award,List.of(award));
-    var d4 = CardParser.parse("D4");
-    System.out.printf("PREP_PLAN row=101 live=%s canOpenD4=%b%n",live,!live.discarded().contains(d4));
-    if(live.discarded().contains(d4) || live.contract().trump()!=Trump.NO_TRUMP) return;
-    var alternative = new PreparationPlan(live.contract(),live.discarded(),live.friend(),live.reason(),
-        Optional.of((StandardCard)d4),Optional.empty(),live.publicReturn());
-    comparePrepared(101,seen,award,auction,alternative,live,false,24);
+    var own = seen.subList(0,10);
+    var kitty = seen.subList(10,13);
+    var pool = new ArrayList<>(DeckFactory.create());
+    pool.removeAll(seen);
+    var service=RoundService.strategic();
+    var exemplar=PreparedRoundEvaluator.createRound(own,award,kitty,pool,auction);
+    exemplar.takeKitty(SELF);
+    service.advance(exemplar);
+    var afterDiscard=exemplar.contractHistory();
+    var discarded=exemplar.friendView(SELF).discardedCards();
+    service.advance(exemplar);
+    var last=exemplar.contractHistory();
+    var friend=exemplar.friendSelection().orElseThrow();
+    var opening=new mighty.ai.play.RulePlayPolicy().choose(exemplar.currentView()).card();
+    var d4=(StandardCard) CardParser.parse("D4");
+    System.out.printf("PREP_ACTUAL row=101 history=%s friend=%s buried=%s opening=%s%n",last,friend,discarded,opening);
+    if(exemplar.contract().trump()!=Trump.NO_TRUMP || discarded.contains(d4) || !(opening instanceof StandardCard actual)) return;
+    var before=List.copyOf(afterDiscard.subList(1,afterDiscard.size()));
+    var after=List.copyOf(last.subList(afterDiscard.size(),last.size()));
+    var a = new PreparedRoundEvaluator.ResolvedPreparation(before,discarded,after,friend,
+        Optional.of(d4),Optional.empty(),Optional.empty());
+    var b = new PreparedRoundEvaluator.ResolvedPreparation(before,discarded,after,friend,
+        Optional.of(actual),Optional.empty(),Optional.empty());
+    int better=0,tie=0,worse=0,delta=0;
+    for(int i=0;i<24;i++){
+      var draw=new ArrayList<>(pool);
+      Collections.shuffle(draw,new Random(101700L+i));
+      int x=openingPairScore(own,kitty,draw,award,auction,service,a);
+      int y=openingPairScore(own,kitty,draw,award,auction,service,b);
+      int d=x-y; delta+=d;
+      if(d>0)better++; else if(d<0)worse++; else tie++;
+    }
+    System.out.printf("PREP_OPENING_PAIR row=101 left=D4 right=%s n=24 better=%d tie=%d worse=%d delta=%d%n",
+        opening,better,tie,worse,delta);
   }
 
+  private static int openingPairScore(List<Card> own,List<Card> kitty,List<Card> draw,Bid award,
+      List<PublicBid> auction,RoundService service,PreparedRoundEvaluator.ResolvedPreparation plan) {
+    var round=PreparedRoundEvaluator.createRound(own,award,kitty,draw,auction);
+    round.takeKitty(SELF);
+    PreparedRoundEvaluator.applyPreparation(round,plan);
+    var result=service.playToEnd(round);
+    return RoundSettlement.settle(result,plan.friend()==mighty.game.friend.SpecialFriend.NONE,
+        CHIPS,0,new Random(2026)).net(SELF);
+
+  }
+
+  @Test
+  void widensTheRemainingLowKittyAndSpreadWitnesses() {
+    var bid = new Bid(17,Trump.NO_TRUMP);
+    var auction = List.of(new PublicBid(new Seat(1),new BidOffer(new Bid(16,Trump.CLUB))));
+    var seen = CardParser.parseList("SA SK S5 S3 D10 HA HK HQ H2 JK D2 D3 D4");
+    var actual = new PreparationPlanner().choose(new DiscardView(SELF,bid,seen,auction),bid,List.of(bid));
+    var expected = expected(17,"D10 D2 D3","SQ","S3",null,null);
+    comparePreparedAtCurrent(1043,seen,bid,bid,auction,expected,actual,false,32,true);
+    var no15=new Bid(15,Trump.NO_TRUMP);
+    var spread=CardParser.parseList("SA SK SJ S3 HA H3 CA CK C7 JK D2 D4 D6");
+    var live=new PreparationPlanner().choose(new DiscardView(SELF,no15,spread),no15,List.of(no15));
+    System.out.printf("PREP_PLAN row=1077 actual=%s%n",live);
+    comparePrepared(1077,spread,no15,List.of(),expected(15,"D2 D4 D6","SQ","CA","CK",null),live,false,32);
+  }
   private record Played(int immediate, boolean succeeded) {}
 
   private static void compare(int row, String cards, String burial, String called,
@@ -199,6 +251,12 @@ class PendingPreparationComparisonTest {
 
   private static void comparePreparedAtCurrent(int row,List<Card> seen,Bid bid,Bid current,
       List<PublicBid> auction,PreparationPlan chosen,PreparationPlan live,boolean swapSideSuits,int samples) {
+    comparePreparedAtCurrent(row,seen,bid,current,auction,chosen,live,swapSideSuits,samples,false);
+  }
+
+  private static void comparePreparedAtCurrent(int row,List<Card> seen,Bid bid,Bid current,
+      List<PublicBid> auction,PreparationPlan chosen,PreparationPlan live,boolean swapSideSuits,int samples,
+      boolean qualifyClubBid) {
     var unseen = new ArrayList<>(DeckFactory.create());
     if (swapSideSuits) unseen.replaceAll(PendingPreparationComparisonTest::swapSides);
     assertTrue(unseen.removeAll(seen));
@@ -208,9 +266,14 @@ class PendingPreparationComparisonTest {
     assertEquals(10, own.size());
     var service = RoundService.strategic();
     int better=0, equal=0, worse=0, delta=0, fixedWins=0, liveWins=0;
-    for (int k = 0; k < samples; k++) {
+    int count=0, attempts=0;
+    var evaluator=new mighty.ai.bidding.BiddingHandEvaluator();
+    for (; count < samples && attempts < 8_000; attempts++) {
       var shuffled = new ArrayList<>(unseen);
-      Collections.shuffle(shuffled, new Random((row == 100 ? 99 : row) * 1000L + k));
+      Collections.shuffle(shuffled, new Random((row == 100 ? 99 : row) * 1000L + attempts));
+      if(qualifyClubBid && evaluator.assess(mighty.ai.bidding.BiddingHand.from(shuffled.subList(0,10))).stream()
+          .noneMatch(a -> a.trump()==Trump.CLUB && a.canCompete() && a.ceilingPoints()>=16)) continue;
+      count++;
       var fixed = run(own, kitty, shuffled, chosen, bid, current, auction, service);
       var actual = run(own, kitty, shuffled, live, bid, current, auction, service);
       int d = fixed.immediate() - actual.immediate();
@@ -219,6 +282,7 @@ class PendingPreparationComparisonTest {
       fixedWins += fixed.succeeded() ? 1 : 0;
       liveWins += actual.succeeded() ? 1 : 0;
     }
+    assertEquals(samples,count,"Enough qualified deals");
     System.out.printf("PREP_PAIR row=%d n=%d fixed_better=%d tie=%d live_better=%d delta=%d fixed_wins=%d live_wins=%d%n",
         row, samples, better, equal, worse, delta, fixedWins, liveWins);
   }

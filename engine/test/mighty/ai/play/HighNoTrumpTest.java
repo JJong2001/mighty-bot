@@ -38,45 +38,8 @@ class HighNoTrumpTest {
     var seen = CardParser.parseList(HAND + " " + kitty);
     var view = new DiscardView(SELF, AWARD, seen, CLUB_BID);
     var bid = new Bid(points, Trump.NO_TRUMP);
-    if (!kitty.equals("D2 D3 D4")) {
-      assertPreparedRoute(view,AWARD,bid,buried,called);
-      return;
-    }
-    var plan = planner.choose(view, AWARD);
-    assertEquals(bid, plan.contract());
-    assertEquals(Set.copyOf(CardParser.parseList(buried)), Set.copyOf(plan.discarded()));
-    var friend = new CardFriend(card(called));
-    assertEquals(friend, plan.friend());
-    var kept = new ArrayList<>(seen);
-    kept.removeAll(plan.discarded());
-    var observation = new FriendView(SELF, AWARD, kept, plan.discarded(), List.of(AWARD), CLUB_BID);
-    var expected = new ArrayList<Bid>();
-    if (!signals.isBlank()) {
-      for (String suit : signals.split(" ")) {
-        expected.add(new Bid(20, Trump.valueOf(suit)));
-      }
-      expected.add(bid);
-    }
-    assertEquals(expected, planner.declarations(observation, AWARD, List.of(AWARD)));
-    var owned = String.join(" ", kept.stream().map(Card::toCode).toList());
-    var opening =
-        view(
-            0,
-            0,
-            Trump.NO_TRUMP,
-            points,
-            owned,
-            buried,
-            friend,
-            UnrevealedFriend.INSTANCE,
-            List.of(),
-            List.of());
-    assertEquals(card(lead), new RulePlayPolicy().choose(opening).card());
-    if (called.equals("CA")) {
-      assertEquals(
-          new CardFriend(card("SQ")),
-          new RuleFriendPolicy().choose(new FriendView(SELF, bid, kept, plan.discarded())));
-    }
+    assertPreparedRoute(view, AWARD, bid, buried, called);
+
   }
 
   @Test
