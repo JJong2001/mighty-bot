@@ -288,17 +288,25 @@ class HighNoTrumpTest {
     var round =
         mighty.game.round.RoundState.start(
             order, new BiddingResult(SELF, AWARD), hands, kitty, CLUB_BID);
-    var service = mighty.application.round.RoundService.strategic();
-    service.advance(round);
-    service.advance(round);
-    service.advance(round);
-    assertEquals(
-        List.of(
-            AWARD, new Bid(20, Trump.SPADE), new Bid(20, Trump.HEART), new Bid(20, Trump.NO_TRUMP)),
-        round.contractHistory());
-    assertEquals(CLUB_BID, round.currentView().context().auction());
-    assertEquals(new CardFriend(card("SQ")), round.friendSelection().orElseThrow());
-    service.playToEnd(round);
+    var fullSpade = new Bid(20, Trump.SPADE);
+    var fullHeart = new Bid(20, Trump.HEART);
+    var fullNoTrump = new Bid(20, Trump.NO_TRUMP);
+    var history = List.of(AWARD, fullSpade, fullHeart, fullNoTrump);
+    // Exercise public propagation, independent of the planner choosing this route.
+    // plansFromActualKitty still exercises the planner.
+    round.takeKitty(SELF);
+    round.reviseContract(SELF, fullSpade);
+    round.discard(SELF, CardParser.parseList("D10 D2 D3"));
+    round.reviseContract(SELF, fullHeart);
+    round.reviseContract(SELF, fullNoTrump);
+    var selectedFriend = new CardFriend(card("SQ"));
+    round.chooseFriend(SELF, selectedFriend);
+    var view = round.currentView();
+    assertEquals(history, round.contractHistory());
+    assertEquals(history, view.context().contractHistory());
+    assertEquals(CLUB_BID, view.context().auction());
+    assertEquals(selectedFriend, view.friendSelection());
+    mighty.application.round.RoundService.strategic().playToEnd(round);
     assertTrue(round.result().isPresent());
   }
 

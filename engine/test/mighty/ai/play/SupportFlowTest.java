@@ -479,27 +479,18 @@ class SupportFlowTest {
   @ParameterizedTest
   @CsvSource({"HEART", "NO_TRUMP"})
   void returnsHighestWaterAfterDesignatedAceRun(Trump trump) {
-    var history =
-        List.of(
-            trick(
-                1,
-                trump,
-                play(0, "H2"),
-                play(1, "HA"),
-                play(2, "H3"),
-                play(3, "H4"),
-                play(4, "H6")),
-            trick(
-                2,
-                trump,
-                play(1, "HK"),
-                play(2, "H7"),
-                play(3, "H9"),
-                play(4, "H10"),
-                play(0, "HJ")));
-    var observation =
-        view(
-            1, trump, "H5 H8 D2 D3 D4 C2 C3 S2", new CardFriend(card("HA")), 1, history, List.of());
+    var contract = new Bid(20, trump);
+    // Start in a side suit so the HEART arm obeys the first-trick trump restriction.
+    var history = List.of(
+        trick(1, trump, play(0, "DA"), play(1, "D5"), play(2, "D6"), play(3, "D7"), play(4, "D8")),
+        trick(2, trump, play(0, "H2"), play(1, "HA"), play(2, "H3"), play(3, "H4"), play(4, "H6")),
+        trick(3, trump, play(1, "HK"), play(2, "H7"), play(3, "H9"), play(4, "H10"), play(0, "HJ")));
+    var observation = PlayTestFixture.replay(contract, contract, new CardFriend(card("HA")),
+        List.of("DA H2 HJ HQ SA S3 S4 S5 S6 S7",
+            "D5 HA HK H5 H8 D2 D3 C2 C3 S2",
+            "D6 H3 H7 S8 S9 S10 SJ SQ SK D4",
+            "D7 H4 H9 D9 D10 DJ DQ DK CA C4",
+            "D8 H6 H10 C5 C6 C7 C8 CQ CK JK"), "C9 C10 CJ", history);
     assertEquals(card("H8"), policy.choose(observation).card());
   }
 

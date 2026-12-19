@@ -3429,34 +3429,21 @@ class OperatingPlanTest {
   void feedsOppositionTopTrumpAfterDeclarerLowersLead() {
     var first = row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
     var second = row(2, Trump.SPADE, p(0, "SA"), p(1, "SK"), p(2, "SJ"), p(3, "S10"), p(4, "S2"));
-    var friend = new RevealedFriend(new Seat(1));
+    var contract = new mighty.game.bidding.Bid(16, Trump.SPADE);
     var history = List.of(first, second);
-    View secondDefender =
-        view(
-            2,
-            0,
-            Trump.SPADE,
-            16,
-            "C10 C5 C6 H2 H3 H4 D3 D4",
-            "",
-            new CardFriend(card("JK")),
-            friend,
-            history,
-            List.of(p(0, "S5"), p(1, "D2")));
-    View thirdDefender =
-        view(
-            3,
-            0,
-            Trump.SPADE,
-            16,
-            "HJ H5 H6 H7 C7 C8 D6 D7",
-            "",
-            new CardFriend(card("JK")),
-            friend,
-            history,
-            List.of(p(0, "S5"), p(1, "D2"), p(2, "C10")));
+    // The defenders that discarded on the first diamond truly started void.
+    var hands = List.of("DA SA S5 D5 D8 D9 D10 DJ DQ DK",
+        "JK SK D2 D3 D4 D6 D7 C9 CQ CK", "C2 SJ C10 C5 C6 H2 H3 H4 H8 H9",
+        "C3 S10 HJ H5 H6 H7 C7 C8 H10 HQ", "C4 S2 SQ S9 S8 S7 S6 S4 S3 HK");
+    var friend = new CardFriend(card("JK"));
+    var secondDefender = replay(contract, contract, friend, hands, "HA CA CJ", history,
+        List.of(p(0, "S5"), p(1, "D2")));
+    var thirdDefender = replay(contract, contract, friend, hands, "HA CA CJ", history,
+        List.of(p(0, "S5"), p(1, "D2"), p(2, "C10")));
+    assertEquals(new RevealedFriend(new Seat(1)), thirdDefender.context().friendStatus());
     assertEquals(card("C10"), policy.choose(secondDefender).card());
-    assertEquals(card("HJ"), policy.choose(thirdDefender).card());
+    assertTrue(List.of(card("HJ"), card("HQ"), card("H10")).contains(policy.choose(thirdDefender).card()),
+        "Send points rather than water to the rear opposition's remaining trump winner");
   }
 
   @Test

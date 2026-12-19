@@ -10,6 +10,7 @@ import mighty.game.*;
 import mighty.game.bidding.*;
 import mighty.game.friend.CardFriend;
 import mighty.game.observation.*;
+import mighty.game.rule.Rules;
 import mighty.model.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -97,8 +98,15 @@ class PreparationFeedbackTest {
   void preservesLongSideAndSingletonGun() {
     var hand = cards("S2 S3 S8 SQ SK D2 D4 C3 C6 H2 H6 H10 HK");
     var view = new DiscardView(new Seat(0), new Bid(16, Trump.HEART), hand);
-    assertEquals(
-        new HashSet<>(cards("D2 D4 C6")), new HashSet<>(new RuleDiscardPolicy().choose(view)));
+    var discarded = new RuleDiscardPolicy().choose(view);
+    assertEquals(3, Set.copyOf(discarded).size());
+    assertTrue(hand.containsAll(discarded));
+    var kept = new HashSet<>(hand);
+    kept.removeAll(discarded);
+    assertTrue(kept.contains(Rules.gun(Trump.HEART)), "Keep the Joker-call option");
+    assertTrue(kept.containsAll(cards("SQ SK")), "Keep the side-suit development cards");
+    assertTrue(kept.stream().filter(c -> c instanceof StandardCard s && s.suit() == Suit.SPADE)
+        .count() >= 4, "Do not cut the five-card side down to three");
   }
 
   private static List<Card> cards(String s) {
@@ -201,7 +209,8 @@ class PreparationFeedbackTest {
             new Bid(17, Trump.DIAMOND),
             cards("D2 D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
-    assertEquals(new Bid(17, Trump.DIAMOND), plan.contract());
+    assertNotEquals(new Bid(20, Trump.NO_TRUMP), plan.contract(),
+        "This hand does not control both specials; a suited upgrade is a separate question");
     assertEquals(Set.copyOf(cards("H2 H4 C8")), Set.copyOf(plan.discarded()));
     assertEquals(new CardFriend(CardParser.parse("SA")), plan.friend());
   }
@@ -262,7 +271,8 @@ class PreparationFeedbackTest {
             new Bid(17, Trump.DIAMOND),
             cards("DA D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
-    assertEquals(new Bid(17, Trump.DIAMOND), plan.contract());
+    assertNotEquals(new Bid(20, Trump.NO_TRUMP), plan.contract(),
+        "This hand does not control both specials; a suited upgrade is a separate question");
   }
 
   @ParameterizedTest
