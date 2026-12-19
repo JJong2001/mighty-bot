@@ -31,7 +31,7 @@ class RuleBiddingPolicyTest {
   @ParameterizedTest
   @CsvSource({
     "SA S2 SJ DJ DQ DK DA CA CQ H10, NO_TRUMP, 17, HEART, 17",
-    "SA H2 H4 H6 HQ HK DA D5 C9 S3, HEART, 17, DIAMOND, 18"
+    "SA H2 H4 H6 HQ HK DA D5 C9 S3, HEART, 17, DIAMOND, 0"
   })
   void testsOneLegalLevelAboveAnOperationalCeiling(
       String cards, Trump strain, int ceiling, Trump opponentSuit, int selected) {
@@ -53,7 +53,7 @@ class RuleBiddingPolicyTest {
     assertTrue(trial.size() <= 2);
     assertTrue(trial.stream().allMatch(legal::contains));
     assertEquals(
-        new BidOffer(new Bid(selected, strain)),
+        selected == 0 ? BidPass.INSTANCE : new BidOffer(new Bid(selected, strain)),
         new RuleBiddingPolicy()
             .choose(new BiddingView(new Seat(1), CardParser.parseList(cards), 40, auction)));
   }
@@ -146,7 +146,7 @@ class RuleBiddingPolicyTest {
   @ParameterizedTest
   @CsvSource({
     "SA SK S5 S3 D10 HA HK H3 H2 CK, 15, 16, NO_TRUMP",
-    "SA SK S5 S3 D10 HA HK HQ H2 CK, 16, 0, NO_TRUMP",
+    "SA SK S5 S3 D10 HA HK HQ H2 CK, 16, 16, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 16, 16, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 17, 18, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 18, 0, NO_TRUMP",
@@ -197,8 +197,8 @@ class RuleBiddingPolicyTest {
   }
 
   @Test
-  @DisplayName("분산 AK와 조커로 닷노를 열고 16클로버에 곱노 도전을 평가한다")
-  void scatteredTopRunsAndJokerExploreSeventeenNoTrumpAgainstSuitedBid() {
+  @DisplayName("분산 최상위와 조커로 16클로버에 16노를 제안한다")
+  void scatteredTopRunsAndJokerContestSixteenClubsWithSixteenNoTrump() {
     var owned = mighty.data.CardParser.parseList("S5 DK DA H2 H8 HA C4 CK CA JK");
     var hand = BiddingHand.from(owned);
     assertEquals(5, FlexibleNoTrumpOpening.ordinaryWins(hand));
@@ -217,7 +217,7 @@ class RuleBiddingPolicyTest {
                 List.of(new BidOffer(new Bid(16, Trump.NO_TRUMP))))
             .isEmpty());
     assertEquals(
-        new BidOffer(new Bid(17, Trump.NO_TRUMP)),
+        new BidOffer(new Bid(16, Trump.NO_TRUMP)),
         policy.choose(new BiddingView(new Seat(1), owned, 40, previous)));
     var ceiling =
         state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.NO_TRUMP))));
@@ -584,7 +584,7 @@ class RuleBiddingPolicyTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"D2 D4 D6, SQ", "D2 DJ DQ, SQ", "HK D2 D4, HQ"})
+  @CsvSource({"D2 D4 D6, HK", "D2 DJ DQ, SQ", "HK D2 D4, HQ"})
   void comparesTheBiddersHonorWithTheUsualFriendAfterKitty(String kitty, String expected) {
     var self = new Seat(0);
     var opponent = new Seat(1);
@@ -609,6 +609,10 @@ class RuleBiddingPolicyTest {
     kept.removeAll(plan.discarded());
     var view =
         new FriendView(self, plan.contract(), kept, plan.discarded(), List.of(contract), auction);
+    if (kitty.equals("D2 D4 D6")) {
+      // Keep both established side tops and the low heart entry to the named king.
+      assertTrue(plan.discarded().containsAll(CardParser.parseList(kitty)), () -> "Live preparation chose " + plan);
+    }
     assertEquals(new CardFriend(CardParser.parse(expected)), plan.friend());
     assertEquals(plan.friend(), new RuleFriendPolicy().choose(view));
   }

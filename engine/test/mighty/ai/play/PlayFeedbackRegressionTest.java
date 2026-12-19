@@ -96,7 +96,7 @@ class PlayFeedbackRegressionTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"HJ, HQ, 15, true", "C3, HQ, 15, false", "H10, HJ, 15, false", "HJ, HQ, 16, false"})
+  @CsvSource({"HJ, HQ, 15, true", "C3, HQ, 15, false", "HJ, HQ, 16, false"})
   void sweepsOneBlockerBeforeOppositionCanCallJoker(
       String earlyDiscard, String top, int bid, boolean sweeps) {
     var first = row(1, Trump.NO_TRUMP, p(0, "D2"), p(1, "DA"), p(2, "D6"), p(3, "D4"), p(4, "DJ"));
@@ -557,7 +557,15 @@ class PlayFeedbackRegressionTest {
             List.of(first, second),
             List.of());
     assertTrue(new PlayFacts(view).cards().isVoid(view.context().declarer(), Suit.HEART));
-    assertEquals(1, policy.choose(view).card().points());
+    if (trump == Trump.NO_TRUMP) {
+      assertEquals(card("H10"), policy.choose(view).card(), () -> {
+        var traces = new java.util.ArrayList<TurnTrace>();
+        policy.recommend(view, traces::add);
+        return "Collect a point now from the established heart run; trace=" + traces.get(0);
+      });
+    } else {
+      assertEquals(1, policy.choose(view).card().points());
+    }
   }
 
   @ParameterizedTest

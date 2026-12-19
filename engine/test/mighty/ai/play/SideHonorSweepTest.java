@@ -121,7 +121,7 @@ class SideHonorSweepTest {
   }
 
   @Test
-  void preservesFollowDecisionWhenOtherSeatsAlreadyPlayed() {
+  void holdsLastTrumpAndDiscardsWithoutFeedingPoints() {
     var history = SEPARATED_HISTORY.clone();
     history[5] = "C7 D8 CK S6 C6";
     var hands = SEPARATED_HANDS.clone();
@@ -134,7 +134,16 @@ class SideHonorSweepTest {
     var view = round.currentView();
     assertEquals(new Seat(0), view.self());
     assertEquals(List.of(new Seat(1)), new PlayFacts(view).remainingSeats());
-    assertChoice("H2", view);
+    var policy = new RulePlayPolicy();
+    var chosen = policy.choose(view);
+    assertTrue(new PlayFacts(view).legalActions().contains(chosen));
+    assertTrue(List.of(card("D3"), card("D9")).contains(chosen.card()),
+        () -> {
+          var traces = new java.util.ArrayList<TurnTrace>();
+          policy.recommend(view, traces::add);
+          return "Hold the last trump against the live diamond attack without donating DQ; got "
+              + chosen + "; trace=" + traces.get(0);
+        });
   }
 
   private static void assertChoice(String expected, View view) {

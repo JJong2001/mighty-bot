@@ -16,3 +16,11 @@ Targeted `PendingStrategyCounterfactualTest` fixes the acting observation, aucti
 - #25 is exact old B02: 16 clubs from seat 0; seat 1 has SA SK CK CQ CJ C7 C2 D5 H4 H2. Expected PASS as already decided. Current policy offers 16NT in the targeted test. The independent fixed 32-deal comparison of team exposure and evaluated options still passes; it does not override the direct policy verdict. Reproduce from engine with gradlew.bat testSlow --tests "*RuleBiddingPolicyTest.passesRatherThanContestingSixteenClubsWithMightyAndFiveClubs". This is a separate new confirmed case in addition to the preserved original 11, not an extrapolation from the blind 04 questions.
 
 The other failing tests remain visible; the original 11 confirmed engine reproductions are unchanged. Scenarios with differences are not automatically deleted. No Full run, production change or changes to the other agent's previously passing test set.
+
+## User answers and selective results
+
+[Blind adjudication 04](blind-adjudication-04.md) links the original physical rows to
+the updated checks and observed choices. Of the ten exact cases, four are
+confirmed policy discrepancies, four corrected expectations pass, one rejected
+synthetic parameter was removed, and one live preparation comparison remains
+open. The original eleven handoff cases are unchanged. #22 remains independent.

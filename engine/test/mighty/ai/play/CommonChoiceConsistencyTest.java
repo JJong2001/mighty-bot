@@ -98,7 +98,7 @@ class CommonChoiceConsistencyTest {
   }
 
   @Test
-  void ordinaryOpeningSupportIsNotEquivalentWhenEnemiesCanRuffBehind() {
+  void risksAnOrdinaryAceToKeepMightyOnAScorelessOpening() {
     var contract = new mighty.game.bidding.Bid(16, Trump.DIAMOND);
     var v = replay(contract, contract, new CardFriend(card("SA")),
         List.of("H3 SK D6 D7 D8 D9 D10 DJ DQ DK",
@@ -112,7 +112,7 @@ class CommonChoiceConsistencyTest {
     assertTrue(facts.legalActions().contains(p(1, "HA").action()));
     assertTrue(facts.legalActions().contains(p(1, "SA").action()));
     assertFalse(facts.isSecured(p(1, "HA")));
-    assertEquals(card("SA"), policy.choose(v).card());
+    assertEquals(card("HA"), policy.choose(v).card());
   }
 
   private final RulePlayPolicy policy = new RulePlayPolicy();

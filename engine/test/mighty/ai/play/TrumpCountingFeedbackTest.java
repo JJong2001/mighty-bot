@@ -61,7 +61,11 @@ class TrumpCountingFeedbackTest {
         buried, history, trick);
     assertEquals(new Seat(0), v.self());
     assertTrue(new PlayFacts(v).winningActions().contains(p(0, low).action()));
-    assertEquals(card(low), policy.choose(v).card());
+    // In the one-higher-queen case, bank the jack's point while it wins;
+    // the remaining low ruffs can still win elsewhere or draw the queen without donating a point.
+    var expected = own.equals("S3 S5 SJ") && blocker.equals("SQ") ? "SJ" : low;
+    assertTrue(new PlayFacts(v).winningActions().contains(p(0, expected).action()));
+    assertEquals(card(expected), policy.choose(v).card());
   }
 
   @ParameterizedTest

@@ -2,6 +2,7 @@ package mighty.ai.preparation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import mighty.data.CardParser;
@@ -35,8 +36,10 @@ class NoTrumpClubKingDiscardTest {
     var view = new DiscardView(DECLARER, NO_TRUMP, CardParser.parseList(HAND), auction);
     var plan = new PreparationPlanner().choose(view, awarded, history);
 
-    assertEquals(NO_TRUMP, plan.contract());
-    assertEquals(CardParser.parseList("D6 D9 C9"), plan.discarded());
+    assertEquals(NO_TRUMP, plan.contract(), () -> "Live preparation chose " + plan);
+    assertEquals(3, plan.discarded().size());
+    assertTrue(plan.discarded().containsAll(CardParser.parseList("D6 D9 C9")),
+        () -> "Keep C3 as the low entry to the club ace; plan: " + plan);
     var kept = view.hand().stream().filter(card -> !plan.discarded().contains(card)).toList();
     var friendView =
         DiscardCandidateComparison.friendView(view, plan.contract(), history, kept, plan.discarded());
