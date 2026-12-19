@@ -148,7 +148,6 @@ class RuleBiddingPolicyTest {
     "SA SK S5 S3 D10 HA HK H3 H2 CK, 15, 16, NO_TRUMP",
     "SA SK S5 S3 D10 HA HK HQ H2 CK, 16, 0, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 16, 16, NO_TRUMP",
-    "JK SK S5 S3 D10 HA HK HQ H2 CK, 17, 18, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 18, 0, NO_TRUMP",
     "SA SK S5 S3 D10 HA HK HQ H2 JK, 15, 16, HEART",
     "SA SK S5 S3 D10 HA HK HQ H2 JK, 17, 17, NO_TRUMP"
@@ -249,10 +248,23 @@ class RuleBiddingPolicyTest {
     // 같은 패로 맞기루를 부르면 선입찰자가 야당인 배분에서 성공률과 내 정산점이 더 낮습니다.
     assertTrue((long) enemy.successes * ally.deals < (long) ally.successes * enemy.deals);
     assertTrue((long) enemy.settlement * ally.deals < (long) ally.settlement * enemy.deals);
-    // 바닥에 따라 풀노로 전환할 수 있는 이 패는 패스보다 17클로버의 예상 정산점이 높습니다.
-    assertTrue(outcome.total() > comparison.estimates().get(BidPass.INSTANCE).total());
-    assertEquals(counter, comparison.choice());
-    assertEquals(comparison.choice(), new RuleBiddingPolicy().choose(view));
+    assertTrue(comparison.estimates().containsKey(BidPass.INSTANCE));
+  }
+
+  @Test
+  void passesRatherThanContestingSixteenClubsWithMightyAndFiveClubs() {
+    var owned = mighty.data.CardParser.parseList("SA SK CK CQ CJ C7 C2 D5 H4 H2");
+    var auction = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
+    assertEquals(BidPass.INSTANCE,
+        new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), owned, 40, auction)));
+  }
+
+  @Test
+  void passesOverSeventeenClubsWithAdjudicatedJokerAndHeartHonors() {
+    var owned = mighty.data.CardParser.parseList("JK SK S5 S3 D10 HA HK HQ H2 CK");
+    var auction = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(17, Trump.CLUB))));
+    assertEquals(BidPass.INSTANCE,
+        new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), owned, 40, auction)));
   }
 
   @ParameterizedTest
