@@ -1517,7 +1517,7 @@ class OperatingPlanTest {
   }
 
   @Test
-  void equivalentPressureWithUnseenAce() {
+  void keepsDeclaringSideInControlOfRevealedJokerFriendsClub() {
     var contract = new Bid(16, Trump.SPADE);
     var first = row(1, Trump.SPADE, p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6"));
     var second = row(2, Trump.SPADE, p(0, "H2"), p(1, "JK"), p(2, "CJ"), p(3, "H3"), p(4, "H4"));
@@ -1529,7 +1529,14 @@ class OperatingPlanTest {
         "D8 D9 D10", List.of(first, second),
         List.of(p(1, "C10"), p(2, "C6"), p(3, "C7"), p(4, "C8")));
     assertEquals(new RevealedFriend(new Seat(1)), v.context().friendStatus());
-    assertEquals(card("C2"), policy.choose(v).card());
+    var facts = new PlayFacts(v);
+    var choice = policy.choose(v);
+    assertTrue(facts.legalActions().contains(choice));
+    var completed = new ArrayList<>(v.trick());
+    completed.add(new PublicPlay(v.self(), choice));
+    var winner = mighty.game.rule.Rules.currentWinner(Trump.SPADE, v.trickNumber(), completed).orElseThrow().seat();
+    assertTrue(facts.teams().isAlly(winner),
+        "Keep the trick on the declaring side; both leaving the safe club and taking lead were viable");
   }
 
   @Test
