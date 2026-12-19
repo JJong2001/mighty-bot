@@ -8,10 +8,12 @@ import mighty.data.CardParser;
 import mighty.game.*;
 import mighty.game.action.*;
 import mighty.game.bidding.Bid;
+import mighty.game.bidding.BiddingResult;
 import mighty.game.deal.DeckFactory;
 import mighty.game.friend.*;
 import mighty.game.observation.*;
 import mighty.game.rule.Rules;
+import mighty.game.round.RoundState;
 import mighty.game.trick.*;
 import mighty.model.*;
 
@@ -72,6 +74,28 @@ final class PlayTestFixture {
         selection,
         new Context(order, new Seat(declarer), friend, history),
         trick);
+  }
+
+  /** 전체 배분을 합법적으로 재생한 뒤, 차례인 좌석의 관측만 반환합니다. */
+  static View replay(Bid award, Bid contract, FriendSelection friend, List<String> hands,
+                     String buried, List<PublicTrick> history) {
+    var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
+    var dealt = new HashMap<Seat, List<Card>>();
+    for (int i = 0; i < seats.size(); i++) {
+      dealt.put(seats.get(i), CardParser.parseList(hands.get(i)));
+    }
+    var kitty = CardParser.parseList(buried);
+    var declarer = seats.get(0);
+    var round = RoundState.start(order, new BiddingResult(declarer, award), dealt, kitty,
+        List.of(new mighty.game.bidding.PublicBid(declarer, new mighty.game.bidding.BidOffer(award))));
+    round.takeKitty(declarer);
+    if (!award.equals(contract)) round.reviseContract(declarer, contract);
+    round.discard(declarer, kitty);
+    round.chooseFriend(declarer, friend);
+    history.forEach(trick -> trick.cards().forEach(round::play));
+    assertEquals(history, round.history(), "Replay must reproduce winners and actor order");
+    return round.currentView();
   }
 
   /** 카운팅 검사 전용 공개 이력. 실제 승자·차례·중복은 검사하며 상대의 손패는 만들지 않습니다. */

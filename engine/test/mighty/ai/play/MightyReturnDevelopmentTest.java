@@ -10,6 +10,8 @@ import mighty.game.friend.CardFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.observation.Context;
 import mighty.game.observation.View;
+import mighty.game.rule.Rules;
+import mighty.game.trick.PublicPlay;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
@@ -45,8 +47,16 @@ class MightyReturnDevelopmentTest {
     var facts = new PlayFacts(v);
     assertTrue(facts.isAllyTrickSecured());
     var policy = new RulePlayPolicy();
-    assertNotEquals(card("SA"), policy.choose(v).card());
-    assertNotEquals(card("SA"), policy.chooseForContractTrial(v).card());
+    var friend = facts.currentWinner().orElseThrow().seat();
+    assertEquals(new Seat(1), friend);
+    assertEquals(card("CK"), facts.currentWinner().orElseThrow().action().card());
+    for (var action : List.of(policy.choose(v), policy.chooseForContractTrial(v))) {
+      assertTrue(facts.legalActions().contains(action));
+      var completed = new java.util.ArrayList<>(v.trick());
+      completed.add(new PublicPlay(v.self(), action));
+      assertEquals(friend, Rules.currentWinner(NT, v.trickNumber(), completed).orElseThrow().seat(),
+          "The declarer must not cover the secured friend with any card, including ordinary A");
+    }
   }
 
   @Test

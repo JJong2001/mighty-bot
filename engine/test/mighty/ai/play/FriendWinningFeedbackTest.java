@@ -103,7 +103,8 @@ class FriendWinningFeedbackTest {
             UnrevealedFriend.INSTANCE,
             h,
             trick);
-    assertEquals(card("S9"), policy.choose(v).card());
+    // FriendAllyWinningTest already covers the S9 choice at this exact prefix.
+    // Here the completed S9 trick is input; only the distinct subsequent S7 lead is asserted.
     var used = new HashSet<Card>(v.publicCardHistory().cards());
     used.addAll(v.hand());
     used.add(card("S8"));

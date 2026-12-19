@@ -66,7 +66,7 @@ class FriendIntentAssessmentTest {
   }
 
   @Test
-  void leadFrameKeepsReturnAndIndependentWinsSeparate() {
+  void leadFrameSeparatesTheAwardFromLaterReturnSignals() {
     var n = Trump.NO_TRUMP;
     var v = view(1, 0, n, 20, "HK H9 DK D9 SQ S9 S8 C6 C7", "",
         new CardFriend(card("CA")), new RevealedFriend(new Seat(1)),
@@ -88,6 +88,30 @@ class FriendIntentAssessmentTest {
     assertTrue(f.targets().stream().anyMatch(t -> t.suit()==mighty.model.Suit.HEART));
     assertTrue(f.supported().isEmpty());
     assertEquals(f, FriendIntentAssessment.inspect(decorated, new PlayFacts(decorated), facts.legalActions()));
+  }
+
+  @Test
+  void independentHeartWinnerDoesNotResolveTheSpadeReturnTiming() {
+    var n = Trump.NO_TRUMP;
+    var v = PlayTestFixture.replay(new mighty.game.bidding.Bid(20, Trump.SPADE),
+        new mighty.game.bidding.Bid(20, n), new CardFriend(card("CA")),
+        List.of(
+            "D8 C3 S3 S4 S5 S6 S7 S10 SJ SK",
+            "D2 CA HA H9 DK D9 SQ S9 S8 C7",
+            "JK C4 D5 D6 D7 D10 DJ DQ DA H2",
+            "D3 C5 H3 H4 H5 H6 H7 H8 H10 HJ",
+            "SA C2 HQ HK C8 C9 C10 CJ CQ CK"), "S2 D4 C6", List.of(
+            row(1,n,p(0,"D8"),p(1,"D2"),p(2,"JK"),p(3,"D3"),p(4,"SA")),
+            row(2,n,p(4,"C2"),p(0,"C3"),p(1,"CA"),p(2,"C4"),p(3,"C5"))));
+    var facts = new PlayFacts(v);
+    var frame = FriendIntentAssessment.inspect(v, facts, facts.legalActions());
+    assertEquals(FriendIntentAssessment.Handoff.NOT_ON_THIS_TRICK, frame.handoff());
+    assertTrue(frame.targets().stream().anyMatch(t -> t.suit() == mighty.model.Suit.SPADE
+        && t.ordinaryReturnAvailable()));
+    assertEquals(List.of(card("HA")), frame.tempo().independentWins().stream()
+        .map(mighty.game.action.Action::card).toList());
+    assertEquals(FriendIntentAssessment.Timing.CASH_OR_RETURN, frame.tempo().timing());
+    assertTrue(frame.supported().isEmpty(), "A diagnostic must not bind the lead here");
   }
 
   private static FriendIntentAssessment.Frame assertChoice(

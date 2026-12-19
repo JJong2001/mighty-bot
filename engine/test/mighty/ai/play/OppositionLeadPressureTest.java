@@ -4,11 +4,15 @@ import static mighty.ai.play.PlayTestFixture.card;
 import static mighty.ai.play.PlayTestFixture.row;
 import static mighty.ai.play.PlayTestFixture.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.ArrayList;
 import java.util.List;
 import mighty.data.ActionConverter;
 import mighty.game.Seat;
+import mighty.game.bidding.Bid;
+import mighty.model.Suit;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.trick.PublicPlay;
@@ -49,24 +53,46 @@ class OppositionLeadPressureTest {
 
   @Test
   void repeatsTheOpeningSuitAfterAnotherOpponentsRuff() {
-    var trump = Trump.SPADE;
-    var position = view(4, 0, trump, 15, "H3 H10 CA CK CQ D7 S2", "",
-        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
-        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=S7 4=S8",
-            "2=H2 3=D5 4=S9 0=H9 1=HJ"),
-        List.of());
+    var position = afterAllyRuffWithReturnLead(false);
     assertEquals("H10", ActionConverter.encode(new RulePlayPolicy().choose(position)));
   }
 
   @Test
   void doesNotOfferThePointCardWhenAnEnemyCanRuff() {
-    var trump = Trump.SPADE;
-    var position = view(4, 0, trump, 15, "H3 H10 CA C2 D7 S2 C3", "",
-        new CardFriend(card("H4")), new RevealedFriend(new Seat(1)),
-        history(trump, "0=HA 1=H4 2=H7 3=H5 4=D6", "0=S4 1=S6 2=SA 3=S7 4=S8",
-            "2=H2 3=D5 4=S9 0=H9 1=C5"),
-        List.of());
+    var position = afterAllyRuffWithReturnLead(true);
     assertEquals("H3", ActionConverter.encode(new RulePlayPolicy().choose(position)));
+  }
+
+  private static mighty.game.observation.View afterAllyRuffWithReturnLead(boolean enemyVoid) {
+    var trump = Trump.SPADE;
+    var contract = new Bid(15, trump);
+    var cards = enemyVoid ? List.of(
+            "HA S4 H9 D9 H5 HJ HQ HK S5 S10",
+            "H4 S6 C5 D4 SJ SQ SA D6 D7 D8",
+            "H7 SK H2 D2 D10 DJ DQ DK C7 C8",
+            "C2 S7 S9 D5 C9 C10 CJ CQ CK JK",
+            "H6 S8 H8 DA H3 H10 CA C3 S2 C4") : List.of(
+            "HA S4 H9 D9 H5 HQ HK S5 S10 SJ",
+            "H4 S6 HJ D4 SQ SA D6 D7 D8 D10",
+            "H7 SK H2 D2 DJ DQ DK C3 C4 C5",
+            "C2 S7 S9 D5 C7 C8 C9 C10 CJ JK",
+            "H6 S8 H8 DA H3 H10 CA CK CQ S2");
+    var completed = history(trump,
+        "0=HA 1=H4 2=H7 3=C2 4=H6", "0=S4 1=S6 2=SK 3=S7 4=S8",
+        enemyVoid ? "2=H2 3=S9 4=H8 0=H9 1=C5" : "2=H2 3=S9 4=H8 0=H9 1=HJ",
+        "3=D5 4=DA 0=D9 1=D4 2=D2");
+    var v = PlayTestFixture.replay(contract, contract, new CardFriend(card("H4")),
+        cards, "S3 D3 C6", completed);
+    var facts = new PlayFacts(v);
+    assertEquals(new Seat(4), v.self());
+    assertEquals(new Seat(3), completed.get(2).winner());
+    assertTrue(facts.cards().isVoid(new Seat(3), Suit.HEART));
+    assertEquals(enemyVoid, facts.cards().isVoid(new Seat(1), Suit.HEART));
+    if (enemyVoid) assertTrue(facts.locations().countRange(new Seat(1), Suit.SPADE).maximum() > 0);
+    else assertFalse(facts.cards().isVoid(new Seat(0), Suit.HEART));
+    assertTrue(facts.legalActions().stream().anyMatch(a -> a.card().equals(card("H3"))));
+    assertTrue(facts.legalActions().stream().anyMatch(a -> a.card().equals(card("H10"))));
+    return v;
   }
 
   private static final String[] SPADE_PRESSURE_HISTORY = {

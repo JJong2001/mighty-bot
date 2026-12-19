@@ -1548,22 +1548,21 @@ class OperatingPlanTest {
     var first = row(1, Trump.NO_TRUMP, p(0, "DK"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
     var second = row(2, Trump.NO_TRUMP, p(0, "SJ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
     var third = row(3, Trump.NO_TRUMP, p(0, "H2"), p(1, "HA"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
-    View v =
-        view(
-            1,
-            0,
-            Trump.NO_TRUMP,
-            17,
-            "SK SQ JK H6 C2 C3 D6",
-            "D8 D9 D10",
-            new CardFriend(card("JK")),
-            new RevealedFriend(new Seat(1)),
-            List.of(first, second, third),
-            List.of());
-    Action action = policy.choose(v);
-    assertFalse(action.card() instanceof StandardCard c && c.suit() == Suit.SPADE);
-    if (action instanceof JokerLead lead) {
-      assertNotEquals(Suit.SPADE, lead.declaredSuit());
+    var contract = new mighty.game.bidding.Bid(17, Trump.NO_TRUMP);
+    var v = PlayTestFixture.replay(contract, contract, new CardFriend(card("JK")),
+        List.of(
+            "DK SJ H2 S6 S7 S8 S9 S10 SA D7",
+            "D2 S2 HA SK SQ JK H6 C2 C3 D6",
+            "D3 S3 H3 DJ DQ DA H7 H8 H9 H10",
+            "D4 S4 H4 HJ HQ HK C4 C5 C6 C7",
+            "D5 S5 H5 C8 C9 C10 CJ CQ CK CA"), "D8 D9 D10", List.of(first, second, third));
+    assertInstanceOf(UnrevealedFriend.class, v.context().friendStatus());
+    assertTrue(v.hand().contains(card("JK")));
+    assertTrue(new PlayFacts(v).legalActions().stream().anyMatch(a ->
+        a.card() instanceof StandardCard c && c.suit() == Suit.SPADE));
+    for (var action : List.of(policy.choose(v), policy.chooseForContractTrial(v))) {
+      assertFalse(action.card() instanceof StandardCard c && c.suit() == Suit.SPADE);
+      if (action instanceof JokerLead lead) assertNotEquals(Suit.SPADE, lead.declaredSuit());
     }
   }
 

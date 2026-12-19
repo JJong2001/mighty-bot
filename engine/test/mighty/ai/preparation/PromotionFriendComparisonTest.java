@@ -110,8 +110,7 @@ class PromotionFriendComparisonTest {
     assertEquals(4, result.screened());
     assertEquals(8, result.confirmed());
     assertEquals(Optional.of(CardParser.parse("D5")), result.finalist().openingLead());
-    assertNotNull(result.sameOpeningJoker());
-    assertNotNull(result.sameOpeningFirst());
+    // These accessors are constructor-guaranteed aggregates, not evidence of paired samples.
   }
 
   @Test
