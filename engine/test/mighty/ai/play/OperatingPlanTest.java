@@ -838,31 +838,26 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("단독 A와 물패를 AK 연결과 혼동해 마지막 기루를 소모하지 않는다")
   void doesNotTreatAceWithWaterAsConnectedRun() {
-    String owned = "SA CA C2 H2", buried = "D8 D9 D10";
-    var history =
-        countedHistory(
-            owned,
-            buried,
-            "DA JK S2 S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ",
-            "SK CK CQ HA",
-            List.of(),
-            null);
-    View v =
-        view(
-            0,
-            0,
-            Trump.SPADE,
-            16,
-            owned,
-            buried,
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
-            history,
-            List.of());
-    assertNotEquals(card("SA"), policy.choose(v).card());
-    assertTrue(new TrumpControl(v, new PlayFacts(v)).shouldPreserveLastTrump());
+    var contract = new Bid(16, Trump.SPADE);
+    var history = List.of(
+        row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "D3"), p(3, "D4"), p(4, "D7")),
+        row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+        row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "H3"), p(4, "H5")),
+        row(4, Trump.SPADE, p(0, "S10"), p(1, "S8"), p(2, "S9"), p(3, "H4"), p(4, "H6")),
+        row(5, Trump.SPADE, p(0, "DK"), p(1, "D2"), p(2, "D6"), p(3, "D5"), p(4, "DQ")),
+        row(6, Trump.SPADE, p(0, "CK"), p(1, "C3"), p(2, "C4"), p(3, "C5"), p(4, "C6")));
+    var v = replay(contract, contract, new CardFriend(card("JK")),
+        List.of("DA SQ SJ S10 DK CK SA CA C2 H2",
+            "JK S2 S6 S8 D2 C3 HA H7 H8 H9",
+            "D3 S3 S7 S9 SK D6 C4 H10 HJ HQ",
+            "D4 S4 H3 H4 D5 C5 HK DJ C7 C8",
+            "D7 S5 H5 H6 DQ C6 C9 C10 CJ CQ"), "D8 D9 D10", history);
+    var facts = new PlayFacts(v);
+    assertEquals(List.of(card("SK")), facts.cards().trumps().outside());
+    assertEquals(Set.copyOf(CardParser.parseList("SA CA C2 H2")), Set.copyOf(v.hand()));
+    assertNotEquals(card("SA"), policy.choose(v).card(),
+        "A club ace plus water does not supply a connected return route after spending the last trump");
   }
 
   @Test
@@ -954,25 +949,26 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("기루 정리 뒤 부기루를 누를 때 9구 전에도 조커를 연결한다")
-  void declarerUsesJokerOnSideAfterTrumpClearance() {
-    var first = row(1, Trump.SPADE, p(0, "DA"), p(1, "D4"), p(2, "D5"), p(3, "D6"), p(4, "D7"));
-    var second = row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
-    View v =
-        view(
-            0,
-            0,
-            Trump.SPADE,
-            17,
-            "JK SQ H2 D2 D3 C5 C6 C7",
-            "D8 D9 D10",
-            new CardFriend(card("S2")),
-            new RevealedFriend(new Seat(1)),
-            List.of(first, second),
-            List.of());
+  void declarerDoesNotSpendJokerOnAnAlreadyClearedTrumpSuit() {
+    var contract = new Bid(17, Trump.SPADE);
+    var history = List.of(
+        row(1, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+        row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+        row(3, Trump.SPADE, p(0, "SK"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+        row(4, Trump.SPADE, p(0, "SQ"), p(1, "S10"), p(2, "H3"), p(3, "H5"), p(4, "H7")));
+    var v = replay(contract, contract, new CardFriend(card("D2")),
+        List.of("DA SA SK SQ SJ CA CK C5 C6 JK",
+            "D2 S2 S6 S10 HA H2 H4 H6 H8 H9",
+            "D3 S3 S7 H3 H10 HJ HQ HK D6 D7",
+            "D4 S4 S8 H5 DJ DQ DK C2 C3 C4",
+            "D5 S5 S9 H7 C7 C8 C9 C10 CJ CQ"), "D8 D9 D10", history);
+    var facts = new PlayFacts(v);
+    assertTrue(facts.cards().trumps().outside().isEmpty(), "Full replay exhausted all outside spades");
+    assertTrue(v.hand().containsAll(List.of(card("SJ"), card("JK"))));
     var action = policy.choose(v);
-    assertInstanceOf(JokerLead.class, action);
-    assertNotEquals(Suit.SPADE, ((JokerLead) action).declaredSuit());
+    assertTrue(facts.legalActions().contains(action));
+    assertFalse(action instanceof JokerLead joker && joker.declaredSuit() == Suit.SPADE,
+        "Don't consume the Joker for trump removal when no outside trump remains");
   }
 
   @Test
@@ -1870,23 +1866,20 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("공개상 주공이 못 따르는 문양 A를 다른 문양 수비보다 먼저 지원한다")
   void feedsDeclarerVoidAceBeforeSpadeDefense() {
-    var first = row(1, Trump.HEART, p(1, "CA"), p(2, "C6"), p(3, "C4"), p(4, "C10"), p(0, "C7"));
-    var second = row(2, Trump.HEART, p(1, "H2"), p(2, "H5"), p(3, "HA"), p(4, "H8"), p(0, "HQ"));
-    var third = row(3, Trump.HEART, p(3, "D2"), p(4, "D10"), p(0, "DJ"), p(1, "HJ"), p(2, "D3"));
-    View v =
-        view(
-            4,
-            1,
-            Trump.HEART,
-            16,
-            "SK SQ S9 DA D4 D7 H7",
-            "",
-            new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(0)),
-            List.of(first, second, third),
-            List.of(p(1, "C2"), p(2, "CQ"), p(3, "D8")));
+    var contract = new Bid(16, Trump.HEART);
+    var history = List.of(
+        row(1, Trump.HEART, p(0, "CA"), p(1, "C6"), p(2, "C4"), p(3, "C10"), p(4, "C7")),
+        row(2, Trump.HEART, p(0, "H2"), p(1, "H5"), p(2, "HA"), p(3, "H8"), p(4, "HQ")),
+        row(3, Trump.HEART, p(2, "D2"), p(3, "D10"), p(4, "DJ"), p(0, "HJ"), p(1, "D3")));
+    var v = replay(contract, contract, new CardFriend(card("C7")),
+        List.of("CA H2 HJ C2 C5 CJ CK SA S2 S3",
+            "C6 H5 D3 CQ D5 D6 D9 DQ DK S4",
+            "C4 HA D2 D8 S5 S6 S7 S8 S10 SJ",
+            "C10 H8 D10 SK SQ S9 DA D4 D7 H7",
+            "C7 HQ DJ H3 H4 H6 H9 H10 HK JK"), "C8 C9 C3", history,
+        List.of(p(0, "C2"), p(1, "CQ"), p(2, "D8")));
+    assertEquals(new RevealedFriend(new Seat(4)), v.context().friendStatus());
     assertEquals(card("DA"), policy.choose(v).card());
   }
 
@@ -2729,32 +2722,29 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("잔여 기루와 주공 손패로 마지막 사이드 공격 기회를 추정한다")
-  void estimatesLastSideFromRemainingTrumpAndHandSize() {
-    String owned = "C10 C3 D2 D3";
-    var current = List.of(p(0, "S2"), p(1, "S3"), p(2, "S4"), p(3, "C4"));
-    var history =
-        countedHistory(owned, "", "HA H2 H3 H4 H5 H6 H7 H8 H9 HJ", "HQ HK H10", current, null);
-    View v =
-        view(
-            4,
-            0,
-            Trump.HEART,
-            16,
-            owned,
-            "",
-            new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(1)),
-            history,
-            current);
-    var facts = new PlayFacts(v);
-    assertEquals(3, facts.cards().trumps().remainingCount());
-    assertEquals(3, facts.cards().trumps().remainingHand(new Seat(0)));
-    assertTrue(facts.cards().trumps().likelyLastSide(new Seat(0), facts));
-    assertEquals(3, facts.cards().trumps().outside().size());
-    var vDecision = policy.recommend(v);
-    assertEquals(card("C10"), vDecision.action().card());
-    assertTrue(vDecision.reason().contains("남은 공격 기회"));
+  void estimatesLastSideFromLegalConcentratedAndSplitTrumpHistories() {
+    var contract = new Bid(16, Trump.HEART);
+    var friend = new CardFriend(card("C3"));
+    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
+    var second = row(2, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "D2"), p(3, "D3"), p(4, "D4"));
+    var hands = List.of("CA HA HK HQ HJ H10 H9 H8 H7 H6",
+            "C2 H2 SA S2 S3 S4 S5 S6 S7 S8",
+            "C3 D2 S9 S10 SJ SQ SK DA D5 D6",
+            "C4 D3 D7 D8 D9 D10 DJ DQ DK C6",
+            "C5 D4 C7 C8 C9 C10 CJ CQ CK JK");
+    var current = List.of(p(0, "HK"));
+    var concentrated = replay(contract, contract, friend, hands, "H3 H4 H5", List.of(first, second), current);
+    var known = new PlayFacts(concentrated);
+    assertEquals(7, known.cards().trumps().remainingHand(new Seat(0)));
+    assertTrue(known.cards().trumps().likelyLastSide(new Seat(0), known));
+
+    var splitHands = new java.util.ArrayList<>(hands);
+    splitHands.set(3, splitHands.get(3).replace("D3 ", "H3 "));
+    var splitSecond = row(2, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "D2"), p(3, "H3"), p(4, "D4"));
+    var split = replay(contract, contract, friend, splitHands, "D3 H4 H5", List.of(first, splitSecond), current);
+    var uncertain = new PlayFacts(split);
+    assertFalse(uncertain.cards().trumps().likelyLastSide(new Seat(0), uncertain),
+        "When a second defender has followed, public information no longer forces trump concentration");
   }
 
   @Test

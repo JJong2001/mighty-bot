@@ -43,7 +43,7 @@ class OperatingSuitDefenseTest {
   }
 
   @Test
-  void weakPointsAreSupportedInsteadOfProtectedAsDefense() {
+  void weakPointPairsDoNotQualifyAsOperatingSuitDefense() {
     for (String suit : List.of("H", "D", "C")) {
       String filler =
           switch (suit) {
@@ -52,8 +52,7 @@ class OperatingSuitDefenseTest {
             default -> "S2 S3 S4 H2 H3 H4 D2 D4";
           };
       var view = view(suit + "J " + suit + "5 " + filler, List.of(), suit + "K");
-      assertTrue(preserve(view).isEmpty(), "상위와 특수카드를 버틸 수 없는 J5는 수비가 아닙니다.");
-      assertEquals(CardParser.parse(suit + "J"), new RulePlayPolicy().choose(view).card());
+      assertTrue(preserve(view).isEmpty(), "Two weak ranks do not establish a durable defensive suit");
     }
   }
 

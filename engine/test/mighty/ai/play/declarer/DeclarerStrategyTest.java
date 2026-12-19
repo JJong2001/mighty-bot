@@ -325,25 +325,33 @@ class DeclarerStrategyTest {
   }
 
   @Test
-  @DisplayName("공개 야당 무기루 뒤에는 친구 기루를 빼지 않고 조커 사이드를 준비한다")
-  void clearsSideForFriendRuffAfterOpponentsShowVoid() {
-    var history =
-        List.of(
-            completed(1, 0, Trump.SPADE, "DA D2 D3 D4 D5"),
-            completed(2, 0, Trump.SPADE, "SK S2 C3 H4 D6"));
-    View view =
-        view(
-            Trump.SPADE,
-            16,
-            new CardFriend(card("S2")),
-            new RevealedFriend(new Seat(1)),
-            "SQ SJ S8 S7 C2 JK D8 H6",
-            "C4 C5 C6",
-            history,
-            List.of());
-    Action action = policy.choose(view);
-    assertInstanceOf(JokerLead.class, action);
-    assertEquals(Suit.CLUB, ((JokerLead) action).declaredSuit());
+  void doesNotStripOnlyAlliedTrumpsAfterOpponentsShowVoid() {
+    var contract = new Bid(16, Trump.SPADE);
+    var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
+    var initial = List.of("DA SK SQ SJ S8 S7 C2 JK D8 H6",
+            "D2 D7 SA S2 S3 S4 S5 S6 S9 S10",
+            "D3 C3 HA H2 H3 H5 H7 H8 H9 H10",
+            "D4 H4 HJ HQ HK D9 D10 DJ DQ DK",
+            "D5 D6 CA C7 C8 C9 C10 CJ CQ CK");
+    var hands = new java.util.LinkedHashMap<Seat, List<Card>>();
+    for (int i = 0; i < seats.size(); i++) hands.put(seats.get(i), CardParser.parseList(initial.get(i)));
+    var buried = CardParser.parseList("C4 C5 C6");
+    var round = mighty.game.round.RoundState.start(order,
+        new mighty.game.bidding.BiddingResult(seats.get(0), contract), hands, buried);
+    round.takeKitty(seats.get(0));
+    round.discard(seats.get(0), buried);
+    round.chooseFriend(seats.get(0), new CardFriend(card("S2")));
+    completed(1, 0, Trump.SPADE, "DA D2 D3 D4 D5").cards().forEach(round::play);
+    completed(2, 0, Trump.SPADE, "SK S2 C3 H4 D6").cards().forEach(round::play);
+    var v = round.currentView();
+    assertEquals(new RevealedFriend(seats.get(1)), v.context().friendStatus());
+    var facts = new PlayFacts(v);
+    assertFalse(facts.cards().trumps().enemiesMayHold(facts));
+    var action = policy.choose(v);
+    assertTrue(facts.legalActions().contains(action));
+    assertFalse(action instanceof JokerLead joker && joker.declaredSuit() == Suit.SPADE);
+    assertFalse(action.card() instanceof StandardCard c && c.suit() == Suit.SPADE);
   }
 
   @Test

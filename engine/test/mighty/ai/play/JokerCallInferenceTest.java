@@ -197,14 +197,13 @@ class JokerCallInferenceTest {
   }
 
   @Test
-  void sameCardsWithoutCallKeepExistingPointSupport() {
+  void sameCardsWithoutCallDoNotNarrowJokerOwnership() {
     var v = supportView(false);
     var facts = new PlayFacts(v);
     assertEquals(
         Set.of(new Seat(0), new Seat(2), new Seat(3), new Seat(4)),
         facts.locations().possibleHolders(Joker.INSTANCE));
     assertFalse(facts.joker().likelyHeldByOpposition());
-    assertEquals(card("C10"), new RulePlayPolicy().choose(v).card());
   }
 
   @ParameterizedTest

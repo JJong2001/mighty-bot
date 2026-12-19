@@ -570,34 +570,19 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("주공이 운영한 부기루 KJ 장수 수비를 남기기 위해 다른 문양 A를 지원한다")
   void keepsOperatingSuitDefenseOverSideAce() {
-    View base =
-        v(
-            2,
-            Trump.SPADE,
-            17,
-            "CK CJ C7 C6 HA H2 H3 H4 S2",
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
-            opening(),
-            p(0, "D2"),
-            p(1, "DA"));
-    var context = base.context();
-    View view =
-        ObservationFactory.create(
-            base.self(),
-            base.privateInfo(),
-            base.contract(),
-            base.friendSelection(),
-            new Context(
-                context.playOrder(),
-                context.declarer(),
-                context.friendStatus(),
-                context.history(),
-                List.of(new Bid(15, Trump.CLUB), new Bid(17, Trump.SPADE))),
-            base.trick());
-    assertEquals(card("HA"), policy.choose(view).card());
+    var award = new Bid(15, Trump.CLUB);
+    var contract = new Bid(17, Trump.SPADE);
+    var base = PlayTestFixture.replay(award, contract, new CardFriend(card("C5")),
+        List.of("CA D2 SA S3 S4 S5 S6 S7 S8 S9",
+            "C2 DA S10 SJ SQ SK H5 H6 H7 H8",
+            "C3 CK CJ C7 C6 HA H2 H3 H4 S2",
+            "C4 H9 H10 HJ HQ HK D3 D4 D5 D6",
+            "C5 D7 DJ DQ DK C8 C9 C10 CQ JK"), "D8 D9 D10", opening(),
+        List.of(p(0, "D2"), p(1, "DA")));
+    assertEquals(List.of(award, contract), base.context().contractHistory());
+    assertEquals(new RevealedFriend(new Seat(4)), base.context().friendStatus());
+    assertEquals(card("HA"), policy.choose(base).card());
   }
 
   @Test
@@ -717,30 +702,23 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("7장 중 점수4장인 야당은 동료 J에 사이드 점수를 지원한다")
   void pointHeavyOppositionDoesNotWaitForAbsoluteCertainty() {
+    var contract = new Bid(17, Trump.SPADE);
     var first = row(Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
-    var second =
-        new PublicTrick(
-            new TrickNumber(2),
-            List.of(p(0, "C2"), p(1, "C3"), p(2, "C4"), p(3, "CA"), p(4, "C5")),
-            new Seat(3));
-    var third =
-        new PublicTrick(
-            new TrickNumber(3),
-            List.of(p(3, "HA"), p(4, "H2"), p(0, "H3"), p(1, "H4"), p(2, "H5")),
-            new Seat(3));
-    View view =
-        v(
-            4,
-            Trump.SPADE,
-            17,
-            "CJ CQ DJ DQ C6 C7 S2",
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
-            List.of(first, second, third),
-            p(3, "HJ"));
-    assertEquals(1, policy.choose(view).card().points());
+    var second = new PublicTrick(new TrickNumber(2),
+        List.of(p(0, "C2"), p(1, "C3"), p(2, "C4"), p(3, "CA"), p(4, "C5")), new Seat(3));
+    var third = new PublicTrick(new TrickNumber(3),
+        List.of(p(3, "HA"), p(4, "H2"), p(0, "H3"), p(1, "H4"), p(2, "H5")), new Seat(3));
+    var view = PlayTestFixture.replay(contract, contract, new CardFriend(card("SK")),
+        List.of("DA C2 H3 SA S3 S4 S5 S6 S7 S8",
+            "D2 C3 H4 S9 S10 SJ SQ SK H6 H7",
+            "D3 C4 H5 H8 H9 H10 HQ HK D6 D7",
+            "D4 CA HA HJ DK C8 C9 C10 CK JK",
+            "D5 C5 H2 CJ CQ DJ DQ C6 C7 S2"), "D8 D9 D10", List.of(first, second, third),
+        List.of(p(3, "HJ")));
+    assertEquals(UnrevealedFriend.INSTANCE, view.context().friendStatus());
+    assertEquals(1, policy.choose(view).card().points(),
+        "The point-support choice remains open to review when alliance and future control are uncertain");
   }
 
   @Test
