@@ -1,0 +1,76 @@
+// Opt-in developer groups. The standard test task keeps its full scope.
+def smokePatterns = [
+    'mighty.CardTest', 'mighty.game.deal.DeckFactoryTest',
+    'mighty.game.bidding.LegalBiddingActionsTest', 'mighty.game.rule.LegalActionsTest',
+    'mighty.application.round.FullRoundIntegrationTest'
+]
+def corePatterns = smokePatterns + [
+    'mighty.game.*', 'mighty.application.bidding.BiddingServiceTest',
+    'mighty.application.round.StrategicRoundIntegrationTest.recommendationsDoNotUseHiddenHands',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.pairedUncertaintyDoesNotTreatSharedKittyVarianceAsBidVariance',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.confidentlySeparatesConsistentPairedScores',
+    'mighty.ai.play.FriendAllyWinningTest', 'mighty.ai.play.FriendWinningFeedbackTest',
+    'mighty.ai.play.FriendIntentAssessmentTest', 'mighty.ai.play.MightyReturnDevelopmentTest',
+    'mighty.ai.play.OppositionLeadPressureTest', 'mighty.ai.preparation.NoTrumpRebidRiskTest'
+]
+def slowPatterns = [
+    'mighty.ai.bidding.RuleBiddingPolicyTest',
+    'mighty.ai.bidding.BoardBaselineTest.jokerFriendRecoveryExample',
+    'mighty.ai.play.TumbleRetainedAceReplayTest',
+    'mighty.application.round.StrategicRoundIntegrationTest.strategicPoliciesCompleteAllTrumpCandidates',
+    'mighty.application.match.MatchSessionTest.currentUiSessionCompletesTwentyRoundsAndRecordsCurrentEngine',
+    'mighty.ai.preparation.NoTrumpUpgradeTest.comparesSeventeenNoTrumpAfterFifteenAwardWithFixedDiscards'
+]
+def experimentalPatterns = [
+    'mighty.ai.play.FullNoTrumpAwardReturnIntentTest.usesEvidencedAwardInBothPlayPathsOnlyWhenEnabled'
+]
+
+def registerTestGroup = { String name, String descriptionText, List includes, List excludes ->
+    tasks.register(name, Test) {
+        group = 'verification'
+        description = descriptionText
+        dependsOn tasks.named('testClasses')
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+        workingDir = projectDir
+        maxParallelForks = 1
+        systemProperty 'file.encoding', 'UTF-8'
+        systemProperty 'java.awt.headless', 'true'
+        useJUnitPlatform()
+        filter {
+            setFailOnNoMatchingTests(true)
+            includes.each { includeTestsMatching it }
+            excludes.each { excludeTestsMatching it }
+        }
+        testLogging { events 'failed', 'skipped' }
+    }
+}
+registerTestGroup('testSmoke', 'Basic game and round smoke checks', smokePatterns, [])
+registerTestGroup('testCore', 'Essential rules and selected strategy guards', corePatterns, [])
+registerTestGroup('testRegression', 'Default JUnit coverage except explicitly slow/research checks', [], slowPatterns + experimentalPatterns)
+registerTestGroup('testSlow', 'Slow simulation and bidding integration checks', slowPatterns, [
+    'mighty.ai.bidding.RuleBiddingPolicyTest.pairedUncertaintyDoesNotTreatSharedKittyVarianceAsBidVariance',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.confidentlySeparatesConsistentPairedScores'
+])
+// The two fast controls in the slow bidding class belong to the core/regression union.
+tasks.register('testBiddingControls', Test) {
+    group = 'verification'
+    description = 'Fast paired-sampling controls in the otherwise slow bidding suite'
+    dependsOn tasks.named('testClasses')
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    useJUnitPlatform()
+    filter {
+        includeTestsMatching 'mighty.ai.bidding.RuleBiddingPolicyTest.pairedUncertaintyDoesNotTreatSharedKittyVarianceAsBidVariance'
+        includeTestsMatching 'mighty.ai.bidding.RuleBiddingPolicyTest.confidentlySeparatesConsistentPairedScores'
+    }
+}
+tasks.named('testRegression') { dependsOn tasks.named('testBiddingControls') }
+registerTestGroup('testExperimental', 'Explicit opt-in policy behaviour; default flags unchanged', experimentalPatterns, [])
+tasks.register('testFull') {
+    group = 'verification'
+    description = 'Run the unchanged full engine suite plus bridge checks'
+    dependsOn tasks.named('test'), ':bridge:check'
+}

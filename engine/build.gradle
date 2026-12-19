@@ -123,3 +123,6 @@ tasks.register('releaseBot', Exec) {
             '-UseBuiltJars'
     }
 }
+
+// Optional developer test groups; does not change the default suite.
+apply from: 'gradle/test-groups.gradle'
