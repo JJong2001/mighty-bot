@@ -70,4 +70,19 @@ class ContractChangeRulesTest {
         ContractChangeRules.canChange(
             noTrump, noTrump, new Bid(18, Trump.SPADE), GamePhase.DISCARD));
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.EnumSource(value = Trump.class, names = "NO_TRUMP",
+      mode = org.junit.jupiter.params.provider.EnumSource.Mode.EXCLUDE)
+  void fifteenNoTrumpMaySwitchToSixteenSuitOnlyBeforeKitty(Trump suit) {
+    var award = new Bid(15, Trump.NO_TRUMP);
+    var oneStep = new Bid(16, suit);
+    var twoSteps = new Bid(17, suit);
+    assertTrue(ContractChangeRules.canChange(award, award, oneStep, GamePhase.BEFORE_KITTY));
+    for (var phase : java.util.List.of(GamePhase.DISCARD, GamePhase.FRIEND)) {
+      assertFalse(ContractChangeRules.canChange(award, award, oneStep, phase));
+      assertTrue(ContractChangeRules.canChange(award, award, twoSteps, phase));
+    }
+    assertFalse(ContractChangeRules.canChange(award, award, twoSteps, GamePhase.PLAY));
+  }
 }

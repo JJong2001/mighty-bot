@@ -104,19 +104,27 @@ class StrategicRoundIntegrationTest {
       BiddingResult award = assertInstanceOf(BiddingResult.class, bidding.result().orElseThrow());
       opening = award.declarer();
       completed++;
+      int testedSeed = seed;
       RoundState round = RoundState.start(fixture.order(), award, fixture.hands(), fixture.kitty());
-      RoundResult result = RoundService.strategic().playToEnd(round);
+      RoundService service = RoundService.strategic();
+      for (GamePhase expected : List.of(GamePhase.BEFORE_KITTY, GamePhase.DISCARD, GamePhase.FRIEND)) {
+        assertEquals(expected, round.phase());
+        int revisionsAlreadyChecked = round.contractHistory().size();
+        service.advance(round);
+        for (int i = revisionsAlreadyChecked; i < round.contractHistory().size(); i++) {
+          assertTrue(ContractChangeRules.canChange(
+                  award.contract(), round.contractHistory().get(i - 1),
+                  round.contractHistory().get(i), expected),
+              () -> "seed=" + testedSeed + ", phase=" + expected + ", award=" + award.contract()
+                  + ", public contract history=" + round.contractHistory());
+        }
+      }
+      int revisionsAtPlay = round.contractHistory().size();
+      RoundResult result = service.playToEnd(round);
       assertEquals(20, result.teamPoints() + result.oppositionPoints());
       assertEquals(round.contract(), result.contract());
       assertEquals(award.contract(), round.contractHistory().get(0));
-      for (int i = 1; i < round.contractHistory().size(); i++) {
-        assertTrue(
-            ContractChangeRules.canChange(
-                award.contract(),
-                round.contractHistory().get(i - 1),
-                round.contractHistory().get(i),
-                GamePhase.FRIEND));
-      }
+      assertEquals(revisionsAtPlay, round.contractHistory().size(), "play must not publish bid changes");
     }
   }
 

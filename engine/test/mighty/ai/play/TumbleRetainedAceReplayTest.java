@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
 import java.util.stream.IntStream;
+import java.util.function.Consumer;
+import mighty.game.friend.FriendSelection;
 import mighty.ai.preparation.*;
 import mighty.data.CardParser;
 import mighty.game.*;
@@ -24,13 +26,14 @@ class TumbleRetainedAceReplayTest {
   @ParameterizedTest
   @ValueSource(ints = {6, 7})
   void comparesDefenderRepliesWithoutAssumingClubReturn(int trick) {
-    var reference = afterWaterLead(trick);
+    var prefix = preparePrefix(round -> advanceAfterWaterLead(round, trick));
+    var reference = prefix.replay();
     var observation = reference.currentView();
     assertEquals(trick + 1, observation.trickNumber().value());
     assertEquals(Role.OPPOSITION, observation.role());
     var legal = new PlayFacts(observation).legalActions();
     for (Action reply : legal) {
-      var round = afterWaterLead(trick);
+      var round = prefix.replay();
       assertEquals(reference.history(), round.history());
       assertEquals(observation.hand(), round.currentView().hand());
       // 야당 본인이 아는 손패에서 합법 응수만 고릅니다. 주공에게는 전달하지 않습니다.
@@ -61,8 +64,8 @@ class TumbleRetainedAceReplayTest {
     }
   }
 
-  private static RoundState afterWaterLead(int trick) {
-    var round = beforeLead(trick);
+  private static void advanceAfterWaterLead(RoundState round, int trick) {
+    advanceBeforeLead(round, trick);
     round.play(
         new PublicPlay(
             round.currentView().self(),
@@ -72,13 +75,13 @@ class TumbleRetainedAceReplayTest {
       var view = round.currentView();
       round.play(new PublicPlay(view.self(), policy.choose(view)));
     }
-    return round;
   }
 
   @ParameterizedTest
   @ValueSource(ints = {6, 7})
   void comparesLegalLeadsBeforeSpendingJoker(int trick) {
-    var reference = beforeLead(trick);
+    var prefix = preparePrefix(round -> advanceBeforeLead(round, trick));
+    var reference = prefix.replay();
     var observation = reference.currentView();
     var legal = new PlayFacts(observation).legalActions();
     var usual = new RulePlayPolicy().recommend(observation);
@@ -93,7 +96,7 @@ class TumbleRetainedAceReplayTest {
             + usual);
     reference.history().forEach(t -> System.out.println("PUBLIC " + t));
     for (Action candidate : legal) {
-      var round = beforeLead(trick);
+      var round = prefix.replay();
       assertEquals(reference.history(), round.history());
       assertEquals(observation.hand(), round.currentView().hand());
       assertEquals(legal, new PlayFacts(round.currentView()).legalActions());
@@ -132,7 +135,54 @@ class TumbleRetainedAceReplayTest {
     }
   }
 
-  private static RoundState beforeLead(int trick) {
+  private static void advanceBeforeLead(RoundState round, int trick) {
+    var policy = new RulePlayPolicy();
+    while (round.history().size() < trick - 1) {
+      var view = round.currentView();
+      round.play(new PublicPlay(view.self(), policy.choose(view)));
+    }
+    assertEquals(round.declarer(), round.currentView().self());
+  }
+
+  private record Deal(PlayOrder order, Map<Seat, List<Card>> hands, List<Card> kitty) {
+    RoundState start() {
+      return RoundState.start(order,
+          new BiddingResult(new Seat(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
+    }
+  }
+
+  private record Prefix(Deal deal, List<Card> discards, FriendSelection friend, List<PublicPlay> plays) {
+    RoundState replay() {
+      var round = deal.start();
+      round.takeKitty(round.declarer());
+      round.discard(round.declarer(), discards);
+      round.chooseFriend(round.declarer(), friend);
+      plays.forEach(round::play);
+      return round;
+    }
+  }
+
+  private static Prefix preparePrefix(Consumer<RoundState> advance) {
+    var deal = fixedDeal();
+    var round = deal.start();
+    var actor = round.declarer();
+    round.takeKitty(actor);
+    var discards = new RuleDiscardPolicy().choose(round.discardView(actor));
+    round.discard(actor, discards);
+    var friend = new RuleFriendPolicy().choose(round.friendView(actor));
+    round.chooseFriend(actor, friend);
+    advance.accept(round);
+    var plays = new ArrayList<PublicPlay>();
+    round.history().forEach(trick -> plays.addAll(trick.cards()));
+    plays.addAll(round.currentTrick());
+    var prefix = new Prefix(deal, List.copyOf(discards), friend, List.copyOf(plays));
+    var replay = prefix.replay();
+    assertEquals(round.history(), replay.history());
+    assertEquals(round.currentView(), replay.currentView());
+    return prefix;
+  }
+
+  private static Deal fixedDeal() {
     var own = CardParser.parseList("S4 SA D6 DQ DK C6 CK H3 H7 JK");
     var kitty = CardParser.parseList("SK D3 H2");
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
@@ -146,19 +196,7 @@ class TumbleRetainedAceReplayTest {
     for (int s = 1; s < 5; s++) {
       hands.put(seats.get(s), List.copyOf(pool.subList((s - 1) * 10, s * 10)));
     }
-    var round =
-        RoundState.start(
-            order, new BiddingResult(seats.get(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
-    round.takeKitty(seats.get(0));
-    round.discard(seats.get(0), new RuleDiscardPolicy().choose(round.discardView(seats.get(0))));
-    round.chooseFriend(seats.get(0), new RuleFriendPolicy().choose(round.friendView(seats.get(0))));
-    var policy = new RulePlayPolicy();
-    while (round.history().size() < trick - 1) {
-      var view = round.currentView();
-      round.play(new PublicPlay(view.self(), policy.choose(view)));
-    }
-    assertEquals(seats.get(0), round.currentView().self());
-    return round;
+    return new Deal(order, Map.copyOf(hands), kitty);
   }
 
   @Test
