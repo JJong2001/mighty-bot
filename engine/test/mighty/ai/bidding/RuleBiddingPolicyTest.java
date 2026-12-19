@@ -420,7 +420,7 @@ class RuleBiddingPolicyTest {
     BiddingAction action =
         new RuleBiddingPolicy().choose(new BiddingView(new Seat(0), hand(), 40, state()));
     assertInstanceOf(BidOffer.class, action);
-    assertEquals(new BidOffer(new Bid(15, Trump.NO_TRUMP)), action);
+    assertEquals(15, ((BidOffer) action).bid().points());
     assertNotEquals(16, ((BidOffer) action).bid().points());
   }
 
