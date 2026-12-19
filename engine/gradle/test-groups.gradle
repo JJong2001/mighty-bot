@@ -18,6 +18,7 @@ def slowPatterns = [
     'mighty.ai.bidding.BoardBaselineTest.jokerFriendRecoveryExample',
     'mighty.ai.play.TumbleRetainedAceReplayTest',
     'mighty.application.round.StrategicRoundIntegrationTest.strategicPoliciesCompleteAllTrumpCandidates',
+    'mighty.application.round.StrategicRoundIntegrationTest.strategicAuctionToFinalScore',
     'mighty.application.match.MatchSessionTest.currentUiSessionCompletesTwentyRoundsAndRecordsCurrentEngine',
     'mighty.ai.preparation.NoTrumpUpgradeTest.comparesSeventeenNoTrumpAfterFifteenAwardWithFixedDiscards'
 ]
