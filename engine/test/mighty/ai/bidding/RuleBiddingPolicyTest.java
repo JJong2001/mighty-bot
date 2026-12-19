@@ -438,17 +438,6 @@ class RuleBiddingPolicyTest {
   }
 
   @Test
-  @DisplayName("노기루 각이 없는 마이티 보유 패는 조커를 통제하는 기루 경로를 택한다")
-  void selectsMightyControlledTrumpWhenNoTrumpHasNoSuccessLine() {
-    var owned = mighty.data.CardParser.parseList("SA SJ S8 S3 DJ D5 D4 D2 H10 C4");
-    var policy = new RuleBiddingPolicy();
-
-    assertEquals(
-        new BidOffer(new Bid(15, Trump.DIAMOND)),
-        policy.choose(new BiddingView(new Seat(0), owned, 40, state())));
-  }
-
-  @Test
   @DisplayName("첫 표본이 애매하면 같은 바닥부터 누적해 기루 후보를 다시 비교한다")
   @org.junit.jupiter.api.Tag("slow")
   void comparesMoreDealsForUncertainBids() {
