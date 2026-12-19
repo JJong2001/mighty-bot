@@ -31,7 +31,15 @@ def experimentalPatterns = [
     'mighty.ai.play.PendingStrategyCounterfactualTest.compareCoveringAnAlreadyWinningRevealedFriendOnTheReturn',
     'mighty.ai.play.PendingStrategyCounterfactualTest.compareKeepingDiamondLengthAfterADiamondAwardBecomesNoTrump',
     'mighty.ai.preparation.PendingPreparationComparisonTest',
-    'mighty.ai.bidding.PendingAuctionComparisonTest'
+    'mighty.ai.bidding.PendingAuctionComparisonTest',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareFollowUpPressureWhenDeclarerShowsAClubVoid',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareMightyOrOrdinaryAceWhenTheNamedKingReturnsClubs',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareFeedingTheAceOrKeepingItAgainstADeclarerVoid',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareProbeOrJokerLeadInTheSixteenNoTrumpSibling',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.comparePointSupportWhenAlliancesAreStillUnrevealed',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareStackingQueenOrHoldingItOnTheFirstTrick',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareAWeakenedTrumpWithAnActuallyDeclaredJokerFriend',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareAttackSuitsAfterEveryTrumpHasActuallyBeenPlayed'
 ]
 
 def registerTestGroup = { String name, String descriptionText, List includes, List excludes ->

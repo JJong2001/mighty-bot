@@ -62,8 +62,14 @@ class PendingPreparationComparisonTest {
         : options.stream().filter(c -> c.plan().contract().equals(award))
             .min(DiscardPlanExplorer.preference(view)).map(DiscardPlanExplorer.Candidate::plan);
     System.out.printf("PREP_PLAN row=107 live=%s diamonds=%s noTrump=%s%n", live, diamonds, noTrump);
-    if (diamonds.isEmpty() || noTrump.isEmpty()) return;
-    comparePrepared(107, seen, award, List.of(), diamonds.orElseThrow(), noTrump.orElseThrow(), false, 16);
+    assertTrue(noTrump.isPresent(), "The archived award must have an executable counterfactual arm");
+    var fallback = new PreparationPlan(new Bid(17, Trump.DIAMOND), CardParser.parseList("C2 H10 H2"),
+        new CardFriend(Joker.INSTANCE), "legal witness only",
+        Optional.of((StandardCard) CardParser.parse("SA")), Optional.empty());
+    // This is a proposed legal witness, not a candidate claimed to exist in the engine.
+    var testedDiamonds = diamonds.orElse(fallback);
+    System.out.printf("PREP_WITNESS row=107 generated=%b preparation=%s%n", diamonds.isPresent(), testedDiamonds);
+    comparePrepared(107, seen, award, List.of(), testedDiamonds, noTrump.orElseThrow(), false, 24);
   }
   private record Played(int immediate, boolean succeeded) {}
 

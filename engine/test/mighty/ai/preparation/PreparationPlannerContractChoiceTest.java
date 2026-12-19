@@ -47,29 +47,19 @@ class PreparationPlannerContractChoiceTest {
 
   @Test
   @DisplayName("바닥 뒤 노기루가 경쟁 불가면 가능한 기루 공약으로 전환한다")
-  void choosesSuitedContractWhenNoTrumpCannotCompeteAfterKitty() {
-    var hand = new ArrayList<>(CardParser.parseList("SA SJ S8 S3 DJ D5 D4 D2 H10 C4"));
-    hand.addAll(CardParser.parseList("D3 H2 C2"));
-    var awarded = new Bid(15, Trump.NO_TRUMP);
-
-    var plan =
-        new PreparationPlanner().choose(new DiscardView(new Seat(0), awarded, hand), awarded);
-    var retained = new ArrayList<>(hand);
-    retained.removeAll(plan.discarded());
-    var assessments = new BiddingHandEvaluator().assess(BiddingHand.from(retained));
-    var noTrump =
-        assessments.stream()
-            .filter(value -> value.trump() == Trump.NO_TRUMP)
-            .findFirst()
-            .orElseThrow();
-    var suited =
-        assessments.stream()
-            .filter(value -> value.trump() == plan.contract().trump())
-            .findFirst()
-            .orElseThrow();
-
-    assertFalse(noTrump.canCompete(), () -> "Actual preparation=" + plan + "; retained=" + retained);
-    assertTrue(suited.canCompete(), () -> "Actual preparation=" + plan + "; retained=" + retained + "; assessment=" + suited);
-    assertEquals(Trump.DIAMOND, plan.contract().trump());
+  void offersLegalDiamondRecoveryWhenTheAwardedNoTrumpHasNoRoute() {
+    var seen = CardParser.parseList("SA SJ S8 S3 DJ D5 D4 D2 H10 C4 D3 H2 C2");
+    var award = new Bid(15, Trump.NO_TRUMP);
+    var view = new DiscardView(new Seat(0), award, seen);
+    var candidate = new Bid(17, Trump.DIAMOND);
+    assertTrue(mighty.game.bidding.ContractChangeRules.canChange(
+        award, award, candidate, mighty.game.GamePhase.DISCARD));
+    var options = new DiscardPlanExplorer().explore(view, award).stream()
+        .map(DiscardPlanExplorer.Candidate::plan).toList();
+    assertTrue(options.stream().anyMatch(p -> p.contract().equals(candidate)
+            && p.friend().equals(new mighty.game.friend.CardFriend(mighty.model.Joker.INSTANCE))
+            && p.discarded().stream().noneMatch(c -> c instanceof mighty.model.StandardCard s
+                && s.suit() == mighty.model.Suit.DIAMOND)),
+        () -> "Admit the legal, five-diamond Joker-friend route for comparison; generated plans=" + options);
   }
 }

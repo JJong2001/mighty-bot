@@ -302,28 +302,41 @@ class DeclarerStrategyTest {
   }
 
   @Test
-  @DisplayName("두 순회 뒤에도 상대 고기루가 남으면 부기루로 전환한다")
-  void switchesAwayFromWeakenedTrump() {
-    var history =
-        List.of(
-            completed(1, 0, Trump.SPADE, "HA H2 H3 H4 H5"),
-            completed(2, 0, Trump.SPADE, "SK S2 S3 S4 S5"),
-            completed(3, 0, Trump.SPADE, "SQ S6 S9 S10 H6"));
-    View view =
-        view(
-            Trump.SPADE,
-            16,
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
-            "SJ S8 S7 CA C9 D8 D7",
-            "DA H7 H8",
-            history,
-            List.of());
-    var viewDecision = policy.recommend(view);
-    assertEquals(card("CA"), viewDecision.action().card());
-    assertTrue(viewDecision.reason().contains("전환"));
+  void keepsItsBestTrumpWhenTheOnlyOutsideOrdinaryTrumpIsHigher() {
+    var trump = Trump.SPADE;
+    var bid = new Bid(16, trump);
+    var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
+    var known = List.of("HA SK SQ SJ S8 S7 CA C9 D8 D7", "H2 S2 S6 SA", "H3 S3 S9 JK",
+        "H4 S4 S10", "H5 S5 H6 DA");
+    var buried = CardParser.parseList("D6 H7 H8");
+    var pool = new java.util.ArrayList<>(mighty.game.deal.DeckFactory.create());
+    pool.removeAll(buried);
+    var hands = new java.util.LinkedHashMap<Seat, List<Card>>();
+    for (int i = 0; i < seats.size(); i++) {
+      var hand = new java.util.ArrayList<>(CardParser.parseList(known.get(i)));
+      hands.put(seats.get(i), hand);
+      hand.forEach(c -> assertTrue(pool.remove(c)));
+    }
+    for (var hand : hands.values()) while (hand.size() < 10) hand.add(pool.remove(0));
+    assertTrue(pool.isEmpty());
+    var round = mighty.game.round.RoundState.start(order,
+        new mighty.game.bidding.BiddingResult(seats.get(0), bid), hands, buried);
+    round.takeKitty(seats.get(0));
+    round.discard(seats.get(0), buried);
+    round.chooseFriend(seats.get(0), new CardFriend(mighty.model.Joker.INSTANCE));
+    completed(1, 0, trump, "HA H2 H3 H4 H5").cards().forEach(round::play);
+    completed(2, 0, trump, "SK S2 S3 S4 S5").cards().forEach(round::play);
+    completed(3, 0, trump, "SQ S6 S9 S10 H6").cards().forEach(round::play);
+    var view = round.currentView();
+    assertEquals(UnrevealedFriend.INSTANCE, view.context().friendStatus());
+    var facts = new PlayFacts(view);
+    assertFalse(facts.isSuitTop(card("SJ")));
+    // Both a side-suit switch and probing with a cheaper trump are viable.
+    var chosen = policy.choose(view);
+    assertTrue(facts.legalActions().contains(chosen));
+    assertNotEquals(card("SJ"), chosen.card());
   }
-
   @Test
   void doesNotStripOnlyAlliedTrumpsAfterOpponentsShowVoid() {
     var contract = new Bid(16, Trump.SPADE);

@@ -48,3 +48,7 @@ are in Experimental and excluded from the everyday Regression group, but
 available in Full. No Full run and no engine changes. Original 11 handoff
 cases are untouched. One engine issue, five revised expectations and one
 removed unsupported oracle reduce the unresolved count from 54 to 47.
+
+Later settlement correction: rows #83–85 were declared solo. See
+[batch 07](paired-play-and-diamond-recovery-07.md#earlier-arithmetic-correction)
+for the actual solo chip amounts. Win/tie/loss counts and verdicts are unchanged.

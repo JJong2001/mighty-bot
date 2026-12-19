@@ -173,6 +173,122 @@ class PendingStrategyCounterfactualTest {
     compareRow71SaveClubDefenseOrFeedItsJack(true);
     compareRow55DrawRemainingTrumpOrDevelopASide(true);
   }
+
+  @Test
+  void compareFollowUpPressureWhenDeclarerShowsAClubVoid() {
+    var trump = Trump.SPADE;
+    var award = new Bid(15, Trump.HEART);
+    var bid = new Bid(17, trump);
+    var history = List.of(
+        row(1, trump, p(0,"H10"), p(1,"H3"), p(2,"H2"), p(3,"HK"), p(4,"H4")),
+        row(2, trump, p(3,"C9"), p(4,"C4"), p(0,"D2"), p(1,"C5"), p(2,"C6")));
+    var current = List.of(p(3,"CA"));
+    var known = new String[]{"DA SA SK SQ SJ S10 S9 S8", "", "", "", "C10 CJ CQ CK C8 D3 D4 S3"};
+    compare(new Tape(53, award, bid, new CardFriend(Joker.INSTANCE), completed(known,"D5 D6 D7",history,current),
+        "D5 D6 D7", history, current, "C10", "C8"), true);
+  }
+
+  @Test
+  void compareMightyOrOrdinaryAceWhenTheNamedKingReturnsClubs() {
+    var trump = Trump.NO_TRUMP;
+    var bid = new Bid(16, trump);
+    var history = List.of(row(1,trump,p(0,"D3"),p(1,"DK"),p(2,"D4"),p(3,"D5"),p(4,"D6")));
+    var current = List.of(p(1,"C2"),p(2,"C3"),p(3,"C6"),p(4,"C7"));
+    var known = new String[]{"SA C4 C5 C8 CA DQ DA HJ JK","","","",""};
+    compare(new Tape(56,bid,bid,new CardFriend(card("DK")),completed(known,"S2 S3 H2",history,current),
+        "S2 S3 H2",history,current,"SA","CA"),true);
+  }
+
+  @Test
+  void compareFeedingTheAceOrKeepingItAgainstADeclarerVoid() {
+    var trump = Trump.HEART;
+    var bid = new Bid(16, trump);
+    var history = List.of(
+        row(1,trump,p(0,"CA"),p(1,"C6"),p(2,"C4"),p(3,"C10"),p(4,"C7")),
+        row(2,trump,p(0,"H2"),p(1,"H5"),p(2,"HA"),p(3,"H8"),p(4,"HQ")),
+        row(3,trump,p(2,"D2"),p(3,"D10"),p(4,"DJ"),p(0,"HJ"),p(1,"D3")));
+    var current = List.of(p(0,"C2"),p(1,"CQ"),p(2,"D8"));
+    compare(new Tape(61,bid,bid,new CardFriend(card("C7")),
+        List.of("CA H2 HJ C2 C5 CJ CK SA S2 S3","C6 H5 D3 CQ D5 D6 D9 DQ DK S4",
+            "C4 HA D2 D8 S5 S6 S7 S8 S10 SJ","C10 H8 D10 SK SQ S9 DA D4 D7 H7",
+            "C7 HQ DJ H3 H4 H6 H9 H10 HK JK"),"C8 C9 C3",history,current,"DA","D4"),true);
+  }
+
+  @Test
+  void compareProbeOrJokerLeadInTheSixteenNoTrumpSibling() {
+    var trump = Trump.NO_TRUMP;
+    var bid = new Bid(16, trump);
+    var history = List.of(
+        row(1,trump,p(0,"D2"),p(1,"DA"),p(2,"D6"),p(3,"D4"),p(4,"DJ")),
+        row(2,trump,p(1,"D3"),p(2,"D7"),p(3,"D5"),p(4,"HJ"),p(0,"DK")),
+        row(3,trump,p(0,"SA"),p(1,"SJ"),p(2,"S7"),p(3,"S2"),p(4,"S3")),
+        row(4,trump,p(0,"HA"),p(1,"H8"),p(2,"H9"),p(3,"H7"),p(4,"H5")));
+    compare(new Tape(68,bid,bid,new CardFriend(card("DA")),List.of("D2 DK SA HA JK HQ H3 H2 C6 C5",
+        "DA D3 SJ H8 D8 D9 D10 DQ S4 S8","D6 D7 S7 H9 S9 S10 SQ SK H4 H6",
+        "D4 D5 S2 H7 H10 HK CA C2 C3 C4","DJ HJ S3 H5 C7 C8 C9 CJ CQ CK"),
+        "S6 C10 S5",history,List.of(),"H2","JK:H"),true);
+  }
+
+  @Test
+  void comparePointSupportWhenAlliancesAreStillUnrevealed() {
+    var trump = Trump.SPADE;
+    var bid = new Bid(17, trump);
+    var history = List.of(
+        row(1,trump,p(0,"DA"),p(1,"D2"),p(2,"D3"),p(3,"D4"),p(4,"D5")),
+        row(2,trump,p(0,"C2"),p(1,"C3"),p(2,"C4"),p(3,"CA"),p(4,"C5")),
+        row(3,trump,p(3,"HA"),p(4,"H2"),p(0,"H3"),p(1,"H4"),p(2,"H5")));
+    var current = List.of(p(3,"HJ"));
+    compare(new Tape(69,bid,bid,new CardFriend(card("SK")),List.of("DA C2 H3 SA S3 S4 S5 S6 S7 S8",
+        "D2 C3 H4 S9 S10 SJ SQ SK H6 H7","D3 C4 H5 H8 H9 H10 HQ HK D6 D7",
+        "D4 CA HA HJ DK C8 C9 C10 CK JK","D5 C5 H2 CJ CQ DJ DQ C6 C7 S2"),
+        "D8 D9 D10",history,current,"DJ","POLICY"),true);
+  }
+
+  @Test
+  void compareStackingQueenOrHoldingItOnTheFirstTrick() {
+    var trump = Trump.DIAMOND;
+    var bid = new Bid(17, trump);
+    var current = List.of(p(0,"H2"),p(1,"HJ"));
+    var known = new String[]{"DK DQ DJ D10 D9 D8 C10 CK S8","","HQ H5 S2 S3 S4 D2 D3 D4 C2 C3","",""};
+    compare(new Tape(73,bid,bid,new CardFriend(card("SA")),completed(known,"C5 C6 H3",List.of(),current),
+        "C5 C6 H3",List.of(),current,"H5","HQ"),true);
+  }
+
+  @Test
+  void compareAWeakenedTrumpWithAnActuallyDeclaredJokerFriend() {
+    var trump = Trump.SPADE;
+    var bid = new Bid(16, trump);
+    var history = List.of(
+        row(1,trump,p(0,"HA"),p(1,"H2"),p(2,"H3"),p(3,"H4"),p(4,"H5")),
+        row(2,trump,p(0,"SK"),p(1,"S2"),p(2,"S3"),p(3,"S4"),p(4,"S5")),
+        row(3,trump,p(0,"SQ"),p(1,"S6"),p(2,"S9"),p(3,"S10"),p(4,"H6")));
+    var known = new String[]{"SJ S8 S7 CA C9 D8 D7","SA","JK","","DA"};
+    compare(new Tape(37,bid,bid,new CardFriend(Joker.INSTANCE),completed(known,"D6 H7 H8",history,List.of()),
+        "D6 H7 H8",history,List.of(),"CA","S7"),true);
+  }
+
+  private static List<String> completed(String[] known,String buried,List<PublicTrick> history,List<PublicPlay> current) {
+    history.forEach(tr -> appendKnown(known,tr.cards()));
+    appendKnown(known,current);
+    return completeHands(known,buried);
+  }
+
+
+  @Test
+  void compareAttackSuitsAfterEveryTrumpHasActuallyBeenPlayed() {
+    var trump = Trump.SPADE;
+    var bid = new Bid(16, trump);
+    var history = List.of(
+        row(1,trump,p(0,"D10"),p(1,"DA"),p(2,"D2"),p(3,"D3"),p(4,"H2")),
+        row(2,trump,p(1,"C2"),p(2,"JK"),p(3,"C3"),p(4,"C4"),p(0,"C5")),
+        row(3,trump,p(2,"SA"),p(3,"SK"),p(4,"S10"),p(0,"SJ"),p(1,"S2")),
+        row(4,trump,p(2,"SQ"),p(3,"S3"),p(4,"S4"),p(0,"S6"),p(1,"S5")),
+        row(5,trump,p(2,"S9"),p(3,"H5"),p(4,"H6"),p(0,"S7"),p(1,"S8")));
+    var known = new String[]{"DK DQ DJ D9 CK", "", "D4 D5 D6 C6 H3", "", "H7 H8 H9 H10 HQ"};
+    compare(new Tape(49,bid,bid,new CardFriend(card("DA")),completed(known,"C7 C8 C9",history,List.of()),
+        "C7 C8 C9",history,List.of(),"C6","D6"),true);
+  }
+
   private record Tape(int row, Bid award, Bid contract, FriendSelection friend,
       List<String> hands, String buried, List<PublicTrick> history, List<PublicPlay> current,
       String left, String right, List<PublicBid> auction) {
@@ -283,23 +399,25 @@ class PendingStrategyCounterfactualTest {
     assertEquals(wide ? 32 : LIMIT, samples.size(), "Need a full legal paired sample for row " + tape.row());
     int better=0, equal=0, worse=0, sum=0, reserveComparisonTies=0;
     var policy = new RulePlayPolicy();
+    var rightMove = tape.right().equals("POLICY")
+        ? mighty.data.ActionConverter.encode(policy.choose(reference)) : tape.right();
     for (var sample : samples) {
       int left=finish(tape, sample, actor, policy, tape.left());
-      int right=finish(tape, sample, actor, policy, tape.right());
+      int right=finish(tape, sample, actor, policy, rightMove);
       if (tape.row()==50 && left==finish(tape, sample, actor, policy, "CK")) reserveComparisonTies++;
       int diff=left-right;
       sum+=diff;
       if (diff>0) better++; else if (diff<0) worse++; else equal++;
     }
     System.out.printf("AUDIT_PAIR row=%d left=%s right=%s pairs=%d better=%d equal=%d worse=%d total-chip-difference=%d%n",
-        tape.row(), tape.left(), tape.right(), samples.size(), better, equal, worse, sum);
+        tape.row(), tape.left(), rightMove, samples.size(), better, equal, worse, sum);
     if (tape.row()==50) System.out.println("AUDIT_PAIR row=50 left=C2 right=CK ties="+reserveComparisonTies);
   }
 
   private static int finish(Tape tape, List<List<Card>> sample, Seat actor, RulePlayPolicy policy, String move) {
     var round=replayRound(tape,sample);
     var view=round.currentView();
-    var forced=p(actor.index(),move);
+    var forced=new PublicPlay(actor,mighty.data.ActionConverter.decode(move));
     assertTrue(new PlayFacts(view).legalActions().contains(forced.action()));
     round.play(forced);
     while (round.phase()==GamePhase.PLAY) {
@@ -311,6 +429,7 @@ class PendingStrategyCounterfactualTest {
     assertEquals(10,round.history().size());
     var chips=new LinkedHashMap<Seat,Integer>();
     SEATS.forEach(s->chips.put(s,40));
-    return RoundSettlement.settle(round.result().orElseThrow(),false,chips,0,new Random(2026)).net(actor);
+    return RoundSettlement.settle(round.result().orElseThrow(),tape.friend() == SpecialFriend.NONE,
+        chips,0,new Random(2026)).net(actor);
   }
 }

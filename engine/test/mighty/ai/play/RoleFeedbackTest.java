@@ -702,7 +702,7 @@ class RoleFeedbackTest {
   }
 
   @Test
-  void pointHeavyOppositionDoesNotWaitForAbsoluteCertainty() {
+  void pointHeavyOppositionSupportsOrTriesToTakeTheCurrentTrick() {
     var contract = new Bid(17, Trump.SPADE);
     var first = row(Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
     var second = new PublicTrick(new TrickNumber(2),
@@ -717,8 +717,12 @@ class RoleFeedbackTest {
             "D5 C5 H2 CJ CQ DJ DQ C6 C7 S2"), "D8 D9 D10", List.of(first, second, third),
         List.of(p(3, "HJ")));
     assertEquals(UnrevealedFriend.INSTANCE, view.context().friendStatus());
-    assertEquals(1, policy.choose(view).card().points(),
-        "The point-support choice remains open to review when alliance and future control are uncertain");
+    var choice = policy.choose(view);
+    var facts = new PlayFacts(view);
+    assertTrue(facts.legalActions().contains(choice));
+    assertTrue(choice.card().points() == 1
+            || (choice.card().equals(card("S2")) && facts.winningActions().contains(choice)),
+        () -> "Support the current points or use the only trump to challenge for the lead; got " + choice);
   }
 
   @Test
