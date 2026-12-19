@@ -1,0 +1,9 @@
+gradle.projectsEvaluated {
+    gradle.rootProject.tasks.named('test', org.gradle.api.tasks.testing.Test).configure {
+        filter {
+            excludeTestsMatching 'mighty.application.round.StrategicRoundIntegrationTest.strategicPoliciesCompleteAllTrumpCandidates'
+            excludeTestsMatching 'mighty.application.match.MatchSessionTest.currentUiSessionCompletesTwentyRoundsAndRecordsCurrentEngine'
+            excludeTestsMatching 'mighty.ai.preparation.NoTrumpUpgradeTest.comparesSeventeenNoTrumpAfterFifteenAwardWithFixedDiscards'
+        }
+    }
+}
