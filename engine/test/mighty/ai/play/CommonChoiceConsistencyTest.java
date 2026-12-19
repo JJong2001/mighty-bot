@@ -99,19 +99,18 @@ class CommonChoiceConsistencyTest {
 
   @Test
   void ordinaryOpeningSupportIsNotEquivalentWhenEnemiesCanRuffBehind() {
-    var v =
-        view(
-            1,
-            0,
-            Trump.DIAMOND,
-            16,
-            "SA HA H2 D2 D3 D4 C2 C3 S2 S3",
-            "",
-            new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(1)),
-            List.of(),
-            List.of(p(0, "H3")));
+    var contract = new mighty.game.bidding.Bid(16, Trump.DIAMOND);
+    var v = replay(contract, contract, new CardFriend(card("SA")),
+        List.of("H3 SK D6 D7 D8 D9 D10 DJ DQ DK",
+                "SA HA H2 D2 D3 D4 C2 C3 S2 S3",
+                "D5 S4 S5 S6 S7 S8 S9 S10 SJ SQ",
+                "DA H4 H5 H6 H7 H8 H9 H10 HJ HQ",
+                "HK C7 C8 C9 C10 CJ CQ CK CA JK"),
+        "C4 C5 C6", List.of(), List.of(p(0, "H3")));
+    assertEquals(UnrevealedFriend.INSTANCE, v.context().friendStatus());
     var facts = new PlayFacts(v);
+    assertTrue(facts.legalActions().contains(p(1, "HA").action()));
+    assertTrue(facts.legalActions().contains(p(1, "SA").action()));
     assertFalse(facts.isSecured(p(1, "HA")));
     assertEquals(card("SA"), policy.choose(v).card());
   }

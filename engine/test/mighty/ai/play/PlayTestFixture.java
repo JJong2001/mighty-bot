@@ -79,6 +79,11 @@ final class PlayTestFixture {
   /** 전체 배분을 합법적으로 재생한 뒤, 차례인 좌석의 관측만 반환합니다. */
   static View replay(Bid award, Bid contract, FriendSelection friend, List<String> hands,
                      String buried, List<PublicTrick> history) {
+    return replay(award, contract, friend, hands, buried, history, List.of());
+  }
+
+  static View replay(Bid award, Bid contract, FriendSelection friend, List<String> hands,
+                     String buried, List<PublicTrick> history, List<PublicPlay> current) {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
     var dealt = new HashMap<Seat, List<Card>>();
@@ -95,6 +100,8 @@ final class PlayTestFixture {
     round.chooseFriend(declarer, friend);
     history.forEach(trick -> trick.cards().forEach(round::play));
     assertEquals(history, round.history(), "Replay must reproduce winners and actor order");
+    current.forEach(round::play);
+    assertEquals(current, round.currentTrick());
     return round.currentView();
   }
 

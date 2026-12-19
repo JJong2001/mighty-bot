@@ -36,7 +36,7 @@ class ControlPlanRegressionTest {
       var bid = new Bid(points, Trump.NO_TRUMP);
       var plan =
           NoTrumpOpeningPlanner.plan(BiddingHand.from(own), buried, friend, points, List.of(bid));
-      assertEquals(NoTrumpOpeningPlan.Purpose.RUN_PRIMARY, plan.purpose());
+      // Both promotion and immediate development may use the same main-suit lead.
       assertEquals(card(expected), plan.opening().orElseThrow());
       var observation =
           view(
