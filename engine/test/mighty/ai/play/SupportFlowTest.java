@@ -586,8 +586,9 @@ class SupportFlowTest {
             4,
             List.of(first),
             List.of(play(0, "HQ")));
-    assertEquals(card("HK"), policy.choose(observation).card());
-    assertTrue(policy.recommend(observation).reason().contains("마이티 프렌드"));
+    var observationDecision = policy.recommend(observation);
+    assertEquals(card("HK"), observationDecision.action().card());
+    assertTrue(observationDecision.reason().contains("마이티 프렌드"));
   }
 
   @ParameterizedTest

@@ -195,8 +195,9 @@ class OperatingPlanTest {
             NoFriend.INSTANCE,
             history,
             List.of());
-    assertEquals(card("C2"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("기루를 남기고"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("C2"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("기루를 남기고"));
   }
 
   @Test
@@ -218,8 +219,9 @@ class OperatingPlanTest {
             NoFriend.INSTANCE,
             history,
             List.of());
-    assertEquals(card("C6"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("부기루"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("C6"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("부기루"));
   }
 
   private View lossPosition(int contract, String owned) {
@@ -248,8 +250,9 @@ class OperatingPlanTest {
   @DisplayName("엿에서 이미 2점 손실이고 마지막 자리 2점이면 물패를 흘리고 남은 승리를 확보한다")
   void shedsAtLastSeatWithinContractBudget() {
     View v = lossPosition(16, "SA SK H2");
-    assertEquals(card("H2"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("손실 2점"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("H2"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("손실 2점"));
   }
 
   @Test
@@ -285,8 +288,9 @@ class OperatingPlanTest {
             NoFriend.INSTANCE,
             history,
             List.of());
-    assertEquals(card("SA"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("유일한 물패"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("SA"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("유일한 물패"));
   }
 
   @Test
@@ -310,8 +314,9 @@ class OperatingPlanTest {
             history,
             List.of());
     // 직전 K도 모든 야당이 비기루인 상황에 조커를 유도한 카드입니다.
-    assertEquals(card("S5"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("10구"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("S5"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("10구"));
   }
 
   @Test
@@ -393,8 +398,9 @@ class OperatingPlanTest {
             NoFriend.INSTANCE,
             history,
             current);
-    assertEquals(card("SK"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("부기루 전개"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("SK"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("부기루 전개"));
   }
 
   @Test
@@ -2761,8 +2767,9 @@ class OperatingPlanTest {
     assertEquals(3, facts.cards().trumps().remainingHand(new Seat(0)));
     assertTrue(facts.cards().trumps().likelyLastSide(new Seat(0), facts));
     assertEquals(3, facts.cards().trumps().outside().size());
-    assertEquals(card("C10"), policy.choose(v).card());
-    assertTrue(policy.recommend(v).reason().contains("남은 공격 기회"));
+    var vDecision = policy.recommend(v);
+    assertEquals(card("C10"), vDecision.action().card());
+    assertTrue(vDecision.reason().contains("남은 공격 기회"));
   }
 
   @Test

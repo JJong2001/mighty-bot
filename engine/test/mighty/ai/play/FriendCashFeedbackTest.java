@@ -77,8 +77,9 @@ class FriendCashFeedbackTest {
       history.add(fifth);
       var returnState = withPriorContract(view(1, 0, nt, 17, "D6 D7 S5 S6 S7",
           "", friend, status, history, List.of()), prior);
-      assertEquals(card("D7"), policy.choose(returnState).card(), special);
-      assertTrue(policy.recommend(returnState).reason().contains("공개적으로 요청한"), special);
+      var returnStateDecision = policy.recommend(returnState);
+      assertEquals(card("D7"), returnStateDecision.action().card(), special);
+      assertTrue(returnStateDecision.reason().contains("공개적으로 요청한"), special);
     }
   }
 

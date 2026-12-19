@@ -319,8 +319,9 @@ class DeclarerStrategyTest {
             "DA H7 H8",
             history,
             List.of());
-    assertEquals(card("CA"), policy.choose(view).card());
-    assertTrue(policy.recommend(view).reason().contains("전환"));
+    var viewDecision = policy.recommend(view);
+    assertEquals(card("CA"), viewDecision.action().card());
+    assertTrue(viewDecision.reason().contains("전환"));
   }
 
   @Test
@@ -362,8 +363,9 @@ class DeclarerStrategyTest {
             "C4 C5 C6",
             history,
             List.of());
-    assertEquals(new JokerLead(Suit.SPADE), policy.choose(view));
-    assertFalse(policy.recommend(view).reason().contains("야당은 공개 무기루"));
+    var viewDecision = policy.recommend(view);
+    assertEquals(new JokerLead(Suit.SPADE), viewDecision.action());
+    assertFalse(viewDecision.reason().contains("야당은 공개 무기루"));
   }
 
   @Test
@@ -430,8 +432,9 @@ class DeclarerStrategyTest {
             "H9 H8 H4",
             history,
             List.of());
-    assertEquals(card("SK"), policy.choose(view).card());
-    assertFalse(policy.recommend(view).reason().contains("호출"));
+    var viewDecision = policy.recommend(view);
+    assertEquals(card("SK"), viewDecision.action().card());
+    assertFalse(viewDecision.reason().contains("호출"));
   }
 
   @Test

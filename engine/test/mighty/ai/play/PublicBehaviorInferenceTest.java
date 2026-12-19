@@ -225,8 +225,9 @@ class PublicBehaviorInferenceTest {
     assertTrue(
         facts.joker().likelyAt(Set.of(new Seat(3), new Seat(4))),
         () -> facts.joker().relativeWeights() + " / " + facts.behavior().jokerOpportunities());
-    assertEquals(card("D10"), policy.choose(early).card());
-    assertTrue(policy.recommend(early).reason().contains("뒤 야당이 조커로"));
+    var earlyDecision = policy.recommend(early);
+    assertEquals(card("D10"), earlyDecision.action().card());
+    assertTrue(earlyDecision.reason().contains("뒤 야당이 조커로"));
 
     var late =
         view(

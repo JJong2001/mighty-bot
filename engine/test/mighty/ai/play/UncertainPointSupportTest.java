@@ -49,6 +49,8 @@ class UncertainPointSupportTest {
   @TestFactory
   List<DynamicTest> observedTurns() throws Exception {
     return observedRows().stream()
+        // The lead-in is already checked by the linked D7 -> D3 replay below.
+        .filter(row -> !row[0].equals("241/3/3"))
         .map(row -> DynamicTest.dynamicTest(row[0], () -> {
           var chosen = new RulePlayPolicy().choose(observation(row));
           assertEquals(row[1], ActionConverter.encode(chosen));

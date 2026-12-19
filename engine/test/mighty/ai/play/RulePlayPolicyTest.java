@@ -457,8 +457,9 @@ class RulePlayPolicyTest {
             List.of());
     var action = new StandardPlay((StandardCard) card("SK"), false);
     assertTrue(new PlayFacts(view).isMasterLead(action));
-    assertNotEquals(card("SK"), policy.choose(view).card());
-    assertTrue(policy.recommend(view).reason().contains("물패"));
+    var viewDecision = policy.recommend(view);
+    assertNotEquals(card("SK"), viewDecision.action().card());
+    assertTrue(viewDecision.reason().contains("물패"));
   }
 
   @Test
