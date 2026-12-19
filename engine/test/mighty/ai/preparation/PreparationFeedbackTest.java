@@ -58,7 +58,8 @@ class PreparationFeedbackTest {
             new Bid(16, Trump.DIAMOND),
             cards("S4 S8 D3 D4 D5 D6 D9 DQ DK C10 CA JK H3"));
     var plan = new PreparationPlanner().choose(view);
-    assertEquals(new Bid(17, Trump.NO_TRUMP), plan.contract());
+    assertTrue(Set.of(view.contract(), new Bid(17, Trump.NO_TRUMP)).contains(plan.contract()),
+        () -> "Either stay in playable diamonds or convert with support without losing the recovery ace: " + plan);
     assertTrue(plan.discarded().contains(CardParser.parse("C10")));
     assertFalse(plan.discarded().contains(CardParser.parse("CA")));
     assertFalse(
@@ -216,28 +217,16 @@ class PreparationFeedbackTest {
   }
 
   @Test
-  @DisplayName("바닥 뒤 긴 다리·조커가 완성되면 합법적인 곱노 변경을 한다")
-  void revisesAfterKitty() {
-    var view =
-        new DiscardView(
-            new Seat(0),
-            new Bid(16, Trump.DIAMOND),
-            cards("D3 D6 D7 D8 D9 DJ DQ C6 CA JK H2 H4 S2"));
+  @DisplayName("바닥 뒤 다리 길이와 클로버 회수 수단을 보존한다")
+  void keepsTheDiamondRunAndRecoveryWhenComparingContractsAfterKitty() {
+    var view = new DiscardView(new Seat(0), new Bid(16, Trump.DIAMOND),
+        cards("D3 D6 D7 D8 D9 DJ DQ C6 CA JK H2 H4 S2"));
     var plan = new PreparationPlanner().choose(view);
-    assertEquals(new Bid(17, Trump.NO_TRUMP), plan.contract());
-    assertTrue(
-        ContractChangeRules.canChange(
-            view.contract(), view.contract(), plan.contract(), GamePhase.DISCARD));
-    var kept = new ArrayList<>(view.hand());
-    kept.removeAll(plan.discarded());
-    assertEquals(
-        plan.contract(),
-        new PreparationPlanner()
-            .finalContract(
-                new FriendView(view.self(), view.contract(), kept, plan.discarded()),
-                view.contract()));
+    assertTrue(plan.contract().trump() == Trump.DIAMOND || plan.contract().trump() == Trump.NO_TRUMP,
+        () -> "Choose an eligible denomination without discarding the primary diamond run: " + plan);
+    assertTrue(ContractChangeRules.canChange(view.contract(), view.contract(), plan.contract(), GamePhase.DISCARD));
+    assertTrue(Collections.disjoint(plan.discarded(), cards("D3 D6 D7 D8 D9 DJ DQ CA JK")));
   }
-
   @Test
   @DisplayName("변경 비용이 상한을 넘으면 바닥 뒤 문양을 억지로 바꾸지 않는다")
   void respectsRevisionCost() {

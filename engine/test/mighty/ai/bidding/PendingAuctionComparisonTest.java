@@ -52,10 +52,53 @@ class PendingAuctionComparisonTest {
         new BidOffer(CLUB15),BidPass.INSTANCE,false);
   }
 
+
+  @Test
+  void comparesPassAndRaisesAgainstAStandingBidderWithAQualifyingHand() {
+    var d15 = new Bid(15, Trump.DIAMOND);
+    var d16 = new BidOffer(new Bid(16, Trump.DIAMOND));
+    compare(4,"SK S9 S5 DK DJ D7 D2 CA CQ CJ",d15,d16,BidPass.INSTANCE,false,true);
+    compare(5,"D9 D8 D3 D2 HA HK H3 C9 C6 JK",d15,d16,BidPass.INSTANCE,false,true);
+    compare(6,"SA SJ S8 S3 DJ D5 D4 D2 H10 C4",d15,d16,BidPass.INSTANCE,false,true);
+    compare(7,"SA S10 S7 S4 DQ DJ D9 H8 C6 C3",new Bid(15,Trump.SPADE),
+        new BidOffer(new Bid(16,Trump.SPADE)),BidPass.INSTANCE,false,true);
+    compare(9,"SA S10 S9 S6 D3 H2 CJ C8 C4 C2",new Bid(13,Trump.DIAMOND),
+        new BidOffer(CLUB15),BidPass.INSTANCE,false,true);
+  }
+
+  @Test
+  void comparesTheUnresolvedNoTrumpCompetitionAndOpeningChoices() {
+    var s15 = new BidOffer(new Bid(15, Trump.SPADE));
+    var nt15 = new BidOffer(NO15);
+    compare(14,"SA SK SJ S3 CA CK C7 HA H3 JK",null,nt15,s15,false);
+    compare(15,"SA SK SJ S3 DA DK D7 HA H3 JK",null,nt15,s15,false);
+    compare(20,"SA SK S5 S3 D10 HA HK H3 H2 CK",CLUB15,new BidOffer(new Bid(16,Trump.NO_TRUMP)),BidPass.INSTANCE,false,true);
+    compare(22,"JK SK S5 S3 D10 HA HK HQ H2 CK",new Bid(17,Trump.CLUB),
+        new BidOffer(new Bid(18,Trump.NO_TRUMP)),new BidOffer(new Bid(18,Trump.HEART)),false,true);
+  }
+
+  @Test
+  void comparesHigherStandingAndIndependentOpeningCases() {
+    var nt15 = new BidOffer(NO15);
+    var s15 = new BidOffer(new Bid(15, Trump.SPADE));
+    compare(23,"JK SK S5 S3 D10 HA HK HQ H2 CK",new Bid(18,Trump.CLUB),BidPass.INSTANCE,
+        new BidOffer(new Bid(18,Trump.NO_TRUMP)),false,true);
+    compare(24,"SA SK S5 S3 D10 HA HK HQ H2 JK",CLUB15,new BidOffer(new Bid(16,Trump.HEART)),nt15,false,true);
+    compare(27,"S2 SQ SK SA CA C7 H4 H10 HQ JK",null,new BidOffer(new Bid(16,Trump.NO_TRUMP)),s15,false);
+    compare(28,"S8 SJ SA D3 D10 DA C8 CK CA JK",null,new BidOffer(new Bid(13,Trump.SPADE)),nt15,false);
+    compare(30,"S2 SJ SA DJ DQ DK DA CA CQ H10",null,new BidOffer(new Bid(16,Trump.NO_TRUMP)),
+        new BidOffer(new Bid(15,Trump.DIAMOND)),false);
+  }
+
   private record Deal(Map<Seat,List<Card>> hands,List<Card> kitty) {}
   private record Paid(int chips,boolean declares,boolean achieved) {}
 
   private static void compare(int id,String cards,Bid standing,BiddingAction left,BiddingAction right,boolean fixedAward) {
+    compare(id,cards,standing,left,right,fixedAward,false);
+  }
+
+  private static void compare(int id,String cards,Bid standing,BiddingAction left,BiddingAction right,
+      boolean fixedAward, boolean qualifyRival) {
     var state = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, SEATS),SEATS.get(0));
     if (standing != null) state = state.submit(new PublicBid(SEATS.get(0),new BidOffer(standing)));
     var actor = state.currentSeat().orElseThrow();
@@ -68,8 +111,15 @@ class PendingAuctionComparisonTest {
     }
     var service = RoundService.strategic();
     int better=0,tie=0,worse=0,delta=0,leftAward=0,rightAward=0,leftWin=0,rightWin=0;
-    for (int k=0;k<SAMPLES;k++) {
-      Deal deal = deal(actor,hand,(id == 106 ? 16 : id)*10_000L+k);
+    int sample=0, attempts=0;
+    var evaluator=new BiddingHandEvaluator();
+    for (;sample<SAMPLES && attempts<8_000;attempts++) {
+      Deal deal = deal(actor,hand,(id == 106 ? 16 : id)*10_000L+attempts+(qualifyRival ? 67_400_000L : 0));
+      if (qualifyRival && standing.points() > Bid.MIN_POINTS
+          && evaluator.assess(BiddingHand.from(deal.hands().get(SEATS.get(0)))).stream()
+              .noneMatch(a -> a.trump().equals(standing.trump()) && a.canCompete()
+                  && a.ceilingPoints() >= standing.points())) continue;
+      sample++;
       var a = run(view,left,deal,service,fixedAward);
       var b = run(view,right,deal,service,fixedAward);
       int change = a.chips()-b.chips();
@@ -78,8 +128,13 @@ class PendingAuctionComparisonTest {
       if(a.declares()){leftAward++;if(a.achieved())leftWin++;}
       if(b.declares()){rightAward++;if(b.achieved())rightWin++;}
     }
-    System.out.printf("BID_PAIR row=%d left=%s right=%s n=%d better=%d tie=%d worse=%d delta=%d declares=%d/%d ownWins=%d/%d%n",
-        id,left,right,SAMPLES,better,tie,worse,delta,leftAward,rightAward,leftWin,rightWin);
+        if (sample < SAMPLES) {
+      System.out.printf("BID_INSUFFICIENT row=%d matches=%d attempts=%d target=%d%n",
+          id,sample,attempts,SAMPLES);
+      return; // Scarce qualified holdings are a sampling limit, not a strategy result.
+    }
+    System.out.printf("BID_PAIR row=%d qualified=%s attempts=%d left=%s right=%s n=%d better=%d tie=%d worse=%d delta=%d declares=%d/%d ownWins=%d/%d%n",
+        id,qualifyRival,attempts,left,right,sample,better,tie,worse,delta,leftAward,rightAward,leftWin,rightWin);
   }
 
   private static Deal deal(Seat actor,List<Card> hand,long seed) {

@@ -128,6 +128,46 @@ class PendingPreparationComparisonTest {
     comparePrepared(row,seen,award,auction,fixed,live,false,20);
   }
 
+
+  @Test
+  void comparesTumblePreparedFriendAgainstTheStandaloneDiamondAceChoice() {
+    compareArchivePlan(86,"S4 SA D6 DQ DK C6 CK H3 H7 JK SK D3 H2",
+        new Bid(15,Trump.NO_TRUMP),List.of(),expected(15,"H2 H3 H7","DA","C6",null,null));
+  }
+
+  @Test
+  void comparesKeepingPromotableClubQueenAfterTheActualPublicConversion() {
+    var award = new Bid(15,Trump.HEART);
+    var current = new Bid(17,Trump.NO_TRUMP);
+    var seen = CardParser.parseList("D7 DK C3 HJ S7 HA CA H9 SA HK SK DA CQ");
+    var auction = List.of(new PublicBid(new Seat(3),new BidOffer(new Bid(13,Trump.HEART))),
+        new PublicBid(new Seat(4),BidPass.INSTANCE),
+        new PublicBid(SELF,new BidOffer(award)),new PublicBid(new Seat(1),BidPass.INSTANCE),
+        new PublicBid(new Seat(2),BidPass.INSTANCE),new PublicBid(new Seat(3),BidPass.INSTANCE));
+    var view = new DiscardView(SELF,current,seen,auction);
+    var live = new PreparationPlanner().choose(view,award,List.of(award,current));
+    var fixed = expected(17,"D7 HJ S7","CK","C3",null,null);
+    var options = PreparedCandidateFixture.plans(view,award).stream().filter(p -> p.contract().equals(current)).toList();
+    System.out.printf("PREP_PLAN row=96 live=%s witness=%s exact=%b sameContract=%d%n",live,fixed,
+        options.stream().anyMatch(p -> p.friend().equals(fixed.friend())
+            && Set.copyOf(p.discarded()).equals(Set.copyOf(fixed.discarded()))),options.size());
+    comparePreparedAtCurrent(96,seen,award,current,auction,fixed,live,false,24);
+  }
+
+  @Test
+  void comparesTheIndependentReturnAndImmediateClubEntryOnTheSamePreparation() {
+    var award = new Bid(15,Trump.HEART);
+    var seen = CardParser.parseList("S4 SA DA C2 C4 H6 H9 HQ HA JK D4 HK CA");
+    var auction = List.of(new PublicBid(SELF,new BidOffer(award)));
+    var live = new PreparationPlanner().choose(new DiscardView(SELF,award,seen,auction),award,List.of(award));
+    var d4 = CardParser.parse("D4");
+    System.out.printf("PREP_PLAN row=101 live=%s canOpenD4=%b%n",live,!live.discarded().contains(d4));
+    if(live.discarded().contains(d4) || live.contract().trump()!=Trump.NO_TRUMP) return;
+    var alternative = new PreparationPlan(live.contract(),live.discarded(),live.friend(),live.reason(),
+        Optional.of((StandardCard)d4),Optional.empty(),live.publicReturn());
+    comparePrepared(101,seen,award,auction,alternative,live,false,24);
+  }
+
   private record Played(int immediate, boolean succeeded) {}
 
   private static void compare(int row, String cards, String burial, String called,
@@ -154,6 +194,11 @@ class PendingPreparationComparisonTest {
 
   private static void comparePrepared(int row, List<Card> seen, Bid bid, List<PublicBid> auction,
       PreparationPlan chosen, PreparationPlan live, boolean swapSideSuits, int samples) {
+    comparePreparedAtCurrent(row,seen,bid,bid,auction,chosen,live,swapSideSuits,samples);
+  }
+
+  private static void comparePreparedAtCurrent(int row,List<Card> seen,Bid bid,Bid current,
+      List<PublicBid> auction,PreparationPlan chosen,PreparationPlan live,boolean swapSideSuits,int samples) {
     var unseen = new ArrayList<>(DeckFactory.create());
     if (swapSideSuits) unseen.replaceAll(PendingPreparationComparisonTest::swapSides);
     assertTrue(unseen.removeAll(seen));
@@ -166,8 +211,8 @@ class PendingPreparationComparisonTest {
     for (int k = 0; k < samples; k++) {
       var shuffled = new ArrayList<>(unseen);
       Collections.shuffle(shuffled, new Random((row == 100 ? 99 : row) * 1000L + k));
-      var fixed = run(own, kitty, shuffled, chosen, bid, auction, service);
-      var actual = run(own, kitty, shuffled, live, bid, auction, service);
+      var fixed = run(own, kitty, shuffled, chosen, bid, current, auction, service);
+      var actual = run(own, kitty, shuffled, live, bid, current, auction, service);
       int d = fixed.immediate() - actual.immediate();
       delta += d;
       if (d > 0) better++; else if (d < 0) worse++; else equal++;
@@ -179,8 +224,9 @@ class PendingPreparationComparisonTest {
   }
 
   private static Played run(List<Card> own, List<Card> kitty, List<Card> pool, PreparationPlan plan,
-      Bid bid, List<PublicBid> auction, RoundService service) {
+      Bid bid, Bid current, List<PublicBid> auction, RoundService service) {
     var round = PreparedRoundEvaluator.createRound(own, bid, kitty, pool, auction);
+    if(!bid.equals(current)) round.reviseContract(SELF,current);
     round.takeKitty(SELF);
     PreparedRoundEvaluator.applyPreparation(round, plan);
     var result = service.playToEnd(round);

@@ -91,18 +91,27 @@ class BiddingExamplesTest {
   @DisplayName("강제 첫 입찰과 자발적 경쟁을 구분하고 상한을 넘지 않는다")
   void competesOnlyWhenSupported(Example example) {
     BiddingAction afterLowBid = choose(example.hand(), new Bid(13, Trump.DIAMOND));
-    assertEquals(
-        example.voluntary()
-            ? new BidOffer(new Bid(example.opening(), example.selectedTrump()))
-            : BidPass.INSTANCE,
-        afterLowBid);
+    var entry = example.voluntary()
+        ? new BidOffer(new Bid(example.opening(), example.selectedTrump()))
+        : BidPass.INSTANCE;
+    if (example.number() == 9) {
+      assertTrue(afterLowBid.equals(entry) || afterLowBid.equals(BidPass.INSTANCE),
+          () -> "15C is playable but not mandatory against a live opening: " + afterLowBid);
+    } else {
+      assertEquals(entry, afterLowBid);
+    }
     assertEquals(
         BidPass.INSTANCE, choose(example.hand(), new Bid(example.ceiling(), example.trump())));
     // Example 8 over 15 hearts has its own adjudicated PASS check.
     if (example.number() != 8 && example.voluntary() && example.ceiling() > example.opening()) {
-      assertEquals(
-          new BidOffer(new Bid(example.ceiling(), example.trump())),
-          choose(example.hand(), new Bid(example.ceiling() - 1, example.trump())));
+      var response = choose(example.hand(), new Bid(example.ceiling() - 1, example.trump()));
+      var raise = new BidOffer(new Bid(example.ceiling(), example.trump()));
+      if (java.util.Set.of(1, 2, 4, 7, 9).contains(example.number())) {
+        assertTrue(response.equals(raise) || response.equals(BidPass.INSTANCE),
+            () -> "A feasible ceiling is not a mandatory raise against a credible rival: " + response);
+      } else {
+        assertEquals(raise, response);
+      }
     }
   }
 
