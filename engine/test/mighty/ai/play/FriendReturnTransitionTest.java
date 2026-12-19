@@ -47,7 +47,7 @@ class FriendReturnTransitionTest {
   }
 
   @Test
-  void returnDevelopedOpeningAndUnblockConfirmedRun() {
+  void forcedClubFollowDoesNotOverrideSpadeReturn() {
     var first = row(1, NT, p(0, "S6"), p(1, "S10"), p(2, "S3"), p(3, "SK"), p(4, "SQ"));
     var friend = new CardFriend(Joker.INSTANCE);
     var v = view(3, 0, NT, 16, "S9 D8 DK C6 C7 CQ H6 HK JK", "",
@@ -59,7 +59,17 @@ class FriendReturnTransitionTest {
     var shown = new RevealedFriend(new Seat(3));
     var returnView = view(3, 0, NT, 16, "S9 D8 DK C6 C7 CQ H6 HK", "",
         friend, shown, List.of(first, second), List.of());
-    assertEquals(card("CQ"), policy.choose(returnView).card());
+    assertEquals(card("S9"), policy.choose(returnView).card());
+  }
+
+  @Test
+  void unblocksConfirmedClubRunAfterDeclarerTakesOver() {
+    var first = row(1, NT, p(0, "S6"), p(1, "S10"), p(2, "S3"), p(3, "SK"), p(4, "SQ"));
+    var friend = new CardFriend(Joker.INSTANCE);
+    var second = row(2, NT, new mighty.game.trick.PublicPlay(new Seat(3),
+        new mighty.game.action.JokerLead(Suit.CLUB)), p(4, "C3"), p(0, "C5"), p(1, "C4"), p(2, "C8"));
+    var shown = new RevealedFriend(new Seat(3));
+    var policy = new RulePlayPolicy();
     var third = row(3, NT, p(3, "C6"), p(4, "H2"), p(0, "CA"), p(1, "C2"), p(2, "D2"));
     var follow = view(3, 0, NT, 16, "S9 D8 DK C7 CQ H6 HK", "", friend, shown,
         List.of(first, second, third), List.of(p(0, "CK"), p(1, "D3"), p(2, "D4")));
