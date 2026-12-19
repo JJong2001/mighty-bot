@@ -19,6 +19,6 @@
 | 불확실한 입찰의 표본 확장 비교 | Full에서 2,266.4초. 유지하고 Slow로 분리 |
 | 두 7구 재생 | 이전 XML 108.617초 → 최종 XML 23.805초 합계 (약 78% 감소). 중간 부분 실행도 25.938초 |
 | Smoke/Core | 실제 별도 그룹 XML 합계 0.346초 / 41.448초. 해당 Gradle 호출은 컴파일 포함 1분 27초 |
-| Regression 추정 | 최종 Full XML 중 Slow 53건·Experimental 1건을 뺀 1,922건의 합계 약 8분 19초. 현재 Regression 명령의 별도 벽시계가 아닌 추정 |
+| Regression 실측 | 8분 29초 벽시계. testRegression 1,921건(1,763 통과, 158 실패)과 선행 testBiddingControls 2건(모두 통과)을 실행. 기존 Full XML에서 계산한 약 8분 19초는 참조치. |
 
 전체 실행은 빨라지지 않았다. 이전에 일찍 중단한 검사가 완주했고 느린 검사는 보존했다. 빠른 개발 루프에서는 Smoke/Core 또는 Regression을 쓰고, Full은 합치기 전 한 번을 권장한다.
