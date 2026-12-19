@@ -50,6 +50,11 @@ def registerTestGroup = { String name, String descriptionText, List includes, Li
     }
 }
 registerTestGroup('testSmoke', 'Basic game and round smoke checks', smokePatterns, [])
+def pairedMathPatterns = [
+    'mighty.ai.bidding.RuleBiddingPolicyTest.pairedUncertaintyDoesNotTreatSharedKittyVarianceAsBidVariance',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.confidentlySeparatesConsistentPairedScores'
+]
+registerTestGroup('testPreflight', 'One-worker smoke and deterministic paired-score checks', smokePatterns + pairedMathPatterns, [])
 // Keep this list narrow: only a named, observed variable outcome is removed from Core.
 // Full and the broad Regression still run it. See docs/testing/strategy-regression-results.md.
 def variableLiveLedger = [
