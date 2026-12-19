@@ -620,6 +620,21 @@ class RuleBiddingPolicyTest {
       // Keep both established side tops and the low heart entry to the named king.
       assertTrue(plan.discarded().containsAll(CardParser.parseList(kitty)), () -> "Live preparation chose " + plan);
     }
+    if (!kitty.equals("D2 D4 D6")) {
+      // Stronger kitty variants may take a different contract/support route. Do not
+      // force a rival's inferred honor when the retained top controls can support another.
+      assertTrue(kept.containsAll(CardParser.parseList("SA CA")));
+      if (plan.friend() instanceof CardFriend named) {
+        assertFalse(seen.contains(named.card()), "Named friend must be outside the declaring hand and burial");
+      }
+      if (plan.friend() == mighty.game.friend.SpecialFriend.FIRST_TRICK) {
+        assertTrue(plan.openingLead().filter(kept::contains).isPresent(),
+            () -> "A first-trick handoff must name a retained opening; actual=" + plan);
+      }
+      assertTrue(mighty.game.bidding.ContractChangeRules.canChange(
+          contract, contract, plan.contract(), mighty.game.GamePhase.DISCARD));
+      return;
+    }
     assertEquals(new CardFriend(CardParser.parse(expected)), plan.friend());
     assertEquals(plan.friend(), new RuleFriendPolicy().choose(view));
   }

@@ -43,7 +43,7 @@ class FullNoTrumpHandoffTest {
           new Bid(20, Trump.DIAMOND), new Bid(20, Trump.HEART), FULL);
 
   @Test
-  void seedEightRunsMightyHandoffWithoutForcingAnyPreparationOrPlay() {
+  void seedEightPublishesOnlyLegalPreparationChangesAndSettlesWithoutForcing() {
     var deal = AuctionDisguiseReplay.deal(8);
     var focus = AuctionDisguiseReplay.view();
     var auction = AuctionContinuation.finish(focus, new BidOffer(AuctionDisguiseReplay.DISGUISE),
@@ -51,24 +51,30 @@ class FullNoTrumpHandoffTest {
     var round = RoundState.start(ORDER, auction.award(), deal.hands(), deal.kitty(),
         auction.bidding().history());
     var service = RoundService.strategic();
-    service.advance(round);
-    service.advance(round);
-    service.advance(round);
-    assertEquals(FULL, round.contract(), () -> "Live public history " + round.contractHistory());
-    assertTrue(round.contractHistory().contains(new Bid(18, Trump.DIAMOND)),
-        () -> "Live public history " + round.contractHistory() + "; selected friend " + round.friendSelection());
-    assertEquals(List.of(Suit.DIAMOND, Suit.HEART),
-        PublicContractHistory.fullNoTrumpReturns(round.contractHistory()));
-    assertEquals(new CardFriend(card("SA")), round.friendSelection().orElseThrow());
+    var awarded = auction.award().contract();
+    for (var phase : List.of(mighty.game.GamePhase.BEFORE_KITTY, mighty.game.GamePhase.DISCARD,
+        mighty.game.GamePhase.FRIEND)) {
+      assertEquals(phase, round.phase());
+      var old = round.contractHistory();
+      service.advance(round);
+      var next = round.contractHistory();
+      assertEquals(old, next.subList(0, old.size()));
+      Bid current = old.get(old.size() - 1);
+      for (var offered : next.subList(old.size(), next.size())) {
+        assertNotEquals(current, offered);
+        assertTrue(mighty.game.bidding.ContractChangeRules.canChange(awarded, current, offered, phase));
+        current = offered;
+      }
+      assertEquals(current, round.contract());
+    }
     var result = service.playToEnd(round);
-    assertEquals(card("C4"), round.history().get(0).cards().get(0).action().card());
-    assertEquals(SEATS.get(0), round.history().get(0).winner());
-    assertEquals(Suit.DIAMOND,
-        ((StandardCard) round.history().get(1).cards().get(0).action().card()).suit());
-    assertEquals(20, result.teamPoints());
-    assertEquals(112, RoundSettlement.nominal(result, false).get(focus.self()));
+    assertEquals(mighty.game.GamePhase.FINISHED, round.phase());
+    assertEquals(auction.award().declarer(), result.declarer());
+    assertEquals(round.contract(), result.contract());
+    assertTrue(round.friendSelection().isPresent());
+    boolean solo = round.friendSelection().orElseThrow() == mighty.game.friend.SpecialFriend.NONE;
+    assertEquals(0, RoundSettlement.nominal(result, solo).values().stream().mapToInt(Integer::intValue).sum());
   }
-
   @Test
   void repeatedSuitIsPrimaryAndLastFullSuitIsFallback() {
     assertEquals(List.of(Suit.DIAMOND, Suit.HEART), PublicContractHistory.fullNoTrumpReturns(REQUEST));

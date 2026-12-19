@@ -71,6 +71,63 @@ class PendingPreparationComparisonTest {
     System.out.printf("PREP_WITNESS row=107 generated=%b preparation=%s%n", diamonds.isPresent(), testedDiamonds);
     comparePrepared(107, seen, award, List.of(), testedDiamonds, noTrump.orElseThrow(), false, 24);
   }
+
+  @Test
+  void comparesTheHighNoTrumpKittyVariantsWithTheirOriginalAward() {
+    var bid = new Bid(17,Trump.NO_TRUMP);
+    var auction = List.of(new PublicBid(new Seat(1),new BidOffer(new Bid(16,Trump.CLUB))));
+    var hand="SA SK S5 S3 D10 HA HK HQ H2 JK ";
+    compareArchivePlan(43,hand+"D2 D3 D4",bid,auction,expected(17,"D10 D2 D3","SQ","S3",null,null));
+    compareArchivePlan(44,hand+"D2 D3 H4",bid,auction,expected(20,"D10 D2 D3","SQ","S3",null,Suit.HEART));
+    compareArchivePlan(45,hand+"D2 D3 S9",bid,auction,expected(20,"D10 D2 D3","SQ","S3",null,Suit.SPADE));
+    compareArchivePlan(46,hand+"D2 D3 C2",bid,auction,expected(17,"D10 D2 D3","CA","C2",null,null));
+    compareArchivePlan(41,hand+"D2 D3 D4",new Bid(16,Trump.HEART),List.of(),
+        expected(17,"D10 D2 D3","SQ","S3",null,null));
+  }
+
+  @Test
+  void comparesBlockedDiamondAndSpreadNoTrumpPreparationVariants() {
+    var award = new Bid(16,Trump.DIAMOND);
+    compareArchivePlan(103,"D3 D6 D7 D8 D9 DJ DQ C6 CA JK H2 H4 S2",award,List.of(),
+        expected(17,"H2 H4 S2","DA","D3",null,null));
+    compareArchivePlan(105,"S4 S8 D3 D4 D5 D6 D9 DQ DK C10 CA JK H3",award,List.of(),
+        expected(17,"C10 H3 S4","DA","D3",null,null));
+    var no15 = new Bid(15,Trump.NO_TRUMP);
+    compareArchivePlan(77,"SA SK SJ S3 HA H3 CA CK C7 JK D2 D4 D6",no15,List.of(),
+        expected(15,"D2 D4 D6","SQ","CA","CK",null));
+    var seen = CardParser.parseList("S4 SA D6 DQ DK C6 CK H3 H7 JK SK D3 H2");
+    var buried = CardParser.parseList("H2 H3 H7");
+    var kept = new ArrayList<>(seen);
+    kept.removeAll(buried);
+    var friend = new RuleFriendPolicy().choose(
+        new mighty.game.observation.FriendView(SELF,no15,kept,buried));
+    var live = new PreparationPlan(no15,buried,friend,"current standalone friend");
+    var expected = expected(15,"H2 H3 H7","DA",null,null,null);
+    System.out.printf("PREP_PLAN row=86 live=%s, archivedArm=%s%n",live,expected);
+    comparePrepared(86,seen,no15,List.of(),expected,live,false,20);
+  }
+
+  private static PreparationPlan expected(int level,String buried,String friend,String opening,
+      String second,Suit publicReturn) {
+    Optional<StandardCard> first = Optional.ofNullable(opening).map(code -> (StandardCard) CardParser.parse(code));
+    Optional<StandardCard> next = Optional.ofNullable(second).map(code -> (StandardCard) CardParser.parse(code));
+    return new PreparationPlan(new Bid(level,Trump.NO_TRUMP),CardParser.parseList(buried),
+        new CardFriend(CardParser.parse(friend)),"archived route witness",first,next,Optional.ofNullable(publicReturn));
+  }
+
+  private static void compareArchivePlan(int row,String hand,Bid award,List<PublicBid> auction,PreparationPlan fixed) {
+    var seen=CardParser.parseList(hand);
+    var view=new DiscardView(SELF,award,seen,auction);
+    var live=new PreparationPlanner().choose(view,award,List.of(award));
+    var options=new DiscardPlanExplorer().explore(view,award).stream()
+        .map(DiscardPlanExplorer.Candidate::plan).filter(p -> p.contract().equals(fixed.contract())).toList();
+    var same=options.stream().filter(p -> p.friend().equals(fixed.friend())
+        && Set.copyOf(p.discarded()).equals(Set.copyOf(fixed.discarded()))).toList();
+    System.out.printf("PREP_PLAN row=%d live=%s, archivedArm=%s, sameContract=%d sameFriendAndBurial=%s%n",
+        row,live,fixed,options.size(),same);
+    comparePrepared(row,seen,award,auction,fixed,live,false,20);
+  }
+
   private record Played(int immediate, boolean succeeded) {}
 
   private static void compare(int row, String cards, String burial, String called,

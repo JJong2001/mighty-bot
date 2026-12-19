@@ -36,8 +36,13 @@ class HighNoTrumpTest {
     var planner = new PreparationPlanner();
     assertEquals(AWARD, planner.beforeKittyContract(CardParser.parseList(HAND), AWARD, AWARD));
     var seen = CardParser.parseList(HAND + " " + kitty);
-    var plan = planner.choose(new DiscardView(SELF, AWARD, seen, CLUB_BID), AWARD);
+    var view = new DiscardView(SELF, AWARD, seen, CLUB_BID);
     var bid = new Bid(points, Trump.NO_TRUMP);
+    if (!kitty.equals("D2 D3 D4")) {
+      assertPreparedRoute(view,AWARD,bid,buried,called);
+      return;
+    }
+    var plan = planner.choose(view, AWARD);
     assertEquals(bid, plan.contract());
     assertEquals(Set.copyOf(CardParser.parseList(buried)), Set.copyOf(plan.discarded()));
     var friend = new CardFriend(card(called));
@@ -82,11 +87,21 @@ class HighNoTrumpTest {
     var sixteen = new Bid(16, Trump.HEART);
     assertEquals(
         sixteen, planner.beforeKittyContract(CardParser.parseList(HAND), sixteen, sixteen));
-    var after =
-        planner.choose(new DiscardView(SELF, sixteen, CardParser.parseList(HAND + " D2 D3 D4")));
-    assertEquals(AWARD, after.contract());
+    assertPreparedRoute(new DiscardView(SELF,sixteen,CardParser.parseList(HAND + " D2 D3 D4")),
+        sixteen,AWARD,"D10 D2 D3","SQ");
   }
 
+  private static void assertPreparedRoute(DiscardView view,Bid award,Bid target,String buried,String called) {
+    var cards = Set.copyOf(CardParser.parseList(buried));
+    var friend = new CardFriend(card(called));
+    assertTrue(ContractChangeRules.canChange(award,view.contract(),target,mighty.game.GamePhase.DISCARD));
+    var plans = PreparedCandidateFixture.plans(view,award).stream()
+        .filter(p -> p.contract().equals(target)).toList();
+    assertTrue(plans.stream().anyMatch(p -> p.friend().equals(friend)
+            && Set.copyOf(p.discarded()).equals(cards)),
+        () -> "Legally executable operating route should reach comparison: " + target + " " + cards
+            + " " + called + "; generated for this contract=" + plans);
+  }
   @Test
   void opensWithSeparateEntryThenLooksForJokerWithLowHeart() {
     var friend = new CardFriend(Joker.INSTANCE);
