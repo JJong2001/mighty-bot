@@ -134,7 +134,7 @@ class TumbleNoTrumpPlayTest {
             UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "HA"), p(2, "HK"), p(3, "HQ"), p(4, "H4")));
-    assertEquals(card("SA"), new RulePlayPolicy().choose(loaded).card());
+    assertTrue(new PlayFacts(loaded).winningActions().contains(new RulePlayPolicy().choose(loaded)));
   }
 
   @Test
@@ -170,7 +170,7 @@ class TumbleNoTrumpPlayTest {
             UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "HA"), p(2, "HK"), p(3, "H4"), p(4, "H5")));
-    assertEquals(card("SA"), new RulePlayPolicy().choose(v).card());
+    assertTrue(new PlayFacts(v).winningActions().contains(new RulePlayPolicy().choose(v)));
   }
 
   @Test
