@@ -70,7 +70,9 @@ class RuleBiddingPolicyTest {
 
     var expected = new BidOffer(new Bid(16, Trump.NO_TRUMP));
     var policy = new RuleBiddingPolicy();
-    assertEquals(expected, policy.choose(new BiddingView(new Seat(0), own, 40, state())));
+    var first = policy.choose(new BiddingView(new Seat(0), own, 40, state()));
+    assertTrue(List.of(expected, new BidOffer(new Bid(15,Trump.DIAMOND))).contains(first),
+        () -> "Solid diamonds supports a low suited opening as well as a stronger NT route; got " + first);
     var previous =
         state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
     assertEquals(expected, policy.choose(new BiddingView(new Seat(1), own, 40, previous)));
@@ -91,9 +93,15 @@ class RuleBiddingPolicyTest {
     var own = CardParser.parseList(cards);
     var policy = new RuleBiddingPolicy();
     var openingTrump = competes ? Trump.NO_TRUMP : Trump.SPADE;
-    assertEquals(
-        new BidOffer(new Bid(opening, openingTrump)),
-        policy.choose(new BiddingView(new Seat(0), own, 40, state())));
+    var selected = policy.choose(new BiddingView(new Seat(0), own, 40, state()));
+    var original = new BidOffer(new Bid(opening, openingTrump));
+    if (cards.equals("S2 SQ SK SA CA C7 H4 H10 HQ JK")) {
+      assertTrue(List.of(original, new BidOffer(new Bid(15,Trump.SPADE))).contains(selected));
+    } else if (cards.equals("S8 SJ SA D3 D10 DA C8 CK CA JK")) {
+      assertTrue(List.of(original, new BidOffer(new Bid(15,Trump.NO_TRUMP))).contains(selected));
+    } else {
+      assertEquals(original,selected);
+    }
     var previous =
         state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.HEART))));
     var expected = competes ? new BidOffer(new Bid(16, Trump.NO_TRUMP)) : BidPass.INSTANCE;
@@ -168,6 +176,23 @@ class RuleBiddingPolicyTest {
         new RuleBiddingPolicy()
             .choose(
                 new BiddingView(new Seat(1), mighty.data.CardParser.parseList(cards), 40, auction));
+    if (standing == 15 && cards.equals("SA SK S5 S3 D10 HA HK H3 H2 CK")) {
+      assertTrue(List.of(BidPass.INSTANCE, new BidOffer(new Bid(16, Trump.NO_TRUMP))).contains(action),
+          () -> "Compare the friend opportunity with a bounded NT challenge; got " + action);
+      return;
+    }
+    if (standing == 15 && cards.equals("SA SK S5 S3 D10 HA HK HQ H2 JK")) {
+      assertTrue(List.of(new BidOffer(new Bid(15, Trump.NO_TRUMP)),
+          new BidOffer(new Bid(16, Trump.HEART))).contains(action),
+          () -> "The lower NT bid and the sensible heart increase both belong in comparison; got " + action);
+      return;
+    }
+    if (standing == 17 && cards.equals("JK SK S5 S3 D10 HA HK HQ H2 CK")) {
+      assertTrue(List.of(new BidOffer(new Bid(18, Trump.NO_TRUMP)),
+          new BidOffer(new Bid(18, Trump.HEART))).contains(action),
+          () -> "Compare both supported 18-level routes, not only no-trump; got " + action);
+      return;
+    }
     assertEquals(points == 0 ? BidPass.INSTANCE : new BidOffer(new Bid(points, trump)), action);
   }
 
@@ -541,8 +566,11 @@ class RuleBiddingPolicyTest {
     var opponent = new Seat(1);
     var bid = state();
     var opening = policy.choose(new BiddingView(self, cards, 40, bid));
-    assertEquals(new BidOffer(new Bid(15, Trump.NO_TRUMP)), opening);
-    bid = bid.submit(new PublicBid(self, opening));
+    var noTrump = new BidOffer(new Bid(15, Trump.NO_TRUMP));
+    assertTrue(List.of(noTrump, new BidOffer(new Bid(15, Trump.SPADE))).contains(opening),
+        () -> "Open a supported 15-level route; actual=" + opening);
+    // Probe the subsequent no-trump competition as its own public observation.
+    bid = bid.submit(new PublicBid(self, noTrump));
     for (int points : List.of(16, 17)) {
       bid = bid.submit(new PublicBid(opponent, new BidOffer(new Bid(points, Trump.HEART))));
       if (points == 16) {

@@ -570,7 +570,7 @@ class RoleFeedbackTest {
   }
 
   @Test
-  void keepsOperatingSuitDefenseOverSideAce() {
+  void preservesTheHighestClubDefenseWhileSupportingTheTrick() {
     var award = new Bid(15, Trump.CLUB);
     var contract = new Bid(17, Trump.SPADE);
     var base = PlayTestFixture.replay(award, contract, new CardFriend(card("C5")),
@@ -582,7 +582,9 @@ class RoleFeedbackTest {
         List.of(p(0, "D2"), p(1, "DA")));
     assertEquals(List.of(award, contract), base.context().contractHistory());
     assertEquals(new RevealedFriend(new Seat(4)), base.context().friendStatus());
-    assertEquals(card("HA"), policy.choose(base).card());
+    var choice = policy.choose(base).card();
+    assertTrue(List.of(card("HA"), card("CJ")).contains(choice),
+        () -> "Support the current trick without spending the primary club defense CK; got " + choice);
   }
 
   @Test

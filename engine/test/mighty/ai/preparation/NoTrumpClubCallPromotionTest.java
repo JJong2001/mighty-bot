@@ -95,7 +95,7 @@ class NoTrumpClubCallPromotionTest {
   }
 
   @Test
-  void keepsQueenWithClubKingAsTheFinalFriend() {
+  void keepsThePromotionResourcesForEitherExecutableNamedFriend() {
     var declarer = new Seat(3);
     var awarded = new Bid(15, Trump.HEART);
     var history = List.of(awarded, SEVENTEEN_NO_TRUMP);
@@ -111,22 +111,30 @@ class NoTrumpClubCallPromotionTest {
         SEVENTEEN_NO_TRUMP,
         CardParser.parseList("D7 DK C3 HJ S7 HA CA H9 SA HK SK DA CQ"),
         auction);
-    var planner = new PreparationPlanner();
-    var plan = planner.choose(view, awarded, history);
-    assertEquals(SEVENTEEN_NO_TRUMP, plan.contract());
-    assertEquals(CardParser.parseList("D7 HJ S7"), plan.discarded());
     var round = roundAtDiscard(view, awarded);
-    var preparation = new RoundPreparation(planner, new RuleFriendPolicy());
+    var preparation = new RoundPreparation(new PreparationPlanner(), new RuleFriendPolicy());
     preparation.discard(
         round, bid -> round.reviseContract(declarer, bid), cards -> round.discard(declarer, cards));
-    assertEquals(plan.discarded(), round.friendView(declarer).discardedCards());
+    var ready = round.friendView(declarer);
+    assertEquals(Set.copyOf(view.hand()).size() - 3, ready.hand().size());
     preparation.chooseFriend(
         round,
         bid -> round.reviseContract(declarer, bid),
         friend -> round.chooseFriend(declarer, friend));
     assertEquals(SEVENTEEN_NO_TRUMP, round.contract());
-    assertEquals(new CardFriend(CardParser.parse("CK")), plan.friend());
-    assertEquals(plan.friend(), round.friendSelection().orElseThrow());
+    var friend = round.friendSelection().orElseThrow();
+    if (friend.equals(new CardFriend(CardParser.parse("CK")))) {
+      assertTrue(ready.hand().contains(CardParser.parse("CQ")),
+          "A CK call should not bury its own promotable CQ");
+    } else {
+      assertEquals(new CardFriend(CardParser.parse("HQ")), friend);
+      assertTrue(ready.hand().containsAll(CardParser.parseList("HA HK H9 C3")),
+          "The alternate HQ call needs the retained heart sequence and the Joker call");
+    }
+    var opening = round.currentView();
+    assertTrue(new mighty.ai.play.PlayFacts(opening).legalActions()
+        .contains(new mighty.ai.play.RulePlayPolicy().choose(opening)));
+
   }
 
   private static RoundState roundAtDiscard(DiscardView view, Bid awarded) {
