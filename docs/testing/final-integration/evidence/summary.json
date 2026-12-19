@@ -1,0 +1,83 @@
+{
+  "revision": "b7252abfba011b9db41ca51c328b5bdb5e199b27",
+  "prior_revision": "d0c1fa9",
+  "suite_id": "",
+  "executions": 1923,
+  "outcomes": {
+    "PASS": 1883,
+    "ASSERTION": 39,
+    "ERROR": 1,
+    "TIMEOUT": 0,
+    "SKIP": 0
+  },
+  "summed_case_seconds": 5000.19,
+  "comparison": [
+    {
+      "Name": "ADDED_OR_RENAMED",
+      "Count": 84
+    },
+    {
+      "Name": "DISPLAY_COLLISION_GROUP",
+      "Count": 26
+    },
+    {
+      "Name": "NEW_FAILURE",
+      "Count": 3
+    },
+    {
+      "Name": "RECOVERED",
+      "Count": 33
+    },
+    {
+      "Name": "REMOVED_OR_RENAMED",
+      "Count": 51
+    },
+    {
+      "Name": "STILL_FAILS",
+      "Count": 21
+    },
+    {
+      "Name": "UNCHANGED",
+      "Count": 1717
+    }
+  ],
+  "events": [
+    {
+      "Name": "ADDED_FAILURE",
+      "Count": 15
+    },
+    {
+      "Name": "ADDED_PASS",
+      "Count": 69
+    },
+    {
+      "Name": "CHANGED_FAILURE",
+      "Count": 14
+    },
+    {
+      "Name": "COLLISION_AMBIGUOUS",
+      "Count": 26
+    },
+    {
+      "Name": "MISSING",
+      "Count": 51
+    },
+    {
+      "Name": "NEW_FAILURE",
+      "Count": 3
+    },
+    {
+      "Name": "RECOVERED",
+      "Count": 33
+    },
+    {
+      "Name": "SAME_FAILURE",
+      "Count": 7
+    },
+    {
+      "Name": "UNCHANGED",
+      "Count": 1717
+    }
+  ],
+  "gate_blocker_groups": 91
+}
