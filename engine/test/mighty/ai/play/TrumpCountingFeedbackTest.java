@@ -3,7 +3,11 @@ package mighty.ai.play;
 import static mighty.ai.play.PlayTestFixture.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
+import mighty.game.bidding.Bid;
+import mighty.game.deal.DeckFactory;
+import mighty.model.Card;
 import mighty.game.Seat;
 import mighty.game.friend.SpecialFriend;
 import mighty.game.friend.NoFriend;
@@ -22,19 +26,41 @@ class TrumpCountingFeedbackTest {
   @CsvSource({"S3 S5 SJ,SQ,S3", "S3 S5 S10,SJ,S3", "S8 S9 SQ,SK,S8", "S2 S4 SK,SA,S2"})
   void lowRuffPreservesPointWithEnoughCover(String own, String blocker, String low) {
     String buried = "D3 D4 D5";
-    var last = row(7, Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
+    var trump = Trump.SPADE;
+    var spades = new ArrayList<>(List.of("SA", "SK", "SQ", "SJ", "S10", "S9", "S8",
+        "S7", "S6", "S5", "S4", "S3", "S2"));
+    spades.removeAll(List.of(own.split(" ")));
+    spades.remove(blocker);
+    var history = List.of(
+        row(1, trump, p(0, "DA"), p(1, "D2"), p(2, "D6"), p(3, "D7"), p(4, "D8")),
+        row(2, trump, new mighty.game.trick.PublicPlay(new Seat(0), new mighty.game.action.JokerLead(Suit.SPADE)), p(1, spades.get(5)), p(2, spades.get(6)),
+            p(3, spades.get(7)), p(4, spades.get(8))),
+        row(3, trump, p(0, spades.get(0)), p(1, spades.get(1)), p(2, spades.get(2)),
+            p(3, spades.get(3)), p(4, spades.get(4))),
+        row(4, trump, p(0, "DK"), p(1, "D9"), p(2, "D10"), p(3, "DJ"), p(4, "DQ")),
+        row(5, trump, p(0, "HQ"), p(1, "H2"), p(2, "H3"), p(3, "H6"), p(4, "H7")),
+        row(6, trump, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+        row(7, trump, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
     var trick = List.of(p(1, "HA"), p(2, "HK"), p(3, "H4"), p(4, "H5"));
-    var h =
-        countedHistory(
-            Trump.SPADE,
-            own,
-            buried,
-            "DA JK SA SK SQ SJ S10 S9 S8 S7 S6 S5 S4 S3 S2",
-            blocker,
-            trick,
-            last);
-    var v =
-        view(0, 0, Trump.SPADE, 16, own, buried, SpecialFriend.NONE, NoFriend.INSTANCE, h, trick);
+    List<List<Card>> hands = new ArrayList<>();
+    for (int seat = 0; seat < 5; seat++) hands.add(new ArrayList<>());
+    for (String holding : own.split(" ")) hands.get(0).add(card(holding));
+    hands.get(1).add(card(blocker));
+    history.forEach(t -> t.cards().forEach(play -> hands.get(play.seat().index()).add(play.action().card())));
+    trick.forEach(play -> hands.get(play.seat().index()).add(play.action().card()));
+    var remaining = new ArrayList<>(DeckFactory.create());
+    for (String discard : buried.split(" ")) remaining.remove(card(discard));
+    hands.forEach(remaining::removeAll);
+    for (var hand : hands) {
+      while (hand.size() < 10) hand.add(remaining.remove(0));
+    }
+    assertTrue(remaining.isEmpty());
+    var bid = new Bid(16, trump);
+    var v = replay(bid, bid, SpecialFriend.NONE,
+        hands.stream().map(hand -> String.join(" ", hand.stream().map(Card::toCode).toList())).toList(),
+        buried, history, trick);
+    assertEquals(new Seat(0), v.self());
+    assertTrue(new PlayFacts(v).winningActions().contains(p(0, low).action()));
     assertEquals(card(low), policy.choose(v).card());
   }
 
