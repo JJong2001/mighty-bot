@@ -6,13 +6,13 @@ import java.util.*;
 import java.util.stream.IntStream;
 import java.util.function.Consumer;
 import mighty.game.friend.FriendSelection;
-import mighty.ai.preparation.*;
+
 import mighty.data.CardParser;
 import mighty.game.*;
 import mighty.game.action.StandardPlay;
 import mighty.game.action.Action;
 import mighty.game.bidding.*;
-import mighty.game.deal.DeckFactory;
+
 import mighty.game.round.RoundState;
 import mighty.game.round.RoundSettlement;
 import mighty.game.trick.PublicPlay;
@@ -70,11 +70,8 @@ class TumbleRetainedAceReplayTest {
         new PublicPlay(
             round.currentView().self(),
             new StandardPlay((StandardCard) CardParser.parse("S4"), false)));
-    var policy = new RulePlayPolicy();
-    while (round.history().size() < trick) {
-      var view = round.currentView();
-      round.play(new PublicPlay(view.self(), policy.choose(view)));
-    }
+    List.of("SJ", "S2", "S3", "S10").forEach(code ->
+        round.play(new PublicPlay(round.currentView().self(), action(code))));
   }
 
   @ParameterizedTest
@@ -136,13 +133,22 @@ class TumbleRetainedAceReplayTest {
   }
 
   private static void advanceBeforeLead(RoundState round, int trick) {
-    var policy = new RulePlayPolicy();
-    while (round.history().size() < trick - 1) {
-      var view = round.currentView();
-      round.play(new PublicPlay(view.self(), policy.choose(view)));
+    // Each row is an authored sequence, not a prediction about how today's policy opens.
+    for (var trickActions : PREFIX.subList(0, trick - 1)) {
+      for (String code : trickActions.split(" ")) {
+        round.play(new PublicPlay(round.currentView().self(), action(code)));
+      }
     }
     assertEquals(round.declarer(), round.currentView().self());
   }
+
+  private static Action action(String code) {
+    return mighty.data.ActionConverter.decode(code);
+  }
+
+  private static final List<String> PREFIX = List.of(
+      "SK S9 S8 S7 S6", "D3 DA D4 D5 D8", "D2 C8 C9 C10 D6",
+      "DQ D9 H8 H10 HQ", "DK D10 H9 HJ HK", "JK:H H4 H5 H6 HA", "C6 C2 C3 C4 C5");
 
   private record Deal(PlayOrder order, Map<Seat, List<Card>> hands, List<Card> kitty) {
     RoundState start() {
@@ -167,9 +173,9 @@ class TumbleRetainedAceReplayTest {
     var round = deal.start();
     var actor = round.declarer();
     round.takeKitty(actor);
-    var discards = new RuleDiscardPolicy().choose(round.discardView(actor));
+    var discards = deal.kitty();
     round.discard(actor, discards);
-    var friend = new RuleFriendPolicy().choose(round.friendView(actor));
+    var friend = new mighty.game.friend.CardFriend(CardParser.parse("HQ"));
     round.chooseFriend(actor, friend);
     advance.accept(round);
     var plays = new ArrayList<PublicPlay>();
@@ -183,91 +189,50 @@ class TumbleRetainedAceReplayTest {
   }
 
   private static Deal fixedDeal() {
-    var own = CardParser.parseList("S4 SA D6 DQ DK C6 CK H3 H7 JK");
-    var kitty = CardParser.parseList("SK D3 H2");
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
-    var pool = new ArrayList<>(DeckFactory.create());
-    pool.removeAll(own);
-    pool.removeAll(kitty);
-    Collections.shuffle(pool, new Random(0));
+    List<String> dealt = List.of(
+        "SK D3 D6 DQ DK JK C6 S4 SA CK",
+        "S9 DA D2 D9 D10 H4 C2 SJ CA DJ",
+        "S8 D4 C8 H8 H9 H5 C3 S2 C7 CJ",
+        "S7 D5 C9 H10 HJ H6 C4 S3 S5 SQ",
+        "S6 D8 C10 HQ HK HA C5 S10 H7 CQ");
     var hands = new HashMap<Seat, List<Card>>();
-    hands.put(seats.get(0), own);
-    for (int s = 1; s < 5; s++) {
-      hands.put(seats.get(s), List.copyOf(pool.subList((s - 1) * 10, s * 10)));
+    for (int seat = 0; seat < seats.size(); seat++) {
+      hands.put(seats.get(seat), CardParser.parseList(dealt.get(seat)));
     }
-    return new Deal(order, Map.copyOf(hands), kitty);
+    return new Deal(order, Map.copyOf(hands), CardParser.parseList("H2 H3 D7"));
   }
 
   @Test
   void comparesThreeLegalContinuationsAfterTheSamePublicPrefix() {
-    List<PublicPlay> prefix = null;
+    var prefix = preparePrefix(round -> advanceBeforeLead(round, 8));
+    var reference = prefix.replay();
+    var observation = reference.currentView();
+    assertEquals(Set.copyOf(CardParser.parseList("S4 SA CK")), Set.copyOf(observation.hand()));
+    var facts = new PlayFacts(observation);
+    assertFalse(facts.cards().publicHistory().cards().contains(CardParser.parse("CA")));
+    assertFalse(facts.isSuitTop(CardParser.parse("CK")));
+
     for (String continuation : List.of("S4", "CK", "SA")) {
-      var own = CardParser.parseList("S4 SA D6 DQ DK C6 CK H3 H7 JK");
-      var kitty = CardParser.parseList("SK D3 H2");
-      var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
-      var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
-      var pool = new ArrayList<>(DeckFactory.create());
-      pool.removeAll(own);
-      pool.removeAll(kitty);
-      Collections.shuffle(pool, new Random(0));
-      var hands = new HashMap<Seat, List<Card>>();
-      hands.put(seats.get(0), own);
-      for (int s = 1; s < 5; s++) {
-        hands.put(seats.get(s), List.copyOf(pool.subList((s - 1) * 10, s * 10)));
-      }
-      var round =
-          RoundState.start(
-              order, new BiddingResult(seats.get(0), new Bid(15, Trump.NO_TRUMP)), hands, kitty);
-      round.takeKitty(seats.get(0));
-      round.discard(seats.get(0), new RuleDiscardPolicy().choose(round.discardView(seats.get(0))));
-      round.chooseFriend(
-          seats.get(0), new RuleFriendPolicy().choose(round.friendView(seats.get(0))));
+      var round = prefix.replay();
+      assertEquals(reference.history(), round.history());
+      assertEquals(observation, round.currentView());
+      assertTrue(facts.legalActions().contains(action(continuation)));
+      round.play(new PublicPlay(observation.self(), action(continuation)));
       var policy = new RulePlayPolicy();
-      boolean compared = false;
-      int actions = 0;
+      int actions = 36;
       while (round.phase() == GamePhase.PLAY) {
         var view = round.currentView();
-        var decision = policy.recommend(view);
-        var action = decision.action();
-        if (view.trickNumber().value() == 8
-            && view.trick().isEmpty()
-            && view.self().equals(seats.get(0))) {
-          var publicPrefix = round.history().stream().flatMap(t -> t.cards().stream()).toList();
-          if (prefix == null) {
-            prefix = publicPrefix;
-            round.history().forEach(t -> System.out.println("PUBLIC " + t));
-            System.out.println(
-                "OBSERVED hand=" + view.hand() + " friend=" + view.context().friendStatus());
-          } else {
-            assertEquals(prefix, publicPrefix);
-          }
-          assertEquals(Set.copyOf(CardParser.parseList("S4 SA CK")), Set.copyOf(view.hand()));
-          var facts = new PlayFacts(view);
-          assertFalse(facts.cards().publicHistory().cards().contains(CardParser.parse("CA")));
-          assertFalse(facts.isSuitTop(CardParser.parse("CK")));
-          // 상대 손패를 선택에 전달하지 않고 같은 관측에서 합법 선출만 비교합니다.
-          action = new StandardPlay((StandardCard) CardParser.parse(continuation), false);
-          assertTrue(facts.legalActions().contains(action));
-          System.out.println("continuation=" + continuation + " usual=" + decision);
-          compared = true;
-        }
-        if (view.trickNumber().value() >= 8) {
-          System.out.println(
-              continuation
-                  + " "
-                  + view.trickNumber().value()
-                  + ":"
-                  + view.self().index()
-                  + " "
-                  + action);
-        }
-        round.play(new PublicPlay(view.self(), action));
+        var next = policy.choose(view);
+        assertTrue(new PlayFacts(view).legalActions().contains(next));
+        round.play(new PublicPlay(view.self(), next));
         assertTrue(++actions <= 50);
       }
-      assertTrue(compared);
       assertEquals(50, actions);
-      System.out.println(continuation + " RESULT " + round.result().orElseThrow());
+      var outcome = round.result().orElseThrow();
+      System.out.println("RETAINED-ACE branch=" + continuation + " points=" + outcome.teamPoints()
+          + " nominal=" + RoundSettlement.nominal(outcome, false).get(outcome.declarer()));
     }
   }
 }
