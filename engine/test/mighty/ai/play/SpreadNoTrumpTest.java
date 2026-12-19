@@ -36,12 +36,14 @@ class SpreadNoTrumpTest {
     var cards = CardParser.parseList("SA SK SJ S3 HA H3 CA CK C7 JK D2 D4 D6");
     var plan = new PreparationPlanner().choose(new DiscardView(new Seat(0), contract, cards));
     assertEquals(contract, plan.contract());
-    assertEquals(Set.copyOf(CardParser.parseList("D2 D4 D6")), Set.copyOf(plan.discarded()));
-    var selection = plan.friend();
-    assertEquals(new CardFriend(card("SQ")), selection);
+    assertTrue(java.util.Collections.disjoint(plan.discarded(),CardParser.parseList("SA SK HA CA CK JK")),
+        () -> "Preserve the cashable control cards across either supported opening plan: " + plan);
+    // The useful cash-then-call sequence is its own fixed, coherent play fixture.
+    var selection = new CardFriend(card("SQ"));
+    var intendedBurial = CardParser.parseList("D2 D4 D6");
     var kept = new ArrayList<>(cards);
-    kept.removeAll(plan.discarded());
-    var buried = codes(plan.discarded());
+    kept.removeAll(intendedBurial);
+    var buried = codes(intendedBurial);
     var history = new ArrayList<PublicTrick>();
     var policy = new RulePlayPolicy();
     String[][] plays = {

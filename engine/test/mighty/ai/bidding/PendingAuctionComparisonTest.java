@@ -127,6 +127,20 @@ class PendingAuctionComparisonTest {
     compareState(23,"JK SK S5 S3 D10 HA HK HQ H2 CK",auction,BidPass.INSTANCE,
         new BidOffer(new Bid(18,Trump.NO_TRUMP)),false,clubs,SEATS.get(0),true,24,12_000,true);
   }
+  @Test
+  void comparesTheLastCostlyResponseAfterARealEighteenHeartBid() {
+    var auction=BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING,SEATS),SEATS.get(0))
+        .submit(new PublicBid(SEATS.get(0),new BidOffer(NO15)))
+        .submit(new PublicBid(SEATS.get(1),new BidOffer(new Bid(16,Trump.HEART))));
+    for(int i=2;i<5;i++) auction=auction.submit(new PublicBid(SEATS.get(i),BidPass.INSTANCE));
+    var heart18=new Bid(18,Trump.HEART);
+    auction=auction.submit(new PublicBid(SEATS.get(0),new BidOffer(new Bid(16,Trump.NO_TRUMP))))
+        .submit(new PublicBid(SEATS.get(1),new BidOffer(new Bid(17,Trump.HEART))))
+        .submit(new PublicBid(SEATS.get(0),new BidOffer(new Bid(17,Trump.NO_TRUMP))))
+        .submit(new PublicBid(SEATS.get(1),new BidOffer(heart18)));
+    compareState(115,"SA SK SJ S3 DA DK D7 HA H3 JK",auction,new BidOffer(new Bid(18,Trump.NO_TRUMP)),
+        new BidOffer(new Bid(19,Trump.SPADE)),false,heart18,SEATS.get(1),true,16,12_000,true);
+  }
   private record Deal(Map<Seat,List<Card>> hands,List<Card> kitty) {}
   private record Paid(int chips,boolean declares,boolean achieved) {}
 
@@ -163,7 +177,7 @@ class PendingAuctionComparisonTest {
     var evaluator=new BiddingHandEvaluator();
     for (;sample<target && attempts<limit;attempts++) {
       long seed = (id == 106 ? 16 : id)*10_000L+attempts+(qualifyRival ? 67_400_000L : 0);
-      Deal deal = enrichedClubs ? clubEnrichedDeal(actor,hand,rival,seed) : deal(actor,hand,seed);
+      Deal deal = enrichedClubs ? suitEnrichedDeal(actor,hand,rival,Suit.valueOf(standing.trump().name()),seed) : deal(actor,hand,seed);
       if (qualifyRival && standing.points() > Bid.MIN_POINTS
           && evaluator.assess(BiddingHand.from(deal.hands().get(rival))).stream()
               .noneMatch(a -> a.trump().equals(standing.trump()) && a.canCompete()
@@ -182,7 +196,7 @@ class PendingAuctionComparisonTest {
           id,sample,attempts,target);
       return; // Scarce qualified holdings are a sampling limit, not a strategy result.
     }
-    System.out.printf("BID_PAIR row=%d qualified=%s enrichedClubs=%s attempts=%d left=%s right=%s n=%d better=%d tie=%d worse=%d delta=%d declares=%d/%d ownWins=%d/%d%n",
+    System.out.printf("BID_PAIR row=%d qualified=%s enrichedStandingSuit=%s attempts=%d left=%s right=%s n=%d better=%d tie=%d worse=%d delta=%d declares=%d/%d ownWins=%d/%d%n",
         id,qualifyRival,enrichedClubs,attempts,left,right,sample,better,tie,worse,delta,leftAward,rightAward,leftWin,rightWin);
   }
 
@@ -200,13 +214,13 @@ class PendingAuctionComparisonTest {
     return new Deal(hands,List.copyOf(deck.subList(40,43)));
   }
 
-  private static Deal clubEnrichedDeal(Seat actor,List<Card> hand,Seat rival,long seed) {
+  private static Deal suitEnrichedDeal(Seat actor,List<Card> hand,Seat rival,Suit suit,long seed) {
     // Deliberately stratify very rare 18C rivals; not population odds.
     var random = new Random(seed);
     var pool = new ArrayList<>(DeckFactory.create());
     pool.removeAll(hand);
     var clubs = new ArrayList<Card>();
-    for(var c:pool) if(c instanceof StandardCard s && s.suit()==Suit.CLUB) clubs.add(c);
+    for(var c:pool) if(c instanceof StandardCard s && s.suit()==suit) clubs.add(c);
     Collections.shuffle(clubs,random);
     int length = 7 + random.nextInt(3);
     var rivalHand = new ArrayList<>(clubs.subList(0,length));
@@ -214,7 +228,7 @@ class PendingAuctionComparisonTest {
     Collections.shuffle(pool,random);
     for(var c:List.copyOf(pool)){
       if(rivalHand.size()==10)break;
-      if(c instanceof StandardCard s && s.suit()==Suit.CLUB)continue;
+      if(c instanceof StandardCard s && s.suit()==suit)continue;
       rivalHand.add(c);
       pool.remove(c);
     }

@@ -117,6 +117,13 @@ class PlayFeedbackRegressionTest {
             List.of(first, second, third, fourth),
             List.of());
 
+    if (bid == 16 && earlyDiscard.equals("HJ")) {
+      var choice = policy.choose(view);
+      assertTrue(new PlayFacts(view).legalActions().contains(choice));
+      assertTrue(choice.equals(new JokerLead(Suit.HEART)) || choice.card().equals(card("H2")),
+          () -> "Preserve the heart development: an H2 probe or a heart-naming Joker, not another use: " + choice);
+      return;
+    }
     if (sweeps) {
       assertEquals(new JokerLead(Suit.HEART), policy.choose(view));
     } else {

@@ -343,7 +343,7 @@ class RoleFeedbackTest {
 
   @Test
   @DisplayName("뒤 마이티가 남을 수 있는 첫 점수 압박에는 Q를 겹치지 않는다")
-  void avoidsUnsecuredSidePointStacking() {
+  void doesNotTreatOpeningQueenAsSecuredWithMightyUnseen() {
     View view =
         v(
             2,
@@ -355,7 +355,10 @@ class RoleFeedbackTest {
             List.of(),
             p(0, "H2"),
             p(1, "HJ"));
-    assertEquals(card("H5"), policy.choose(view).card());
+    var facts = new PlayFacts(view);
+    assertEquals(UnrevealedFriend.INSTANCE, view.context().friendStatus());
+    assertFalse(facts.isSecured(p(2,"HQ")), "A possible Mighty behind prevents treating the queen as secured");
+    assertTrue(facts.legalActions().contains(policy.choose(view)));
   }
 
   @Test

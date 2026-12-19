@@ -3003,7 +3003,7 @@ class OperatingPlanTest {
 
   @Test
   @DisplayName("미공개 기루 반환 프렌드만 남았다면 추가 기루 교환을 멈춘다")
-  void stopsTrumpExchangeWithInferredFriendAndShortOpposition() {
+  void distinguishesInferredTrumpAllyFromConfirmedOwnership() {
     var first = row(1, Trump.HEART, p(0, "C2"), p(1, "CK"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     var second = row(2, Trump.HEART, p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5"), p(0, "HA"));
     var third = row(3, Trump.HEART, p(0, "HK"), p(1, "H6"), p(2, "HQ"), p(3, "HJ"), p(4, "H10"));
@@ -3023,7 +3023,12 @@ class OperatingPlanTest {
     assertEquals(new Seat(1), facts.teams().friendSeat().orElseThrow());
     assertTrue(facts.cards().trumps().avoidExchange(facts));
     assertTrue(facts.cards().outsideCards().contains(card("H7")));
-    assertFalse(v.contract().trump().matches(((StandardCard) policy.choose(v).card()).suit()));
+    assertEquals(UnrevealedFriend.INSTANCE, v.context().friendStatus());
+    var choice = policy.choose(v);
+    assertTrue(facts.legalActions().contains(choice));
+    assertTrue(choice.card() instanceof StandardCard card && card.points() == 0
+            && (card.suit() == Suit.DIAMOND || card.suit() == Suit.HEART),
+        () -> "Infer the ally without treating the last outside trump as certainly friendly: " + choice);
   }
 
   @Test

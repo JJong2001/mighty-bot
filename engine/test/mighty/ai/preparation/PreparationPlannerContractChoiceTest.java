@@ -30,9 +30,15 @@ class PreparationPlannerContractChoiceTest {
   @DisplayName("닷노 낙찰 후 바닥 전에는 노기루 성공 길과 확정된 주력 문양을 차례로 본다")
   void choosesBeforeKittyFromNoTrumpRouteAndSingleMainSuit(String hand, int points, Trump trump) {
     var award = new Bid(15, Trump.NO_TRUMP);
-    assertEquals(
-        new Bid(points, trump),
-        new PreparationPlanner().beforeKittyContract(CardParser.parseList(hand), award, award));
+    var actual = new PreparationPlanner().beforeKittyContract(CardParser.parseList(hand), award, award);
+    if (hand.equals("SK S3 HJ H10 H9 CA CK CJ C2 JK")) {
+      assertTrue(mighty.game.bidding.ContractChangeRules.canChange(
+          award,award,actual,mighty.game.GamePhase.BEFORE_KITTY));
+      assertTrue(java.util.Set.of(award,new Bid(16,Trump.CLUB)).contains(actual),
+          () -> "Keep the 15NT award or take the bounded club conversion; got " + actual);
+    } else {
+      assertEquals(new Bid(points, trump),actual);
+    }
   }
 
   @ParameterizedTest

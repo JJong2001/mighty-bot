@@ -55,6 +55,10 @@ class PendingStrategyCounterfactualTest {
   }
 
   private void compareRow55DrawRemainingTrumpOrDevelopASide(boolean wide) {
+    compareTrumpExchange(wide,wide ? 32 : LIMIT,0);
+  }
+
+  private void compareTrumpExchange(boolean wide,int goal,long offset) {
     var trump = Trump.HEART;
     var bid = new Bid(16, trump);
     var first = row(1, trump, p(0,"C2"), p(1,"CK"), p(2,"C3"), p(3,"C4"), p(4,"C5"));
@@ -65,7 +69,7 @@ class PendingStrategyCounterfactualTest {
             "C3 H3 HQ S9 S10 SJ SQ SK DA D7",
             "C4 H4 HJ D8 D9 D10 DJ DQ DK CA",
             "C5 H5 H10 C7 C8 C9 C10 CJ CQ JK"),
-        "D4 D5 D6", List.of(first, second, third), List.of(), "H9", "D2"), wide);
+        "D4 D5 D6", List.of(first, second, third), List.of(), "H9", "D2"), wide, goal, offset);
   }
 
   @Test
@@ -216,6 +220,10 @@ class PendingStrategyCounterfactualTest {
 
   @Test
   void compareProbeOrJokerLeadInTheSixteenNoTrumpSibling() {
+    compareJokerTiming(32,0);
+  }
+
+  private void compareJokerTiming(int goal,long offset) {
     var trump = Trump.NO_TRUMP;
     var bid = new Bid(16, trump);
     var history = List.of(
@@ -226,7 +234,7 @@ class PendingStrategyCounterfactualTest {
     compare(new Tape(68,bid,bid,new CardFriend(card("DA")),List.of("D2 DK SA HA JK HQ H3 H2 C6 C5",
         "DA D3 SJ H8 D8 D9 D10 DQ S4 S8","D6 D7 S7 H9 S9 S10 SQ SK H4 H6",
         "D4 D5 S2 H7 H10 HK CA C2 C3 C4","DJ HJ S3 H5 C7 C8 C9 CJ CQ CK"),
-        "S6 C10 S5",history,List.of(),"H2","JK:H"),true);
+        "S6 C10 S5",history,List.of(),"H2","JK:H"),true,goal,offset);
   }
 
   @Test
@@ -246,12 +254,16 @@ class PendingStrategyCounterfactualTest {
 
   @Test
   void compareStackingQueenOrHoldingItOnTheFirstTrick() {
+    compareStackingQueen(32,0);
+  }
+
+  private void compareStackingQueen(int goal,long offset) {
     var trump = Trump.DIAMOND;
     var bid = new Bid(17, trump);
     var current = List.of(p(0,"H2"),p(1,"HJ"));
     var known = new String[]{"DK DQ DJ D10 D9 D8 C10 CK S8","","HQ H5 S2 S3 S4 D2 D3 D4 C2 C3","",""};
     compare(new Tape(73,bid,bid,new CardFriend(card("SA")),completed(known,"C5 C6 H3",List.of(),current),
-        "C5 C6 H3",List.of(),current,"H5","HQ"),true);
+        "C5 C6 H3",List.of(),current,"H5","HQ"),true,goal,offset);
   }
 
   @Test
@@ -289,6 +301,12 @@ class PendingStrategyCounterfactualTest {
         "C7 C8 C9",history,List.of(),"C6","D6"),true);
   }
 
+  @Test
+  void widensTheRemainingTrumpJokerAndEarlySupportPairs() {
+    compareTrumpExchange(true,64,42_021L);
+    compareJokerTiming(64,42_021L);
+    compareStackingQueen(64,42_021L);
+  }
   private record Tape(int row, Bid award, Bid contract, FriendSelection friend,
       List<String> hands, String buried, List<PublicTrick> history, List<PublicPlay> current,
       String left, String right, List<PublicBid> auction) {
@@ -320,6 +338,10 @@ class PendingStrategyCounterfactualTest {
   }
 
   private static void compare(Tape tape, boolean wide) {
+    compare(tape,wide,wide ? 32 : LIMIT,0);
+  }
+
+  private static void compare(Tape tape,boolean wide,int goal,long offset) {
     List<List<Card>> original = tape.hands().stream().map(CardParser::parseList).toList();
     var reference = replayRound(tape, original).currentView();
     var actor = reference.self();
@@ -350,7 +372,7 @@ class PendingStrategyCounterfactualTest {
       if (samples.size() == LIMIT) break;
     }
     if (wide) {
-      var random = new Random(987201L + tape.row());
+      var random = new Random(987201L + tape.row() + offset);
       var variable = new ArrayList<Card>();
       var fixed = original.stream().map(ArrayList<Card>::new).toList();
       for (int seat = 0; seat < 5; seat++) {
@@ -367,7 +389,7 @@ class PendingStrategyCounterfactualTest {
       var unique = new HashSet<List<List<Card>>>();
       unique.add(original.stream().map(h -> h.stream().sorted(Comparator.comparing(Card::toCode)).toList()).toList());
       samples.clear();
-      for (int attempt = 0; attempt < 20_000 && samples.size() < 32; attempt++) {
+      for (int attempt = 0; attempt < 20_000 && samples.size() < goal; attempt++) {
         Collections.shuffle(variable, random);
         int from = 0;
         var proposed = fixed.stream().map(ArrayList<Card>::new).toList();
@@ -396,8 +418,9 @@ class PendingStrategyCounterfactualTest {
         }
       }
     }
-    assertEquals(wide ? 32 : LIMIT, samples.size(), "Need a full legal paired sample for row " + tape.row());
+    assertEquals(goal, samples.size(), "Need a full legal paired sample for row " + tape.row());
     int better=0, equal=0, worse=0, sum=0, reserveComparisonTies=0;
+    var groups = new TreeMap<String,int[]>();
     var policy = new RulePlayPolicy();
     var rightMove = tape.right().equals("POLICY")
         ? mighty.data.ActionConverter.encode(policy.choose(reference)) : tape.right();
@@ -407,13 +430,30 @@ class PendingStrategyCounterfactualTest {
       if (tape.row()==50 && left==finish(tape, sample, actor, policy, "CK")) reserveComparisonTies++;
       int diff=left-right;
       sum+=diff;
+      if(tape.row()==55 || tape.row()==68 || tape.row()==73) {
+        String group=switch(tape.row()) {
+          case 55 -> holder(sample,"SA")==holder(sample,"H7") ? "ally-holds-last-trump" : "rival-holds-last-trump";
+          case 68 -> holder(sample,"C3")==1 ? "gun-with-friend" : "gun-with-rival";
+          default -> holder(sample,"SA")==1 ? "heart-jack-is-declarer-friend" : "heart-jack-is-opposition";
+        };
+        var tally=groups.computeIfAbsent(group,key->new int[4]);
+        tally[diff>0 ? 0 : diff==0 ? 1 : 2]++;
+        tally[3]+=diff;
+      }
       if (diff>0) better++; else if (diff<0) worse++; else equal++;
     }
     System.out.printf("AUDIT_PAIR row=%d left=%s right=%s pairs=%d better=%d equal=%d worse=%d total-chip-difference=%d%n",
         tape.row(), tape.left(), rightMove, samples.size(), better, equal, worse, sum);
+    groups.forEach((group,tally)->System.out.printf("AUDIT_GROUP row=%d %s better=%d equal=%d worse=%d delta=%d%n",
+        tape.row(),group,tally[0],tally[1],tally[2],tally[3]));
     if (tape.row()==50) System.out.println("AUDIT_PAIR row=50 left=C2 right=CK ties="+reserveComparisonTies);
   }
 
+  private static int holder(List<List<Card>> hands,String code) {
+    var target=card(code);
+    for(int i=0;i<hands.size();i++)if(hands.get(i).contains(target))return i;
+    return -1;
+  }
   private static int finish(Tape tape, List<List<Card>> sample, Seat actor, RulePlayPolicy policy, String move) {
     var round=replayRound(tape,sample);
     var view=round.currentView();
