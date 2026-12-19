@@ -5,9 +5,13 @@ param(
   [string]$PriorResults,
   [Parameter(Mandatory)][string]$Revision,
   [datetime]$NotBeforeUtc = [datetime]::MinValue,
-  [string]$PriorRevision = ''
+  [string]$PriorRevision = '',
+  [switch]$EnforceBaseline
 )
 $ErrorActionPreference = 'Stop'
+if ($EnforceBaseline -and (!$PriorResults -or !$PriorRevision -or $NotBeforeUtc -eq [datetime]::MinValue)) {
+  throw 'Enforcing requires a pinned prior revision, prior results, and a fresh run cutoff.'
+}
 
 function Read-Results([string]$Directory, [datetime]$NotBefore) {
   $rows = [System.Collections.Generic.List[object]]::new()
@@ -95,3 +99,27 @@ foreach($kind in 'PASS','ASSERTION','ERROR','TIMEOUT','SKIP') {
   summed_case_seconds=[Math]::Round(($now | ForEach-Object {[double]$_.seconds} | Measure-Object -Sum).Sum,2);
   comparison=if ($PriorResults) { @($delta|Group-Object comparison|Select-Object Name,Count) } else { @() }
 } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $Output 'summary.json') -Encoding utf8
+
+# A red baseline is evidence, not a passing test run. This optional preflight
+# compares like-for-like suites without rewriting or silently refreshing it.
+if ($EnforceBaseline) {
+  $negative = 'ASSERTION|ERROR|TIMEOUT'
+  $blockers = @($delta | Where-Object {
+    $row = $_
+    $newBad = $row.outcomes -match $negative
+    $oldBad = $row.prior_outcomes -match $negative
+    $row.comparison -eq 'REMOVED_OR_RENAMED' -or
+      ($row.outcomes -match 'SKIP' -and $row.outcomes -cne $row.prior_outcomes) -or
+      ($row.comparison -eq 'DISPLAY_COLLISION_GROUP' -and ($newBad -or $oldBad -or
+        $row.prior_count -ne $row.count -or $row.outcomes -cne $row.prior_outcomes)) -or
+      ($newBad -and ($row.comparison -ne 'STILL_FAILS' -or
+        $row.outcomes -cne $row.prior_outcomes -or $row.message -cne $row.prior_message))
+  })
+  if ($blockers.Count) {
+    $blockers | Export-Csv -LiteralPath (Join-Path $Output 'gate-blockers.csv') -NoTypeInformation -Encoding utf8BOM
+    throw "Baseline preflight found $($blockers.Count) new or changed failure / missing or ambiguous result groups. See gate-blockers.csv."
+  }
+  # Overwrite a previous failed preflight's report with an empty, current result.
+  'class,name,comparison' | Set-Content -LiteralPath (Join-Path $Output 'gate-blockers.csv') -Encoding utf8
+  Write-Output 'No new failures or missing results against this pinned baseline. Known raw test failures remain visible.'
+}

@@ -50,7 +50,19 @@ def registerTestGroup = { String name, String descriptionText, List includes, Li
     }
 }
 registerTestGroup('testSmoke', 'Basic game and round smoke checks', smokePatterns, [])
-registerTestGroup('testCore', 'Essential rules and selected strategy guards', corePatterns, [])
+// Keep this list narrow: only a named, observed variable outcome is removed from Core.
+// Full and the broad Regression still run it. See docs/testing/strategy-regression-results.md.
+def variableLiveLedger = [
+    'mighty.ai.preparation.NoTrumpRebidRiskTest.liveLedgerStillAllowsASeventeenNoTrumpWithAnEstablishedSide'
+]
+registerTestGroup('testCore', 'Daily: essential rules and selected reproducible strategy guards', corePatterns, variableLiveLedger)
+registerTestGroup('testVariableLedger', 'Reproduce the tracked variable live-ledger decision', variableLiveLedger, [])
+registerTestGroup('testKnownEngineIssues', 'Reproduce documented engine issues without weakening assertions', [
+    'mighty.ai.play.MightyDrawJokerPlayTest.takesWithJokerAndReturnsTheVisibleRequest',
+    'mighty.ai.play.SupportFlowTest.jokerRecoveryReadsDeclarersFreeDiscardInsteadOfOldPrimary',
+    'mighty.ai.preparation.ReportedPreparationRegressionTest.structurallySupportsTheSeventeenSpadeRouteAfterAShortSideWinner',
+    'mighty.application.round.StrategicRoundIntegrationTest.publishesOnlyActualContractChanges'
+], [])
 registerTestGroup('testRegression', 'Default JUnit coverage except explicitly slow/research checks', [], slowPatterns + experimentalPatterns)
 registerTestGroup('testSlow', 'Slow simulation and bidding integration checks', slowPatterns, [
     'mighty.ai.bidding.RuleBiddingPolicyTest.pairedUncertaintyDoesNotTreatSharedKittyVarianceAsBidVariance',
