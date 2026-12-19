@@ -105,7 +105,7 @@ tasks.register('replayStrategy', Test) {
     classpath = sourceSets.test.runtimeClasspath
     useJUnitPlatform()
     filter {
-        includeTestsMatching 'mighty.ai.play.PlayPolicyCharacterizationTest'
+        includeTestsMatching 'mighty.ai.play.PlayPolicyIntentTest'
         includeTestsMatching 'mighty.ai.play.PlayFeedbackRegressionTest'
         includeTestsMatching 'mighty.ai.play.ReportedPlayRegressionTest'
         includeTestsMatching 'mighty.ai.bidding.ReportedEntryRegressionTest'

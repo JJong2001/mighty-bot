@@ -15,7 +15,6 @@ def corePatterns = smokePatterns + [
 ]
 def slowPatterns = [
     'mighty.ai.bidding.RuleBiddingPolicyTest',
-    'mighty.ai.bidding.BoardBaselineTest.jokerFriendRecoveryExample',
     'mighty.ai.play.TumbleRetainedAceReplayTest',
     'mighty.application.round.StrategicRoundIntegrationTest.strategicPoliciesCompleteAllTrumpCandidates',
     'mighty.application.round.StrategicRoundIntegrationTest.strategicAuctionToFinalScore',

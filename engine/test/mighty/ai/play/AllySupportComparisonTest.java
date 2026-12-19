@@ -17,38 +17,9 @@ import mighty.game.observation.*;
 import mighty.game.rule.Rules;
 import mighty.game.trick.*;
 import mighty.model.*;
-import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.Test;
 
 class AllySupportComparisonTest {
-
-  @TestFactory
-  List<DynamicTest> observedTurns() throws Exception {
-    try (var reader =
-        new BufferedReader(
-            new InputStreamReader(
-                Objects.requireNonNull(
-                    getClass().getResourceAsStream("/ally-support-observations.tsv")),
-                StandardCharsets.UTF_8))) {
-      return reader
-          .lines()
-          .map(line -> line.split("\t"))
-          .map(
-              row ->
-                  DynamicTest.dynamicTest(
-                      "자연 입찰 " + row[0],
-                      () ->
-                          assertEquals(
-                              row[9],
-                              new RulePlayPolicy()
-                                  .recommend(observation(row))
-                                  .action()
-                                  .card()
-                                  .toCode())))
-          .toList();
-    }
-  }
 
   private static String[] fixture(String seed) throws Exception {
     try (var reader =

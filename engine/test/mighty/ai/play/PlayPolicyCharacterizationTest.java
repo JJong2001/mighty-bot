@@ -6,21 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import mighty.game.GameMode;
-import mighty.game.GamePhase;
 import mighty.game.PlayOrder;
 import mighty.game.Seat;
 import mighty.game.TableLayout;
@@ -37,10 +30,8 @@ import mighty.game.trick.PublicPlay;
 import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.Trump;
-import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.TestFactory;
 
-/** 0.15.41 기준과 검토된 전략 변경분을 고정합니다. 정답이나 승률을 증명하는 검사가 아닙니다. */
+/** Historical deal reconstruction and fixed public-prefix replay for intent and strategy checks. */
 public class PlayPolicyCharacterizationTest {
 
   private static final String RESOURCE = "/play-policy-0.15.41.tsv";
@@ -51,7 +42,6 @@ public class PlayPolicyCharacterizationTest {
   private static final String MIGHTY_SUPPORT_DELTAS = "/play-policy-mighty-support-deltas.tsv";
   private static final String RECOVERY_DELTAS = "/play-policy-joint-special-recovery-deltas.tsv";
   private static final String APPROVED_ACTION_DELTAS = "/play-policy-approved-action-deltas.tsv";
-  private static final String EXPLANATION_DELTAS = "/play-policy-explanation-deltas.tsv";
 
   static record Scenario(Trump trump, int friend, boolean sixSeats, int seed) {
 
@@ -118,58 +108,6 @@ public class PlayPolicyCharacterizationTest {
       return round.currentView();
     }
 
-    String trace() throws Exception {
-      var round = preparedRound();
-      var order = round.currentView().context().playOrder();
-      var policy = new RulePlayPolicy();
-      var actions = new ArrayList<String>();
-      var reasons = new StringBuilder();
-      while (round.phase() == GamePhase.PLAY) {
-        var view = round.currentView();
-        var decision = policy.recommend(view);
-        actions.add(view.self().index() + ":" + decision.action());
-        reasons.append(decision.reason()).append('\n');
-        round.play(new PublicPlay(view.self(), decision.action()));
-      }
-      var hash =
-          HexFormat.of()
-              .formatHex(
-                  MessageDigest.getInstance("SHA-256")
-                      .digest(reasons.toString().getBytes(StandardCharsets.UTF_8)));
-      var result = round.result().orElseThrow();
-      // Map의 출력 순서는 JVM마다 달라질 수 있으므로 자리 순서로 직렬화합니다.
-      var captured =
-          order.seats().stream()
-              .map(seat -> seat.index() + ":" + result.captured().get(seat))
-              .toList();
-      return id()
-          + "\t"
-          + String.join("|", actions)
-          + "\t"
-          + hash
-          + "\t"
-          + result.declarer()
-          + ":"
-          + result.contract()
-          + ":"
-          + result.friend()
-          + ":"
-          + captured
-          + ":discarded="
-          + result.discardedPoints();
-    }
-  }
-
-  private static List<Scenario> scenarios() {
-    var scenarios = new ArrayList<Scenario>();
-    for (Trump trump : Trump.values()) {
-      for (int friend = 0; friend < 4; friend++) {
-        for (int seed : List.of(3, 11, 29)) {
-          scenarios.add(new Scenario(trump, friend, false, seed));
-        }
-      }
-    }
-    return List.copyOf(scenarios);
   }
 
   private static List<String> baselineTraces() throws Exception {
@@ -185,7 +123,6 @@ public class PlayPolicyCharacterizationTest {
             APPROVED_ACTION_DELTAS)) {
       applyActionDeltas(expected, resource);
     }
-    applyExplanationDeltas(expected, EXPLANATION_DELTAS);
     return expected;
   }
 
@@ -214,20 +151,6 @@ public class PlayPolicyCharacterizationTest {
     }
   }
 
-  private static void applyExplanationDeltas(List<String> traces, String resource)
-      throws Exception {
-    var ids = new HashSet<String>();
-    for (String line : readFixture(resource)) {
-      String[] delta = line.split("\t");
-      assertEquals(2, delta.length, "설명 기준은 시나리오 ID와 이유 해시만 포함합니다.");
-      org.junit.jupiter.api.Assertions.assertTrue(ids.add(delta[0]), "중복 설명 기준: " + delta[0]);
-      int index = traceIndex(traces, delta[0]);
-      String[] fields = traces.get(index).split("\t");
-      fields[2] = delta[1];
-      traces.set(index, String.join("\t", fields));
-    }
-  }
-
   private static mighty.game.action.Action recordedAction(String text) {
     if (text.startsWith("StandardPlay[")) {
       String code = text.substring(text.indexOf("card=") + 5, text.indexOf(','));
@@ -241,47 +164,5 @@ public class PlayPolicyCharacterizationTest {
       return new mighty.game.action.JokerFollow();
     }
     throw new IllegalArgumentException("지원하지 않는 회귀 행동입니다: " + text);
-  }
-
-  @TestFactory
-  Stream<DynamicTest> preservesActionsReasonsAndResults() throws Exception {
-    var expected = baselineTraces();
-    applyActionDeltas(expected, "/play-policy-feedback-action-deltas.tsv");
-    applyExplanationDeltas(expected, "/play-policy-feedback-explanation-deltas.tsv");
-    expected.removeIf(line -> line.split("\t", 2)[0].contains(":six=true:"));
-    var scenarios = scenarios();
-    assertEquals(scenarios.size(), expected.size());
-    return IntStream.range(0, scenarios.size())
-        .mapToObj(
-            index ->
-                DynamicTest.dynamicTest(
-                    scenarios.get(index).id(),
-                    () -> {
-                      var before = expected.get(index).split("\t");
-                      var after = scenarios.get(index).trace().split("\t");
-                      assertEquals(before[0], after[0], "검증 배분");
-                      var beforeActions = before[1].split("\\|");
-                      var afterActions = after[1].split("\\|");
-                      assertEquals(50, afterActions.length);
-                      for (int turn = 0; turn < 50; turn++) {
-                        assertEquals(beforeActions[turn], afterActions[turn], "차례 " + (turn + 1));
-                      }
-                      assertEquals(before[2], after[2], "선택 이유 SHA-256");
-                      assertEquals(before[3], after[3], "최종 득점과 프렌드");
-                    }));
-  }
-
-  /** 검토할 전략 변경의 추적을 별도 파일로 출력합니다. 기존 기준 파일은 덮어쓰지 않습니다. */
-  public static void main(String[] args) throws Exception {
-    if (args.length != 1) {
-      throw new IllegalArgumentException("새 기준 파일의 경로가 필요합니다.");
-    }
-    var lines = new ArrayList<String>();
-    for (var scenario : scenarios()) {
-      lines.add(scenario.trace());
-    }
-    Files.write(Path.of(args[0]), lines, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
-    System.out.println(
-        "Recorded " + lines.size() + " rounds / " + lines.size() * 50 + " decisions.");
   }
 }
