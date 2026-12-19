@@ -59,6 +59,8 @@ registerTestGroup('testCore', 'Daily: essential rules and selected reproducible 
 registerTestGroup('testVariableLedger', 'Reproduce the tracked variable live-ledger decision', variableLiveLedger, [])
 registerTestGroup('testKnownEngineIssues', 'Reproduce documented engine issues without weakening assertions', [
     'mighty.ai.bidding.BiddingExamplesTest.opensAtFifteenNoTrumpWithTheDevelopableSpadeHand',
+    'mighty.ai.bidding.BiddingExamplesTest.opensFullNoTrumpBeforeKittyWithBothSpecialsAndEstablishedHearts',
+    'mighty.ai.bidding.BiddingExamplesTest.passesOverFifteenHeartsWithTheAdjudicatedFourHeartHand',
     'mighty.ai.play.PlayFeedbackRegressionTest.supportsOpeningWithWaterRuffBeforeMighty',
     'mighty.ai.play.RoleStrategyUpdateTest.highNoTrumpUsesMightyOnReturnToSixCardAceTenPrimary',
     'mighty.ai.play.MightyDrawJokerPlayTest.takesWithJokerAndReturnsTheVisibleRequest',

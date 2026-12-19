@@ -1318,7 +1318,7 @@ class OperatingPlanTest {
   }
 
   @Test
-  void oppositionUsesJokerInsteadOfRuff() {
+  void oppositionRuffsLowRatherThanSpendingJokerBeforeMightyIsShown() {
     var contract = new mighty.game.bidding.Bid(17, Trump.SPADE);
     var first = row(1, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     var v = replay(contract, contract, new CardFriend(card("C5")), List.of("CA HA S2 S5 S6 S7 S8 S9 S10 SJ",
@@ -1328,7 +1328,7 @@ class OperatingPlanTest {
             "C5 D9 D10 DJ DQ DK C9 CJ CQ CK"),
         "H8 H9 C10", List.of(first), List.of(p(0, "HA"), p(1, "H10")));
     assertEquals(new RevealedFriend(new Seat(4)), v.context().friendStatus());
-    assertEquals(card("JK"), policy.choose(v).card());
+    assertEquals(card("S3"), policy.choose(v).card());
   }
 
   @Test

@@ -24,7 +24,7 @@ class DiscardPlanExplorerTest {
   @ParameterizedTest
   @CsvSource({
       "HK H7 S7 HA C4 S8 H10 JK HQ H9 SJ H6 SQ, DIAMOND, 20, HEART",
-      "DA DQ CJ CA DJ DK S5 SA D4 C6 D7 CQ D6, HEART, 16, NO_TRUMP"
+      "DA DQ CJ CA DJ DK S5 SA D4 C6 D7 CQ D6, HEART, 20, NO_TRUMP"
   })
   void sampledComparesFullBySettlementRatherThanStructuralRank(
       String cards, Trump awardedTrump, int points, Trump trump) {
@@ -49,6 +49,36 @@ class DiscardPlanExplorerTest {
           () -> reads.getAndIncrement() == 0 ? 0L : 3_000_000_000L));
       assertEquals(current, timed.chooseSampledConfirmed(view, List.of(current)).contract());
       assertEquals(new Bid(points, trump), plan.contract());
+      if (view.hand().containsAll(CardParser.parseList("DA DK DQ DJ D7 D6 D4 SA CA C6"))) {
+        var kept = new ArrayList<>(view.hand());
+        kept.removeAll(plan.discarded());
+        var prefix = List.of(current);
+        var beforeDiscard = PreparationDeclarations.discardDeclarations(view, current, prefix, plan);
+        var published = new ArrayList<>(prefix);
+        published.addAll(beforeDiscard);
+        var afterDiscard = new mighty.game.observation.FriendView(
+            seat, published.get(published.size() - 1), kept, plan.discarded(), published, auction);
+        published.addAll(PreparationDeclarations.declarationSequence(afterDiscard, current, published, plan));
+        var pool = new ArrayList<>(DeckFactory.create());
+        pool.removeAll(view.hand());
+        var replay = PreparedRoundEvaluator.createRound(
+            view.hand().subList(0, 10), current, view.hand().subList(10, 13), pool, auction);
+        replay.takeKitty(seat);
+        PreparedRoundEvaluator.resolvePreparation(replay, plan);
+        var opening = new RulePlayPolicy().choose(replay.currentView()).card();
+        assertAll(
+            () -> assertEquals(new CardFriend(Joker.INSTANCE), plan.friend(),
+                "Recruit the outside Joker for the late club connection"),
+            () -> assertTrue(kept.containsAll(CardParser.parseList("DA DK DQ DJ D7 D6 D4 SA")),
+                "Keep all seven diamonds and Mighty as the return entry"),
+            () -> assertTrue(kept.contains(CardParser.parse("C6")) || kept.contains(CardParser.parse("CA")),
+                "Keep an available club to meet the Joker; do not pin an exact burial"),
+            () -> assertTrue(CardParser.parseList("DA DK DQ DJ").contains(opening),
+                () -> "Start the established diamond run before seeking the Joker in clubs; was " + opening),
+            () -> assertTrue(published.contains(new Bid(20, Trump.DIAMOND))
+                && published.get(published.size() - 1).equals(new Bid(20, Trump.NO_TRUMP)),
+                "Advertise the diamond run before finishing at full no-trump"));
+      }
     }
   }
 
