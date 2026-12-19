@@ -62,8 +62,7 @@ registerTestGroup('testKnownEngineIssues', 'Reproduce documented engine issues w
     'mighty.ai.play.SupportFlowTest.jokerRecoveryReadsDeclarersFreeDiscardInsteadOfOldPrimary',
     'mighty.ai.preparation.ReportedPreparationRegressionTest.structurallySupportsTheSeventeenSpadeRouteAfterAShortSideWinner',
     'mighty.application.round.StrategicRoundIntegrationTest.publishesOnlyActualContractChanges',
-    'mighty.ai.play.RoleFeedbackTest.oppositionRuffsWhenTheVisiblePartnerCardCannotWinThenAttacksDiamonds',
-    'mighty.ai.play.SupportFlowTest.changesReturnAfterDesignatedAceRunWhenHeartsAreTrump'
+    'mighty.ai.play.RoleFeedbackTest.oppositionRuffsWhenTheVisiblePartnerCardCannotWinThenAttacksDiamonds'
 ], [])
 registerTestGroup('testRegression', 'Default JUnit coverage except explicitly slow/research checks', [], slowPatterns + experimentalPatterns)
 registerTestGroup('testSlow', 'Slow simulation and bidding integration checks', slowPatterns, [

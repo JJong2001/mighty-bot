@@ -476,9 +476,9 @@ class SupportFlowTest {
     assertEquals(card("DK"), policy.choose(observation).card());
   }
 
-  @ParameterizedTest
-  @CsvSource({"HEART", "NO_TRUMP"})
-  void changesReturnAfterDesignatedAceRunWhenHeartsAreTrump(Trump trump) {
+  @Test
+  void continuesSameSuitAfterDesignatedAceRunInNoTrump() {
+    var trump = Trump.NO_TRUMP;
     var contract = new Bid(20, trump);
     // Start in a side suit so the HEART arm obeys the first-trick trump restriction.
     var history = List.of(
@@ -491,13 +491,7 @@ class SupportFlowTest {
             "D6 H3 H7 S8 S9 S10 SJ SQ SK D4",
             "D7 H4 H9 D9 D10 DJ DQ DK CA C4",
             "D8 H6 H10 C5 C6 C7 C8 CQ CK JK"), "C9 C10 CJ", history);
-    if (trump == Trump.HEART) {
-      assertEquals(Suit.SPADE, ((StandardCard) policy.choose(observation).card()).suit(),
-          "In full hearts, do not draw the one outside trump with a low heart; return spades");
-    } else {
-      assertEquals(card("H8"), policy.choose(observation).card(),
-          "No-trump retains the separate same-suit continuation");
-    }
+    assertEquals(card("H8"), policy.choose(observation).card());
   }
 
   @Test

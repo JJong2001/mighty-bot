@@ -1,5 +1,7 @@
 # Second blind adjudication: return or take the lead
 
+> Correction after reviewing the actual public setup and complete fixture: retain **B2-01 only** as an engine handoff. B2-02 is withdrawn. The 20-heart contract was forced by the test, not chosen by the engine. Declarer held only ♥Q/J/2, friend held ♥A/K/8/5, and Joker was outside. The deal is legally replayable, but this fixture does not establish a strategically credible 20-heart bidding/continuation path or that clubs is an engine error. The forced 20-heart arm was removed from the suite and handoff; its distinct no-trump counterpart still runs. The table below is historical evidence of what was first tested, not the current list of confirmed issues.
+
 These are confirmed user strategy requirements for two specific legal replay positions, not universally applicable play rules. Engine source was not changed. Both cases stay red on this engine and are selectable via testKnownEngineIssues. Full and broad Regression still see them.
 
 | ID | Position and expected action | Observed engine output |
