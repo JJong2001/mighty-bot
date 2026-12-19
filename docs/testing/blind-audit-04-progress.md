@@ -20,7 +20,6 @@ The other failing tests remain visible; the original 11 confirmed engine reprodu
 ## User answers and selective results
 
 [Blind adjudication 04](blind-adjudication-04.md) links the original physical rows to
-the updated checks and observed choices. Of the ten exact cases, four are
-confirmed policy discrepancies, four corrected expectations pass, one rejected
-synthetic parameter was removed, and one live preparation comparison remains
-open. The original eleven handoff cases are unchanged. #22 remains independent.
+the updated checks and observed choices. Of the ten exact cases, five are
+confirmed discrepancies (including one missing preparation candidate), four
+corrected expectations pass and one rejected synthetic parameter was removed. The original eleven handoff cases are unchanged. #22 remains independent.

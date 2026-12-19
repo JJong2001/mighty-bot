@@ -36,10 +36,10 @@ class NoTrumpClubKingDiscardTest {
     var view = new DiscardView(DECLARER, NO_TRUMP, CardParser.parseList(HAND), auction);
     var plan = new PreparationPlanner().choose(view, awarded, history);
 
-    assertEquals(NO_TRUMP, plan.contract(), () -> "Live preparation chose " + plan);
+    assertEquals(NO_TRUMP, plan.contract(), () -> "Live preparation chose " + plan + routeDiagnostic(view, awarded));
     assertEquals(3, plan.discarded().size());
     assertTrue(plan.discarded().containsAll(CardParser.parseList("D6 D9 C9")),
-        () -> "Keep C3 as the low entry to the club ace; plan: " + plan);
+        () -> "Keep C3 as the low entry to the club ace; plan: " + plan + routeDiagnostic(view, awarded));
     var kept = view.hand().stream().filter(card -> !plan.discarded().contains(card)).toList();
     var friendView =
         DiscardCandidateComparison.friendView(view, plan.contract(), history, kept, plan.discarded());
@@ -68,4 +68,20 @@ class NoTrumpClubKingDiscardTest {
     var view = new DiscardView(DECLARER, bid, CardParser.parseList(hand));
     assertEquals(CardParser.parseList(expected), new RuleDiscardPolicy().choose(view));
   }
+
+  /** Rebuild the live candidate list only on failure, outside the scoring time budget. */
+  private static String routeDiagnostic(DiscardView view, Bid awarded) {
+    var namedAce = new CardFriend(CardParser.parse("CA"));
+    var wanted = CardParser.parseList("D6 D9 C9");
+    var plans = new DiscardPlanExplorer().explore(view, awarded).stream()
+        .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(plan -> plan.contract().equals(NO_TRUMP))
+        .toList();
+    var acePlans = plans.stream().filter(plan -> plan.friend().equals(namedAce)).toList();
+    var exact = acePlans.stream().filter(plan -> plan.discarded().containsAll(wanted)).toList();
+    var matchingBurial = plans.stream().filter(plan -> plan.discarded().containsAll(wanted)).toList();
+    return "; 17NT candidate count=" + plans.size() + "; CA routes=" + acePlans
+        + "; matching burial with CA=" + exact + "; matching burial for any friend=" + matchingBurial;
+  }
+
 }
