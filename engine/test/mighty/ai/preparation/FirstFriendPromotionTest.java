@@ -52,6 +52,12 @@ class FirstFriendPromotionTest {
     var plan = new PreparationPlanner().choose(
         new DiscardView(DECLARER, contract, seen), contract, List.of(contract));
     assertEquals(contract, plan.contract());
+    assertEquals(3, java.util.Set.copyOf(plan.discarded()).size());
+    assertTrue(seen.containsAll(plan.discarded()));
+    if (plan.friend() instanceof mighty.game.friend.CardFriend named) {
+      assertFalse(seen.stream().filter(c -> !plan.discarded().contains(c))
+          .anyMatch(named.card()::equals));
+    }
     assertFalse(plan.discarded().contains(CardParser.parse("DQ")));
     assertEquals(CardParser.parse("D2"), plan.openingLead().orElseThrow());
     assertTrue(plan.friend() == SpecialFriend.FIRST_TRICK
