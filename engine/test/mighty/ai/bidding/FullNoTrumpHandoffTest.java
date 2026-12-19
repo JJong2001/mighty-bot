@@ -54,8 +54,9 @@ class FullNoTrumpHandoffTest {
     service.advance(round);
     service.advance(round);
     service.advance(round);
-    assertEquals(FULL, round.contract());
-    assertTrue(round.contractHistory().contains(new Bid(18, Trump.DIAMOND)));
+    assertEquals(FULL, round.contract(), () -> "Live public history " + round.contractHistory());
+    assertTrue(round.contractHistory().contains(new Bid(18, Trump.DIAMOND)),
+        () -> "Live public history " + round.contractHistory() + "; selected friend " + round.friendSelection());
     assertEquals(List.of(Suit.DIAMOND, Suit.HEART),
         PublicContractHistory.fullNoTrumpReturns(round.contractHistory()));
     assertEquals(new CardFriend(card("SA")), round.friendSelection().orElseThrow());

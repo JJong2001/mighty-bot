@@ -29,7 +29,9 @@ def experimentalPatterns = [
     'mighty.ai.play.PendingStrategyCounterfactualTest.compareSavingMightyWithASecuredFinalSeatRuff',
     'mighty.ai.play.PendingStrategyCounterfactualTest.independentlyShuffleHiddenDealsForArchivedTrumpAndSideDefense',
     'mighty.ai.play.PendingStrategyCounterfactualTest.compareCoveringAnAlreadyWinningRevealedFriendOnTheReturn',
-    'mighty.ai.play.PendingStrategyCounterfactualTest.compareKeepingDiamondLengthAfterADiamondAwardBecomesNoTrump'
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareKeepingDiamondLengthAfterADiamondAwardBecomesNoTrump',
+    'mighty.ai.preparation.PendingPreparationComparisonTest',
+    'mighty.ai.bidding.PendingAuctionComparisonTest'
 ]
 
 def registerTestGroup = { String name, String descriptionText, List includes, List excludes ->

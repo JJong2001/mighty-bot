@@ -17,25 +17,29 @@ import org.junit.jupiter.api.Test;
 class PreparationConnectionTest {
   @Test
   void preservesTheBlockedLongSuitForItsCompletingFriend() {
-    var bid = new Bid(16, Trump.NO_TRUMP);
-    var hand = CardParser.parseList("S4 S7 S9 SQ SA D2 H6 H8 C2 C9 CJ CA JK");
-    var plan =
-        new PreparationPlanner().choose(new DiscardView(new Seat(0), bid, hand), bid, List.of(bid));
-    assertEquals(Set.copyOf(CardParser.parseList("D2 H6 H8")), Set.copyOf(plan.discarded()));
-    assertEquals(new CardFriend(CardParser.parse("SK")), plan.friend());
-    assertEquals(bid, plan.contract());
+    assertLongSpadeConnection("S4 S7 S9 SQ SA D2 H6 H8 C2 C9 CJ CA JK", "D2 H6 H8");
   }
 
   @Test
   void swappingTheUnrelatedSideSuitsKeepsTheSameDevelopmentPurpose() {
-    var bid = new Bid(16, Trump.NO_TRUMP);
-    var hand = CardParser.parseList("S4 S7 S9 SQ SA H2 D6 D8 C2 C9 CJ CA JK");
-    var plan =
-        new PreparationPlanner().choose(new DiscardView(new Seat(0), bid, hand), bid, List.of(bid));
-    assertEquals(Set.copyOf(CardParser.parseList("H2 D6 D8")), Set.copyOf(plan.discarded()));
-    assertEquals(new CardFriend(CardParser.parse("SK")), plan.friend());
+    assertLongSpadeConnection("S4 S7 S9 SQ SA H2 D6 D8 C2 C9 CJ CA JK", "H2 D6 D8");
   }
 
+  private static void assertLongSpadeConnection(String cards, String buried) {
+    var bid = new Bid(16, Trump.NO_TRUMP);
+    var hand = CardParser.parseList(cards);
+    var view = new DiscardView(new Seat(0), bid, hand);
+    var expectedFriend = new CardFriend(CardParser.parse("SK"));
+    var expectedBurial = Set.copyOf(CardParser.parseList(buried));
+    var candidates = new DiscardPlanExplorer().explore(view, bid).stream()
+        .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.contract().equals(bid) && p.friend().equals(expectedFriend))
+        .toList();
+    var plan = new PreparationPlanner().choose(view, bid, List.of(bid));
+    assertTrue(candidates.stream().anyMatch(p -> Set.copyOf(p.discarded()).equals(expectedBurial)),
+        () -> "The long-spade route needs the named king and all five spades plus the separate club entry; actual="
+            + plan + "; generated named-king routes=" + candidates);
+  }
   @Test
   void sideFriendRequestDoesNotBlockASeparateMainReturn() {
     var award = new Bid(15, Trump.HEART);

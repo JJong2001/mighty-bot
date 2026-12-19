@@ -68,8 +68,8 @@ class PreparationPlannerContractChoiceTest {
             .findFirst()
             .orElseThrow();
 
-    assertFalse(noTrump.canCompete());
-    assertTrue(suited.canCompete());
+    assertFalse(noTrump.canCompete(), () -> "Actual preparation=" + plan + "; retained=" + retained);
+    assertTrue(suited.canCompete(), () -> "Actual preparation=" + plan + "; retained=" + retained + "; assessment=" + suited);
     assertEquals(Trump.DIAMOND, plan.contract().trump());
   }
 }
