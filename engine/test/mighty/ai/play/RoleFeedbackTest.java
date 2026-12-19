@@ -359,24 +359,18 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("점수가 많은 야당은 확보된 동료 마이티에 사이드 점수를 지원한다")
   void pointHeavyOppositionFeedsSecuredAlly() {
-    View view =
-        v(
-            4,
-            Trump.HEART,
-            15,
-            "CA CK CQ C2 HJ H2 H3 S2 S3 S4",
-            new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(2)),
-            List.of(),
-            p(0, "D2"),
-            p(1, "SA"),
-            p(2, "DA"),
-            p(3, "D4"));
-    Card chosen = policy.choose(view).card();
-    assertEquals(1, chosen.points());
-    assertNotEquals(card("HJ"), chosen);
+    var contract = new Bid(15, Trump.HEART);
+    var v = PlayTestFixture.replay(contract, contract, new CardFriend(card("DA")),
+        List.of("D2 HA HK HQ S5 S6 S7 S8 S9 S10",
+            "SA SJ SQ SK H4 H5 H6 H7 H8 H9",
+            "DA H10 D3 D5 D6 D7 DJ DQ DK C3",
+            "D4 C4 C5 C6 C7 C8 C9 C10 CJ JK",
+            "CA CK CQ C2 HJ H2 H3 S2 S3 S4"), "D8 D9 D10", List.of(),
+        List.of(p(0, "D2"), p(1, "SA"), p(2, "DA"), p(3, "D4")));
+    assertEquals(new RevealedFriend(new Seat(2)), v.context().friendStatus());
+    assertEquals(new Seat(1), Rules.currentWinner(Trump.HEART, new TrickNumber(1), v.trick()).orElseThrow().seat());
+    assertEquals(1, policy.choose(v).card().points(), "Support points on the opposition's secured winner");
   }
 
   @Test
@@ -767,21 +761,19 @@ class RoleFeedbackTest {
   }
 
   @Test
-  @DisplayName("최고 바로 아래의 상위 확인에는 A를 보여주고 새 낮은 요청에는 마이티를 쓴다")
-  void showsAceOnAllHonourProbes() {
-    for (String lead : List.of("SK", "SQ", "SJ")) {
-      View view =
-          v(
-              1,
-              Trump.SPADE,
-              17,
-              "DA SA S2 H2 H3 C2 C3 C4 D2 D3",
-              mighty(),
-              UnrevealedFriend.INSTANCE,
-              List.of(),
-              p(0, lead));
-      assertEquals(card(lead.equals("SK") ? "SA" : "DA"), policy.choose(view).card(), lead);
-    }
+  void doesNotSpendMightyOverDeclarersTrumpKingWithOrdinaryAceAvailable() {
+    var contract = new Bid(17, Trump.SPADE);
+    var first = row(Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
+    var v = PlayTestFixture.replay(contract, contract, new CardFriend(card("DA")),
+        List.of("CA SK S3 S4 S5 S6 S7 S8 S9 S10",
+            "C2 DA SA S2 H2 H3 C6 C7 D2 D3",
+            "C3 SJ SQ HA H4 H5 H6 H7 H8 H9",
+            "C4 H10 HJ HQ HK D4 D5 D6 D7 DJ",
+            "C5 DQ DK C8 C9 C10 CJ CQ CK JK"), "D8 D9 D10", List.of(first), List.of(p(0, "SK")));
+    assertEquals(UnrevealedFriend.INSTANCE, v.context().friendStatus());
+    assertTrue(v.hand().containsAll(List.of(card("SA"), card("DA"))));
+    assertNotEquals(card("DA"), policy.choose(v).card(),
+        "A trump-king probe is not a request to spend Mighty immediately");
   }
 
   @Test

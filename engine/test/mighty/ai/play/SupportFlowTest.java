@@ -582,19 +582,21 @@ class SupportFlowTest {
     assertTrue(observationDecision.reason().contains("마이티 프렌드"));
   }
 
-  @ParameterizedTest
-  @CsvSource({"DK"})
-  void supportsUnusableSidePointsWithoutWaitingForFixedTrickNumber(String point) {
-    var observation =
-        view(
-            1,
-            Trump.HEART,
-            point + " S2 S3 S4 S5 D2 D3 C2 C3 C4",
-            new CardFriend(card("C2")),
-            1,
-            List.of(),
-            List.of(play(0, "HA")));
-    assertEquals(card(point), policy.choose(observation).card());
+  @Test
+  void supportsUnusableSidePointsWhenDeclarerHasAlreadyWon() {
+    var contract = new Bid(16, Trump.HEART);
+    var first = trick(1, Trump.HEART, play(0, "CA"), play(1, "C5"), play(2, "C6"),
+        play(3, "C7"), play(4, "C2"));
+    var v = PlayTestFixture.replay(contract, contract, new CardFriend(card("C2")),
+        List.of("CA HA SA S6 S7 S8 S9 S10 SJ SQ",
+            "C5 H2 SK H5 H6 H7 H8 H9 H10 HJ",
+            "C6 H3 HQ HK DA D4 D5 D6 D7 DJ",
+            "C7 H4 DQ C8 C9 C10 CJ CQ CK JK",
+            "C2 DK S2 S3 S4 S5 D2 D3 C3 C4"), "D8 D9 D10", List.of(first),
+        List.of(play(0, "HA"), play(1, "H2"), play(2, "H3"), play(3, "H4")));
+    assertEquals(new RevealedFriend(new Seat(4)), v.context().friendStatus());
+    assertEquals(card("DK"), policy.choose(v).card(),
+        "Last seat can save its only exposed side point on the secured ally trick");
   }
 
   @ParameterizedTest

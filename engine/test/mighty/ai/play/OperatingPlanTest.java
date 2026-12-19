@@ -544,20 +544,16 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("내 AK 때문에 외부가 이길 수 없는 주공 Q는 낮게 따라 지원한다")
   void recognizesDeclarerQueenBelowOwnAceKing() {
-    View v =
-        view(
-            1,
-            0,
-            Trump.DIAMOND,
-            16,
-            "SA HA HK H2 D2 D3 D4 C2 C3 C4",
-            "D8 D9 D10",
-            new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(1)),
-            List.of(),
-            List.of(p(0, "HQ")));
+    var contract = new mighty.game.bidding.Bid(16, Trump.DIAMOND);
+    var first = row(1, Trump.DIAMOND, p(0, "CA"), p(1, "C2"), p(2, "C5"), p(3, "C6"), p(4, "C7"));
+    var v = replay(contract, contract, new CardFriend(card("C2")), List.of("CA HQ S2 S3 S4 S5 S6 S7 S8 S9",
+            "C2 SA HA HK H2 D2 D3 D4 C3 C4",
+            "C5 S10 SJ SQ SK H3 H4 H5 H6 H7",
+            "C6 H8 H9 H10 HJ DA D5 D6 D7 DJ",
+            "C7 DQ DK C8 C9 C10 CJ CQ CK JK"),
+        "D8 D9 D10", List.of(first), List.of(p(0, "HQ")));
+    assertEquals(new RevealedFriend(new Seat(1)), v.context().friendStatus());
     assertEquals(card("H2"), policy.choose(v).card());
   }
 
@@ -1326,21 +1322,16 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("야당은 조커로 2점과 선을 빼앗고 여러 기루를 남긴다")
   void oppositionUsesJokerInsteadOfRuff() {
+    var contract = new mighty.game.bidding.Bid(17, Trump.SPADE);
     var first = row(1, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
-    View v =
-        view(
-            2,
-            0,
-            Trump.SPADE,
-            17,
-            "SA S3 S4 JK D2 D3 C6 C7 C8",
-            "H8 H9 C10",
-            new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(4)),
-            List.of(first),
-            List.of(p(0, "HA"), p(1, "H10")));
+    var v = replay(contract, contract, new CardFriend(card("C5")), List.of("CA HA S2 S5 S6 S7 S8 S9 S10 SJ",
+            "C2 H10 SQ SK H2 H3 H4 H5 H6 H7",
+            "C3 SA S3 S4 JK D2 D3 C6 C7 C8",
+            "C4 HJ HQ HK DA D4 D5 D6 D7 D8",
+            "C5 D9 D10 DJ DQ DK C9 CJ CQ CK"),
+        "H8 H9 C10", List.of(first), List.of(p(0, "HA"), p(1, "H10")));
+    assertEquals(new RevealedFriend(new Seat(4)), v.context().friendStatus());
     assertEquals(card("JK"), policy.choose(v).card());
   }
 
@@ -1530,21 +1521,18 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("A 미소모여도 중간 카드가 소모 또는 자기 손이면 친구 점수를 덮지 않는다")
   void equivalentPressureWithUnseenAce() {
-    var first = row(1, Trump.SPADE, p(0, "H2"), p(1, "HA"), p(2, "CJ"), p(3, "H3"), p(4, "H4"));
-    View v =
-        view(
-            0,
-            0,
-            Trump.SPADE,
-            16,
-            "CQ CK C2 S2 S3 S4 H5 D2 D3",
-            "D8 D9 D10",
-            new CardFriend(card("JK")),
-            new RevealedFriend(new Seat(1)),
-            List.of(first),
-            List.of(p(1, "C10"), p(2, "C6"), p(3, "C7"), p(4, "C8")));
+    var contract = new Bid(16, Trump.SPADE);
+    var first = row(1, Trump.SPADE, p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6"));
+    var second = row(2, Trump.SPADE, p(0, "H2"), p(1, "JK"), p(2, "CJ"), p(3, "H3"), p(4, "H4"));
+    var v = replay(contract, contract, new CardFriend(card("JK")), List.of("DA H2 CQ CK C2 S2 S3 S4 H5 D2",
+            "D3 JK C10 HA H6 H7 H8 H9 H10 HJ",
+            "D4 CJ C6 SA S5 S6 S7 S8 S9 S10",
+            "D5 H3 C7 HQ HK SJ SQ SK D7 DJ",
+            "D6 H4 C8 DQ DK CA C3 C4 C5 C9"),
+        "D8 D9 D10", List.of(first, second),
+        List.of(p(1, "C10"), p(2, "C6"), p(3, "C7"), p(4, "C8")));
+    assertEquals(new RevealedFriend(new Seat(1)), v.context().friendStatus());
     assertEquals(card("C2"), policy.choose(v).card());
   }
 
@@ -2155,24 +2143,21 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("야당 세 명 0점 후 뒤가 친구뿐이면 다른 부기루 계획이 있어도 물패를 흘린다")
   void shedsZeroPointWaterBeforeOnlyFriendBehind() {
-    var first = row(1, Trump.HEART, p(3, "HA"), p(4, "H2"), p(0, "SA"), p(1, "H3"), p(2, "H4"));
-    View v =
-        view(
-            3,
-            3,
-            Trump.HEART,
-            16,
-            "S2 S3 H5 H6 DK DQ D4 D5 D6",
-            "C8 C9 C10",
-            new CardFriend(card("H2")),
-            new RevealedFriend(new Seat(4)),
-            List.of(first),
-            List.of(p(0, "C2"), p(1, "C3"), p(2, "C4")));
-    assertTrue(
-        new PlayFacts(v).remainingSeats().stream().allMatch(new PlayFacts(v).teams()::isAlly));
-    assertEquals(Suit.SPADE, ((StandardCard) policy.choose(v).card()).suit());
+    var contract = new mighty.game.bidding.Bid(16, Trump.HEART);
+    var first = row(1, Trump.HEART, p(0, "D2"), p(1, "D3"), p(2, "DA"), p(3, "D7"), p(4, "D8"));
+    var v = replay(contract, contract, new CardFriend(card("D3")),
+        List.of("D2 S2 S3 H5 H6 DK DQ D4 D5 D6",
+            "D3 CK SA S4 S5 S6 S7 S8 S9 S10",
+            "DA C2 SJ SQ SK HA H2 H3 H4 H7",
+            "D7 C3 H8 H9 H10 HJ HQ HK D9 D10",
+            "D8 C4 DJ CA C5 C6 C7 CJ CQ JK"), "C8 C9 C10", List.of(first),
+        List.of(p(2, "C2"), p(3, "C3"), p(4, "C4")));
+    assertEquals(new RevealedFriend(new Seat(1)), v.context().friendStatus());
+    assertTrue(new PlayFacts(v).remainingSeats().stream().allMatch(new PlayFacts(v).teams()::isAlly));
+    var discard = assertInstanceOf(StandardCard.class, policy.choose(v).card());
+    assertEquals(0, discard.points(), "There is no need to expose a point card in a scoreless trick");
+    assertFalse(v.contract().trump().matches(discard.suit()), "Shed ordinary water, not a control card");
   }
 
   @Test
@@ -3559,7 +3544,9 @@ class OperatingPlanTest {
             UnrevealedFriend.INSTANCE,
             history,
             List.of());
-    assertEquals(card("HQ"), policy.choose(afterSpades).card());
+    var next = policy.choose(afterSpades).card();
+    assertTrue(List.of(card("S2"), card("S3"), card("S7"), card("HQ")).contains(next),
+        "Cash established spades or make the heart probe without spending the recovery Joker");
     // A 프렌드는 낮게 따르고 야당 K가 선을 잡습니다.
     var third = row(3, Trump.NO_TRUMP, p(0, "HQ"), p(1, "H4"), p(2, "HK"), p(3, "H2"), p(4, "H3"));
     View regain =

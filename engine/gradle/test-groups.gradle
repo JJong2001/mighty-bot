@@ -58,6 +58,9 @@ def variableLiveLedger = [
 registerTestGroup('testCore', 'Daily: essential rules and selected reproducible strategy guards', corePatterns, variableLiveLedger)
 registerTestGroup('testVariableLedger', 'Reproduce the tracked variable live-ledger decision', variableLiveLedger, [])
 registerTestGroup('testKnownEngineIssues', 'Reproduce documented engine issues without weakening assertions', [
+    'mighty.ai.bidding.BiddingExamplesTest.opensAtFifteenNoTrumpWithTheDevelopableSpadeHand',
+    'mighty.ai.play.PlayFeedbackRegressionTest.supportsOpeningWithWaterRuffBeforeMighty',
+    'mighty.ai.play.RoleStrategyUpdateTest.highNoTrumpUsesMightyOnReturnToSixCardAceTenPrimary',
     'mighty.ai.play.MightyDrawJokerPlayTest.takesWithJokerAndReturnsTheVisibleRequest',
     'mighty.ai.play.SupportFlowTest.jokerRecoveryReadsDeclarersFreeDiscardInsteadOfOldPrimary',
     'mighty.ai.preparation.ReportedPreparationRegressionTest.structurallySupportsTheSeventeenSpadeRouteAfterAShortSideWinner',
