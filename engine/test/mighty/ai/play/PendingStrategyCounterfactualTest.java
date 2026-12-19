@@ -44,6 +44,21 @@ class PendingStrategyCounterfactualTest {
         List.of(p(0,"D2"), p(1,"DA")), "HA", "CJ"));
   }
 
+  @Test
+  void compareRow55DrawRemainingTrumpOrDevelopASide() {
+    var trump = Trump.HEART;
+    var bid = new Bid(16, trump);
+    var first = row(1, trump, p(0,"C2"), p(1,"CK"), p(2,"C3"), p(3,"C4"), p(4,"C5"));
+    var second = row(2, trump, p(1,"H2"), p(2,"H3"), p(3,"H4"), p(4,"H5"), p(0,"HA"));
+    var third = row(3, trump, p(0,"HK"), p(1,"H6"), p(2,"HQ"), p(3,"HJ"), p(4,"H10"));
+    compare(new Tape(55, bid, bid, new CardFriend(card("SA")), List.of("C2 HA HK H8 H9 D2 D3 S2 S3 C6",
+            "CK H2 H6 H7 SA S4 S5 S6 S7 S8",
+            "C3 H3 HQ S9 S10 SJ SQ SK DA D7",
+            "C4 H4 HJ D8 D9 D10 DJ DQ DK CA",
+            "C5 H5 H10 C7 C8 C9 C10 CJ CQ JK"),
+        "D4 D5 D6", List.of(first, second, third), List.of(), "H9", "D2"));
+  }
+
   private record Tape(int row, Bid award, Bid contract, FriendSelection friend,
       List<String> hands, String buried, List<PublicTrick> history, List<PublicPlay> current,
       String left, String right) {}
