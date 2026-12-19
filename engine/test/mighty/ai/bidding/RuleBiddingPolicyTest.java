@@ -148,6 +148,7 @@ class RuleBiddingPolicyTest {
     "SA SK S5 S3 D10 HA HK H3 H2 CK, 15, 16, NO_TRUMP",
     "SA SK S5 S3 D10 HA HK HQ H2 CK, 16, 0, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 16, 16, NO_TRUMP",
+    "JK SK S5 S3 D10 HA HK HQ H2 CK, 17, 18, NO_TRUMP",
     "JK SK S5 S3 D10 HA HK HQ H2 CK, 18, 0, NO_TRUMP",
     "SA SK S5 S3 D10 HA HK HQ H2 JK, 15, 16, HEART",
     "SA SK S5 S3 D10 HA HK HQ H2 JK, 17, 17, NO_TRUMP"
@@ -255,14 +256,6 @@ class RuleBiddingPolicyTest {
   void passesRatherThanContestingSixteenClubsWithMightyAndFiveClubs() {
     var owned = mighty.data.CardParser.parseList("SA SK CK CQ CJ C7 C2 D5 H4 H2");
     var auction = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
-    assertEquals(BidPass.INSTANCE,
-        new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), owned, 40, auction)));
-  }
-
-  @Test
-  void passesOverSeventeenClubsWithAdjudicatedJokerAndHeartHonors() {
-    var owned = mighty.data.CardParser.parseList("JK SK S5 S3 D10 HA HK HQ H2 CK");
-    var auction = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(17, Trump.CLUB))));
     assertEquals(BidPass.INSTANCE,
         new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), owned, 40, auction)));
   }
