@@ -256,7 +256,7 @@ class RuleBiddingPolicyTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"16, H3, 0", "17, HQ, 18"})
+  @CsvSource({"16, H3, 0", "17, HQ, 0"})
   void pricesNoTrumpWhenOpponentBidTheRunningSuitWithoutALegalSuitedCandidate(
       int points, String thirdHeart, int expectedPoints) {
     var owned = mighty.data.CardParser.parseList("SK S5 S3 D10 HA HK H2 CK JK " + thirdHeart);

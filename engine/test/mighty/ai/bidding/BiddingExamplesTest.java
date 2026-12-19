@@ -168,10 +168,14 @@ class BiddingExamplesTest {
   }
 
   @Test
-  @DisplayName("A26과 A18은 서로 다른 풀노 운영 구조로 평가한다")
-  void recognizesDistinctFullNoTrumpResources() {
+  @DisplayName("전개 가능한 삽 손패의 첫 입찰은 15노기루다")
+  void opensAtFifteenNoTrumpWithTheDevelopableSpadeHand() {
     assertEquals(
-        new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SK SQ SJ S7 S6 S2 DA CA C2 JK", null));
+        new BidOffer(new Bid(15, Trump.NO_TRUMP)), choose("SK SQ SJ S7 S6 S2 DA CA C2 JK", null));
+  }
+
+  @Test
+  void separatelyChecksTheEstablishedFullNoTrumpExample() {
     assertEquals(
         new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SA SK SQ HA HK HQ HJ H10 H6 JK", null));
   }

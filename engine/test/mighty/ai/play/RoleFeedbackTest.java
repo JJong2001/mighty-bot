@@ -367,12 +367,12 @@ class RoleFeedbackTest {
             Trump.HEART,
             15,
             "CA CK CQ C2 HJ H2 H3 S2 S3 S4",
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
+            new CardFriend(card("DA")),
+            new RevealedFriend(new Seat(2)),
             List.of(),
             p(0, "D2"),
             p(1, "SA"),
-            p(2, "D3"),
+            p(2, "DA"),
             p(3, "D4"));
     Card chosen = policy.choose(view).card();
     assertEquals(1, chosen.points());

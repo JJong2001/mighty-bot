@@ -105,6 +105,7 @@ class RoleStrategyUpdateTest {
             new RevealedFriend(new Seat(1)),
             h,
             List.of(p(1, "D2"), p(2, "D7"), p(3, "D8"), p(4, "D9")));
+    // Check the entry only; the subsequent diamond Ace / Joker route depends on replies.
     assertEquals(card("SA"), new RulePlayPolicy().choose(v).card());
   }
 

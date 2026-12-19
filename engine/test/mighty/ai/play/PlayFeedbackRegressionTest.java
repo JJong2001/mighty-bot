@@ -432,6 +432,18 @@ class PlayFeedbackRegressionTest {
   }
 
   @Test
+  void openingWaterRuffReturnsTrumpOnlyAfterItActuallyWins() {
+    var first = row(1, Trump.DIAMOND,
+        p(0, "C8"), p(1, "D2"), p(2, "C9"), p(3, "C10"), p(4, "CJ"));
+    assertEquals(new Seat(1), first.winner());
+    var lead = view(1, 0, Trump.DIAMOND, 16, "SA D4 D5 S3 S4 H2 H3 H4 H5", "",
+        new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, List.of(first), List.of());
+    var selected = policy.choose(lead);
+    assertTrue(new PlayFacts(lead).legalActions().contains(selected));
+    assertTrue(selected.card() instanceof StandardCard ordinary && ordinary.suit() == Suit.DIAMOND);
+  }
+
+  @Test
   void doesNotFeedConnectedPointsToDeclarerOpeningKing() {
     View view =
         view(

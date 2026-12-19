@@ -4301,10 +4301,10 @@ class OperatingPlanTest {
   @Test
   @DisplayName("앞 야당이 점수를 냈고 주공 뒤에 추가 점수가 가능하면 숫자로 따른다")
   void leavesSecondPointThreatBehindDeclarer() {
-    var view = twoPointPressure(1, 17, "CQ C8 HQ H9 S3 D3 D4 D5", List.of(p(0, "CA")));
+    var view = twoPointPressure(1, 17, "CQ C8 HQ H9 S3 D3 D4 D5", List.of(p(0, "CA")), true);
     assertEquals(card("C8"), policy.choose(view).card());
 
-    var noPointBehind = twoPointPressure(1, 17, "C10 CJ CQ CK C8 D3 D4 S3", List.of(p(0, "CA")));
+    var noPointBehind = twoPointPressure(1, 17, "C10 CJ CQ CK C8 D3 D4 S3", List.of(p(0, "CA")), true);
     assertEquals(card("C10"), policy.choose(noPointBehind).card());
   }
 
@@ -4321,6 +4321,11 @@ class OperatingPlanTest {
 
   private static View twoPointPressure(
       int self, int contract, String hand, List<PublicPlay> trick) {
+    return twoPointPressure(self, contract, hand, trick, false);
+  }
+
+  private static View twoPointPressure(
+      int self, int contract, String hand, List<PublicPlay> trick, boolean jokerFriend) {
     var opening = row(1, Trump.SPADE, p(2, "H10"), p(3, "H3"), p(4, "H2"), p(0, "HK"), p(1, "H4"));
     var establishesVoid =
         row(2, Trump.SPADE, p(0, "C9"), p(1, "C4"), p(2, "D2"), p(3, "C5"), p(4, "C6"));
@@ -4333,15 +4338,15 @@ class OperatingPlanTest {
             contract,
             hand,
             "",
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
+            jokerFriend ? new CardFriend(card("JK")) : SpecialFriend.NONE,
+            jokerFriend ? UnrevealedFriend.INSTANCE : NoFriend.INSTANCE,
             List.of(opening, establishesVoid),
             trick);
     var context =
         new Context(
             observation.context().playOrder(),
             new Seat(2),
-            NoFriend.INSTANCE,
+            jokerFriend ? UnrevealedFriend.INSTANCE : NoFriend.INSTANCE,
             observation.context().history(),
             List.of(new Bid(15, Trump.HEART), observation.contract()));
     return ObservationFactory.create(

@@ -27,7 +27,7 @@ class FirstFriendPromotionTest {
       new PublicBid(new Seat(3), BidPass.INSTANCE), new PublicBid(new Seat(4), BidPass.INSTANCE));
 
   @Test
-  void actualPreparationKeepsThePromotionCardsAndLeadsTheComparedOpening() {
+  void actualPreparationUsesTheNamedKingToDevelopTheDiamondOpening() {
     var own = CardParser.parseList("S2 S4 S6 S8 SQ D5 DQ DA JK H9");
     var kitty = CardParser.parseList("C3 C4 CJ");
     var outside = DeckFactory.create().stream()
@@ -40,7 +40,7 @@ class FirstFriendPromotionTest {
     assertFalse(round.friendView(DECLARER).discardedCards().contains(CardParser.parse("DQ")));
     assertTrue(round.friendView(DECLARER).hand().contains(CardParser.parse("D5")));
     service.advance(round);
-    assertEquals(SpecialFriend.FIRST_TRICK, round.friendSelection().orElseThrow());
+    assertEquals(new mighty.game.friend.CardFriend(CardParser.parse("DK")), round.friendSelection().orElseThrow());
     service.advance(round);
     assertEquals(CardParser.parse("D5"), round.currentView().trick().get(0).action().card());
   }

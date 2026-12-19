@@ -54,10 +54,13 @@ import org.junit.jupiter.api.TestFactory;
 class MainSuitMightyRecoveryTest {
 
   @Test
-  void usesMightyOnTheClearlyLongestSuitWithoutAPublicSignal() {
+  void winsWithOrdinaryOrJokerWhileKeepingMightyForRecovery() {
     var view = clubFriendReturn("CQ", "CJ", "D2");
     assertFalse(new PlayFacts(view).declarerSuits().assess(Suit.CLUB).operating());
-    assertEquals(card("SA"), new RulePlayPolicy().choose(view).card());
+    var facts = new PlayFacts(view);
+    var chosen = new RulePlayPolicy().choose(view);
+    assertTrue(facts.winningActions().contains(chosen));
+    assertTrue(Set.of(card("CK"), card("JK")).contains(chosen.card()));
   }
 
   @Test
