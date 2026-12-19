@@ -40,7 +40,10 @@ class FinalNoTrumpControlTest {
         new mighty.game.bidding.PublicBid(new Seat(4), mighty.game.bidding.BidPass.INSTANCE),
         new mighty.game.bidding.PublicBid(new Seat(0), mighty.game.bidding.BidPass.INSTANCE));
     var plan = new PreparationPlanner().choose(new DiscardView(self, club, cards, auction));
-    assertNotEquals(new Bid(17, Trump.NO_TRUMP), plan.contract());
+    var overreach = new Bid(17, Trump.NO_TRUMP);
+    assertTrue(ContractChangeRules.canChange(club, club, overreach, GamePhase.DISCARD));
+    mighty.testing.PolicyOracleProbe.verify("BID-05 retain uncontrolled NT", plan.contract(), overreach,
+        chosen -> assertNotEquals(overreach, chosen));
   }
 
   @Test

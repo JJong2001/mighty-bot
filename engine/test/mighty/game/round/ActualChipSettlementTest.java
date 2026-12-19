@@ -19,8 +19,10 @@ class ActualChipSettlementTest {
   void oppositionPaysAtMostItsBalance() {
     var result = winning(F);
     var settlement = settle(result, false, balances(40, 15, 2, 20, 25), 0);
-    assertEquals(-7, RoundSettlement.nominal(result, false).get(A));
-    assertEquals(-2, settlement.net(A));
+    var nominalDebit = RoundSettlement.nominal(result, false).get(A);
+    assertEquals(-7, nominalDebit);
+    mighty.testing.PolicyOracleProbe.verify("BID-04 charge nominal instead of real balance",
+        settlement.net(A), nominalDebit, debit -> assertEquals(-2, debit));
     assertEquals(16, settlement.net(D) + settlement.net(F));
   }
 

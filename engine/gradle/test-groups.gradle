@@ -11,7 +11,10 @@ def corePatterns = smokePatterns + [
     'mighty.ai.bidding.RuleBiddingPolicyTest.confidentlySeparatesConsistentPairedScores',
     'mighty.ai.play.FriendAllyWinningTest', 'mighty.ai.play.FriendWinningFeedbackTest',
     'mighty.ai.play.FriendIntentAssessmentTest', 'mighty.ai.play.MightyReturnDevelopmentTest',
-    'mighty.ai.play.OppositionLeadPressureTest', 'mighty.ai.preparation.NoTrumpRebidRiskTest'
+    'mighty.ai.play.OppositionLeadPressureTest', 'mighty.ai.preparation.NoTrumpRebidRiskTest',
+    'mighty.ai.play.RulePlayPolicyTest.friendReturnsHighTrump',
+    'mighty.ai.play.OppositionJokerContinuationTest.usesTheLastJokerAtTheFailureLine',
+    'mighty.ai.preparation.FinalNoTrumpControlTest.reportedSixteenClubDoesNotBecomeSeventeenNoTrumpAfterKitty'
 ]
 def slowPatterns = [
     'mighty.ai.bidding.RuleBiddingPolicyTest',

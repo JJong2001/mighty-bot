@@ -195,7 +195,15 @@ class FriendAllyWinningTest {
             .anyMatch(a -> a.card().equals(card(suggestedPassingCard))));
     var action = policy.choose(v);
     assertTrue(facts.legalActions().contains(action));
-    assertFalse(facts.winningActions().contains(action), "이미 이긴 주공의 선을 빼앗지 않습니다.");
+    java.util.function.Consumer<mighty.game.action.Action> preserveLead = candidate ->
+        assertFalse(facts.winningActions().contains(candidate), "이미 이긴 주공의 선을 빼앗지 않습니다.");
+    if (v.self().equals(new Seat(3)) && v.context().declarer().equals(new Seat(4))) {
+      var overtake = facts.winningActions().stream().filter(facts.legalActions()::contains)
+          .findFirst().orElseThrow();
+      mighty.testing.PolicyOracleProbe.verify("FR-03 ally overtake", action, overtake, preserveLead);
+    } else {
+      preserveLead.accept(action);
+    }
   }
 
   private static List<PublicPlay> plays(String encoded) {

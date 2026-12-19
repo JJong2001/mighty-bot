@@ -292,7 +292,10 @@ class RulePlayPolicyTest {
             List.of(),
             history(1, reserved("SA SK S2", List.of()), Trump.SPADE),
             List.of());
-    assertEquals(card("SA"), policy.choose(view).card());
+    var low = new PlayFacts(view).legalActions().stream()
+        .filter(a -> a.card().equals(card("S2"))).findFirst().orElseThrow();
+    mighty.testing.PolicyOracleProbe.verify("FR-01 lowest trump", policy.choose(view), low,
+        action -> assertEquals(card("SA"), action.card()));
   }
 
   @Test

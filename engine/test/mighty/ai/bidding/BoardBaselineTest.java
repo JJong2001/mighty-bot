@@ -1,5 +1,7 @@
 package mighty.ai.bidding;
 
+import mighty.game.deal.DeckFactory;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;

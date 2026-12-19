@@ -24,7 +24,10 @@ class MightyReturnDevelopmentTest {
   void takesOnlyBrokenMainWithMightyWithoutSpendingClubAceOrJoker() {
     var v = position("SA DK DQ DJ CA CQ C9 C7 JK", "C6", "CK");
     var policy = new RulePlayPolicy();
-    assertEquals(card("SA"), policy.choose(v).card());
+    var wastedJoker = new PlayFacts(v).legalActions().stream()
+        .filter(a -> a.card().equals(mighty.model.Joker.INSTANCE)).findFirst().orElseThrow();
+    mighty.testing.PolicyOracleProbe.verify("DECL-01 spend Joker as if Mighty", policy.choose(v), wastedJoker,
+        action -> assertEquals(card("SA"), action.card()));
     assertEquals(card("SA"), policy.chooseForContractTrial(v).card());
   }
 

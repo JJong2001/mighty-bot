@@ -137,7 +137,10 @@ class OppositionJokerContinuationTest {
     assertEquals(1, facts.trickPoints());
     assertEquals(ordinary, POLICY.recommend(waiting.currentView(), trace ->
         System.out.println("hold last joker: " + trace.branch() + " " + trace.revisions())).action());
-    assertEquals(joker, POLICY.recommend(current(position, contract + 1).currentView()).action());
+    var atFailureLine = current(position, contract + 1).currentView();
+    assertTrue(new PlayFacts(atFailureLine).legalActions().contains(ordinary));
+    mighty.testing.PolicyOracleProbe.verify("OPP-03 ignore immediate failure line",
+        POLICY.recommend(atFailureLine).action(), ordinary, action -> assertEquals(joker, action));
     var feederPrefix = new ArrayList<>(position.prefix());
     feederPrefix.addAll(List.of(p(4, "C8"), p(0, "HA"), p(1, "D2")));
     var feeder = current(new Position(position.hands(), position.buried(), feederPrefix), contract);
