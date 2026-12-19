@@ -25,7 +25,11 @@ def slowPatterns = [
     'mighty.ai.preparation.NoTrumpUpgradeTest.comparesSeventeenNoTrumpAfterFifteenAwardWithFixedDiscards'
 ]
 def experimentalPatterns = [
-    'mighty.ai.play.FullNoTrumpAwardReturnIntentTest.usesEvidencedAwardInBothPlayPathsOnlyWhenEnabled'
+    'mighty.ai.play.FullNoTrumpAwardReturnIntentTest.usesEvidencedAwardInBothPlayPathsOnlyWhenEnabled',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareSavingMightyWithASecuredFinalSeatRuff',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.independentlyShuffleHiddenDealsForArchivedTrumpAndSideDefense',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareCoveringAnAlreadyWinningRevealedFriendOnTheReturn',
+    'mighty.ai.play.PendingStrategyCounterfactualTest.compareKeepingDiamondLengthAfterADiamondAwardBecomesNoTrump'
 ]
 
 def registerTestGroup = { String name, String descriptionText, List includes, List excludes ->

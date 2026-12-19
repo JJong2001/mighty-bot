@@ -19,7 +19,7 @@ universal play rule or a new unconditional expected-chip estimate.
 | 7 / #64 | Opposition with an established long heart run and public declarer void should collect a point now with H10. Actual H5. | Updated protection, confirmed red. |
 | 8 / #67 | The assumed 15NT is itself the issue: the card set lacks a strong main suit. That does not settle whether H2 or Joker is better at trick five after accepting that premise. | Removed only this obsolete policy assertion parameter. The valid-plays replay in BlindPlayTapeVerificationTest still documents the tape; adjacent 16NT #68 remains (display index now 3 instead of 4). |
 | 9 / #76 | Preserve the last trump for the diamond pressure; user chooses D3. Test permits D3/D9 for this snapshot because either preserves trump without giving up the DQ point. Actual DQ. | Updated protection, confirmed red. |
-| 10 / #82 | Bank SJ with the trick now instead of having it caught by the external SQ. Actual SJ. Distinct ranks in #83–85 were not adjudicated and their checks are unchanged. | Updated test, passes. |
+| 10 / #82 | Bank SJ with the trick now instead of having it caught by the external SQ. Actual SJ. Distinct ranks in #83–85 were unchanged in this blind batch; later paired evidence is recorded in [paired-audit-05.md](paired-audit-05.md). | Updated test, passes. |
 
 ## Supplemental engine handoff: five confirmed differences
 

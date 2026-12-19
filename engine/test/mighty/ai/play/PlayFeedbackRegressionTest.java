@@ -586,7 +586,19 @@ class PlayFeedbackRegressionTest {
             UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(0, "CA")));
+    if (trump == Trump.NO_TRUMP) {
+      // The original fixture never disclosed diamonds, despite asserting a declared-suit defense.
+      view = withPriorContract(view, new mighty.game.bidding.Bid(16, Trump.DIAMOND));
+    }
     var decision = policy.recommend(view);
+    if (trump == Trump.NO_TRUMP) {
+      // The ace and a length card still protect the suit if one of D6/D7 is released.
+      // Preserve that resource; do not require every diamond to stay in hand.
+      var chosen = decision.action().card();
+      assertNotEquals(card("DA"), chosen);
+      assertTrue(new PlayFacts(view).legalActions().contains(decision.action()));
+      return;
+    }
     assertNotEquals(
         Suit.DIAMOND,
         ((StandardCard) decision.action().card()).suit(),

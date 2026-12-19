@@ -1,6 +1,7 @@
 package mighty.ai.play;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -39,10 +40,25 @@ class AllySupportComparisonTest {
   }
 
   @Test
-  void friendStillRuffsWhenOpponentWouldTakePoints() throws Exception {
+  void friendSavesMightyWhenAnOrdinaryRuffSecuresThePoints() throws Exception {
     var row = fixture("12");
     row[8] = "4:H2 0:HA 1:H3 2:HQ";
-    assertEquals("C5", new RulePlayPolicy().choose(observation(row)).card().toCode());
+    var view = observation(row);
+    var facts = new PlayFacts(view);
+    var lowRuff = ActionConverter.decode("C5");
+    var mighty = ActionConverter.decode("SA");
+    assertTrue(facts.remainingSeats().isEmpty());
+    assertTrue(facts.isSecured(new PublicPlay(view.self(), lowRuff)));
+    assertTrue(facts.isSecured(new PublicPlay(view.self(), mighty)));
+    var policy = new RulePlayPolicy();
+    var chosen = policy.choose(view);
+    assertTrue(
+        chosen.equals(lowRuff) || chosen.equals(ActionConverter.decode("C8")), () -> {
+          var traces = new ArrayList<TurnTrace>();
+          policy.recommend(view, traces::add);
+          return "Both non-point trumps secure the points; keep Mighty. Actual " + chosen
+              + "; trace=" + traces.get(0);
+        });
   }
 
   @Test

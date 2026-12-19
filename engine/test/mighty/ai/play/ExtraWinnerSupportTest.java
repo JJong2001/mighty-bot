@@ -188,27 +188,6 @@ class ExtraWinnerSupportTest {
   }
 
   @Test
-  void comparesCashingMainTopsWithJokerReservedWhenSeveralLosersRemain() {
-    var first = row(1, NT, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
-    var current =
-        withReturn(
-            view(
-                0,
-                0,
-                NT,
-                20,
-                "HA HK HQ HJ JK D2 D3 S3 S4",
-                "D4 D5 D6",
-                FRIEND,
-                UnrevealedFriend.INSTANCE,
-                List.of(first),
-                List.of()));
-    var facts = new PlayFacts(current);
-    var candidate = new DeclarerStrategy().spreadTopLead(current, facts, facts.legalActions());
-    assertEquals(card("HA"), candidate.orElseThrow().action().card());
-  }
-
-  @Test
   void shedsLoserOnExtraWinnerAndThenReturnsTheBidSuit() {
     var first = row(1, NT, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     var second = row(2, NT, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9"));

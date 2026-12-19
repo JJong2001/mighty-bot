@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import mighty.data.CardParser;
 import mighty.game.bidding.Bid;
 import mighty.game.deal.DeckFactory;
 import mighty.model.Card;
@@ -24,7 +25,7 @@ class TrumpCountingFeedbackTest {
 
   @ParameterizedTest
   @CsvSource({"S3 S5 SJ,SQ,S3", "S3 S5 S10,SJ,S3", "S8 S9 SQ,SK,S8", "S2 S4 SK,SA,S2"})
-  void lowRuffPreservesPointWithEnoughCover(String own, String blocker, String low) {
+  void banksPointTrumpWhenTheOnlyUnseenTrumpOutranksIt(String own, String blocker, String low) {
     String buried = "D3 D4 D5";
     var trump = Trump.SPADE;
     var spades = new ArrayList<>(List.of("SA", "SK", "SQ", "SJ", "S10", "S9", "S8",
@@ -61,11 +62,12 @@ class TrumpCountingFeedbackTest {
         buried, history, trick);
     assertEquals(new Seat(0), v.self());
     assertTrue(new PlayFacts(v).winningActions().contains(p(0, low).action()));
-    // In the one-higher-queen case, bank the jack's point while it wins;
-    // the remaining low ruffs can still win elsewhere or draw the queen without donating a point.
-    var expected = own.equals("S3 S5 SJ") && blocker.equals("SQ") ? "SJ" : low;
-    assertTrue(new PlayFacts(v).winningActions().contains(p(0, expected).action()));
-    assertEquals(card(expected), policy.choose(v).card());
+    // All four actual tapes leave a higher ordinary trump outside and both specials spent.
+    // Last seat can secure the point trump now rather than risk losing it to that superior card.
+    var point = CardParser.parseList(own).stream().filter(c -> c.points() > 0).findFirst().orElseThrow();
+    assertTrue(((StandardCard) card(blocker)).rank().value() > ((StandardCard) point).rank().value());
+    assertTrue(new PlayFacts(v).winningActions().contains(p(0, point.toCode()).action()));
+    assertEquals(point, policy.choose(v).card());
   }
 
   @ParameterizedTest

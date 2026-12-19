@@ -445,7 +445,7 @@ class SupportFlowTest {
   }
 
   @Test
-  void declarerTakesPrimaryReturnEvenWhenLowerFriendCardIsAlreadyTop() {
+  void doesNotSpendMightyWhenRevealedFriendsDiamondAlreadyWins() {
     var first =
         trick(
             1,
@@ -472,8 +472,14 @@ class SupportFlowTest {
             1,
             List.of(first, second),
             List.of(play(1, "D8"), play(2, "D3"), play(3, "D4"), play(4, "D5")));
-    assertTrue(new PlayFacts(observation).isSuitTop(card("D8")));
-    assertEquals(card("DK"), policy.choose(observation).card());
+    var facts = new PlayFacts(observation);
+    assertTrue(facts.isSuitTop(card("D8")));
+    assertTrue(facts.isAllyTrickSecured());
+    assertTrue(facts.remainingSeats().isEmpty());
+    var action = policy.choose(observation);
+    assertTrue(facts.legalActions().contains(action));
+    assertTrue(action.card() instanceof StandardCard c && c.suit() == Suit.DIAMOND,
+        "Either keep partner on lead or overtake with a diamond, without expending Mighty");
   }
 
   @Test
