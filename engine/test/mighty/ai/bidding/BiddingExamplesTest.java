@@ -98,7 +98,8 @@ class BiddingExamplesTest {
         afterLowBid);
     assertEquals(
         BidPass.INSTANCE, choose(example.hand(), new Bid(example.ceiling(), example.trump())));
-    if (example.voluntary() && example.ceiling() > example.opening()) {
+    // Example 8 over 15 hearts has its own adjudicated PASS check.
+    if (example.number() != 8 && example.voluntary() && example.ceiling() > example.opening()) {
       assertEquals(
           new BidOffer(new Bid(example.ceiling(), example.trump())),
           choose(example.hand(), new Bid(example.ceiling() - 1, example.trump())));
@@ -175,9 +176,16 @@ class BiddingExamplesTest {
   }
 
   @Test
-  void separatelyChecksTheEstablishedFullNoTrumpExample() {
+  void opensFullNoTrumpBeforeKittyWithBothSpecialsAndEstablishedHearts() {
     assertEquals(
         new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SA SK SQ HA HK HQ HJ H10 H6 JK", null));
+  }
+
+  @Test
+  void passesOverFifteenHeartsWithTheAdjudicatedFourHeartHand() {
+    assertEquals(
+        BidPass.INSTANCE,
+        choose("SK S9 S5 HJ H9 H8 H2 CA CK C6", new Bid(15, Trump.HEART)));
   }
 
   @Test
