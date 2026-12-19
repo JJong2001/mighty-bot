@@ -65,6 +65,7 @@ class DevelopmentRecoveryTest {
     var recovery =
         ControlRecoveryPlan.development(
             v, f, SuitDevelopment.analyze(v, f, Suit.HEART), card("H2"));
+    assertTrue(recovery.routes().stream().anyMatch(r -> r.card().equals(card("CA"))));
     assertTrue(
         recovery.routes().stream()
             .filter(r -> r.card().equals(card("CA")))
@@ -152,16 +153,17 @@ class DevelopmentRecoveryTest {
   void declarerCanProcessALosingPointThroughKnownFriendRuff() {
     var h =
         List.of(
-            row(1, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "JK"), p(3, "D3"), p(4, "D4")),
-            row(2, Trump.SPADE, p(0, "H2"), p(1, "S7"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
-            row(3, Trump.SPADE, p(1, "S8"), p(2, "C2"), p(3, "C3"), p(4, "C4"), p(0, "DA")));
+            row(1, Trump.SPADE, p(0, "C10"), p(1, "JK"), p(2, "C5"), p(3, "C7"), p(4, "C8")),
+            row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S9"), p(3, "D3"), p(4, "D4")),
+            row(3, Trump.SPADE, p(0, "H2"), p(1, "S7"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(4, Trump.SPADE, p(1, "S8"), p(2, "C2"), p(3, "C9"), p(4, "C4"), p(0, "DA")));
     var v =
         view(
             0,
             0,
             Trump.SPADE,
             16,
-            "HJ H6 H8 CA C6 DQ D6",
+            "HJ H6 H8 CA C6 DQ",
             "S3 S4 S5",
             new CardFriend(card("S2")),
             new RevealedFriend(new Seat(1)),

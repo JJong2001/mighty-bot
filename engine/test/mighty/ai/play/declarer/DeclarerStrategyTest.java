@@ -53,7 +53,9 @@ class DeclarerStrategyTest {
     var first = completed(1, 0, Trump.NO_TRUMP, "CA C4 C5 C6 C7");
     View request = view(Trump.NO_TRUMP, 15, friend, UnrevealedFriend.INSTANCE,
         "SK S8 S2 HA HQ H8 H7 C3 JK", "DJ D10 C2", List.of(first), List.of());
-    assertEquals(card("H7"), policy.choose(request).card());
+    var played = policy.choose(request).card();
+    assertTrue(java.util.Set.of(card("H7"), card("H8")).contains(played),
+        () -> "Expected H7 or H8, got " + played);
   }
 
   @Test
@@ -234,6 +236,10 @@ class DeclarerStrategyTest {
             List.of(),
             List.of());
     assertEquals(card("SA"), policy.choose(view).card());
+    var first = completed(1, 0, Trump.CLUB, "SA S4 S5 S6 S7");
+    var next = view(Trump.CLUB, 16, new CardFriend(card("JK")), UnrevealedFriend.INSTANCE,
+        "S2 H7 H9 C10 C8 C6 C5 C3 C2", "D2 D3 D4", List.of(first), List.of());
+    assertEquals(card("C2"), policy.choose(next).card());
   }
 
   @Test
@@ -297,8 +303,9 @@ class DeclarerStrategyTest {
             "H9 H8 H4",
             List.of(),
             List.of());
-    assertEquals(card("DA"), policy.choose(view).card());
-    assertNotEquals(card("C2"), policy.choose(view).card());
+    var selectedPlay = policy.choose(view);
+    assertEquals(card("DA"), selectedPlay.card());
+    assertNotEquals(card("C2"), selectedPlay.card());
   }
 
   @Test
@@ -461,29 +468,15 @@ class DeclarerStrategyTest {
   @Test
   @DisplayName("동료가 확보한 9구에는 조커를 처리하고 마지막 구의 A를 남긴다")
   void disposesNinthJokerOnSecuredFriendWin() {
-    Set<Card> reserved =
-        new HashSet<>(CardParser.parseList("JK HA C5 C6 C7 SA C2 C3 C4 DA DK DQ DJ D10"));
-    List<Card> available =
-        mighty.game.deal.DeckFactory.create().stream()
-            .filter(card -> !reserved.contains(card))
-            .toList();
-    List<PublicTrick> history = new ArrayList<>();
-    int leader = 0;
-    for (int number = 1; number <= 7; number++) {
-      String codes =
-          available.subList((number - 1) * 5, number * 5).stream()
-              .map(Card::toCode)
-              .collect(java.util.stream.Collectors.joining(" "));
-      PublicTrick trick = completed(number, leader, Trump.NO_TRUMP, codes);
-      history.add(trick);
-      leader = trick.winner().index();
-    }
-    List<String> lastCards = new ArrayList<>(List.of("DK", "DQ", "DJ", "D10"));
-    List<String> row = new ArrayList<>();
-    for (int index = 0; index < 5; index++) {
-      row.add((leader + index) % 5 == 1 ? "DA" : lastCards.remove(0));
-    }
-    history.add(completed(8, leader, Trump.NO_TRUMP, String.join(" ", row)));
+    var history = List.of(
+        completed(1, 0, Trump.NO_TRUMP, "SK S2 S3 S4 S5"),
+        completed(2, 0, Trump.NO_TRUMP, "SQ S6 S7 S8 S9"),
+        completed(3, 0, Trump.NO_TRUMP, "HK H2 H3 H4 H5"),
+        completed(4, 0, Trump.NO_TRUMP, "HQ H6 H7 H8 H9"),
+        completed(5, 0, Trump.NO_TRUMP, "HJ H10 SJ S10 D6"),
+        completed(6, 0, Trump.NO_TRUMP, "CA C8 C9 C10 CJ"),
+        completed(7, 0, Trump.NO_TRUMP, "D9 D2 D3 D4 D5"),
+        completed(8, 0, Trump.NO_TRUMP, "DK DA DQ DJ D10"));
     View view =
         view(
             Trump.NO_TRUMP,

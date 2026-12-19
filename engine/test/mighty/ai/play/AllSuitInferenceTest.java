@@ -63,7 +63,7 @@ class AllSuitInferenceTest {
   void laterCheapFollowCancelsPointOnlyComposition() {
     var h =
         List.of(
-            row(1, Trump.HEART, p(0, "C2"), p(1, "SA"), p(2, "CA"), p(3, "C3"), p(4, "C4")),
+            row(1, Trump.HEART, p(4, "C4"), p(0, "C2"), p(1, "SA"), p(2, "CA"), p(3, "C3")),
             row(2, Trump.HEART, p(1, "C6"), p(2, "C5"), p(3, "C7"), p(4, "C8"), p(0, "C9")));
     var v =
         view(
@@ -83,7 +83,7 @@ class AllSuitInferenceTest {
   @Test
   void sameTeamPointSupportDoesNotBecomeForcedConsumption() {
     var h =
-        List.of(row(1, Trump.HEART, p(0, "C2"), p(1, "SA"), p(2, "CA"), p(3, "C3"), p(4, "C4")));
+        List.of(row(1, Trump.HEART, p(2, "CA"), p(3, "C3"), p(4, "C4"), p(0, "C2"), p(1, "SA")));
     var v =
         view(
             1,
@@ -255,7 +255,7 @@ class AllSuitInferenceTest {
             0,
             Trump.SPADE,
             16,
-            "CA C2 C3 C4 C5 H5 H6",
+            "CA C2 C3 C4 C5 D9 D10",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(1)),
@@ -278,7 +278,7 @@ class AllSuitInferenceTest {
             0,
             Trump.SPADE,
             16,
-            "CA D5 D6 D7 D8 H5 H6",
+            "CA D5 D6 D7 D8 D9 D10",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(1)),
@@ -303,7 +303,7 @@ class AllSuitInferenceTest {
             0,
             Trump.SPADE,
             16,
-            "CA H5 H6 D5 D6",
+            "CA D7 D8 D5 D6",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(1)),

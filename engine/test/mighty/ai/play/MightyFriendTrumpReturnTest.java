@@ -61,7 +61,7 @@ class MightyFriendTrumpReturnTest {
     var trump = Trump.DIAMOND;
     var friend = mightyFriend(1, 0, 17, trump, "D8 H2 H3 C2 C8 JK", List.of(
         row(1, trump, p(0, "SK"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "D6")),
-        row(2, trump, p(0, "DA"), p(1, "D7"), p(2, "D2"), p(3, "D3"), p(4, "D4")),
+        row(2, trump, p(4, "D4"), p(0, "DA"), p(1, "D7"), p(2, "D2"), p(3, "D3")),
         row(3, trump, p(0, "DK"), p(1, "DQ"), p(2, "D5"), p(3, "D9"), p(4, "C4")),
         row(4, trump, p(0, "DJ"), p(1, "SA"), p(2, "C5"), p(3, "C6"), p(4, "C7"))));
     var facts = new PlayFacts(friend);

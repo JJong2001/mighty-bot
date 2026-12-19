@@ -21,7 +21,7 @@ class ObservationReuseTest {
             "H9 H10 D2 D3 C2 C3 CJ S2 S3",
             "",
             new CardFriend(card("CJ")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(
                 row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "S4"))),
             List.of(p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5")));
@@ -64,10 +64,10 @@ class ObservationReuseTest {
   @Test
   void privateBuriedCardsAndDifferentObservationsNeverShareResourceResults() {
     var history =
-        List.of(row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "S4")));
+        List.of(row(1, Trump.NO_TRUMP, p(4, "S4"), p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7")));
     var current = List.of(p(0, "C5"), p(1, "C6"), p(2, "C7"), p(3, "C8"));
     var friend = new CardFriend(card("CA"));
-    var status = new RevealedFriend(new Seat(1));
+    var status = mighty.game.friend.UnrevealedFriend.INSTANCE;
     var safe =
         view(
             4,
@@ -113,17 +113,14 @@ class ObservationReuseTest {
               17,
               "H9 H10 D2 D3 C2 C3 CJ S2 S3",
               declarer == 4 ? "D7 D8 D9" : "",
-              new CardFriend(card("CJ")),
+              new CardFriend(card("SK")),
               new RevealedFriend(new Seat(2)),
               List.of(
-                  row(
-                      1,
-                      Trump.NO_TRUMP,
-                      p(0, "SA"),
-                      p(1, "S5"),
-                      p(2, "S6"),
-                      p(3, "S7"),
-                      p(4, "S4"))),
+                  row(1, Trump.NO_TRUMP,
+                      java.util.stream.IntStream.range(0, 5)
+                          .map(offset -> (declarer + offset) % 5)
+                          .mapToObj(seat -> p(seat, List.of("SA", "S5", "SK", "S7", "S4").get(seat)))
+                          .toArray(mighty.game.trick.PublicPlay[]::new))),
               List.of(p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5")));
       var without = new RulePlayPolicy(false).choose(v);
       var traces = new ArrayList<TurnTrace>();

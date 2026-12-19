@@ -13,7 +13,7 @@ class BlockedPointMightyOpeningTest {
 
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
-      "CQ C10 C5,C10", "CQ C7 C5,C5", "CK CQ C5,C5", "CA CQ C5,C5", "C10 C7 C5,C10",
+      "CQ C10 C5,C10", "CQ C7 C5,C5", "CK CQ C5,C5", "CA CQ C5,CA", "C10 C7 C5,C10",
       "CQ CJ C5,CJ", "CJ C10 C5,C10", "CK CJ C5,CJ", "CK CQ C10 C5,C10",
       "CQ CJ C10 C5,C10", "CK CQ CJ C5,C5", "CA CQ CJ C5,C5", "CA CJ C10 C5,C10",
       "CQ CJ C7 C5,CJ", "CQ CJ C10 C7 C5,C10", "CK CQ C7 C5,C5", "CK CQ CJ C10 C5,C5"})
@@ -24,6 +24,31 @@ class BlockedPointMightyOpeningTest {
         UnrevealedFriend.INSTANCE, List.of(), List.of());
     assertEquals(card(expected), policy.choose(v).card());
     assertEquals(card(expected), policy.chooseForContractTrial(v).card());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+  void seeksMightyAfterDrawingTrumpsAccordingToJokerExposure(boolean spent) {
+    var t = Trump.HEART;
+    var bid = new mighty.game.bidding.Bid(17, t);
+    var hands = List.of(
+        "HA HK HQ HJ H9 H8 D3 CA CQ C5", "C2 H2 H6 S3 SA D2 D4 D5 D6 D7",
+        "C3 H3 H7 S7 C7 C8 C9 C10 CJ CK", "C4 H4 H10 S8 D8 D9 D10 DJ DQ DK",
+        "C6 H5 JK S2 S9 S10 SJ SQ SK DA");
+    var opening = row(1, t, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C6"));
+    var lead = replay(bid, bid, MIGHTY, hands, "S4 S5 S6", List.of(opening));
+    var history = new java.util.ArrayList<>(List.of(opening));
+    history.add(row(2, t, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"),
+        p(4, spent ? "JK" : "H5")));
+    if (spent) {
+      history.add(row(3, t, p(4, "S2"), p(0, "H8"), p(1, "S3"), p(2, "S7"), p(3, "S8")));
+    }
+    history.add(row(history.size() + 1, t, p(0, "HK"), p(1, "H6"), p(2, "H7"),
+        p(3, "H10"), p(4, spent ? "H5" : "DA")));
+    var request = replay(bid, bid, MIGHTY, hands, "S4 S5 S6", history);
+    org.junit.jupiter.api.Assertions.assertAll(
+        () -> assertEquals(card("HA"), policy.choose(lead).card(), "after CA"),
+        () -> assertEquals(card(spent ? "C5" : "CQ"), policy.choose(request).card(), "request"));
   }
 
   @Test

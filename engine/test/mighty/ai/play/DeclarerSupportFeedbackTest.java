@@ -47,7 +47,8 @@ class DeclarerSupportFeedbackTest {
             UnrevealedFriend.INSTANCE,
             List.of(),
             List.of());
-    assertFalse(policy.choose(v) instanceof StandardPlay p && p.call());
-    assertNotEquals(card("C3"), policy.choose(v).card());
+    var selectedPlay = policy.choose(v);
+    assertFalse(selectedPlay instanceof StandardPlay p && p.call());
+    assertNotEquals(card("C3"), selectedPlay.card());
   }
 }

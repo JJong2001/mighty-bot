@@ -14,7 +14,7 @@ class RecoveryOrderFeedbackTest {
   private final RulePlayPolicy policy = new RulePlayPolicy();
 
   @Test
-  void keepsPossibleSupportingFriendsTopWithoutDeclaringTheirTeam() {
+  void clubVoidCannotBeTheUnrevealedClubQueenFriend() {
     var first = row(1, Trump.HEART, p(0, "C2"), p(1, "CK"), p(2, "H2"), p(3, "C3"), p(4, "C4"));
     var observation =
         view(
@@ -29,6 +29,29 @@ class RecoveryOrderFeedbackTest {
             List.of(first),
             List.of(p(2, "DA"), p(3, "DJ"), p(4, "DQ")));
     var facts = new PlayFacts(observation);
+    assertFalse(facts.locations().possibleHolders(card("CQ")).contains(new Seat(2)));
+    assertFalse(facts.teams().isAlly(new Seat(2)));
+    assertFalse(facts.teams().isLikelyAlly(new Seat(2)),
+        "Seat 2 ruffed clubs and cannot hold the designated CQ");
+  }
+
+  @Test
+  void keepsPossibleSupportingFriendsTopWithoutDeclaringTheirTeam() {
+    var first = row(1, Trump.HEART, p(0, "C2"), p(1, "CK"), p(2, "H2"), p(3, "C3"), p(4, "C4"));
+    var observation =
+        view(
+            0,
+            0,
+            Trump.HEART,
+            16,
+            "SA JK HA HK HQ HJ H8 H9 S2",
+            "D4 D5 D6",
+            new CardFriend(card("H10")),
+            UnrevealedFriend.INSTANCE,
+            List.of(first),
+            List.of(p(2, "DA"), p(3, "DJ"), p(4, "DQ")));
+    var facts = new PlayFacts(observation);
+    assertTrue(facts.locations().possibleHolders(card("H10")).contains(new Seat(2)));
     assertFalse(facts.teams().isAlly(new Seat(2)));
     assertTrue(facts.teams().isLikelyAlly(new Seat(2)));
     assertEquals(card("S2"), policy.choose(observation).card());
@@ -110,7 +133,7 @@ class RecoveryOrderFeedbackTest {
             "SA JK HA HJ H8 H9 D2 S2 C6",
             "S3 D3 D4",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             List.of(first),
             current);
     assertEquals(card("SA"), policy.choose(observation).card());
@@ -128,7 +151,7 @@ class RecoveryOrderFeedbackTest {
             "JK HA HJ H8 H9 D2 S2 S4 C6",
             "S3 D3 D4",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             List.of(first),
             List.of(p(1, "H10"), p(2, "HK"), p(3, "HQ"), p(4, "H2")));
     assertEquals(card("HA"), policy.choose(observation).card());
@@ -136,7 +159,7 @@ class RecoveryOrderFeedbackTest {
 
   @Test
   void usesOrdinarySideTopInsteadOfJokerForOnlyPossibleOverruff() {
-    var first = row(1, Trump.SPADE, p(0, "D2"), p(1, "DA"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
+    var first = row(1, Trump.SPADE, p(3, "D4"), p(4, "D5"), p(0, "D2"), p(1, "DA"), p(2, "D3"));
     var observation =
         view(
             3,
@@ -146,7 +169,7 @@ class RecoveryOrderFeedbackTest {
             "DK JK S2 S3 S4 S5 S6 S7 C2",
             "H2 H3 H4",
             new CardFriend(card("DA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             List.of(first),
             List.of(p(1, "D10"), p(2, "DQ")));
     assertEquals(card("DK"), policy.choose(observation).card());
@@ -154,7 +177,7 @@ class RecoveryOrderFeedbackTest {
 
   @Test
   void pressuresWithPointTrumpBeforeShortCoverForcesItIntoMighty() {
-    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
+    var first = row(1, Trump.HEART, p(4, "C5"), p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"));
     var observation =
         view(
             2,
@@ -164,7 +187,7 @@ class RecoveryOrderFeedbackTest {
             "H5 HK D2 D3 D4 S2 S3 S4 C6",
             "",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(0)),
             List.of(first),
             List.of(p(0, "H2"), p(1, "H9")));
     assertEquals(

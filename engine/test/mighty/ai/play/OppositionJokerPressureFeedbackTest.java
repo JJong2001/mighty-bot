@@ -21,8 +21,14 @@ class OppositionJokerPressureFeedbackTest {
     String own = "SQ JK D2";
     var trick = List.of(p(0, "SK"));
     var h =
-        countedHistory(
-            Trump.SPADE, own, "", "DA SA SJ S10", "S2 S3 S4 S5 S6 S7 S8 S9", trick, null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6")),
+            row(2, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(3, Trump.SPADE, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            row(4, Trump.SPADE, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(5, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(6, Trump.SPADE, p(0, "SA"), p(1, "SJ"), p(2, "S10"), p(3, "D7"), p(4, "D8")),
+            row(7, Trump.SPADE, p(0, "HQ"), p(1, "H10"), p(2, "HJ"), p(3, "D9"), p(4, "D10")));
     var v = view(1, 0, Trump.SPADE, 16, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, h, trick);
     assertEquals(Joker.INSTANCE, policy.choose(v).card());
   }

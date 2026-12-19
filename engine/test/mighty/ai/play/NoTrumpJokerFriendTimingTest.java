@@ -57,7 +57,10 @@ class NoTrumpJokerFriendTimingTest {
   void spentJokerCannotBeAnInvitationAndASeparatePlanIsNotReplaced() {
     var history = new ArrayList<>(prefix());
     history.set(0, row(1,NT,p(0,"S3"),p(1,"JK"),p(2,"S9"),p(3,"S2"),p(4,"S10")));
-    var spent = position(16, "H3 SA D2 D4 DK SJ", history);
+    var spent = withPriorContract(
+        view(0, 0, NT, 16, "H3 SA D2 D4 DK SJ", "C2 CK HK", new CardFriend(card("JK")),
+            new mighty.game.friend.RevealedFriend(new mighty.game.Seat(1)), history, List.of()),
+        new mighty.game.bidding.Bid(15, Trump.DIAMOND));
     assertNoChange(spent);
     var view = position(16, "H3 SA D2 D4 DK SJ", prefix());
     var facts = new PlayFacts(view);

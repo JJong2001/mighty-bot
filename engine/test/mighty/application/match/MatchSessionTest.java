@@ -16,7 +16,11 @@ class MatchSessionTest {
 
   @Test
   void currentUiSessionCompletesTwentyRoundsAndRecordsCurrentEngine() throws Exception {
-    for (int seed = 0; seed < 20; seed++) {
+    checkUiSessions(temporary, 20);
+  }
+
+  static void checkUiSessions(Path temporary, int count) throws Exception {
+    for (int seed = 0; seed < count; seed++) {
       Journal journal = new Journal(temporary.resolve("round-" + seed));
       MatchSession match = new MatchSession(seed, journal);
       int steps = 0;

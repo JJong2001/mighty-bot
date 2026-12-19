@@ -34,11 +34,12 @@ class TrumpDecisionInferenceTest {
   @Test
   void lowerFollowCanLeaveAWinForDefenderBehind() {
     var v = delegation(1, false);
+    var selectedPlay = policy.choose(v);
     assertEquals(
         card("H6"),
-        policy.choose(v).card(),
+        selectedPlay.card(),
         () ->
-            policy.choose(v)
+            selectedPlay
                 + " / "
                 + new TrickContinuation(v, new PlayFacts(v)).alliedTrumpFollowBehind());
   }
@@ -58,8 +59,11 @@ class TrumpDecisionInferenceTest {
     var own = "HA H6 D6 D7 S2 S3";
     var current = List.of(p(0, "H8"), p(1, "D10"), p(2, "CQ"));
     var h =
-        countedHistory(
-            Trump.HEART, own, "", "SA JK H2 H3 H4 H5 H7 H10 HJ HQ HK", "H9", current, null);
+        List.of(
+            row(1, Trump.HEART, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "JK")),
+            row(2, Trump.HEART, p(0, "HK"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(3, Trump.HEART, p(0, "HQ"), p(1, "C3"), p(2, "C4"), p(3, "HJ"), p(4, "C5")),
+            row(4, Trump.HEART, p(0, "H10"), p(1, "C6"), p(2, "C7"), p(3, "H7"), p(4, "C8")));
     var v = view(3, 0, Trump.HEART, 20, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, h, current);
     assertEquals(card("HA"), policy.choose(v).card());
   }
@@ -122,7 +126,7 @@ class TrumpDecisionInferenceTest {
             "D10 D2 CQ C2 S2 S3 S4 S9",
             "",
             new CardFriend(card("C5")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             v.context().history().subList(0, 2),
             List.of(
                 new mighty.game.trick.PublicPlay(
@@ -324,12 +328,15 @@ class TrumpDecisionInferenceTest {
             : null;
     var h =
         voidBehind
-            ? countedHistory(
-                Trump.HEART, own, "", "SA JK H2 H3 H4 H5 H7 H10 HJ HQ HK", "H9", current, last)
+            ? List.of(
+            row(1, Trump.HEART, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "JK")),
+            row(2, Trump.HEART, p(0, "HK"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(3, Trump.HEART, p(0, "HQ"), p(1, "HJ"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            last)
             : List.of(
-                row(1, Trump.HEART, p(0, "SA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "JK")),
+                row(1, Trump.HEART, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "JK")),
                 row(2, Trump.HEART, p(0, "H7"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
-                row(3, Trump.HEART, p(0, "HK"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, "D8")),
+                row(3, Trump.HEART, p(0, "HK"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, self == 4 ? "H9" : "D8")),
                 row(4, Trump.HEART, p(0, "CA"), p(1, "C8"), p(2, "C9"), p(3, "C10"), p(4, "CJ")));
     return view(
         self, 0, Trump.HEART, 16, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, h, current);

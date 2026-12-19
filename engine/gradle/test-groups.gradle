@@ -115,3 +115,169 @@ tasks.register('testFull') {
     description = 'Run the unchanged full engine suite plus bridge checks'
     dependsOn tasks.named('test'), ':bridge:check'
 }
+
+// Method-level exclusions only. Keep new tests (including new bidding controls)
+// in the edit loop by default. These two tasks are complementary, not additive
+// to testRegression, testSlow or testExperimental.
+def deferredChecks = (experimentalPatterns + slowPatterns.findAll {
+    it != 'mighty.ai.bidding.RuleBiddingPolicyTest'
+} + [
+    'mighty.ai.bidding.AuctionContinuationTest.interruptedRebidComparisonKeepsCompletedFifteenNoTrump',
+    'mighty.ai.bidding.BiddingExamplesTest.competesOnlyWhenSupported',
+    'mighty.ai.bidding.BiddingExamplesTest.passesOverFifteenHeartsWithTheAdjudicatedFourHeartHand',
+    'mighty.ai.bidding.BoardBaselineTest.sampledAndLivePreparationUseSamePlayOrderForSameDeal',
+    'mighty.ai.bidding.ContractStagesTest.postKittyConsidersSpadesButKeepsDiamondsOnActualSettlement',
+    'mighty.ai.bidding.FirstBidPolicyTest.currentPreparationAndPlaySeparateSuitRetentionFromNaturalNoTrump',
+    'mighty.ai.bidding.FullNoTrumpHandoffTest.seedEightPublishesOnlyLegalPreparationChangesAndSettlesWithoutForcing',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesFriendProspectWithTakingContract',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesJokerSweepAgainstSuitedBid',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesMoreDealsForUncertainBids',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesSeventeenNoTrumpWithSolidMainAndSeparateJokerFriendWin',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesSupportOrLimitedLossWithLettingBidderPlay',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesTheBiddersHonorWithTheUsualFriendAfterKitty',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.competesInNoTrumpWithTwoExtendableSuitsAndBothSpecials',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.doesNotOpenAtCeiling',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.flexibleSpecialsEnterNoTrumpWithoutLongSuit',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.keepsNoTrumpAndSuitCeilingsSeparate',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.measuresSameSuitCompetitionUsingPublicBidAndActualFriendInEachDeal',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.nominalBidChoiceDoesNotDependOnChipBalance',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.opensAndCompetesOnlyToFifteenNoTrumpWithDevelopableSuits',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.passesRatherThanContestingSixteenClubsWithMightyAndFiveClubs',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.pricesNoTrumpWhenOpponentBidTheRunningSuitWithoutALegalSuitedCandidate',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.pricesSixteenNoTrumpWithTwoSourcesAndOneDevelopableSuit',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.recognizesSideOpeningWithoutCountingIndependentRecovery',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.scatteredTopRunsAndJokerContestSixteenClubsWithSixteenNoTrump',
+    'mighty.ai.bidding.RuleBiddingPolicyTest.testsOneLegalLevelAboveAnOperationalCeiling',
+    'mighty.ai.bidding.RuleDealMissPolicyTest.keepsFourCardJokerHandForBiddingOrPassing',
+    'mighty.ai.play.EngineUpdateReplayTest.pairedTumbleDealsAcrossPartnerPositions',
+    'mighty.ai.play.HighNoTrumpTest.actualRoundCarriesFullAnnouncementsIntoFriendPlay',
+    'mighty.ai.play.HonorGambleTest.keepsGuaranteedJokerWhenHonorsFailConfirmation',
+    'mighty.ai.play.HonorGambleTest.recommendsInsuredHonorsInDifficultConvertedContract',
+    'mighty.ai.play.InferenceRoundLegalityTest.completesSuitedAndNoTrumpRoundsUsingOnlyCurrentView',
+    'mighty.ai.play.LastTrumpSupportTest.drawsTheLastOutsideTrumpWhenNormalPlayCanMeetTheContract',
+    'mighty.ai.play.OppositionJokerContinuationTest.ordinaryTrumpAndJokerHavePairedSettlements',
+    'mighty.ai.play.PendingStrategyCounterfactualTest',
+    'mighty.ai.play.SpreadNoTrumpTest.buriesTheUncontrolledSuitAndCashesSideTopsBeforeCalling',
+    'mighty.ai.play.SpreadNoTrumpTest.choosesBetweenSideTopsAndCallingFriendByContractSuccess',
+    'mighty.ai.play.TrumpHonorCoordinationTest.observedTurns',
+    'mighty.ai.play.TrumpHonorCoordinationTest.theLastDefenderAppliesPressureAfterTheOthersSaveTheirHonors',
+    'mighty.ai.play.TumbleNoTrumpPlayTest.completesTenTricksAcrossDifferentPartnerPositionsAndDefenderHoldings',
+    'mighty.ai.preparation.DiscardPlanExplorerTest.confirmedTrialsRealizableMidrangeRoutesAndRequiresSettlementGain',
+    'mighty.ai.preparation.DiscardPlanExplorerTest.sampledComparesFullBySettlementRatherThanStructuralRank',
+    'mighty.ai.preparation.DiscardRefactorCompatibilityTest.preservesRankingAndLimitedComparison',
+    'mighty.ai.preparation.FinalNoTrumpControlTest.noSpecialsRulesOutHoldingOrRaisingNoTrumpBeforeRollouts',
+    'mighty.ai.preparation.FinalNoTrumpControlTest.reportedSixteenClubDoesNotBecomeSeventeenNoTrumpAfterKitty',
+    'mighty.ai.preparation.FinalNoTrumpControlTest.survivingNoTrumpControlsBothResourcesAfterDiscards',
+    'mighty.ai.preparation.FirstFriendPromotionTest.actualPreparationUsesTheNamedKingToDevelopTheDiamondOpening',
+    'mighty.ai.preparation.FirstFriendPromotionTest.carriesTheDiamondOpeningThroughSeventeenSpadePreparation',
+    'mighty.ai.preparation.JokerCallDiscardTest.callingTheJokerDoesNotRequireRetainingTheCallCard',
+    'mighty.ai.preparation.JokerCallDiscardTest.keepsGunWhenMightyFriendLeavesJokerOutside',
+    'mighty.ai.preparation.JokerCallDiscardTest.owningJokerDoesNotRequireRetainingTheCallCard',
+    'mighty.ai.preparation.NoTrumpClubCallPromotionTest.keepsThePromotionResourcesForEitherExecutableNamedFriend',
+    'mighty.ai.preparation.NoTrumpClubKingDiscardTest.keepsClubKingAndCallsClubAceOnTheSameCandidate',
+    'mighty.ai.preparation.NoTrumpRebidRiskTest.liveLedgerDoesNotPayForDisconnectedHonorsByRaisingSixteenClubs',
+    'mighty.ai.preparation.NoTrumpRebidRiskTest.liveLedgerKeepsFifteenDiamondRatherThanUnconfirmedSeventeenOrTwenty',
+    'mighty.ai.preparation.NoTrumpRebidRiskTest.liveLedgerStillAllowsASeventeenNoTrumpWithAnEstablishedSide',
+    'mighty.ai.preparation.NoTrumpSideAcePreparationTest.manuallyChangingTheFirstLeadCancelsThePreparedSecondLead',
+    'mighty.ai.preparation.NoTrumpSideAcePreparationTest.rearrangingTheSameThirteenCardsDoesNotChangeThePreparedPlan',
+    'mighty.ai.preparation.NoTrumpSideAcePreparationTest.selectedPreparationCashesTheSideAceThenFindsTheDesignatedFriend',
+    'mighty.ai.preparation.PreparationConnectionTest.openingMatchesTheResolvedFriendRouteNotAnEarlierSideRequest',
+    'mighty.ai.preparation.PreparationExecutionParityTest.auctionSamplerExecutesTheSameLowJokerOpeningRuleAsLivePreparation',
+    'mighty.ai.preparation.PreparationExecutionParityTest.keepsTheEvaluatedSideEntryAndPromotesItsKingBeforeTheMainReturn',
+    'mighty.ai.preparation.PreparationExecutionParityTest.rejectsTheUnapprovedFullRouteWhenTheOldDiscardIsAlreadyFixed',
+    'mighty.ai.preparation.PreparationExecutionParityTest.replayUsesTheLiveContractHistoryFriendAndFirstCard',
+    'mighty.ai.preparation.PreparationFeedbackTest.flexibleOpeningReevaluatesRealKitty',
+    'mighty.ai.preparation.PreparationFeedbackTest.keepsDiamondRecoveryTopsOverBlockedClubHonors',
+    'mighty.ai.preparation.PreparationFeedbackTest.keepsTheDiamondRunAndRecoveryWhenComparingContractsAfterKitty',
+    'mighty.ai.preparation.PreparationFeedbackTest.preservesKingBelowOwnedMighty',
+    'mighty.ai.preparation.PreparationPlannerContractChoiceTest.choosesBeforeKittyFromNoTrumpRouteAndSingleMainSuit',
+    'mighty.ai.preparation.PreparationPlannerContractChoiceTest.reevaluatesSameNoTrumpHandWithActualKitty',
+    'mighty.ai.preparation.TrumpInsuranceCandidateTest.keepsTheProfitableSeventeenEvenWithAPlannedHeartYield',
+    'mighty.application.round.OperatingPlanRoundTest.followsTheOperatingPlanAcrossFriendSeats',
+    'mighty.application.round.StrategicRoundIntegrationTest.recommendationsDoNotUseHiddenHands'
+]).unique()
+registerTestGroup('testQuick', 'Routine regression, including known strategy failures', [], deferredChecks)
+registerTestGroup('testExtended', 'Remaining simulation, replay and experimental checks', deferredChecks, [])
+tasks.register('testSplit') {
+    group = 'verification'
+    description = 'Run both partitions. Use --continue to collect failures in both.'
+    dependsOn tasks.named('testQuick'), tasks.named('testExtended')
+}
+tasks.named('testExtended') { mustRunAfter tasks.named('testQuick') }
+
+// Verify method/factory coverage without running simulations or overwriting normal test reports.
+// JUnit dry runs discover templates, not the individual rows supplied at execution time.
+def inventories = ['All': 'test', 'Quick': 'testQuick', 'Extended': 'testExtended'].collectEntries { key, source ->
+    def task = tasks.register("inventory${key}", Test) {
+        def parentTest = tasks.named(source, Test).get()
+        dependsOn tasks.named('testClasses')
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        javaLauncher = parentTest.javaLauncher
+        useJUnitPlatform()
+        dryRun.set(true)
+        reports.html.required.set(false)
+        filter {
+            parentTest.filter.includePatterns.each { includeTestsMatching it }
+            parentTest.filter.excludePatterns.each { excludeTestsMatching it }
+        }
+    }
+    [(key): task]
+}
+tasks.register('verifyTestSplit') {
+    group = 'verification'
+    description = 'Check that Quick and Extended partition all JUnit method and factory names'
+    dependsOn inventories.values()
+    doLast {
+        def readIds = { task ->
+            def dir = task.get().reports.junitXml.outputLocation.get().asFile
+            def parser = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+            parser.setFeature('http://apache.org/xml/features/disallow-doctype-decl', true)
+            def reader = parser.newDocumentBuilder()
+            def ids = [] as Set
+            fileTree(dir).matching { include 'TEST-*.xml' }.each { xml ->
+                def cases = reader.parse(xml).getElementsByTagName('testcase')
+                for (int i = 0; i < cases.length; i++) {
+                    def c = cases.item(i)
+                    def id = c.getAttribute('classname') + '#' + c.getAttribute('name')
+                    if (!ids.add(id)) throw new GradleException("Ambiguous JUnit name: $id")
+                }
+            }
+            if (!ids) throw new GradleException("Empty inventory: $dir")
+            ids
+        }
+        def allIds = readIds(inventories.All)
+        def quick = readIds(inventories.Quick)
+        def extended = readIds(inventories.Extended)
+        def overlap = quick.intersect(extended)
+        def missing = allIds - quick - extended
+        def extra = (quick + extended) - allIds
+        logger.lifecycle("JUnit inventory: all=${allIds.size()}, quick=${quick.size()}, extended=${extended.size()}")
+        if (overlap || missing || extra) {
+            throw new GradleException("overlap=$overlap missing=$missing extra=$extra")
+        }
+    }
+}
+
+// Separate test roots keep the shortened loops out of every full-suite entry point.
+def sampleClasses = tasks.register('compileIntegrationSample', JavaCompile) {
+    dependsOn tasks.named('testClasses')
+    source fileTree('sample') { include '**/*.java' }
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+    classpath = sourceSets.test.output + sourceSets.test.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/java/integrationSample')
+    options.encoding = 'UTF-8'
+}
+tasks.register('testIntegrationSample', Test) {
+    group = 'verification'
+    description = '14 real rounds using the same assertions as the 160-round integration loops'
+    dependsOn sampleClasses
+    testClassesDirs = files(sampleClasses.flatMap { it.destinationDirectory })
+    classpath = testClassesDirs + sourceSets.test.runtimeClasspath
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    useJUnitPlatform()
+    maxParallelForks = 1
+    systemProperty 'file.encoding', 'UTF-8'
+    systemProperty 'java.awt.headless', 'true'
+    testLogging { events 'started', 'failed', 'passed' }
+}

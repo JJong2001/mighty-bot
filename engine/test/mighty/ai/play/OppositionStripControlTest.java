@@ -16,16 +16,7 @@ class OppositionStripControlTest {
     var seven = row(7, Trump.HEART, p(3, "H3"), p(4, "SA"), p(0, "H2"), p(1, "HA"), p(2, "CJ"));
     var eight = row(8, Trump.HEART, p(4, "D2"), p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"));
     // 카운팅 픽스처: 앞의 6구에서 나머지 기루와 조커가 공개 소모됐다고 가정합니다.
-    var h =
-        new ArrayList<>(
-            countedHistory(
-                Trump.HEART,
-                "HK C2 SA HA",
-                "D7 D8 D9",
-                "JK H3 H4 H5 H7 H8 H9 H10 HJ HQ",
-                "H6 S2 S3 S4 H2 H3 CJ D2 D3 DA D4 D5",
-                List.of(),
-                null));
+    var h = sweepPrefix("JK");
     h.add(seven);
     h.add(eight);
     var v =
@@ -79,22 +70,29 @@ class OppositionStripControlTest {
   }
   @Test
   void unresolvedMightyOrOpposingJokerStopsAReverseSweep() {
-    assertFalse(specialSweep("HK C2", "SA", "JK", "S2"));
-    assertFalse(specialSweep("HK C2", "JK", "SA", "S2"));
+    assertFalse(specialSweep("HK C2", "SA"));
+    assertFalse(specialSweep("HK C2", "JK"));
   }
 
   @Test
   void anOwnedJokerDoesNotPreventAControlledReverseSweep() {
-    assertTrue(specialSweep("HK JK", "SA", "S2", "C2"));
+    assertTrue(specialSweep("HK JK", "SA"));
   }
 
-  private static boolean specialSweep(String hand, String used, String outsideSpecial, String other) {
+  private static List<mighty.game.trick.PublicTrick> sweepPrefix(String used) {
+    return new ArrayList<>(List.of(
+            row(1, Trump.HEART, p(3, "CA"), p(4, "C3"), p(0, "C4"), p(1, "C5"), p(2, "C6")),
+            row(2, Trump.HEART, p(3, "CK"), p(4, "C7"), p(0, "C8"), p(1, "C10"), p(2, "CQ")),
+            row(3, Trump.HEART, p(3, "SK"), p(4, "S5"), p(0, "S6"), p(1, "S7"), p(2, "S8")),
+            row(4, Trump.HEART, p(3, "SQ"), p(4, "S9"), p(0, "S10"), p(1, "SJ"), p(2, used)),
+            row(5, Trump.HEART, p(2, "H4"), p(3, "HQ"), p(4, "H5"), p(0, "H7"), p(1, "H8")),
+            row(6, Trump.HEART, p(3, "HJ"), p(4, "D6"), p(0, "H9"), p(1, "H10"), p(2, "D10"))));
+  }
+
+  private static boolean specialSweep(String hand, String used) {
     var seven = row(7, Trump.HEART, p(3, "H3"), p(4, "C9"), p(0, "H2"), p(1, "HA"), p(2, "CJ"));
-    var eight = row(8, Trump.HEART, p(4, "D2"), p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"));
-    var h = new ArrayList<>(countedHistory(Trump.HEART, hand+" HA C9", "D7 D8 D9",
-        used+" H4 H5 H7 H8 H9 H10 HJ HQ",
-        "H6 S3 S4 H2 H3 CJ D2 D3 DA D4 D5 "+outsideSpecial+" "+other,
-        List.of(), null));
+    var eight = row(8, Trump.HEART, p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D2"), p(0, "DA"));
+    var h = sweepPrefix(used);
     h.add(seven);
     h.add(eight);
     var v = view(0, 3, Trump.HEART, 16, hand, "", SpecialFriend.NONE, NoFriend.INSTANCE,

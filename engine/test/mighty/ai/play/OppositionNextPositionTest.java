@@ -76,7 +76,17 @@ class OppositionNextPositionTest {
   @Test
   void leavesTheLastTrickAndUnrevealedTeamToTheUsualPolicy() {
     var current = List.of(p(0, "DQ"), p(1, "D2"), p(2, "D3"), p(3, "D4"));
-    var played = countedHistory(Trump.HEART, "DK", "S2 S3 S4", "", "", current, null);
+    var played =
+        List.of(
+            row(1, Trump.HEART, p(1, "C4"), p(2, "C3"), p(3, "C5"), p(4, "C6"), p(0, "CA")),
+            row(2, Trump.HEART, p(0, "CK"), p(1, "C7"), p(2, "C8"), p(3, "C9"), p(4, "C10")),
+            row(3, Trump.HEART, p(0, "SA"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "JK")),
+            row(4, Trump.HEART, p(0, "SK"), p(1, "S9"), p(2, "S10"), p(3, "SJ"), p(4, "SQ")),
+            row(5, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(6, Trump.HEART, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(7, Trump.HEART, p(0, "HQ"), p(1, "HJ"), p(2, "H10"), p(3, "S5"), p(4, "C2")),
+            row(8, Trump.HEART, p(0, "DA"), p(1, "D5"), p(2, "D6"), p(3, "D7"), p(4, "D8")),
+            row(9, Trump.HEART, p(0, "CQ"), p(1, "CJ"), p(2, "D9"), p(3, "D10"), p(4, "DJ")));
     var last = view(4, 1, Trump.HEART, 15, "DK", "", new CardFriend(card("C3")),
         new RevealedFriend(new Seat(2)), played, current);
     var decision = policy.recommend(last);

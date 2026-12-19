@@ -62,6 +62,14 @@ class RulePlayPolicyTest {
     return history;
   }
 
+  private static PublicTrick clubOpeningWonByZero(int declarer) {
+    var cards = IntStream.range(0, 5)
+        .map(offset -> (declarer + offset) % 5)
+        .mapToObj(seat -> play(seat, List.of("CA", "C5", "C6", "C7", "C8").get(seat)))
+        .toList();
+    return new PublicTrick(new TrickNumber(1), cards, new Seat(0));
+  }
+
   private static View view(
       int self,
       int declarer,
@@ -161,23 +169,17 @@ class RulePlayPolicyTest {
   void declarerProtectsFriendTrumpAce() {
     List<PublicPlay> trick = List.of(play(1, "SA"), play(2, "D2"), play(3, "H2"), play(4, "C2"));
     String owned = "DA S6";
-    var history = history(1, reserved(owned, trick), Trump.SPADE);
-    // 직전 구의 최고 카드를 1번에 배치해 현재 선도 1번이 되도록 구성합니다.
-    var prior = history.get(0);
-    List<PublicPlay> previousPlays = new ArrayList<>(prior.cards());
-    var strongest = previousPlays.get(0).action();
-    previousPlays.set(0, new PublicPlay(new Seat(0), previousPlays.get(1).action()));
-    previousPlays.set(1, new PublicPlay(new Seat(1), strongest));
-    assertEquals(
-        new Seat(1),
-        Rules.currentWinner(Trump.SPADE, prior.number(), previousPlays).orElseThrow().seat());
-    history = List.of(new PublicTrick(prior.number(), previousPlays, new Seat(1)));
+    var history = List.of(new PublicTrick(new TrickNumber(1),
+        List.of(play(0, "C3"), play(1, "CA"), play(2, "C4"), play(3, "C5"), play(4, "C6")),
+        new Seat(1)));
+    assertEquals(new Seat(1), Rules.currentWinner(Trump.SPADE, history.get(0).number(),
+        history.get(0).cards()).orElseThrow().seat());
     View view =
         view(
             0,
             0,
             new RevealedFriend(new Seat(1)),
-            new CardFriend(card("D3")),
+            new CardFriend(card("CA")),
             Trump.SPADE,
             owned,
             trick,
@@ -195,7 +197,7 @@ class RulePlayPolicyTest {
         view(
             1,
             0,
-            new RevealedFriend(new Seat(1)),
+            UnrevealedFriend.INSTANCE,
             new CardFriend(card("SA")),
             Trump.NO_TRUMP,
             "SA H2",
@@ -216,11 +218,13 @@ class RulePlayPolicyTest {
             1,
             0,
             new RevealedFriend(new Seat(1)),
-            new CardFriend(card("H4")),
+            new CardFriend(card("CK")),
             Trump.SPADE,
             owned,
             trick,
-            history(1, reserved(owned, trick), Trump.SPADE),
+            List.of(new PublicTrick(new TrickNumber(1),
+                List.of(play(0, "CA"), play(1, "CK"), play(2, "C5"), play(3, "C6"), play(4, "C7")),
+                new Seat(0))),
             List.of());
     assertEquals(card("SA"), policy.choose(view).card());
   }
@@ -234,7 +238,7 @@ class RulePlayPolicyTest {
         view(
             1,
             0,
-            new RevealedFriend(new Seat(1)),
+            UnrevealedFriend.INSTANCE,
             new CardFriend(card("DA")),
             Trump.SPADE,
             owned,
@@ -247,7 +251,7 @@ class RulePlayPolicyTest {
         view(
             2,
             0,
-            new RevealedFriend(new Seat(2)),
+            UnrevealedFriend.INSTANCE,
             new CardFriend(card("DA")),
             Trump.SPADE,
             owned,
@@ -261,7 +265,7 @@ class RulePlayPolicyTest {
   @DisplayName("야당은 일반 사이드 대안이 있으면 기루 리드를 피한다")
   void oppositionAvoidsUnhelpfulTrumpLead() {
     String owned = "SK H2";
-    var history = history(1, reserved(owned, List.of()), Trump.SPADE);
+    var history = List.of(clubOpeningWonByZero(1));
     View view =
         view(
             0,
@@ -286,11 +290,11 @@ class RulePlayPolicyTest {
             0,
             1,
             new RevealedFriend(new Seat(0)),
-            new CardFriend(card("C4")),
+            new CardFriend(card("CA")),
             Trump.SPADE,
             "SA SK S2",
             List.of(),
-            history(1, reserved("SA SK S2", List.of()), Trump.SPADE),
+            List.of(clubOpeningWonByZero(1)),
             List.of());
     var low = new PlayFacts(view).legalActions().stream()
         .filter(a -> a.card().equals(card("S2"))).findFirst().orElseThrow();
@@ -306,11 +310,11 @@ class RulePlayPolicyTest {
             0,
             1,
             new RevealedFriend(new Seat(0)),
-            new CardFriend(card("D4")),
+            new CardFriend(card("CA")),
             Trump.NO_TRUMP,
             "HK H5 C3",
             List.of(),
-            history(1, reserved("HK H5 C3", List.of()), Trump.NO_TRUMP),
+            List.of(clubOpeningWonByZero(1)),
             List.of(new Bid(14, Trump.HEART), new Bid(15, Trump.NO_TRUMP)));
     Action action = policy.choose(view);
     assertEquals(card("HK"), action.card());
@@ -345,11 +349,13 @@ class RulePlayPolicyTest {
             1,
             0,
             new RevealedFriend(new Seat(1)),
-            new CardFriend(card("C4")),
+            new CardFriend(card("CK")),
             Trump.NO_TRUMP,
             "H4 H6",
             List.of(play(0, "HA")),
-            List.of(),
+            List.of(new PublicTrick(new TrickNumber(1),
+                List.of(play(0, "CA"), play(1, "CK"), play(2, "C5"), play(3, "C6"), play(4, "C7")),
+                new Seat(0))),
             List.of());
     assertEquals(card("H6"), policy.choose(view).card());
   }
@@ -410,7 +416,7 @@ class RulePlayPolicyTest {
         view(
             2,
             0,
-            new RevealedFriend(new Seat(2)),
+            UnrevealedFriend.INSTANCE,
             new CardFriend(card("SA")),
             Trump.NO_TRUMP,
             owned,
@@ -444,9 +450,11 @@ class RulePlayPolicyTest {
   void countsConsumedSpecialCardsAndTrumpAce() {
     List<PublicPlay> completed =
         List.of(play(0, "S2"), play(1, "SA"), play(2, "DA"), play(3, "JK"), play(4, "C3"));
-    Set<Card> reserved = reserved("SK H2", completed);
-    var first = history(1, reserved, Trump.SPADE).get(0);
-    var history = List.of(first, new PublicTrick(new TrickNumber(2), completed, new Seat(2)));
+    var first = clubOpeningWonByZero(2);
+    var second = new PublicTrick(new TrickNumber(2),
+        List.of(play(0, "S7"), play(1, "S4"), play(2, "S5"), play(3, "S6"), play(4, "S3")),
+        new Seat(0));
+    var history = List.of(first, second, new PublicTrick(new TrickNumber(3), completed, new Seat(2)));
     View view =
         view(
             2,
@@ -454,7 +462,7 @@ class RulePlayPolicyTest {
             NoFriend.INSTANCE,
             SpecialFriend.NONE,
             Trump.SPADE,
-            "SK H2",
+            "SK H2 S8 S9 D2 D3 D4",
             List.of(),
             history,
             List.of());
@@ -549,7 +557,7 @@ class RulePlayPolicyTest {
             1,
             0,
             new RevealedFriend(new Seat(1)),
-            new CardFriend(card("C4")),
+            new CardFriend(previous.get(0).cards().get(1).action().card()),
             Trump.NO_TRUMP,
             "JK CA",
             trick,

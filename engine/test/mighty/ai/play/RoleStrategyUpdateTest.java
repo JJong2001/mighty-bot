@@ -16,14 +16,13 @@ class RoleStrategyUpdateTest {
     String own = "CK CQ C2 JK";
     String buried = "D3 D4 D5";
     var h =
-        countedHistory(
-            Trump.NO_TRUMP,
-            own,
-            buried,
-            "SA CA CK CQ CJ C10 C9 C8 C7 C6 C5 C4 C3 C2",
-            "CA",
-            List.of(),
-            null);
+        List.of(
+            row(1, Trump.NO_TRUMP, p(0, "HA"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(2, Trump.NO_TRUMP, p(0, "HK"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, "D10")),
+            row(3, Trump.NO_TRUMP, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(4, Trump.NO_TRUMP, p(0, "SK"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(5, Trump.NO_TRUMP, p(0, "CJ"), p(1, "C3"), p(2, "C4"), p(3, "C5"), p(4, "C6")),
+            row(6, Trump.NO_TRUMP, p(0, "C10"), p(1, "C7"), p(2, "C8"), p(3, "C9"), p(4, "D2")));
     var v =
         view(
             0,
@@ -42,10 +41,15 @@ class RoleStrategyUpdateTest {
   @Test
   void oppositionJokerStripsDeclarersKnownLastTrump() {
     String own = "JK D2 C2 H2";
-    var last = row(6, Trump.SPADE, p(0, "S2"), p(1, "SA"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
+    var last = row(6, Trump.SPADE, p(0, "S2"), p(1, "SA"), p(2, "H3"), p(3, "H4"), p(4, "D10"));
     var h =
-        countedHistory(
-            Trump.SPADE, own, "", "DA SA SQ SJ S10 S9 S8 S7 S6 S5 S4 S3 S2", "SK", List.of(), last);
+        List.of(
+            row(1, Trump.SPADE, p(0, "HA"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(2, Trump.SPADE, p(0, "HK"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, "H5")),
+            row(3, Trump.SPADE, p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6")),
+            row(4, Trump.SPADE, p(0, "SQ"), p(1, "S3"), p(2, "S4"), p(3, "S5"), p(4, "S6")),
+            row(5, Trump.SPADE, p(0, "SJ"), p(1, "S7"), p(2, "S8"), p(3, "S9"), p(4, "S10")),
+            last);
     var v =
         view(1, 0, Trump.SPADE, 16, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, h, List.of());
     assertEquals(new mighty.game.action.JokerLead(Suit.SPADE), new RulePlayPolicy().choose(v));
@@ -59,11 +63,11 @@ class RoleStrategyUpdateTest {
             0,
             Trump.NO_TRUMP,
             15,
-            "DQ D4 H2 H3 H4 H5 S2 S3 C2 C3",
+            "DQ D4 H2 H3 H4 H5 S3 C2 C3",
             "",
-            new CardFriend(card("CA")),
+            new CardFriend(card("SK")),
             new RevealedFriend(new Seat(4)),
-            List.of(),
+            List.of(row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S4"), p(2, "S2"), p(3, "S5"), p(4, "SK"))),
             List.of(p(0, "D2"), p(1, "DA")));
     assertEquals(card("DQ"), new RulePlayPolicy().choose(v).card());
   }
@@ -209,14 +213,15 @@ class RoleStrategyUpdateTest {
     var h =
         List.of(
             row(1, Trump.HEART, p(0, "D2"), p(1, "H2"), p(2, "D3"), p(3, "D4"), p(4, "DA")),
-            row(2, Trump.HEART, p(0, "D6"), p(1, "C6"), p(2, "D7"), p(3, "D8"), p(4, "DQ")));
+            row(2, Trump.HEART, p(1, "C7"), p(2, "C8"), p(3, "C9"), p(4, "C2"), p(0, "CA")),
+            row(3, Trump.HEART, p(0, "D6"), p(1, "C6"), p(2, "D7"), p(3, "D8"), p(4, "DQ")));
     var v =
         view(
             4,
             0,
             Trump.HEART,
             16,
-            "D5 DK C2 C3 C4 S2 S3 H3",
+            "D5 DK C3 C4 S2 S3 H3",
             "",
             new CardFriend(card("DA")),
             new RevealedFriend(new Seat(4)),
@@ -230,14 +235,13 @@ class RoleStrategyUpdateTest {
     String own = "S3 S5 SQ JK";
     String buried = "D3 D4 D5";
     var h =
-        countedHistory(
-            Trump.SPADE,
-            own,
-            buried,
-            "DA SA SK SQ SJ S10 S9 S8 S7 S6 S5 S4 S3 S2",
-            "SK",
-            List.of(),
-            null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "HA"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(2, Trump.SPADE, p(0, "HK"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, "D10")),
+            row(3, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D6"), p(3, "D7"), p(4, "D8")),
+            row(4, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S4"), p(3, "S6"), p(4, "S7")),
+            row(5, Trump.SPADE, p(0, "SJ"), p(1, "S8"), p(2, "S9"), p(3, "S10"), p(4, "D9")),
+            row(6, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
     var v =
         view(
             0,

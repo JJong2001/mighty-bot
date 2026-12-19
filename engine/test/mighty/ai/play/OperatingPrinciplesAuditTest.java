@@ -101,10 +101,12 @@ class OperatingPrinciplesAuditTest {
 
   private static View queenReturn(String opening) {
     boolean trumpOpening = opening.equals("H2");
-    var prefix = List.of(row(1, Trump.HEART, p(0, opening), p(1, "SA"),
+    var prefix = List.of(
+        row(1, Trump.HEART, p(0, "DA"), p(1, "D9"), p(2, "D10"), p(3, "DJ"), p(4, "DQ")),
+        row(2, Trump.HEART, p(0, opening), p(1, "SA"),
         p(2, trumpOpening ? "H8" : "C5"), p(3, trumpOpening ? "H9" : "C6"),
         p(4, trumpOpening ? "H10" : "C7")));
-    return view(0, 0, Trump.HEART, 16, "HQ H4 C8 D2 D3 D4 D5 S2 S3", "D6 D7 D8",
+    return view(0, 0, Trump.HEART, 16, "HQ H4 C8 D2 D3 D4 S2 S3", "D6 D7 D8",
         new CardFriend(card("SA")), new RevealedFriend(new Seat(1)), prefix,
         List.of(p(1, "HA"), p(2, "H5"), p(3, "H6"), p(4, "H7")));
   }

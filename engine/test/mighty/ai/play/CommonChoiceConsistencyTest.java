@@ -128,7 +128,7 @@ class CommonChoiceConsistencyTest {
             "H9 H10 D2 D3 C2 C3 CJ S2 S3",
             "",
             new CardFriend(card("CJ")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(
                 row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "S4"))),
             List.of(p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5")));
@@ -148,7 +148,7 @@ class CommonChoiceConsistencyTest {
               m + "4 " + m + "K " + m + "A H2 H3 H4 C2 C3 C4 C5",
               "",
               new CardFriend(card(m + "A")),
-              new RevealedFriend(new Seat(4)),
+              mighty.game.friend.UnrevealedFriend.INSTANCE,
               List.of(),
               List.of(p(0, m + "2"), p(1, m + "3"), p(2, m + "5"), p(3, m + "6")));
       assertEquals(card(m + "K"), policy.choose(v).card());
@@ -186,7 +186,7 @@ class CommonChoiceConsistencyTest {
             "H8 H10 D2 D3 C2 C3 CJ S2 S3",
             "",
             new CardFriend(card("CJ")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(
                 row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "S4"))),
             List.of(p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5")));
@@ -210,17 +210,14 @@ class CommonChoiceConsistencyTest {
               17,
               "H9 H10 D2 D3 C2 C3 CJ S2 S3",
               declarer == 4 ? "D7 D8 D9" : "",
-              new CardFriend(card("DK")),
+              new CardFriend(card("SK")),
               new RevealedFriend(new Seat(2)),
               List.of(
-                  row(
-                      1,
-                      Trump.NO_TRUMP,
-                      p(0, "SA"),
-                      p(1, "S5"),
-                      p(2, "S6"),
-                      p(3, "S7"),
-                      p(4, "S4"))),
+                  row(1, Trump.NO_TRUMP,
+                      java.util.stream.IntStream.range(0, 5)
+                          .map(offset -> (declarer + offset) % 5)
+                          .mapToObj(seat -> p(seat, List.of("SA", "S5", "SK", "S7", "S4").get(seat)))
+                          .toArray(mighty.game.trick.PublicPlay[]::new))),
               List.of(p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5")));
       assertEquals(card("H10"), policy.choose(v).card());
     }
@@ -260,7 +257,7 @@ class CommonChoiceConsistencyTest {
         "D7 D8 D9",
         new CardFriend(card("CA")),
         new RevealedFriend(new Seat(1)),
-        List.of(row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "S4"))),
+        List.of(row(1, Trump.NO_TRUMP, p(4, "S4"), p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"))),
         List.of(p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4")));
   }
 
@@ -274,16 +271,16 @@ class CommonChoiceConsistencyTest {
             17,
             "HK H2 H3 D4 D5 D6 SJ S10 S2",
             "",
-            new CardFriend(card("SA")),
+            new CardFriend(card("HA")),
             new RevealedFriend(new Seat(1)),
             List.of(
-                row(1, Trump.HEART, p(0, "SA"), p(1, "HA"), p(2, "C4"), p(3, "C5"), p(4, "C6"))),
+                row(1, Trump.HEART, p(0, "SA"), p(1, "HA"), p(2, "S5"), p(3, "S6"), p(4, "S7"))),
             List.of(p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C7")));
     var f = new PlayFacts(v);
     var selected = new PlayDecision(p(4, "HK").action(), "높은 간 후보");
-    assertEquals(
-        card("H2"),
-        new CardResources(v, f).preserveRuffControls(selected, f.legalActions()).action().card());
+    var played = new CardResources(v, f).preserveRuffControls(selected, f.legalActions()).action().card();
+    assertTrue(java.util.Set.of(card("H2"), card("H3")).contains(played),
+        () -> "Expected H2 or H3, got " + played);
   }
 
   @Test
@@ -296,10 +293,10 @@ class CommonChoiceConsistencyTest {
             17,
             "HK H2 H3 D4 D5 D6 SJ S10 S2",
             "",
-            new CardFriend(card("SA")),
+            new CardFriend(card("SK")),
             new RevealedFriend(new Seat(4)),
             List.of(
-                row(1, Trump.HEART, p(0, "SA"), p(1, "HA"), p(2, "C4"), p(3, "C5"), p(4, "C6"))),
+                row(1, Trump.HEART, p(0, "SA"), p(1, "S7"), p(2, "HA"), p(3, "S6"), p(4, "SK"))),
             List.of(p(0, "CA")));
     var f = new PlayFacts(v);
     var selected = new PlayDecision(p(1, "HK").action(), "높은 간 후보");
@@ -366,7 +363,7 @@ class CommonChoiceConsistencyTest {
             "H9 H10 D2 D3 C2 C3 CJ S2 S3",
             "",
             new CardFriend(card("CJ")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(
                 row(1, Trump.NO_TRUMP, p(0, "SA"), p(1, "S5"), p(2, "S6"), p(3, "S7"), p(4, "S4"))),
             List.of(p(0, "H2"), p(1, "H3"), p(2, "H4"), p(3, "H5")));

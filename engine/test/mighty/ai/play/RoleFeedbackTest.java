@@ -78,6 +78,11 @@ class RoleFeedbackTest {
     return List.of(row(Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
   }
 
+  private static List<PublicTrick> kingOpening(int friendSeat) {
+    return List.of(row(Trump.SPADE, p(0, "CA"), p(1, friendSeat == 1 ? "CK" : "C2"),
+        p(2, "C3"), p(3, "C4"), p(4, friendSeat == 4 ? "CK" : "C5")));
+  }
+
   private static FriendSelection mighty() {
     return new CardFriend(card("DA"));
   }
@@ -95,9 +100,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             17,
             "SQ S5 H2 H3 H4 H5 D2 D3 D4",
-            mighty(),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "S2"),
             p(1, "SJ"));
     assertEquals(card("S5"), policy.choose(view).card());
@@ -112,9 +117,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             17,
             "SA S4 S6 S7 H2 H3 H4 D2 D3",
-            mighty(),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "S2"),
             p(1, "SJ"),
             p(2, "SQ"));
@@ -130,9 +135,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             17,
             "SJ S5 H2 H3 H4 H5 D2 D3 D4",
-            mighty(),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "S2"));
     assertEquals(card("SJ"), policy.choose(view).card());
   }
@@ -146,9 +151,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             17,
             "SA S5 H2 H3 H4 H5 D2 D3 D4",
-            mighty(),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "S2"));
     assertEquals(card("S5"), policy.choose(view).card());
   }
@@ -163,7 +168,7 @@ class RoleFeedbackTest {
             17,
             "SK SJ S5 S4 H2 H3 H4 D2 D3",
             mighty(),
-            friend(),
+            UnrevealedFriend.INSTANCE,
             opening(),
             p(0, "S2"));
     assertEquals(card("S4"), policy.choose(view).card());
@@ -179,7 +184,7 @@ class RoleFeedbackTest {
             17,
             "SK SJ DA JK H2 H3 H4 D2 D3",
             new CardFriend(card("H8")),
-            friend(),
+            UnrevealedFriend.INSTANCE,
             opening(),
             p(0, "S10"));
     assertEquals(card("SJ"), policy.choose(view).card());
@@ -194,9 +199,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             17,
             "SK SJ DA JK H2 H3 H4 D2 D3",
-            new CardFriend(card("H8")),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "SQ"));
     assertEquals(card("SK"), policy.choose(view).card());
   }
@@ -312,7 +317,7 @@ class RoleFeedbackTest {
             Trump.SPADE,
             17,
             "SA S4 H2 H3 H4 H5 D2 D3 D4",
-            mighty(),
+            new CardFriend(card("CA")),
             new RevealedFriend(new Seat(1)),
             history,
             p(1, "S2"),
@@ -658,10 +663,10 @@ class RoleFeedbackTest {
             4,
             Trump.DIAMOND,
             17,
-            "HQ HA H3 S2 S3 D2 D3 C2 C3 C4",
-            new CardFriend(card("C2")),
+            "HQ HA H3 S3 D2 D3 C2 C3 C4",
+            new CardFriend(card("SK")),
             new RevealedFriend(new Seat(4)),
-            List.of(),
+            List.of(PlayTestFixture.row(1, Trump.DIAMOND, p(0, "SA"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "SK"))),
             p(0, "H2"),
             p(1, "HJ"),
             p(2, "H4"),
@@ -681,8 +686,9 @@ class RoleFeedbackTest {
             new CardFriend(card("DA")),
             UnrevealedFriend.INSTANCE,
             List.of());
-    assertNotEquals(card("DQ"), policy.choose(view).card());
-    assertNotEquals(card("DK"), policy.choose(view).card());
+    var selectedPlay = policy.choose(view);
+    assertNotEquals(card("DQ"), selectedPlay.card());
+    assertNotEquals(card("DK"), selectedPlay.card());
   }
 
   @Test
@@ -699,7 +705,7 @@ class RoleFeedbackTest {
             0,
             Trump.SPADE,
             16,
-            "SQ S3 C6 C7 C8 D2 D3 H6",
+            "SQ S3 C6 C7 C8 D2 D3 D6",
             SpecialFriend.NONE,
             NoFriend.INSTANCE,
             List.of(first, second));
@@ -740,7 +746,7 @@ class RoleFeedbackTest {
             17,
             "HQ HA H3 S2 S3 D2 D3 C2 C3 C4",
             new CardFriend(card("C2")),
-            new RevealedFriend(new Seat(2)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             p(0, "H2"),
             p(1, "HJ"));
@@ -901,7 +907,7 @@ class RoleFeedbackTest {
                 16,
                 win + " " + suit + "2 S2 S3 S4 H5 H6 C7 D6 D7",
                 new CardFriend(card("DA")),
-                new RevealedFriend(new Seat(4)),
+                mighty.game.friend.UnrevealedFriend.INSTANCE,
                 List.of(),
                 p(0, lead));
         assertEquals(card(win), policy.choose(view).card(), lead);
@@ -919,7 +925,7 @@ class RoleFeedbackTest {
             16,
             "HJ HK HA H2 S2 S3 C2 C3 D2 D3",
             mighty(),
-            friend(),
+            UnrevealedFriend.INSTANCE,
             List.of(),
             p(0, "H10"));
     assertEquals(card("HJ"), policy.choose(view).card());
@@ -935,7 +941,7 @@ class RoleFeedbackTest {
             16,
             "H2 H10 D2 D3 D4 C2 C3 C4 C5 C6",
             new CardFriend(card("SA")),
-            friend(),
+            UnrevealedFriend.INSTANCE,
             List.of(),
             p(0, "SK"));
     assertEquals(card("H10"), policy.choose(view).card());
@@ -950,9 +956,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             16,
             "S2 S10 H2 H3 H4 D2 D3 D4 C6",
-            mighty(),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "S3"),
             p(1, "S5"));
     assertEquals(card("S10"), policy.choose(view).card());
@@ -967,9 +973,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             16,
             "SA S2 S3 S4 H2 H3 D2 D3 C6",
-            mighty(),
+            new CardFriend(card("CK")),
             new RevealedFriend(new Seat(1)),
-            opening(),
+            kingOpening(1),
             p(0, "SK"),
             p(1, "S5"),
             p(2, "S6"),
@@ -986,9 +992,9 @@ class RoleFeedbackTest {
             Trump.SPADE,
             16,
             "SQ S9 JK H2 H3 H4 D2 D3 C6",
-            mighty(),
+            new CardFriend(card("CK")),
             friend(),
-            opening(),
+            kingOpening(4),
             p(0, "SA"));
     assertEquals(card("JK"), policy.choose(view).card());
   }
@@ -1021,7 +1027,7 @@ class RoleFeedbackTest {
             16,
             "HQ HJ D2 D3 D4 C2 C3 C4 C5 C6",
             mighty(),
-            friend(),
+            UnrevealedFriend.INSTANCE,
             List.of(),
             p(0, "H2"),
             p(1, "S3"));
@@ -1038,7 +1044,7 @@ class RoleFeedbackTest {
             16,
             "HJ HQ H2 D2 D3 D4 C2 C3 C4 C5",
             mighty(),
-            friend(),
+            UnrevealedFriend.INSTANCE,
             List.of(),
             p(0, "H3"),
             p(1, "H5"));
@@ -1055,7 +1061,7 @@ class RoleFeedbackTest {
             17,
             "JK HQ H2 SK SQ D2 D3 C6 C7",
             new CardFriend(card("JK")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             opening(),
             p(0, "H3"));
     assertEquals(card("JK"), policy.choose(view).card());

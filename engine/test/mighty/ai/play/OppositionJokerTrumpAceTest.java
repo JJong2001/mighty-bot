@@ -50,7 +50,13 @@ class OppositionJokerTrumpAceTest {
   @Test
   void aceStillGoesInWhenItImmediatelyDefeatsTheContract() {
     var v = onSideJoker(19, "DA D3 D6 D8 C2 C4 S5 S6 S7");
-    assertEquals(card("DA"), new RulePlayPolicy().choose(v).card());
+    var move = new RulePlayPolicy().choose(v);
+    assertEquals(card("DA"), move.card());
+    var secured = row(2, Trump.DIAMOND, p(0, "HA"), p(1, "JK"), p(2, "H3"), p(3, "H4"),
+        new PublicPlay(new Seat(4), move));
+    assertEquals(new Seat(1), secured.winner());
+    assertEquals(2, secured.points());
+    assertTrue(20 - secured.points() < v.contract().points());
   }
 
   @Test

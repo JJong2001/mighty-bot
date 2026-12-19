@@ -81,11 +81,11 @@ class OppositionTrumpFollowTest {
   void doesNotSacrificeAfterBothSpecialsWerePlayed() {
     List<PublicPlay> firstPlays =
         List.of(
+            play(4, "S7"),
             play(0, "SA"),
-            play(1, "H7"),
-            play(2, "H8"),
-            play(3, "H9"),
-            new PublicPlay(new Seat(4), new JokerFollow()));
+            play(1, "S8"),
+            new PublicPlay(new Seat(2), new JokerFollow()),
+            play(3, "S9"));
     var first = new PublicTrick(new TrickNumber(1), firstPlays, new Seat(0));
     View view =
         view("D10 D5 S2 S3 H2 H6 C2 C3 C4", new Seat(4), List.of(first), SpecialFriend.NONE);
@@ -135,7 +135,9 @@ class OppositionTrumpFollowTest {
   private static PublicTrick previousTrick(Seat winner) {
     return new PublicTrick(
         new TrickNumber(1),
-        List.of(play(0, "C7"), play(1, "C8"), play(2, "H7"), play(3, "H8"), play(4, "S7")),
+        winner.index() == 3
+            ? List.of(play(3, "CA"), play(4, "C7"), play(0, "C8"), play(1, "C9"), play(2, "C10"))
+            : List.of(play(4, "C7"), play(0, "CA"), play(1, "C8"), play(2, "C9"), play(3, "C10")),
         winner);
   }
 

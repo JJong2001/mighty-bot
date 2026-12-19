@@ -133,6 +133,7 @@ class JokerCallInferenceTest {
     var v = view(0, 1, trump, 16, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, history, current);
     var facts = new PlayFacts(v);
     assertEquals(Set.of(v.self()), facts.locations().possibleHolders(Joker.INSTANCE));
+    assertTrue(!facts.legalActions().isEmpty());
     assertTrue(facts.legalActions().stream().allMatch(a -> a.card() instanceof Joker));
   }
 

@@ -87,7 +87,7 @@ class PlayGeneralizationTest {
         "CJ C7 SA D2 D3 D4 H2 H3 H4" + (spentAK ? "" : " D5"),
         "",
         new CardFriend(card("SA")),
-        new RevealedFriend(new Seat(self)),
+        UnrevealedFriend.INSTANCE,
         history,
         current);
   }
@@ -138,7 +138,7 @@ class PlayGeneralizationTest {
             "CK SA C7 D2 D3 D4 H2 H3 H4 H5",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "C8"), p(1, "C3"), p(2, "C4"), p(3, "C5")));
     var facts = new PlayFacts(v);

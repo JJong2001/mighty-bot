@@ -61,8 +61,9 @@ class OperatingPlanTest {
             new RevealedFriend(new Seat(1)),
             history,
             List.of(p(1, "DA"), p(2, "D4"), p(3, "D5"), p(4, "D6")));
-    assertNotEquals(card("SA"), policy.choose(v).card());
-    assertEquals(0, policy.choose(v).card().points());
+    var selectedPlay = policy.choose(v);
+    assertNotEquals(card("SA"), selectedPlay.card());
+    assertEquals(0, selectedPlay.card().points());
   }
 
   @Test
@@ -77,11 +78,12 @@ class OperatingPlanTest {
             "SA S2 C6 C7 C8 H2 H3 H4 H5 H6",
             "D8 D9 D10",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "DA")));
-    assertNotEquals(card("SA"), policy.choose(v).card());
-    assertEquals(0, policy.choose(v).card().points());
+    var selectedPlay = policy.choose(v);
+    assertNotEquals(card("SA"), selectedPlay.card());
+    assertEquals(0, selectedPlay.card().points());
   }
 
   @Test
@@ -138,7 +140,7 @@ class OperatingPlanTest {
             "SA JK H3 H4 D2 D3 D4 C2 C3",
             "D8 D9 D10",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(2)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             history,
             List.of(p(0, "H2"), p(1, "HA")));
     assertEquals(card("SA"), policy.choose(v).card());
@@ -182,7 +184,10 @@ class OperatingPlanTest {
   void shedsEarlyBeforeBurningRuffEntries() {
     String owned = "SA SK S7 C2 C6 H2 H3", buried = "D8 D9 D10";
     var history =
-        countedHistory(owned, buried, "DA S2 S3 S4 S5 S6 S8 S9 S10 SJ SQ", "JK", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S8"), p(3, "S9"), p(4, "S10")));
     View v =
         view(
             0,
@@ -205,8 +210,10 @@ class OperatingPlanTest {
   void developsQueenInsteadOfThrowingItsGuard() {
     String owned = "SA SK S7 CQ C6 H2 H3", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned, buried, "DA CA S2 S3 S4 S5 S6 S8 S9 S10 SJ SQ", "JK CK", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S8"), p(3, "S9"), p(4, "S10")));
     View v =
         view(
             0,
@@ -227,12 +234,14 @@ class OperatingPlanTest {
   private View lossPosition(int contract, String owned) {
     String buried = "D8 D9 D10";
     var current = List.of(p(1, "CK"), p(2, "CQ"), p(3, "C3"), p(4, "C4"));
-    int number = 10 - CardParser.parseList(owned).size();
-    PublicTrick lost =
-        row(number, Trump.SPADE, p(0, "D2"), p(1, "DA"), p(2, "DJ"), p(3, "D4"), p(4, "D5"));
-    var history =
-        countedHistory(
-            owned, buried, "S2 JK S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ CA", "HA", current, lost);
+    var history = List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C5"), p(2, "C6"), p(3, "C7"), p(4, "C8")),
+            row(2, Trump.SPADE, p(0, "SJ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "S10"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "H3"), p(1, "JK"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "HJ"), p(0, "HK")),
+            row(6, Trump.SPADE, p(0, "SQ"), p(1, "D3"), p(2, "D6"), p(3, "D7"), p(4, "DQ")),
+            row(7, Trump.SPADE, p(0, "D2"), p(1, "DA"), p(2, "DJ"), p(3, "D4"), p(4, "D5")));
     return view(
         0,
         0,
@@ -274,8 +283,14 @@ class OperatingPlanTest {
   void leavesSingleWaterUntilEnd() {
     String owned = "SA SK H2", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned, buried, "S2 JK DA S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ", "HA", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C5"), p(2, "C6"), p(3, "C7"), p(4, "C8")),
+            row(2, Trump.SPADE, p(0, "SJ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "S10"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "H3"), p(1, "JK"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "HJ"), p(0, "HK")),
+            row(6, Trump.SPADE, p(0, "SQ"), p(1, "D3"), p(2, "D6"), p(3, "D7"), p(4, "DQ")),
+            row(7, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "DJ"), p(3, "D4"), p(4, "D5")));
     View v =
         view(
             0,
@@ -324,8 +339,15 @@ class OperatingPlanTest {
   void keepsPointTrumpForTenthWhenJokerDeclines() {
     String owned = "SJ S5", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned, buried, "DA S2 S3 S4 S6 S7 S8 S9 S10 SQ SK SA", "JK", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S6")),
+            row(3, Trump.SPADE, p(0, "SK"), p(1, "S7"), p(2, "S8"), p(3, "S9"), p(4, "S10")),
+            row(4, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(5, Trump.SPADE, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            row(6, Trump.SPADE, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(7, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(8, Trump.SPADE, p(0, "SQ"), p(1, "D6"), p(2, "D7"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
@@ -384,8 +406,12 @@ class OperatingPlanTest {
     var current = List.of(p(1, "DK"), p(2, "DQ"), p(3, "D3"), p(4, "D4"));
     var last = row(5, Trump.SPADE, p(0, "D2"), p(1, "DA"), p(2, "DJ"), p(3, "D5"), p(4, "D6"));
     var history =
-        countedHistory(
-            owned, buried, "S2 JK S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ CA", "HA CK", current, last);
+        List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "JK"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "S10"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            last);
     View v =
         view(
             0,
@@ -408,8 +434,10 @@ class OperatingPlanTest {
   void developsFourCardKingSide() {
     String owned = "SA SK S7 CK C9 C6 C2", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned, buried, "DA S2 S3 S4 S5 S6 S8 S9 S10 SJ SQ", "JK CA", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S8"), p(3, "S9"), p(4, "S10")));
     View v =
         view(
             0,
@@ -447,7 +475,15 @@ class OperatingPlanTest {
   @DisplayName("마쪼라도 9구는 조커 사용 기한을 우선한다")
   void expiryOverridesMightyFirst() {
     String owned = "DA JK", buried = "D8 D9 D10";
-    var history = countedHistory(owned, buried, "", "", List.of(), null);
+    var history = List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(2, Trump.SPADE, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            row(3, Trump.SPADE, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(5, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(6, Trump.SPADE, p(0, "SK"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(7, Trump.SPADE, p(0, "SQ"), p(1, "SJ"), p(2, "S10"), p(3, "D2"), p(4, "D3")),
+            row(8, Trump.SPADE, p(0, "DK"), p(1, "D4"), p(2, "D5"), p(3, "D6"), p(4, "D7")));
     View v =
         view(
             0,
@@ -496,12 +532,13 @@ class OperatingPlanTest {
             "DA JK S3 H2 H3 D6 C6 C7 C8",
             "D8 D9 D10",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(prior),
             List.of(p(3, "D2"), p(4, "D3"), p(0, "S2")));
     assertFalse(new PlayFacts(v).isSecured(new PlayFacts(v).currentWinner().orElseThrow()));
-    assertNotEquals(card("DA"), policy.choose(v).card());
-    assertNotEquals(card("JK"), policy.choose(v).card());
+    var selectedPlay = policy.choose(v);
+    assertNotEquals(card("DA"), selectedPlay.card());
+    assertNotEquals(card("JK"), selectedPlay.card());
   }
 
   @Test
@@ -520,8 +557,9 @@ class OperatingPlanTest {
             new RevealedFriend(new Seat(2)),
             List.of(prior),
             List.of(p(1, "D2"), p(2, "S2"), p(3, "D3"), p(4, "D4")));
-    assertNotEquals(card("DA"), policy.choose(v).card());
-    assertNotEquals(card("JK"), policy.choose(v).card());
+    var selectedPlay = policy.choose(v);
+    assertNotEquals(card("DA"), selectedPlay.card());
+    assertNotEquals(card("JK"), selectedPlay.card());
   }
 
   @Test
@@ -679,13 +717,13 @@ class OperatingPlanTest {
   void keepsStrongLastTrumpWhenSidesAreWeak() {
     String owned = "SA C2 H2 D2", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned,
-            buried,
-            "DA JK S2 S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ",
-            "SK CA HA DK",
-            List.of(),
-            null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S10"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(6, Trump.SPADE, p(0, "HJ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
@@ -707,8 +745,13 @@ class OperatingPlanTest {
   void extractsLastWeakerTrumpForConnectedSide() {
     String owned = "SA CA CK C2", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned, buried, "DA JK S2 S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ", "SK", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S10"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(6, Trump.SPADE, p(0, "HJ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
@@ -753,8 +796,13 @@ class OperatingPlanTest {
   void playsSideBeforeLosingLastTrumpLead() {
     String owned = "S2 CA CK C2", buried = "D8 D9 D10";
     var history =
-        countedHistory(
-            owned, buried, "DA JK S3 S4 S5 S6 S7 S8 S9 S10 SJ SQ SK", "SA", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S10"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SK"), p(1, "SQ"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(6, Trump.SPADE, p(0, "HJ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
@@ -796,7 +844,14 @@ class OperatingPlanTest {
     String owned = "SA CA C2", buried = "D8 D9 D10";
     var last = row(7, Trump.SPADE, p(0, "S3"), p(1, "SK"), p(2, "H2"), p(3, "D2"), p(4, "C3"));
     var history =
-        countedHistory(owned, buried, "S4 JK DA S5 S6 S7 S8 S9 S10 SJ SQ", "S2", List.of(), last);
+        List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "HA"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(3, Trump.SPADE, p(0, "HK"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(4, Trump.SPADE, p(0, "CK"), p(1, "C4"), p(2, "C5"), p(3, "C6"), p(4, "C7")),
+            row(5, Trump.SPADE, p(0, "SQ"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "S7")),
+            row(6, Trump.SPADE, p(0, "SJ"), p(1, "S8"), p(2, "S9"), p(3, "S10"), p(4, "D6")),
+            last);
     View v =
         view(
             1,
@@ -820,8 +875,14 @@ class OperatingPlanTest {
     var last = row(7, Trump.SPADE, p(1, "SA"), p(2, "D2"), p(3, "H3"), p(4, "C3"), p(0, "S2"));
     var current = List.of(p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6"));
     var history =
-        countedHistory(
-            owned, buried, "S3 JK DA S4 S5 S6 S7 S8 S9 S10 SJ SQ SK", "CQ", current, last);
+        List.of(
+            row(1, Trump.SPADE, p(0, "HA"), p(1, "H4"), p(2, "H5"), p(3, "H6"), p(4, "H7")),
+            row(2, Trump.SPADE, p(0, "HK"), p(1, "H8"), p(2, "H9"), p(3, "H10"), p(4, "HJ")),
+            row(3, Trump.SPADE, p(0, "SK"), p(1, "S3"), p(2, "S4"), p(3, "S5"), p(4, "S6")),
+            row(4, Trump.SPADE, p(0, "SQ"), p(1, "S7"), p(2, "S8"), p(3, "S9"), p(4, "S10")),
+            row(5, Trump.SPADE, p(0, "DA"), p(1, "D7"), p(2, "DJ"), p(3, "DQ"), p(4, "DK")),
+            row(6, Trump.SPADE, p(0, "SJ"), p(1, "JK"), p(2, "C4"), p(3, "C5"), p(4, "C6")),
+            last);
     View v =
         view(
             0,
@@ -885,7 +946,16 @@ class OperatingPlanTest {
   void declarerJokerDoesNotStripOnlyFriend() {
     String owned = "JK C2", buried = "D8 D9 D10";
     var last = row(8, Trump.SPADE, p(1, "S2"), p(2, "H2"), p(3, "H3"), p(4, "H4"), p(0, "SK"));
-    var history = countedHistory(owned, buried, "DA", "SA S3", List.of(), last);
+    var history =
+        List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C3"), p(2, "C4"), p(3, "C5"), p(4, "C6")),
+            row(2, Trump.SPADE, p(0, "CK"), p(1, "C7"), p(2, "C8"), p(3, "C9"), p(4, "C10")),
+            row(3, Trump.SPADE, p(0, "HA"), p(1, "H5"), p(2, "H6"), p(3, "H7"), p(4, "H8")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H9"), p(2, "H10"), p(3, "HJ"), p(4, "HQ")),
+            row(5, Trump.SPADE, p(0, "SA"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "S7")),
+            row(6, Trump.SPADE, p(0, "SQ"), p(1, "S8"), p(2, "S9"), p(3, "S10"), p(4, "SJ")),
+            row(7, Trump.SPADE, p(0, "D2"), p(1, "DA"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            last);
     View v =
         view(
             0,
@@ -908,7 +978,16 @@ class OperatingPlanTest {
   void friendJokerDoesNotStripOnlyDeclarer() {
     String owned = "JK C2", buried = "D8 D9 D10";
     var last = row(8, Trump.SPADE, p(1, "SK"), p(2, "H2"), p(3, "H3"), p(4, "H4"), p(0, "S2"));
-    var history = countedHistory(owned, buried, "DA", "SA S3", List.of(), last);
+    var history =
+        List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C3"), p(2, "C4"), p(3, "C5"), p(4, "C6")),
+            row(2, Trump.SPADE, p(0, "CK"), p(1, "C7"), p(2, "C8"), p(3, "C9"), p(4, "C10")),
+            row(3, Trump.SPADE, p(0, "HA"), p(1, "H5"), p(2, "H6"), p(3, "H7"), p(4, "H8")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H9"), p(2, "H10"), p(3, "HJ"), p(4, "HQ")),
+            row(5, Trump.SPADE, p(0, "SA"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "S7")),
+            row(6, Trump.SPADE, p(0, "SQ"), p(1, "S8"), p(2, "S9"), p(3, "S10"), p(4, "SJ")),
+            row(7, Trump.SPADE, p(0, "D2"), p(1, "DA"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            last);
     View v =
         view(
             1,
@@ -932,7 +1011,15 @@ class OperatingPlanTest {
     String owned = "JK SQ", buried = "D8 D9 D10";
     var current = List.of(p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
     var last = row(8, Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
-    var history = countedHistory(owned, buried, "DA", "HA", current, last);
+    var history = List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SK"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            row(5, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(6, Trump.SPADE, p(0, "SJ"), p(1, "S10"), p(2, "D6"), p(3, "D7"), p(4, "DJ")),
+            row(7, Trump.SPADE, p(0, "DK"), p(1, "DQ"), p(2, "H10"), p(3, "HJ"), p(4, "HQ")),
+            last);
     View v =
         view(
             0,
@@ -1200,18 +1287,19 @@ class OperatingPlanTest {
   @Test
   @DisplayName("기루 A의 점수 따라내기는 모든 역할의 공통 추론이고 확정 무기루가 아니다")
   void trumpPointsAreSharedSoftEvidence() {
-    var first = row(1, Trump.SPADE, p(0, "SA"), p(1, "SJ"), p(2, "SQ"), p(3, "S2"), p(4, "S3"));
+    var opening = row(1, Trump.SPADE, p(0, "HA"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9"));
+    var first = row(2, Trump.SPADE, p(0, "SA"), p(1, "SJ"), p(2, "SQ"), p(3, "S2"), p(4, "S3"));
     View a =
         view(
             0,
             0,
             Trump.SPADE,
             17,
-            "SK S4 H2 H3 H4 H5 C3 C4 D2",
+            "SK S4 H2 H3 H4 C3 C4 D2",
             "D8 D9 D10",
             new CardFriend(card("DA")),
             UnrevealedFriend.INSTANCE,
-            List.of(first),
+            List.of(opening, first),
             List.of());
     View b =
         view(
@@ -1219,11 +1307,11 @@ class OperatingPlanTest {
             0,
             Trump.SPADE,
             17,
-            "DA S5 H2 H3 H4 H5 C3 C4 D2",
+            "DA S5 H2 H3 H4 C3 C4 D2",
             "D8 D9 D10",
             new CardFriend(card("DA")),
             UnrevealedFriend.INSTANCE,
-            List.of(first),
+            List.of(opening, first),
             List.of(p(0, "C2")));
     var knownA = new PlayFacts(a).cards();
     var knownB = new PlayFacts(b).cards();
@@ -1236,19 +1324,20 @@ class OperatingPlanTest {
   @Test
   @DisplayName("나중에 숫자 기루를 제출하면 이전의 점수뿐 추론을 수정한다")
   void laterNumericTrumpRevisesSoftEvidence() {
-    var first = row(1, Trump.SPADE, p(0, "SA"), p(1, "SJ"), p(2, "SQ"), p(3, "S2"), p(4, "S3"));
-    var second = row(2, Trump.SPADE, p(0, "SK"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "S7"));
+    var opening = row(1, Trump.SPADE, p(0, "HA"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9"));
+    var first = row(2, Trump.SPADE, p(0, "SA"), p(1, "SJ"), p(2, "SQ"), p(3, "S2"), p(4, "S3"));
+    var second = row(3, Trump.SPADE, p(0, "SK"), p(1, "S4"), p(2, "S5"), p(3, "S6"), p(4, "S7"));
     View v =
         view(
             0,
             0,
             Trump.SPADE,
             17,
-            "S8 S9 H2 H3 H4 C2 C3 D2",
+            "S8 S9 H2 H3 C2 C3 D2",
             "D8 D9 D10",
             new CardFriend(card("DA")),
             UnrevealedFriend.INSTANCE,
-            List.of(first, second),
+            List.of(opening, first, second),
             List.of());
     assertFalse(new PlayFacts(v).cards().trumps().likelyShort(new Seat(1)));
     assertFalse(new PlayFacts(v).cards().isVoid(new Seat(1), Suit.SPADE));
@@ -1267,7 +1356,7 @@ class OperatingPlanTest {
             "C3 H2 H3 H4 S2 S3 D2 D3 D4",
             "H8 H9 C10",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of());
     var selected = policy.choose(v);
@@ -1344,7 +1433,7 @@ class OperatingPlanTest {
             "H2 HJ HQ S2 S3 D2 D3 C6 C7",
             "H8 H9 C10",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "H5")));
     assertEquals(card("HQ"), policy.choose(v).card());
@@ -1363,7 +1452,7 @@ class OperatingPlanTest {
             "H2 HK S2 S3 D2 D3 C6 C7 C8",
             "H8 H9 C10",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "H5")));
     assertEquals(card("HK"), policy.choose(v).card());
@@ -1441,7 +1530,15 @@ class OperatingPlanTest {
   @DisplayName("셋팅은 이기는 순서가 하나 있어도 다른 순서에서 간을 당하면 거부한다")
   void settingRejectsOrderDependentSideRuff() {
     String owned = "SA HA", buried = "D8 D9 D10";
-    var history = countedHistory(owned, buried, "DA JK", "SK", List.of(), null);
+    var history = List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "D2"), p(3, "D3"), p(4, "D4")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(5, Trump.SPADE, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            row(6, Trump.SPADE, p(0, "HK"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(7, Trump.SPADE, p(0, "HQ"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(8, Trump.SPADE, p(0, "S10"), p(1, "D5"), p(2, "D6"), p(3, "D7"), p(4, "DJ")));
     View v =
         view(
             0,
@@ -1461,7 +1558,15 @@ class OperatingPlanTest {
   @DisplayName("셋팅은 현재 구에서 이겨도 미소모 활성 조커의 후속 역전을 포함해 거부한다")
   void settingRejectsUnseenActiveJoker() {
     String owned = "SA SK", buried = "D8 D9 D10";
-    var history = countedHistory(owned, buried, "DA", "JK", List.of(), null);
+    var history = List.of(
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "DQ")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(5, Trump.SPADE, p(0, "CK"), p(1, "C6"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+            row(6, Trump.SPADE, p(0, "HK"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(7, Trump.SPADE, p(0, "HQ"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(8, Trump.SPADE, p(0, "S10"), p(1, "D5"), p(2, "D6"), p(3, "D7"), p(4, "DJ")));
     View v =
         view(
             0,
@@ -1489,7 +1594,7 @@ class OperatingPlanTest {
             16,
             "CQ CK C2 S2 S3 S4 H2 H3 D2",
             "D8 D9 D10",
-            new CardFriend(card("JK")),
+            new CardFriend(card("CA")),
             new RevealedFriend(new Seat(4)),
             List.of(first),
             List.of(p(4, "C10")));
@@ -1508,7 +1613,7 @@ class OperatingPlanTest {
             16,
             "CK C2 S2 S3 S4 H2 H3 D2 D3",
             "D8 D9 D10",
-            new CardFriend(card("JK")),
+            new CardFriend(card("CA")),
             new RevealedFriend(new Seat(4)),
             List.of(first),
             List.of(p(4, "C10")));
@@ -1577,7 +1682,7 @@ class OperatingPlanTest {
             "SQ S6 S7 JK H2 H3 D2 D3",
             "D8 D9 D10",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first, second),
             List.of());
     assertEquals(new JokerLead(Suit.SPADE), policy.choose(v));
@@ -1595,7 +1700,7 @@ class OperatingPlanTest {
             "H2 DQ D2 D3 D4 C2 C3 C4 C5 C6",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "SK")));
     assertEquals(card("H2"), policy.choose(v).card());
@@ -1685,7 +1790,7 @@ class OperatingPlanTest {
               sample[0],
               "",
               new CardFriend(card("SA")),
-              new RevealedFriend(new Seat(4)),
+              mighty.game.friend.UnrevealedFriend.INSTANCE,
               List.of(),
               List.of(p(0, "C2")));
       var survival = new TrumpSurvival(v, new PlayFacts(v));
@@ -1729,15 +1834,15 @@ class OperatingPlanTest {
             "HA H2 H3 S2 S3 S4 D2 D3 D4 D5",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "CA")));
     assertEquals(card("H2"), policy.choose(v).card());
   }
 
   @Test
-  @DisplayName("야당 A 두 장은 상위 특수카드를 못 버티므로 점수 간을 친다")
-  void oppositionSpendsExposedAceWhenRuffing() {
+  @DisplayName("야당 A 두 장도 초구에는 낮게 간해 마이티를 유도하고 A를 남긴다")
+  void oppositionKeepsShortAceWhenRuffingOpening() {
     View v =
         view(
             1,
@@ -1747,10 +1852,10 @@ class OperatingPlanTest {
             "HA H2 S2 S3 S4 S5 D2 D3 D4 D5",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "CA")));
-    assertEquals(card("HA"), policy.choose(v).card());
+    assertEquals(card("H2"), policy.choose(v).card());
   }
 
   @Test
@@ -1765,7 +1870,7 @@ class OperatingPlanTest {
             "HA H2 H3 S2 S3 S4 D2 D3 D4 D5",
             "",
             new CardFriend(card("HA")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "C2")));
     // 주공이 먼저 간친 상황이 아니라 낮은 사이드로 회수를 요청한 상황입니다.
@@ -1785,7 +1890,7 @@ class OperatingPlanTest {
             "HA HJ H2 S2 S3 S4 C6 C7 C8",
             "D8 D9 D10",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(2)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "DK"), p(2, "DQ"), p(3, "D3"), p(4, "D4")));
     assertEquals(card("HJ"), policy.choose(v).card());
@@ -1803,7 +1908,7 @@ class OperatingPlanTest {
             0,
             Trump.HEART,
             16,
-            "HJ H2 C9 C10 S2 S3 D6",
+            "HJ H2 D7 DQ S2 S3 D6",
             "D8 D9 D10",
             new CardFriend(card("C3")),
             new RevealedFriend(new Seat(2)),
@@ -1904,12 +2009,13 @@ class OperatingPlanTest {
               0,
               Trump.SPADE,
               16,
-              "HQ HK H2 S2 S3 S4 D2 C2 C3",
+              "HQ HK H2 S2 S3 S4 D2 C3",
               "",
-              new CardFriend(card("DA")),
+              new CardFriend(card("CK")),
               new RevealedFriend(new Seat(1)),
               List.of(
-                  row(1, Trump.SPADE, p(0, "HA"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6"))),
+                  row(1, Trump.SPADE, p(0, "CA"), p(1, "CK"), p(2, "C2"), p(3, "C6"), p(4, "C5")),
+                  row(2, Trump.SPADE, p(0, "HA"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6"))),
               current);
       assertEquals(card("HK"), policy.choose(v).card());
     }
@@ -1928,7 +2034,7 @@ class OperatingPlanTest {
             "SQ S3 S4 S5 S6 H2 H3 D2 D3",
             "",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(0, "S2")));
     assertEquals(card("S3"), policy.choose(v).card());
@@ -1947,7 +2053,7 @@ class OperatingPlanTest {
             "SK SJ S4 H2 H3 H4 D2 D3 D4",
             "",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(0, "S10")));
     assertEquals(card("SJ"), policy.choose(v).card());
@@ -1965,7 +2071,7 @@ class OperatingPlanTest {
             0,
             Trump.HEART,
             16,
-            "HJ H10 C9 C10 S2 S3 D6",
+            "HJ H10 D7 DQ S2 S3 D6",
             "D8 D9 D10",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
@@ -2088,18 +2194,22 @@ class OperatingPlanTest {
   @Test
   @DisplayName("A 소모 후 최고가 된 단독 K는 마이티에 조커를 버려 보호할 수 있다")
   void oppositionProtectsPromotedKingUnderMighty() {
-    var first = row(1, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
+    var first = row(1, Trump.SPADE, p(0, "CA"), p(1, "C4"), p(2, "C2"), p(3, "C5"), p(4, "C6"));
+    var second = row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
+    var bid = new Bid(16, Trump.SPADE);
     View v =
-        view(
-            2,
-            0,
-            Trump.SPADE,
-            16,
-            "SK JK H2 H3 H4 D2 D3 C2 C3",
-            "",
+        replay(
+            bid,
+            bid,
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(1)),
-            List.of(first),
+            List.of(
+                "CA SA S6 CJ DJ HK SJ SQ CK D9",
+                "C4 S2 DA HJ H8 DK H7 C10 S10 HA",
+                "C2 S3 SK JK H2 H3 H4 D2 D3 C3",
+                "C5 S4 H5 D7 S9 D8 D10 D6 C7 D4",
+                "C6 S5 D5 H9 H10 S7 S8 CQ C9 DQ"),
+            "HQ C8 H6",
+            List.of(first, second),
             List.of(p(0, "S6"), p(1, "DA")));
     assertEquals(card("JK"), policy.choose(v).card());
   }
@@ -2126,19 +2236,20 @@ class OperatingPlanTest {
   @Test
   @DisplayName("A가 소모되어 K가 탑카이면 K에 점수를 따른 것도 공통 짧은 기루 신호다")
   void promotedTopLeadUsesSamePublicPointInference() {
-    var first = row(1, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
-    var second = row(2, Trump.SPADE, p(0, "SK"), p(1, "SQ"), p(2, "S6"), p(3, "S7"), p(4, "S8"));
+    var opening = row(1, Trump.SPADE, p(0, "HA"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9"));
+    var first = row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
+    var second = row(3, Trump.SPADE, p(0, "SK"), p(1, "SQ"), p(2, "S6"), p(3, "S7"), p(4, "S8"));
     View v =
         view(
             0,
             0,
             Trump.SPADE,
             16,
-            "S9 S10 SJ DA H2 H3 C2 C3",
+            "S9 S10 SJ DA H2 C2 C3",
             "D8 D9 D10",
             new CardFriend(card("JK")),
             UnrevealedFriend.INSTANCE,
-            List.of(first, second),
+            List.of(opening, first, second),
             List.of());
     var knowledge = new PlayFacts(v).cards();
     assertTrue(knowledge.trumps().likelyShort(new Seat(1)));
@@ -2167,7 +2278,7 @@ class OperatingPlanTest {
   @DisplayName("회수 불가능한 K Q 점수도 마지막 적은 점수 트릭에 물패처럼 처리한다")
   void shedsUnrecoverablePointsAcrossRanks() {
     for (String rank : List.of("K", "Q")) {
-      var first = row(1, Trump.HEART, p(3, "HA"), p(4, "H2"), p(0, "SA"), p(1, "H3"), p(2, "H4"));
+      var first = row(1, Trump.HEART, p(3, "D2"), p(4, "D5"), p(0, "SA"), p(1, "D3"), p(2, "D4"));
       View v =
           view(
               3,
@@ -2176,7 +2287,7 @@ class OperatingPlanTest {
               16,
               "D" + rank + " H5 H6 H7 H8 H9 H10 HJ HQ",
               "C8 C9 C10",
-              new CardFriend(card("H2")),
+              new CardFriend(card("D5")),
               new RevealedFriend(new Seat(4)),
               List.of(first),
               List.of(p(0, "C2"), p(1, "C3"), p(2, "C4")));
@@ -2196,7 +2307,7 @@ class OperatingPlanTest {
             "C6 CQ S2 S3 S4 D2 D3 D4 D5 D6",
             "",
             new CardFriend(card("C6")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "CJ")));
     assertEquals(card("C6"), policy.choose(v).card());
@@ -2214,7 +2325,7 @@ class OperatingPlanTest {
             "C6 CQ S2 S3 S4 D2 D3 D4 D5 D6",
             "",
             new CardFriend(card("C6")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "C10"), p(1, "CJ"), p(2, "C3"), p(3, "C4")));
     assertEquals(card("CQ"), policy.choose(v).card());
@@ -2232,7 +2343,7 @@ class OperatingPlanTest {
             "S2 S10 SJ D5 DK C3 C4 C6 CQ C8",
             "",
             new CardFriend(card("DK")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
             List.of(p(0, "H2")));
     Card chosen = policy.choose(v).card();
@@ -2296,7 +2407,7 @@ class OperatingPlanTest {
             "H10 H3 D2 D3 D4 S2 S3 C6",
             "",
             new CardFriend(card("H10")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first, second),
             List.of(p(0, "H9")));
     assertEquals(card("H10"), policy.choose(v).card());
@@ -2403,7 +2514,7 @@ class OperatingPlanTest {
             "SA H3 D2 D3 D4 S2 S3 C6",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first, second),
             List.of(p(0, "H9")));
     assertEquals(card("H3"), policy.choose(v).card());
@@ -2423,7 +2534,7 @@ class OperatingPlanTest {
             "SA H3 D2 D3 D4 S2 S3 C6",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(2)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first, second),
             List.of(p(0, "H9"), p(1, "H10")));
     assertEquals(card("SA"), policy.choose(v).card());
@@ -2881,8 +2992,9 @@ class OperatingPlanTest {
             List.of(),
             List.of(p(0, "CA")));
     assertTrue(mighty.ai.play.friend.FriendReturnReserve.protects(v, card("S2")));
-    assertNotEquals(card("S2"), policy.choose(v).card());
-    assertNotEquals(card("D2"), policy.choose(v).card());
+    var selectedPlay = policy.choose(v);
+    assertNotEquals(card("S2"), selectedPlay.card());
+    assertNotEquals(card("D2"), selectedPlay.card());
   }
 
   @Test
@@ -2909,7 +3021,13 @@ class OperatingPlanTest {
   void releasesReturnReserveNearEnd() {
     String owned = "SA S2 D2 C2";
     var current = List.of(p(0, "CA"));
-    var history = countedHistory(owned, "", "", "", current, null);
+    var history = List.of(
+            row(1, Trump.NO_TRUMP, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(2, Trump.NO_TRUMP, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(3, Trump.NO_TRUMP, p(0, "DA"), p(1, "D3"), p(2, "D4"), p(3, "D5"), p(4, "D6")),
+            row(4, Trump.NO_TRUMP, p(0, "DK"), p(1, "D7"), p(2, "D8"), p(3, "D9"), p(4, "D10")),
+            row(5, Trump.NO_TRUMP, p(0, "SK"), p(1, "S3"), p(2, "S4"), p(3, "S5"), p(4, "S6")),
+            row(6, Trump.NO_TRUMP, p(0, "SQ"), p(1, "S7"), p(2, "S8"), p(3, "S9"), p(4, "S10")));
     View v =
         view(
             1,
@@ -3314,17 +3432,17 @@ class OperatingPlanTest {
             16,
             "HA H2 D2 D3 D4 D5 C6 C7 C8 C9",
             "",
-            new CardFriend(card("SA")),
+            new CardFriend(card("CK")),
             new RevealedFriend(new Seat(1)),
             List.of(),
-            List.of(p(0, "S2"), p(1, "C2")));
+            List.of(p(0, "S2"), p(1, "CK")));
     assertFalse(Trump.HEART.matches(((StandardCard) policy.choose(v).card()).suit()));
   }
 
   @Test
   @DisplayName("주공이 흘린 뒤에는 수비 근거 없는 점수로 친구의 낮은 선두를 잡는다")
   void capturesWithPointWhenDeclarerHasDiscarded() {
-    var first = row(1, Trump.HEART, p(2, "D2"), p(3, "D3"), p(4, "D4"), p(0, "SA"), p(1, "D6"));
+    var first = row(1, Trump.HEART, p(1, "D6"), p(2, "D2"), p(3, "D3"), p(4, "D4"), p(0, "SA"));
     View v =
         view(
             2,
@@ -3949,7 +4067,7 @@ class OperatingPlanTest {
     var first = row(1, Trump.SPADE, p(0, "C2"), p(1, "DA"), p(2, "C4"), p(3, "C5"), p(4, "C6"));
     var second = row(2, Trump.SPADE, p(1, "S2"), p(2, "C7"), p(3, "C8"), p(4, "C9"), p(0, "S3"));
     var third = row(3, Trump.SPADE, p(0, "SA"), p(1, "JK"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
-    var fourth = row(4, Trump.SPADE, p(0, "H2"), p(1, "HA"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
+    var fourth = row(4, Trump.SPADE, p(1, "HA"), p(2, "H3"), p(3, "H4"), p(4, "H5"), p(0, "H2"));
     View v =
         view(
             0,
@@ -4202,7 +4320,15 @@ class OperatingPlanTest {
     String owned = "S8 SK", buried = "D8 D9 D10";
     var current = List.of(p(1, "HA"), p(2, "H2"));
     var last = row(8, Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
-    var history = countedHistory(owned, buried, "DA JK", "SA H3 H4 H5", current, last);
+    var history = List.of(
+            row(1, Trump.SPADE, p(3, "D2"), p(4, "D3"), p(0, "DA"), p(1, "JK"), p(2, "D4")),
+            row(2, Trump.SPADE, p(0, "SQ"), p(1, "SJ"), p(2, "S10"), p(3, "S9"), p(4, "S7")),
+            row(3, Trump.SPADE, p(0, "S6"), p(1, "S5"), p(2, "S4"), p(3, "S3"), p(4, "S2")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "C6"), p(4, "H8")),
+            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H9"), p(2, "H10"), p(3, "D5"), p(4, "HJ")),
+            row(6, Trump.SPADE, p(0, "DK"), p(1, "D6"), p(2, "D7"), p(3, "DJ"), p(4, "DQ")),
+            row(7, Trump.SPADE, p(0, "CK"), p(1, "C7"), p(2, "C8"), p(3, "C9"), p(4, "C10")),
+            last);
     View v =
         view(
             3,

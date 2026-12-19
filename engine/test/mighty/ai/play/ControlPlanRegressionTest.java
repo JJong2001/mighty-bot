@@ -92,8 +92,11 @@ class ControlPlanRegressionTest {
   @ParameterizedTest
   @CsvSource({"0", "4"})
   void ordinaryRuffThenJokerSweepWorksForBothTeams(int declarer) {
-    var history =
-        List.of(row(1, Trump.HEART, p(0, "SA"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, "HA")));
+    var opening = declarer == 4
+        ? row(1, Trump.HEART, p(4, "C7"), p(0, "SA"), p(1, "C8"), p(2, "C9"), p(3, "C10"))
+        : row(1, Trump.HEART, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "C7"));
+    var history = List.of(opening,
+        row(2, Trump.HEART, p(0, "HA"), p(1, "H10"), p(2, "HJ"), p(3, "HQ"), p(4, "H9")));
     var trick = List.of(p(0, "D3"), p(1, "D4"), p(2, "D5"), p(3, "D6"));
     var friend = new CardFriend(card("CA"));
     String buried = declarer == 4 ? "C4 C5 C6" : "";
@@ -103,7 +106,7 @@ class ControlPlanRegressionTest {
             declarer,
             Trump.HEART,
             16,
-            "H2 H3 H4 H5 H6 H7 H8 H9 JK",
+            "H2 H3 H4 H5 H6 H7 H8 JK",
             buried,
             friend,
             UnrevealedFriend.INSTANCE,
@@ -114,14 +117,14 @@ class ControlPlanRegressionTest {
     var policy = new RulePlayPolicy();
     assertEquals(card("H2"), policy.choose(before).card());
     var completed = new ArrayList<>(history);
-    completed.add(row(2, Trump.HEART, p(0, "D3"), p(1, "D4"), p(2, "D5"), p(3, "D6"), p(4, "H2")));
+    completed.add(row(3, Trump.HEART, p(0, "D3"), p(1, "D4"), p(2, "D5"), p(3, "D6"), p(4, "H2")));
     var next =
         view(
             4,
             declarer,
             Trump.HEART,
             16,
-            "H3 H4 H5 H6 H7 H8 H9 JK",
+            "H3 H4 H5 H6 H7 H8 JK",
             buried,
             friend,
             UnrevealedFriend.INSTANCE,

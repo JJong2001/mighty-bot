@@ -67,6 +67,7 @@ class JokerOperatingInferenceTest {
     assertTrue(
         safe.behavior().jokerAbsenceStrength(new Seat(2))
             > risky.behavior().jokerAbsenceStrength(new Seat(2)));
+    assertTrue(!risky.behavior().jokerOpportunities().isEmpty());
     assertTrue(
         risky.behavior().jokerOpportunities().stream()
             .allMatch(PublicBehaviorInference.JokerOpportunity::mightyRiskBehind));
@@ -269,6 +270,7 @@ class JokerOperatingInferenceTest {
             h,
             List.of());
     var evidence = new PlayFacts(v).behavior().jokerOpportunities();
+    assertTrue(evidence.stream().anyMatch(o -> o.actor().equals(new Seat(2))));
     assertTrue(
         evidence.stream()
             .filter(o -> o.actor().equals(new Seat(2)))

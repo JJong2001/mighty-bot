@@ -52,11 +52,12 @@ class FriendThirdTrumpReturnTest {
 
   @Test
   void doesNotReturnWhenAllExternalTrumpsHaveBeenPlayed() {
-    var view = friendOnLead(17, "H4 H8 D8 C5 H9 S4", "SA", List.of(
-        row(1, TRUMP, p(0, "DK"), p(1, "DQ"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
-        row(2, TRUMP, p(0, "DJ"), p(1, "D10"), p(2, "DA"), p(3, "D6"), p(4, "D7")),
-        row(3, TRUMP, p(2, "S2"), p(3, "D2"), p(4, "S5"), p(0, "S6"), p(1, "S9")),
-        row(4, TRUMP, p(3, "C8"), p(4, "D9"), p(0, "C10"), p(1, "SA"), p(2, "C6"))));
+    var view = friendOnLead(17, "H4 H8 D8 C5 S4", "SA", List.of(
+        row(1, TRUMP, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H5"), p(4, "H6")),
+            row(2, TRUMP, p(0, "DK"), p(1, "DQ"), p(2, "D3"), p(3, "D4"), p(4, "D5")),
+        row(3, TRUMP, p(0, "DJ"), p(1, "D10"), p(2, "DA"), p(3, "D6"), p(4, "D7")),
+        row(4, TRUMP, p(2, "S2"), p(3, "D2"), p(4, "S5"), p(0, "S6"), p(1, "S9")),
+        row(5, TRUMP, p(3, "C8"), p(4, "D9"), p(0, "C10"), p(1, "SA"), p(2, "C6"))));
     assertTrue(new PlayFacts(view).cards().trumps().outside().isEmpty());
     assertDoesNotReturnTrump(view);
   }
@@ -73,10 +74,11 @@ class FriendThirdTrumpReturnTest {
 
   @Test
   void doesNotReturnWhenDeclarerHasRequestedASideSuit() {
-    var view = friendOnLead(17, "H4 H8 D8 C5 H9 S4 S3", "JK", List.of(
-        row(1, TRUMP, p(0, "DK"), p(1, "D4"), p(2, "D5"), p(3, "D6"), p(4, "D2")),
-        row(2, TRUMP, p(0, "C3"), p(1, "JK"), p(2, "C6"), p(3, "C8"), p(4, "C10")),
-        row(3, TRUMP, p(1, "DQ"), p(2, "D3"), p(3, "D7"), p(4, "S6"), p(0, "D10"))));
+    var view = friendOnLead(17, "H4 H8 D8 C5 S4 S3", "JK", List.of(
+        row(1, TRUMP, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H5"), p(4, "H6")),
+            row(2, TRUMP, p(0, "DK"), p(1, "D4"), p(2, "D5"), p(3, "D6"), p(4, "D2")),
+        row(3, TRUMP, p(0, "C3"), p(1, "JK"), p(2, "C6"), p(3, "C8"), p(4, "C10")),
+        row(4, TRUMP, p(1, "DQ"), p(2, "D3"), p(3, "D7"), p(4, "S6"), p(0, "D10"))));
     var facts = new PlayFacts(view);
     assertEquals(mighty.model.Suit.CLUB, FriendSupportIntent.sideRequest(view).orElseThrow());
     assertTrue(JokerSuitPlan.enemiesMayHoldTrump(view, facts));

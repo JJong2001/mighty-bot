@@ -106,7 +106,7 @@ class JokerResourceDecisionTest {
   @Test
   void waterLetsBothJokerAndPointTopRemain() {
     var v = onMighty("HA H2 JK D2 D3 D4 S2 S3 C2", false);
-    assertNotEquals(Joker.INSTANCE, new RulePlayPolicy().choose(v).card());
+    assertEquals(card("H2"), new RulePlayPolicy().choose(v).card());
   }
 
   @Test
@@ -133,14 +133,15 @@ class JokerResourceDecisionTest {
   @Test
   void concentratedHigherCardsNeedSeparateRoundsButUncertainDistributionHasABetterCase() {
     var h =
-        List.of(row(1, Trump.HEART, p(0, "H2"), p(1, "C2"), p(2, "H3"), p(3, "C3"), p(4, "C4")));
+        List.of(row(1, Trump.HEART, p(0, "CA"), p(1, "C5"), p(2, "C8"), p(3, "C9"), p(4, "C10")),
+            row(2, Trump.HEART, p(0, "H2"), p(1, "C2"), p(2, "H3"), p(3, "C3"), p(4, "C4")));
     var v =
         view(
             0,
             0,
             Trump.HEART,
             16,
-            "HQ H4 H5 JK S2 S3 C6 C7 D6",
+            "HQ H4 H5 JK S2 S3 C6 D6",
             "S6 S7 S8",
             new CardFriend(card("C2")),
             new RevealedFriend(new Seat(1)),

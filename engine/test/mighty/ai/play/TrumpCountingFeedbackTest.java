@@ -105,16 +105,19 @@ class TrumpCountingFeedbackTest {
       String own, String outside, String highest) {
     var last = row(6, Trump.SPADE, p(0, "S2"), p(1, "S10"), p(2, "H2"), p(3, "H3"), p(4, "H4"));
     var h =
-        countedHistory(
-            Trump.SPADE,
-            own,
-            "",
-            "DA JK SA SK SQ SJ S10 S9 S8 S7 S6 S5 S4 S3 S2",
-            outside,
-            List.of(),
+        List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")),
+            row(2, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S3"), p(3, "D4"), p(4, "D5")),
+            row(3, Trump.SPADE, p(0, highest.equals("SA") ? "SQ" : "SA"), p(1, "S4"),
+                p(2, highest.equals("S9") ? "SK" : "S6"), p(3, highest.equals("S9") ? "SQ" : "S7"),
+                p(4, highest.equals("S9") ? "SJ" : "S8")),
+            row(4, Trump.SPADE, p(0, "HA"), p(1, "H5"), p(2, "H6"), p(3, "H7"), p(4, "H8")),
+            row(5, Trump.SPADE, p(0, "HK"), p(1, "H9"), p(2, "H10"), p(3, "HJ"), p(4, "HQ")),
             last);
     var v =
         view(1, 0, Trump.SPADE, 16, own, "", SpecialFriend.NONE, NoFriend.INSTANCE, h, List.of());
+    assertEquals(new java.util.HashSet<>(mighty.data.CardParser.parseList(outside)),
+        new java.util.HashSet<>(new TrumpControl(v, new PlayFacts(v)).outside()));
     assertEquals(card(highest), policy.choose(v).card());
   }
 }

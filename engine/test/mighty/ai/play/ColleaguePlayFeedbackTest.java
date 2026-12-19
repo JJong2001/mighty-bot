@@ -59,7 +59,7 @@ class ColleaguePlayFeedbackTest {
         2, 0, trump, 16, hasTrump ? "HA HK HJ D9 C6 C7" : "HA HK HJ C2 C6 C7", "",
         new CardFriend(Joker.INSTANCE), new RevealedFriend(new Seat(1)),
         List.of(
-            row(1, trump, p(0, "SA"), p(1, "D6"), p(2, "C3"), p(3, "D3"), p(4, "D5")),
+            row(1, trump, p(0, "SA"), p(1, "D6"), p(2, "C3"), p(3, "S5"), p(4, "S6")),
             row(2, trump, p(0, "DK"), p(1, "DQ"), p(2, "DJ"), p(3, "S3"), p(4, "S4")),
             row(3, trump, p(0, "DA"), p(1, "D10"), p(2, hasTrump ? "D7" : "C8"),
                 p(3, "C9"), p(4, "C10")),

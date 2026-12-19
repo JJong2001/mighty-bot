@@ -127,7 +127,7 @@ class CardLocationInferenceTest {
             "H3 H4 H5 C2 C3 C4 D2 D3 D4",
             "D5 D6 D7",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(1)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             history,
             List.of(
                 new mighty.game.trick.PublicPlay(
@@ -229,7 +229,7 @@ class CardLocationInferenceTest {
             "DA D4 C2 C3 C4 H2 H3 S2 S3",
             "",
             new CardFriend(card("CA")),
-            new RevealedFriend(new Seat(4)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             history,
             List.of(p(0, "DK")));
     assertTrue(

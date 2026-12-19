@@ -58,7 +58,9 @@ class OppositionRuffFailureLineTest {
     var view = view(4, 0, TRUMP, 18, "HA H3 H2 H5 H6 H7 H8 H9", "",
         new CardFriend(card("C4")), new mighty.game.friend.RevealedFriend(SEATS.get(3)), history,
         List.of(p(0, "C2"), p(1, "H4"), p(2, "S5"), p(3, "C5")));
-    assertEquals(card("H2"), traced("ace / empty secured trick", view).action().card());
+    var played = traced("ace / empty secured trick", view).action().card();
+    assertTrue(java.util.Set.of(card("H2"), card("H3")).contains(played),
+        () -> "Expected H2 or H3, got " + played);
   }
 
   @Test

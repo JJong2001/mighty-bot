@@ -31,7 +31,7 @@ class PublicInferencePressureTest {
   @Test
   void feedsOnlyPointFromLongSuitWhenDeclarerAlreadyLoses() {
     var history =
-        List.of(row(1, Trump.NO_TRUMP, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
+        List.of(row(1, Trump.NO_TRUMP, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "CK")));
     var v =
         view(
             2,
@@ -40,7 +40,7 @@ class PublicInferencePressureTest {
             15,
             "H10 H3 H4 H5 S2 S3 D2 D3 D4",
             "",
-            new CardFriend(card("SA")),
+            new CardFriend(card("CK")),
             new RevealedFriend(new Seat(4)),
             history,
             List.of(p(0, "H2"), p(1, "HK")));
@@ -50,7 +50,7 @@ class PublicInferencePressureTest {
   @Test
   void doesNotFeedPointToKnownFriendWinner() {
     var history =
-        List.of(row(1, Trump.NO_TRUMP, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
+        List.of(row(1, Trump.NO_TRUMP, p(0, "CA"), p(1, "CK"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
     var v =
         view(
             2,
@@ -59,7 +59,7 @@ class PublicInferencePressureTest {
             15,
             "H10 H3 H4 H5 S2 S3 D2 D3 D4",
             "",
-            new CardFriend(card("SA")),
+            new CardFriend(card("CK")),
             new RevealedFriend(new Seat(1)),
             history,
             List.of(p(0, "H2"), p(1, "HK")));

@@ -142,7 +142,7 @@ class OperatingSuitDefenseTest {
             new Bid(17, Trump.NO_TRUMP),
             new CardFriend(Joker.INSTANCE),
             new Context(
-                order, new Seat(0), new RevealedFriend(new Seat(1)), List.of(first, second)),
+                order, new Seat(0), UnrevealedFriend.INSTANCE, List.of(first, second)),
             List.of());
     var assessment = new PlayFacts(view).declarerSuits().assess(Suit.HEART);
     assertTrue(assessment.shownVoid());
@@ -153,10 +153,10 @@ class OperatingSuitDefenseTest {
   @Test
   void promotedNineIsDefenseButItsLowerPaddingIsNotTheWinner() {
     var firstPlays =
-        List.of(play(0, "SA"), play(1, "HA"), play(2, "HK"), play(3, "HQ"), play(4, "HJ"));
+        List.of(play(0, "HA"), play(1, "H10"), play(2, "HK"), play(3, "HQ"), play(4, "HJ"));
     var secondPlays =
         List.of(
-            play(0, "H10"),
+            play(0, "H6"),
             new PublicPlay(new Seat(1), new JokerFollow()),
             play(2, "H2"),
             play(3, "H3"),

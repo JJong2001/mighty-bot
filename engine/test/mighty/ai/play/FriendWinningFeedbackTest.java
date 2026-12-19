@@ -80,7 +80,7 @@ class FriendWinningFeedbackTest {
             "SA DK D6 H2 H3 S2 S3 C6",
             "",
             new CardFriend(card("SA")),
-            new RevealedFriend(new Seat(3)),
+            mighty.game.friend.UnrevealedFriend.INSTANCE,
             history,
             List.of(p(0, "D7"), p(1, "D8"), p(2, "D9")));
     assertEquals(card("DK"), policy.choose(v).card());

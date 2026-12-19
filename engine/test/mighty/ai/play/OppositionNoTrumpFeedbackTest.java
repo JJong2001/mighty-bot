@@ -32,8 +32,13 @@ class OppositionNoTrumpFeedbackTest {
     String own = "C7 C10 CJ DQ";
     var last = row(6, Trump.NO_TRUMP, p(0, "D2"), p(1, "DA"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
     var h =
-        countedHistory(
-            Trump.NO_TRUMP, own, "", "SA JK", "CA CK CQ C2 C3 C4 C5 C6 C8 C9", List.of(), last);
+        List.of(
+            row(1, Trump.NO_TRUMP, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(2, Trump.NO_TRUMP, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(3, Trump.NO_TRUMP, p(0, "HQ"), p(1, "H10"), p(2, "HJ"), p(3, "D7"), p(4, "D6")),
+            row(4, Trump.NO_TRUMP, p(0, "SK"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(5, Trump.NO_TRUMP, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "JK"), p(4, "S5")),
+            last);
     var v =
         withPriorContract(
             view(
@@ -56,8 +61,13 @@ class OppositionNoTrumpFeedbackTest {
     String own = "C7 C10 CJ JK";
     var last = row(6, Trump.NO_TRUMP, p(0, "D2"), p(1, "DA"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
     var h =
-        countedHistory(
-            Trump.NO_TRUMP, own, "", "SA", "CA CK CQ C2 C3 C4 C5 C6 C8 C9", List.of(), last);
+        List.of(
+            row(1, Trump.NO_TRUMP, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(2, Trump.NO_TRUMP, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(3, Trump.NO_TRUMP, p(0, "HQ"), p(1, "H10"), p(2, "HJ"), p(3, "D7"), p(4, "D6")),
+            row(4, Trump.NO_TRUMP, p(0, "SK"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(5, Trump.NO_TRUMP, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            last);
     var v =
         withPriorContract(
             view(

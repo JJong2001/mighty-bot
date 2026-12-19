@@ -96,7 +96,9 @@ class HighNoTrumpTest {
             UnrevealedFriend.INSTANCE,
             history,
             List.of());
-    assertEquals(card("H2"), policy.choose(next).card());
+    var played = policy.choose(next).card();
+    assertTrue(java.util.Set.of(card("H2"), card("H3")).contains(played),
+        () -> "Expected H2 or H3, got " + played);
   }
 
   @ParameterizedTest

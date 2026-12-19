@@ -54,6 +54,12 @@ class OpeningMightyAceReturnTest {
     var policy = new RulePlayPolicy();
     assertEquals(card("SA"), policy.chooseForContractTrial(v).card());
     assertEquals(card("SA"), policy.choose(v).card());
+    var opening = row(1, Trump.NO_TRUMP, p(0, "C5"), p(1, "SA"), p(2, "C7"), p(3, "C8"), p(4, "C9"));
+    var next = view(1, 0, Trump.NO_TRUMP, 17, "D2 D4 D5 D6 D7 D8 D9 CA C6", "",
+        v.friendSelection(), new mighty.game.friend.RevealedFriend(new mighty.game.Seat(1)),
+        List.of(opening), List.of());
+    assertEquals(card("CA"), policy.choose(next).card());
+    assertEquals(card("CA"), policy.chooseForContractTrial(next).card());
   }
 
   private static final String HAND = "HA SA D3 D5 D9 DK C2 C8 S4 S7";

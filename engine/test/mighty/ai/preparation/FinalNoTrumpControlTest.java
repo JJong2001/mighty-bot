@@ -132,6 +132,7 @@ class FinalNoTrumpControlTest {
   }
   @Test
   void survivingNoTrumpControlsBothResourcesAfterDiscards() {
+    int checked = 0;
     var mighty = Rules.mighty(Trump.NO_TRUMP);
     for (String cards : new String[] {
         "SA SK SQ S9 H2 CA CK C8 D2 DA D4 H7 JK",
@@ -140,6 +141,7 @@ class FinalNoTrumpControlTest {
       var hand = CardParser.parseList(cards);
       var plan = new PreparationPlanner().choose(new DiscardView(SELF, AWARD, hand));
       if (plan.contract().trump() != Trump.NO_TRUMP) continue;
+      checked++;
       var kept = new ArrayList<>(hand);
       kept.removeAll(plan.discarded());
       assertTrue(kept.contains(mighty) || plan.friend().equals(new CardFriend(mighty)));
@@ -148,5 +150,6 @@ class FinalNoTrumpControlTest {
               && plan.secondLead().filter(Rules.gun(Trump.NO_TRUMP)::equals)
                   .filter(kept::contains).isPresent()));
     }
+    assertTrue(checked > 0, "At least one plan must exercise no-trump controls");
   }
 }

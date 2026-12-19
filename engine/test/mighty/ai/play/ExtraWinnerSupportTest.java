@@ -223,6 +223,11 @@ class ExtraWinnerSupportTest {
                 List.of(first, second, third, fourth),
                 List.of()));
     assertEquals(card("DA"), new RulePlayPolicy().choose(returning).card());
+    // The independent diamond ace is not the requested heart return.
+    var fifth = row(5, NT, p(1, "DA"), p(2, "D8"), p(3, "D10"), p(4, "DJ"), p(0, "H10"));
+    var afterAce = withReturn(view(1, 0, NT, 20, "H8 H4 S3 S2 H3", "", FRIEND, friend,
+        List.of(first, second, third, fourth, fifth), List.of()));
+    assertEquals(card("H8"), new RulePlayPolicy().choose(afterAce).card());
   }
 
   @ParameterizedTest

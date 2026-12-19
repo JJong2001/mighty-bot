@@ -99,8 +99,8 @@ class PublicBehaviorInferenceTest {
 
   private List<PublicTrick> missedDeclarerCapture() {
     return List.of(
-        row(1, Trump.HEART, p(0, "SA"), p(1, "CA"), p(2, "C2"), p(3, "C3"), p(4, "C4")),
-        row(2, Trump.HEART, p(0, "C5"), p(1, "CK"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
+        row(1, Trump.HEART, p(0, "SA"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+        row(2, Trump.HEART, p(0, "C5"), p(1, "CA"), p(2, "C7"), p(3, "C8"), p(4, "C9")),
         row(3, Trump.HEART, p(1, "H2"), p(2, "HA"), p(3, "H9"), p(4, "H10"), p(0, "H6")));
   }
 
@@ -116,7 +116,7 @@ class PublicBehaviorInferenceTest {
             "D2 D3 D4 D5 S2 S3 HQ",
             "",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             history,
             List.of());
     var ownJoker =
@@ -128,7 +128,7 @@ class PublicBehaviorInferenceTest {
             "D2 D3 D4 D5 JK S3 HQ",
             "",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             history,
             List.of());
     var facts = new PlayFacts(first);
@@ -162,7 +162,7 @@ class PublicBehaviorInferenceTest {
             "DJ DQ CJ C6 S4 S5",
             "",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             afterRecovery(),
             List.of(p(0, "HK")));
     var facts = new PlayFacts(observation);
@@ -181,7 +181,7 @@ class PublicBehaviorInferenceTest {
             "DJ DQ DK CJ C10 CQ",
             "",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             afterRecovery(),
             List.of(p(0, "HK")));
     assertTrue(PointExposurePlan.allows(forced, new PlayFacts(forced), p(1, "DJ").action()));
@@ -198,7 +198,7 @@ class PublicBehaviorInferenceTest {
             "D10 DJ DQ S2 S3 S4",
             "",
             new CardFriend(card("CA")),
-            UnrevealedFriend.INSTANCE,
+            new mighty.game.friend.RevealedFriend(new Seat(1)),
             afterRecovery(),
             List.of(p(0, "HK"), p(1, "H3")));
     assertTrue(new PlayFacts(observation).joker().likelyHeldByOpposition());
@@ -253,8 +253,12 @@ class PublicBehaviorInferenceTest {
     var current = List.of(p(0, "SA"));
     var last = row(5, Trump.SPADE, p(0, "C7"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     var history =
-        countedHistory(
-            owned, "", "DA JK S2 S3 S4 S5 S6 S7 S8 S9 S10 SJ CK CQ CJ C10", "SK SQ", current, last);
+        List.of(
+            row(1, Trump.SPADE, p(0, "CK"), p(1, "CQ"), p(2, "CJ"), p(3, "C10"), p(4, "C6")),
+            row(2, Trump.SPADE, p(0, "SJ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
+            row(3, Trump.SPADE, p(0, "S10"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
+            row(4, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "D4"), p(3, "D5"), p(4, "D6")),
+            last);
     var observation =
         view(
             1,

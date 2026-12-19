@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 class PointCaptureRegressionTest {
   @Test
   void collectsAnAdditionalPointWithoutSpendingTheRemainingHighDefense() {
-    // 원본의 초구 세부 카드는 미제공: 야당이 삽8을 버렸다고 가정해 2구의 9장을 구성합니다.
+    // 원본의 초구 세부 카드는 미제공: 야당이 클로버8을 버렸다고 가정해 2구의 9장을 구성합니다.
     var history =
-        List.of(row(1, Trump.HEART, p(2, "C2"), p(3, "C3"), p(4, "S8"), p(0, "SA"), p(1, "C4")));
+        List.of(row(1, Trump.HEART, p(2, "C2"), p(3, "C3"), p(4, "C8"), p(0, "SA"), p(1, "C4")));
     var v =
         view(
             4,
@@ -42,7 +42,7 @@ class PointCaptureRegressionTest {
   @Test
   void theSamePointCaptureComparisonAppliesToASideSuitAndAnotherRank() {
     var history =
-        List.of(row(1, Trump.DIAMOND, p(2, "C2"), p(3, "C3"), p(4, "S8"), p(0, "SA"), p(1, "C4")));
+        List.of(row(1, Trump.DIAMOND, p(2, "C2"), p(3, "C3"), p(4, "C8"), p(0, "SA"), p(1, "C4")));
     var v =
         view(
             4,
@@ -70,7 +70,7 @@ class PointCaptureRegressionTest {
   @Test
   void anIndependentFutureTopIsNotSpentJustToOvertakeAnAlly() {
     var history =
-        List.of(row(1, Trump.HEART, p(2, "C2"), p(3, "HK"), p(4, "S8"), p(0, "SA"), p(1, "HJ")));
+        List.of(row(1, Trump.HEART, p(2, "C2"), p(3, "HK"), p(4, "C8"), p(0, "SA"), p(1, "HJ")));
     var v =
         view(
             4,
@@ -93,7 +93,7 @@ class PointCaptureRegressionTest {
   @Test
   void pointOvertakingIsNotForcedWhenAnEnemyCanStillReverseIt() {
     var history =
-        List.of(row(1, Trump.HEART, p(2, "C2"), p(3, "S8"), p(4, "C3"), p(0, "SA"), p(1, "C4")));
+        List.of(row(1, Trump.HEART, p(2, "C2"), p(3, "C8"), p(4, "C3"), p(0, "SA"), p(1, "C4")));
     var v =
         view(
             3,

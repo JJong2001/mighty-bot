@@ -320,7 +320,7 @@ class PlayFeedbackRegressionTest {
 
   @Test
   void continuesDrawingScatteredTrumpsWhenLengthIsSufficient() {
-    var first = row(1, Trump.SPADE, p(0, "CA"), p(1, "S7"), p(2, "S8"), p(3, "S10"), p(4, "SK"));
+    var first = row(1, Trump.SPADE, p(2, "C9"), p(3, "S10"), p(4, "SK"), p(0, "CA"), p(1, "S7"));
     var second = row(2, Trump.SPADE, p(4, "HA"), p(0, "SQ"), p(1, "SJ"), p(2, "DA"), p(3, "JK"));
     View view =
         view(
@@ -342,7 +342,13 @@ class PlayFeedbackRegressionTest {
   @Test
   void remainingFriendMightySupportsDrawingEvenWithShortOwnTrump() {
     String owned = "S8 S9 C2 C3";
-    var history = countedHistory(owned, "D2 D3 D4", "SA SQ S10 JK", "SK SJ S4 DA", List.of(), null);
+    var history = List.of(
+            row(1, Trump.SPADE, p(0, "CA"), p(1, "C4"), p(2, "C5"), p(3, "C6"), p(4, "C7")),
+            row(2, Trump.SPADE, p(0, "CK"), p(1, "C8"), p(2, "C9"), p(3, "C10"), p(4, "CJ")),
+            row(3, Trump.SPADE, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+            row(4, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(5, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "JK"), p(4, "S5")),
+            row(6, Trump.SPADE, p(3, "S6"), p(4, "S7"), p(0, "SA"), p(1, "S10"), p(2, "H10")));
     View view =
         view(
             0,
@@ -352,7 +358,7 @@ class PlayFeedbackRegressionTest {
             owned,
             "D2 D3 D4",
             new CardFriend(card("DA")),
-            new RevealedFriend(new Seat(1)),
+            UnrevealedFriend.INSTANCE,
             history,
             List.of());
     var facts = new PlayFacts(view);
@@ -366,7 +372,7 @@ class PlayFeedbackRegressionTest {
             owned,
             "D2 D3 D4",
             new CardFriend(Joker.INSTANCE),
-            new RevealedFriend(new Seat(1)),
+            new RevealedFriend(new Seat(3)),
             history,
             List.of());
     var unsupportedFacts = new PlayFacts(unsupported);
@@ -380,8 +386,14 @@ class PlayFeedbackRegressionTest {
   void jokerSweepCanEstablishOwnLowTrumpAfterMasterRun() {
     String owned = "SA S7 JK";
     var history =
-        countedHistory(
-            owned, "C2 C3 C4", "DA S2 S3 S4 S5 S6 S8 S9 S10 SK", "SJ SQ", List.of(), null);
+        List.of(
+            row(1, Trump.SPADE, p(1, "D2"), p(2, "DA"), p(3, "D3"), p(4, "D4"), p(0, "D5")),
+            row(2, Trump.SPADE, p(2, "CA"), p(3, "C5"), p(4, "C6"), p(0, "C7"), p(1, "C8")),
+            row(3, Trump.SPADE, p(2, "CK"), p(3, "C9"), p(4, "C10"), p(0, "CJ"), p(1, "CQ")),
+            row(4, Trump.SPADE, p(2, "HA"), p(3, "H2"), p(4, "H3"), p(0, "H4"), p(1, "H5")),
+            row(5, Trump.SPADE, p(2, "HK"), p(3, "H6"), p(4, "H7"), p(0, "H8"), p(1, "H9")),
+            row(6, Trump.SPADE, p(2, "SK"), p(3, "S4"), p(4, "S5"), p(0, "S2"), p(1, "S6")),
+            row(7, Trump.SPADE, p(2, "S3"), p(3, "S8"), p(4, "S9"), p(0, "S10"), p(1, "D6")));
     View view =
         view(
             0,
@@ -390,7 +402,7 @@ class PlayFeedbackRegressionTest {
             16,
             owned,
             "",
-            new CardFriend(card("D2")),
+            new CardFriend(card("DA")),
             new RevealedFriend(new Seat(2)),
             history,
             List.of());
@@ -400,7 +412,7 @@ class PlayFeedbackRegressionTest {
 
   @Test
   void spendsConnectedPointRuffInsteadOfSacrificingItsOnlyLowCover() {
-    var first = row(1, Trump.SPADE, p(0, "CA"), p(1, "DA"), p(2, "JK"), p(3, "S10"), p(4, "SK"));
+    var first = row(1, Trump.SPADE, p(1, "DA"), p(2, "JK"), p(3, "S10"), p(4, "SK"), p(0, "DK"));
     View view =
         view(
             2,
@@ -409,7 +421,7 @@ class PlayFeedbackRegressionTest {
             16,
             "S7 SJ SQ C2 C3 C4 C5 D3 D4",
             "",
-            new CardFriend(card("C6")),
+            new CardFriend(card("DK")),
             new RevealedFriend(new Seat(0)),
             List.of(first),
             List.of(p(1, "HA")));
@@ -627,7 +639,21 @@ class PlayFeedbackRegressionTest {
     for (String[] sample :
         new String[][] {{"SJ", "S8", "SA"}, {"SQ", "S7", "SK"}, {"S10", "S6", "SJ"}}) {
       String owned = sample[0] + " " + sample[1];
-      var history = countedHistory(owned, "C2 C3 C4", "DA JK", sample[2] + " S2 S3", current, null);
+      var opening = declarer == 1
+          ? row(1, Trump.SPADE, p(1, "C5"), p(2, "C6"), p(3, "C7"), p(4, "C8"), p(0, "CK"))
+          : row(1, Trump.SPADE, p(4, "C8"), p(0, "CK"), p(1, "C5"), p(2, "C6"), p(3, "C7"));
+      var spades = List.of("SA", "SK", "SQ", "SJ", "S10", "S9", "S8", "S7", "S6", "S5", "S4")
+          .stream().filter(c -> !List.of(sample).contains(c)).toList();
+      var history = List.of(opening,
+          row(2, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "D2"), p(3, "D3"), p(4, "D4")),
+          row(3, Trump.SPADE, p(0, "HA"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5")),
+          row(4, Trump.SPADE, p(0, "HK"), p(1, "H6"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+          row(5, Trump.SPADE, p(0, "DK"), p(1, "D5"), p(2, "D6"), p(3, "D7"), p(4, "D8")),
+          row(6, Trump.SPADE, p(0, "DQ"), p(1, "D9"), p(2, "D10"), p(3, "DJ"), p(4, "HQ")),
+          row(7, Trump.SPADE, p(0, spades.get(0)), p(1, spades.get(2)), p(2, spades.get(3)),
+              p(3, spades.get(4)), p(4, spades.get(5))),
+          row(8, Trump.SPADE, p(0, spades.get(1)), p(1, spades.get(6)), p(2, spades.get(7)),
+              p(3, "H10"), p(4, "HJ")));
       View view =
           view(
               1,

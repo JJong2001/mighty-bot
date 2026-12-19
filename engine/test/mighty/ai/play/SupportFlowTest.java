@@ -438,7 +438,7 @@ class SupportFlowTest {
             Trump.NO_TRUMP,
             "JK D4 D8 H6 C2 C3 S2 S3",
             new CardFriend(Joker.INSTANCE),
-            1,
+            -1,
             history,
             List.of());
     assertEquals(card("D8"), policy.choose(observation).card());
@@ -502,9 +502,13 @@ class SupportFlowTest {
 
   @Test
   void followsSideDescendingAfterAllOpponentsShowVoid() {
-    var first =
+    var opening = trick(1, Trump.NO_TRUMP, play(0, "C6"), play(1, "CA"),
+        play(2, "C7"), play(3, "C8"), play(4, "C9"));
+    var back = trick(2, Trump.NO_TRUMP, play(1, "D5"), play(2, "D6"),
+        play(3, "D7"), play(4, "D8"), play(0, "DA"));
+    var spade =
         trick(
-            1,
+            3,
             Trump.NO_TRUMP,
             play(0, "SA"),
             play(1, "S2"),
@@ -515,19 +519,23 @@ class SupportFlowTest {
         view(
             1,
             Trump.NO_TRUMP,
-            "S4 S8 H2 H3 H4 H5 D2 D3 D4",
+            "S4 S8 H2 H3 H4 D2 D3",
             SpecialFriend.FIRST_TRICK,
             1,
-            List.of(first),
+            List.of(opening, back, spade),
             List.of(play(0, "SK")));
     assertEquals(card("S8"), policy.choose(observation).card());
   }
 
   @Test
   void followsSideDescendingWhileOpponentsMayStillFollow() {
-    var first =
+    var opening = trick(1, Trump.NO_TRUMP, play(0, "C6"), play(1, "CA"),
+        play(2, "C7"), play(3, "C8"), play(4, "C9"));
+    var back = trick(2, Trump.NO_TRUMP, play(1, "D5"), play(2, "D6"),
+        play(3, "D7"), play(4, "D8"), play(0, "DA"));
+    var spade =
         trick(
-            1,
+            3,
             Trump.NO_TRUMP,
             play(0, "SA"),
             play(1, "S2"),
@@ -538,10 +546,10 @@ class SupportFlowTest {
         view(
             1,
             Trump.NO_TRUMP,
-            "S4 S8 H2 H3 H4 H5 D2 D3 D4",
+            "S4 S8 H2 H3 H4 D2 D3",
             SpecialFriend.FIRST_TRICK,
             1,
-            List.of(first),
+            List.of(opening, back, spade),
             List.of(play(0, "SK")));
     assertEquals(card("S8"), policy.choose(observation).card());
   }
@@ -555,7 +563,7 @@ class SupportFlowTest {
             Trump.DIAMOND,
             higher + " H2 H3 H4 C2 C3 C4 D2 D3 S2",
             new CardFriend(card("SA")),
-            4,
+            -1,
             List.of(),
             List.of(play(0, lead)));
     var decision = policy.recommend(observation);
@@ -580,7 +588,7 @@ class SupportFlowTest {
             Trump.DIAMOND,
             "HK H2 H3 H4 C6 C7 D2 D3 S2",
             new CardFriend(card("SA")),
-            4,
+            -1,
             List.of(first),
             List.of(play(0, "HQ")));
     var observationDecision = policy.recommend(observation);
@@ -756,7 +764,7 @@ class SupportFlowTest {
             Trump.HEART,
             "SA " + following + " H2 H3 H4 D2 D3 D4",
             new CardFriend(card("SA")),
-            4,
+            -1,
             List.of(first),
             List.of(play(2, "SK"), play(3, "S2")));
     assertEquals(card(expected), policy.choose(observation).card());
@@ -781,7 +789,7 @@ class SupportFlowTest {
             Trump.HEART,
             "SA " + held + " H2 H3 H4 D2 D3 D4",
             new CardFriend(card("SA")),
-            1,
+            -1,
             List.of(first),
             List.of(play(2, "SK"), play(3, "S2"), play(4, "S3"), play(0, declarerCard)));
     assertEquals(card(expected), policy.choose(observation).card());
@@ -804,7 +812,7 @@ class SupportFlowTest {
             Trump.HEART,
             "SA S3 S4 H2 H3 H4 D2 D3 D4",
             new CardFriend(card("SA")),
-            1,
+            -1,
             List.of(first),
             List.of(play(0, "S2")));
     assertEquals(card("SA"), policy.choose(observation).card());
@@ -816,11 +824,11 @@ class SupportFlowTest {
         view(
             1,
             Trump.HEART,
-            "CA S2 S3 S4 S5 D2 D3 C2 C3 C4",
+            "CA S2 S3 S4 S5 S6 S7 C2 C3 C4",
             new CardFriend(card("C2")),
-            1,
+            -1,
             List.of(),
-            List.of(play(0, "HA")));
+            List.of(play(0, "DA")));
     assertNotEquals(card("CA"), policy.choose(observation).card());
   }
 }

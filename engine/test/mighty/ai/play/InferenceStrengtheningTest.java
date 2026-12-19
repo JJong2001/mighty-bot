@@ -38,7 +38,7 @@ class InferenceStrengtheningTest {
   void friendDoesNotHaveToOvertakeDeclarer() {
     var history =
         List.of(
-            row(1, Trump.NO_TRUMP, p(0, "HJ"), p(1, "H10"), p(2, "H2"), p(3, "H3"), p(4, "H4")));
+            row(1, Trump.NO_TRUMP, p(0, "HJ"), p(1, "H10"), p(2, "H2"), p(3, "H3"), p(4, "JK")));
     var v =
         view(
             2,
@@ -58,22 +58,8 @@ class InferenceStrengtheningTest {
   private mighty.game.observation.View concentrated(boolean split) {
     var history =
         List.of(
-            row(
-                1,
-                Trump.SPADE,
-                p(0, "SA"),
-                p(1, "S2"),
-                p(2, split ? "S4" : "D2"),
-                p(3, "D3"),
-                p(4, "D4")),
-            row(
-                2,
-                Trump.SPADE,
-                p(0, "SK"),
-                p(1, "S3"),
-                p(2, split ? "S5" : "D5"),
-                p(3, "D6"),
-                p(4, "D7")));
+            row(1, Trump.SPADE, p(0, "DA"), p(1, "S2"), p(2, split ? "S4" : "D3"), p(3, "S6"), p(4, "D5")),
+            row(2, Trump.SPADE, p(0, "SA"), p(1, "S3"), p(2, split ? "S5" : "C4"), p(3, "C6"), p(4, "C7")));
     return view(
         1,
         0,

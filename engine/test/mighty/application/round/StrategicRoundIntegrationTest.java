@@ -50,8 +50,12 @@ class StrategicRoundIntegrationTest {
   @Test
   @DisplayName("새 전략으로 오마와 육마 활성 다섯 자리에서 모든 기루의 100판을 완주한다")
   void strategicPoliciesCompleteAllTrumpCandidates() {
+    checkTrumpDeals(20);
+  }
+
+  static void checkTrumpDeals(int dealsPerTrump) {
     for (Trump trump : Trump.values()) {
-      for (int seed = 0; seed < 20; seed++) {
+      for (int seed = 0; seed < dealsPerTrump; seed++) {
         Fixture fixture = deal(seed, seed % 2 == 0);
         RoundState round =
             RoundState.start(
@@ -78,9 +82,13 @@ class StrategicRoundIntegrationTest {
   @Test
   @DisplayName("새 비딩 전략부터 준비와 10구까지 40판을 연속 검증한다")
   void strategicAuctionToFinalScore() {
+    checkAuctionSequence(40);
+  }
+
+  static void checkAuctionSequence(int target) {
     int completed = 0;
     Seat opening = new Seat(0);
-    for (int seed = 0; completed < 40; seed++) {
+    for (int seed = 0; completed < target; seed++) {
       assertTrue(seed < 200, "딜미스 재배분이 지나치게 반복됩니다.");
       Fixture fixture = deal(seed, false);
       List<Seat> seats = fixture.order().seats();
