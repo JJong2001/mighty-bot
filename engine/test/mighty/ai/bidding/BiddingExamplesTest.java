@@ -240,6 +240,18 @@ class BiddingExamplesTest {
     // giving up the suited primary or requiring a jump.
     var withRecoveryAce = original.replace("H9", "HA");
     var opening = choose(withRecoveryAce, null);
+    // 단독 A 위장은 실제 기루 선택과 구별하고, 낙찰 후 복원 경로까지 검사한다.
+    if (opening.equals(new BidOffer(new Bid(15, Trump.HEART)))) {
+      var hand = BiddingHand.from(CardParser.parseList(withRecoveryAce));
+      var disguise = ((BidOffer) opening).bid();
+      var policy = new FirstBidPolicy(hand);
+      assertFalse(policy.genuine(disguise));
+      assertTrue(policy.genuine(new Bid(15, Trump.SPADE)));
+      assertEquals(new Bid(15, Trump.NO_TRUMP), policy.restoreDisguise(disguise).orElseThrow());
+      assertTrue(EarlyAuctionPlan.beforeKitty(hand, disguise, disguise)
+          .filter(bid -> bid.trump() == Trump.SPADE || bid.trump() == Trump.NO_TRUMP).isPresent());
+      return;
+    }
     assertTrue(java.util.Set.of(new BidOffer(new Bid(15,Trump.SPADE)),
         new BidOffer(new Bid(15,Trump.NO_TRUMP))).contains(opening),
         () -> "Keep the suited primary or the bounded NT entry; got " + opening);
