@@ -124,7 +124,7 @@ public final class BoardInference {
   BoardInference(View view) {
     observation = view;
     cards = new CardKnowledge(view);
-    behavior = new PublicBehaviorInference(view);
+    behavior = new PublicBehaviorInference(view, cards);
     locations = new CardLocationInference(view, cards, behavior);
     teams = new TeamKnowledge(view, behavior);
     joker = new JokerBelief(view, teams, behavior, locations);

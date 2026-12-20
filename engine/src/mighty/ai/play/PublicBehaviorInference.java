@@ -63,6 +63,10 @@ public final class PublicBehaviorInference {
   }
 
   public PublicBehaviorInference(View view) {
+    this(view, new CardKnowledge(view));
+  }
+
+  PublicBehaviorInference(View view, CardKnowledge knowledge) {
     List<HoldingHint> hints = new ArrayList<>();
     Set<Card> earlierSignals = new HashSet<>();
     for (var trick : view.context().history()) {
@@ -101,6 +105,10 @@ public final class PublicBehaviorInference {
     if (!(view.context().friendStatus() instanceof NoFriend)) {
       int best = 0;
       for (var entry : observed.entrySet()) {
+        // 일반 지정 문양이 없는 자리는 지원처럼 보이는 행동을 해도 프렌드가 될 수 없다.
+        if (view.friendSelection() instanceof CardFriend friend
+            && friend.card() instanceof StandardCard named && !named.equals(mighty)
+            && knowledge.isVoid(entry.getKey(), named.suit())) continue;
         int score =
             entry.getValue().size()
                 + (entry.getValue().contains(SupportEvidence.RETURNED_TRUMP) ? 2 : 0)
