@@ -406,6 +406,165 @@ class PendingAuctionComparisonTest {
         ownBoth, ownBothDelta, leftYieldOnly, leftYieldOnlyDelta, rightYieldOnly, rightYieldOnlyDelta);
   }
 
+  @Test
+  void collectsFinalFifteenSuitAndNoTrumpWithPreparationAndPlay() throws java.io.IOException {
+    collectFifteen(false);
+  }
+
+  @Test
+  void supplementsFifteenCasesWhenNaturalAuctionsAreScarce() throws java.io.IOException {
+    collectFifteen(true);
+  }
+
+  private static void collectFifteen(boolean supplement) throws java.io.IOException {
+    var directory = java.nio.file.Path.of("build", "reports", "personal-fifteen");
+    java.nio.file.Files.createDirectories(directory);
+    var service = RoundService.strategic();
+    var opener = SEATS.get(0);
+    var state = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, SEATS), opener);
+    var deck = DeckFactory.create();
+    var engine = new RuleBiddingPolicy();
+    var setups = new ArrayList<Map<String, Object>>();
+    var cases = new ArrayList<Map<String, Object>>();
+    int suit = 0, noTrump = 0;
+    if (supplement) {
+      var priorCases = (List<?>) mighty.data.Json.read(java.nio.file.Files.readString(directory.resolve("cases.json")));
+      priorCases.stream().map(mighty.data.Json::object).forEach(cases::add);
+      var priorOpenings = (List<?>) mighty.data.Json.read(
+          java.nio.file.Files.readString(directory.resolve("opening-screen.json")));
+      priorOpenings.stream().map(mighty.data.Json::object).forEach(setups::add);
+      noTrump = (int) cases.stream().filter(row -> row.get("finalContract").equals("15-NO_TRUMP")).count();
+      suit = cases.size() - noTrump;
+    }
+    for (int index = 0; index < (supplement ? 24 : 700) && (!supplement && index < 16 || suit < 12 || noTrump < 12); index++) {
+      boolean naturalOpening = !supplement && index < 16;
+      long seed = (supplement ? 125_210_701L : 115_210_701L) + index;
+      var shuffled = new ArrayList<>(deck);
+      Collections.shuffle(shuffled, new Random(seed));
+      var hand = supplement && suit >= 12 ? CardParser.parseList(List.of(
+          "C4 CA DJ DK H10 S4 S5 SA SJ SK",
+          "D9 D8 D3 D2 HA HK H3 C9 C6 JK",
+          "C4 CA DJ DK H10 S4 S5 SA SJ SK").get(index % 3))
+          : List.copyOf(shuffled.subList(0,10));
+      var board = deal(opener, hand, seed + 10_000L);
+      var view = new BiddingView(opener, hand, 40, state);
+      var legal = LegalBiddingActions.bidAndPassActions(state);
+      BiddingAction action;
+      if (naturalOpening) {
+        var decision = new AuctionDiagnostics();
+        action = engine.choose(view, decision);
+        setups.add(Map.of("seed", seed, "opening", bidLabel(action), "stop", decision.stop.name(),
+            "pairedDeals", decision.counts.get(AuctionDiagnostics.Counter.BASE_PAIRS.ordinal())));
+        if (!(action instanceof BidOffer)) continue;
+      } else {
+        // Purposefully fill each requested final-contract bucket. These rows cannot
+        // be used to estimate frequency; opponents still bid and can change the award.
+        var first = new FirstBidPolicy(BiddingHand.from(hand));
+        var offers = first.genuineOffers(legal.stream()
+            .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList());
+        boolean seekNt = noTrump < 12 && (suit >= 12 || index % 2 == 0);
+        var candidate = supplement && seekNt ? Optional.of(new BidOffer(NO15))
+            : offers.stream().filter(o -> o.bid().points() == 15
+            && (o.bid().trump() == Trump.NO_TRUMP) == seekNt).findFirst();
+        if (candidate.isEmpty()) continue;
+        action = candidate.orElseThrow();
+      }
+      var auction = supplement ? AuctionContinuation.allPass(view, action)
+          : AuctionContinuation.finish(view, action, board.hands(), AuctionContinuation.lightPolicy(opener));
+      var award = auction.award();
+      if (award.contract().points() > 15) continue; // Final contract cannot lower the points.
+      var actor = award.declarer();
+      var round = RoundState.start(ORDER, award, board.hands(), board.kitty(), auction.bidding().history());
+      try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(SEATS, CHIPS, 0), actor)) {
+        var initial = cardCodes(round.beforeKittyHand(actor));
+        service.advance(round);
+        var before = round.contract();
+        var thirteen = cardCodes(round.discardView(actor).hand());
+        var afterKittyHistory = round.contractHistory().size();
+        service.advance(round);
+        var discardContract = round.contract();
+        var buried = cardCodes(round.friendView(actor).discardedCards());
+        assertTrue(round.contractHistory().size() >= afterKittyHistory);
+        service.advance(round);
+        var finalBid = round.contract();
+        if (finalBid.points() != 15) continue;
+        var isNt = finalBid.trump() == Trump.NO_TRUMP;
+        if (isNt && noTrump >= 12 || !isNt && suit >= 12) continue;
+        var declarer = assertInstanceOf(mighty.game.observation.DeclarerInfo.class, round.currentView().privateInfo());
+        var selection = round.friendSelection().orElseThrow();
+        var play = new mighty.ai.play.RulePlayPolicy();
+        var opening = play.recommend(round.currentView());
+        var result = service.playToEnd(round);
+        assertEquals(finalBid, result.contract());
+        assertEquals(10, resultSettingSafeTrickCount(round));
+        assertEquals(3, buried.size());
+        assertEquals(13, thirteen.size());
+
+        var item = new LinkedHashMap<String,Object>();
+        item.put("seed", seed);
+        item.put("cohort", supplement ? "controlled-fifteen-award"
+            : naturalOpening ? "live-first-opening" : "qualified-fifteen-opening");
+        item.put("declarer", actor.index());
+        item.put("auction", auction.bidding().history().stream()
+            .map(b -> b.seat().index() + ":" + bidLabel(b.action())).toList());
+        item.put("award", bidLabel(new BidOffer(award.contract())));
+        item.put("beforeKittyContract", bidLabel(new BidOffer(before)));
+        item.put("discardContract", bidLabel(new BidOffer(discardContract)));
+        item.put("finalContract", bidLabel(new BidOffer(finalBid)));
+        item.put("contractHistory", round.contractHistory().stream().map(b -> bidLabel(new BidOffer(b))).toList());
+        item.put("initialTen", initial);
+        item.put("kitty", cardCodes(board.kitty()));
+        item.put("afterKittyThirteen", thirteen);
+        item.put("discarded", buried);
+        item.put("keptTen", cardCodes(declarer.hand()));
+        item.put("friend", selection instanceof mighty.game.friend.CardFriend named
+            ? named.card().toCode() : selection.toString());
+        item.put("revealedFriendSeat", result.friend().map(Seat::index).orElse(-1));
+        item.put("plannedOpening", declarer.openingLead().map(Card::toCode).orElse(""));
+        item.put("plannedSecond", declarer.secondLead().map(Card::toCode).orElse(""));
+        item.put("plannedTossSuit", declarer.lateTossMain().map(Enum::name).orElse(""));
+        item.put("openingRecommendation", opening.action().card().toCode());
+        item.put("openingReason", opening.reason());
+        item.put("openingPurpose", opening.purpose().name());
+        item.put("tricks", round.history().stream().map(trick -> Map.of(
+            "winner", trick.winner().index(),
+            "plays", trick.cards().stream()
+                .map(p -> Map.of("seat", p.seat().index(), "card", p.action().card().toCode(),
+                    "action", p.action().toString())).toList())).toList());
+        item.put("playedTricks", round.history().size());
+        item.put("teamPoints", result.teamPoints());
+        item.put("oppositionPoints", result.oppositionPoints());
+        item.put("success", result.succeeded());
+        item.put("backrun", result.teamPoints() <= 5);
+        item.put("declarerChips", RoundSettlement.settle(result, selection == SpecialFriend.NONE,
+            CHIPS, 0, new Random(2026)).net(actor));
+        cases.add(item);
+        if (isNt) noTrump++; else suit++;
+        // Persist partial progress if a large preparation or a timeout happens later.
+        java.nio.file.Files.writeString(directory.resolve("cases.json"), mighty.data.Json.write(cases));
+        java.nio.file.Files.writeString(directory.resolve("opening-screen.json"), mighty.data.Json.write(setups));
+        System.out.printf("FIFTEEN_CASE %d type=%s points=%d total=%d/%d%n",
+            seed, finalBid.trump(), result.teamPoints(), suit, noTrump);
+      }
+    }
+    java.nio.file.Files.writeString(directory.resolve("opening-screen.json"), mighty.data.Json.write(setups));
+    System.out.printf("FIFTEEN_COLLECTION suit=%d nt=%d naturalOpeningProbes=%d%n", suit, noTrump, setups.size());
+    assertTrue(suit > 0 && noTrump > 0, "Need examples in both final-contract buckets");
+  }
+
+  private static int resultSettingSafeTrickCount(RoundState round) {
+    return round.history().size() + round.settingCollectedCards() / 5;
+  }
+
+  private static List<String> cardCodes(List<? extends Card> cards) {
+    return cards.stream().map(Card::toCode).sorted().toList();
+  }
+
+  private static String bidLabel(BiddingAction action) {
+    return action instanceof BidOffer offer
+        ? offer.bid().points() + "-" + offer.bid().trump() : action.toString();
+  }
+
   private record Deal(Map<Seat,List<Card>> hands,List<Card> kitty) {}
   private record Paid(int chips,boolean declares,boolean achieved,boolean friend,boolean backrun,Bid contract) {}
 
