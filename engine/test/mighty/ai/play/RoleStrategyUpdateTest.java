@@ -109,8 +109,8 @@ class RoleStrategyUpdateTest {
             new RevealedFriend(new Seat(1)),
             h,
             List.of(p(1, "D2"), p(2, "D7"), p(3, "D8"), p(4, "D9")));
-    // Check the entry only; the subsequent diamond Ace / Joker route depends on replies.
-    assertEquals(card("SA"), new RulePlayPolicy().choose(v).card());
+    // 6과 T 사이가 모두 소진되고 막자리 T가 확정 승리한다. 마이티는 회수에 남긴다.
+    assertEquals(card("D10"), new RulePlayPolicy().choose(v).card());
   }
 
   @Test
