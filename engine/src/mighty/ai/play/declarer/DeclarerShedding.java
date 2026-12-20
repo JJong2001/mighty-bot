@@ -159,6 +159,18 @@ final class DeclarerShedding {
     if (sideRuff.isPresent()) {
       return sideRuff;
     }
+    if (shed.isPresent() && shed.get().card() instanceof StandardCard point
+        && point.points() > 0 && position.trumps().size() == 1
+        && !facts.allyWinning() && !facts.winningActions().isEmpty()) {
+      var alternative = position.inSuit(point.suit()).stream()
+          .filter(a -> a.card().points() == 0 && water.contains(a.card()))
+          .filter(a -> resources.controlLoss(a) <= resources.controlLoss(shed.get()))
+          .filter(a -> resources.forcedPointExposure(a) <= resources.forcedPointExposure(shed.get()))
+          .findFirst();
+      if (alternative.isPresent())
+        return Optional.of(new PlayDecision(alternative.get(),
+            "마지막 기루를 남기며 같은 문양의 물패로 당장의 실점을 줄입니다.", true));
+    }
     return shed.map(
         a ->
             new PlayDecision(
