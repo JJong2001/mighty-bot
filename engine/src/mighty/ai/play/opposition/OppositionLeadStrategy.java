@@ -164,6 +164,21 @@ final class OppositionLeadStrategy {
             .filter(a -> continuation.opposingLeadAfter(a).filter(o -> !o.counterRisk()).isEmpty())
             .toList();
     if (!withoutSupportedEnemyControl.isEmpty()) candidates = withoutSupportedEnemyControl;
+    if (view.context().friendStatus() instanceof mighty.game.friend.RevealedFriend
+        && view.contract().trump() != Trump.NO_TRUMP && !view.context().history().isEmpty()) {
+      var previous = view.context().history().get(view.context().history().size() - 1);
+      if (previous.winner().equals(view.self()) && previous.cards().stream().anyMatch(p ->
+          p.seat().equals(view.self()) && p.action().card() instanceof StandardCard c
+              && view.contract().trump().matches(c.suit())) && previous.cards().get(0).action().card()
+              instanceof StandardCard first && !view.contract().trump().matches(first.suit())) {
+        var pressureSuit = candidates.stream().filter(a -> a.card() instanceof StandardCard c
+            && c.suit() == Rules.mighty(view.contract().trump()).suit()
+            && view.publicCardHistory().hasBeenPlayed(Rules.mighty(view.contract().trump()))
+            && c.points() == 0).toList();
+        if (!pressureSuit.isEmpty()) return new PlayDecision(PlaySupport.cheapest(pressureSuit, view),
+            "간으로 선을 얻어 마이티가 빠진 문양을 다시 공격합니다.");
+      }
+    }
     return new PlayDecision(
         PlaySupport.cheapest(candidates, view), "탈기 근거 없는 기루 리드는 피하고 사이드로 공격합니다.");
   }
@@ -203,6 +218,15 @@ final class OppositionLeadStrategy {
           .thenComparing(priority);
     }
     var candidates = defeated && safeAttacks.isEmpty() ? knownVoid : safeAttacks;
+    // 한 문양에 연속 점수가 몰려 있으면 최저 점수부터 내어 외부 상위를 뽑는다.
+    if (!defeated && knownVoid.size() == view.hand().size()
+        && knownVoid.stream().map(p -> p.card().suit()).distinct().count() == 1
+        && knownVoid.stream().filter(p -> p.card().points() > 0).count() >= 4) {
+      var point = candidates.stream().filter(p -> p.card().points() > 0)
+          .min(Comparator.comparingInt(p -> p.card().rank().value()));
+      if (point.isPresent()) return Optional.of(new PlayDecision(point.get(),
+          "주공이 비운 문양의 연속 점수 중 낮은 점수부터 공격합니다.", true));
+    }
     return candidates.stream()
         .min(priority.thenComparingInt(play -> PlaySupport.cost(play, view))
             .thenComparing(play -> play.card().toCode()))

@@ -158,11 +158,23 @@ final class MightyDrawPlay {
         .noneMatch(p -> p.seat().equals(view.self()) && p.action() instanceof JokerFollow)) {
       return Optional.empty();
     }
+    if (recovery.cards().stream().takeWhile(p -> !p.seat().equals(view.self()))
+        .noneMatch(p -> p.seat().equals(declarer))) {
+      // 이미 조커를 낸 뒤에 받은 신호는 낮은 카드로 돌려준다.
+      return recovery.cards().stream().filter(p -> p.seat().equals(declarer))
+          .map(p -> p.action().card()).filter(StandardCard.class::isInstance)
+          .map(StandardCard.class::cast)
+          .filter(c -> c.points() == 0 && c.suit() != lead.card().suit() && c.suit() != PRIMARY)
+          .findFirst().flatMap(c -> send(legal, c.suit()));
+    }
     return recovery.cards().stream().filter(p -> p.seat().equals(declarer))
         .map(p -> p.action().card()).filter(StandardCard.class::isInstance)
         .map(StandardCard.class::cast)
         .filter(c -> c.points() == 0 && c.suit() != lead.card().suit() && c.suit() != PRIMARY)
-        .findFirst().flatMap(c -> send(legal, c.suit()));
+        .findFirst().flatMap(c -> legal.stream()
+            .filter(a -> a instanceof StandardPlay p && !p.call() && p.card().suit() == c.suit())
+            .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+            .map(a -> new PlayDecision(a, "주공이 자유롭게 버린 요청 문양을 위에서 반환합니다.", true)));
   }
 
   private static boolean pressure(PublicPlay play) {

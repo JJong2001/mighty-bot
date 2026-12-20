@@ -100,7 +100,12 @@ public final class PublicBehaviorInference {
     Set<Seat> candidates = new HashSet<>();
     if (!(view.context().friendStatus() instanceof NoFriend)) {
       int best = 0;
+      CardKnowledge publicCards = observed.isEmpty() ? null : new CardKnowledge(view);
       for (var entry : observed.entrySet()) {
+        if (view.friendSelection() instanceof CardFriend named
+            && named.card() instanceof StandardCard ordinary
+            && !ordinary.equals(mighty)
+            && publicCards.isVoid(entry.getKey(), ordinary.suit())) continue;
         int score =
             entry.getValue().size()
                 + (entry.getValue().contains(SupportEvidence.RETURNED_TRUMP) ? 2 : 0)

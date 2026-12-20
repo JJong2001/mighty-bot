@@ -155,6 +155,14 @@ final class DeclarerShedding {
                 PlaySupport.cheapest(lowRuffs, view), "점수를 얹어 흘리면 실점 여유를 넘어 낮은 기루로 간을 칩니다."));
       }
     }
+    if (shed.isPresent() && shed.get().card() instanceof StandardCard point && point.points() > 0
+        && position.trumps().size() == 1 && !facts.allyWinning()
+        && facts.cards().outsideCards(point.suit()).stream().anyMatch(c -> c.rank().value() > point.rank().value())) {
+      var low = position.ordinary().stream().filter(a -> a.card() instanceof StandardCard c
+          && c.suit() == point.suit() && c.points() == 0 && water.contains(c)).toList();
+      if (!low.isEmpty()) return Optional.of(new PlayDecision(PlaySupport.cheapest(low, view),
+          "같은 문양 물패로 흘려 마지막 기루와 점수를 남깁니다.", true));
+    }
     var sideRuff = shed.flatMap(action -> ruffToDevelopSide(position, plan, action));
     if (sideRuff.isPresent()) {
       return sideRuff;

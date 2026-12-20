@@ -46,6 +46,11 @@ public final class RuffPlan {
       boolean onlyAlliesBehind =
           !(view.context().friendStatus() instanceof UnrevealedFriend)
               && facts.remainingSeats().stream().allMatch(facts.teams()::isAlly);
+      if (view.trickNumber().isFirst() && cheapest.card().points() == 0
+          && ruffs.stream().anyMatch(a -> ((StandardCard) a.card()).rank() == mighty.model.Rank.ACE)
+          && ruffs.stream().filter(a -> a.card().points() > 0).count() == 1) {
+        return Optional.of(cheapest);
+      }
       if (facts.remainingSeats().isEmpty()
           || onlyAlliesBehind
           || facts.isSecured(new PublicPlay(view.self(), cheapest))) {

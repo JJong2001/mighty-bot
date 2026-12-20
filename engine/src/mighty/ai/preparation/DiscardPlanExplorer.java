@@ -41,7 +41,7 @@ final class DiscardPlanExplorer {
   }
 
   enum Route {
-    MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
+    CONNECTED_ENTRY, MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
     RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
@@ -678,7 +678,87 @@ final class DiscardPlanExplorer {
       }
     }
 
+    // 기존 목적별 최적 버림과 별도로, 같은 열 장으로 진입과 회수를 연결하는 경로를 보존한다.
+    // 입찰 모의배패의 빠른 선택에는 추가하지 않는다.
+    private void connectedEntries() {
+      if (sampled || !mighty || main.size() < 4) return;
+      if (!nt) {
+        if (!joker && view.contract().trump() == Trump.NO_TRUMP && main.size() >= kept.size() / 2
+            && sideTop == null && main.hasWater() && bids.get(0).points() < Bid.MAX_POINTS) {
+          var first = Rules.mighty(trump);
+          if (openings.contains(first)) {
+            var bid = bids.get(0);
+            var friend = new CardFriend(Joker.INSTANCE);
+            var key = new Purpose(bid, main.suit(), Route.SPECIAL, null, friend, Set.of());
+            var plan = new PreparationPlan(bid, buried, friend, Route.SPECIAL.name(), Optional.of(first));
+            var recovery = new Candidate(key, plan, false, lines, 1, loose,
+                buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
+            result.merge(key, recovery, (old, next) -> prefer(next, old) ? next : old);
+          }
+        }
+        if (joker && main.tops() == 0 && main.size() >= 5 && loose == 0 && tops >= 3
+            && !buried.stream().anyMatch(c -> c instanceof StandardCard s && trump.matches(s.suit()))) {
+          for (var side : sides) {
+            if (side.size() == 2 && side.tops() == 2 && side.low().points() > 0) {
+              bids.stream().filter(b -> b.points() > view.contract().points() && b.points() < Bid.MAX_POINTS)
+                  .findFirst().ifPresent(b -> compareEntry(b, side, side.low(), main.outside().get(0), 1));
+            }
+          }
+        }
+        return;
+      }
+      if (!joker || main.outside().isEmpty()) return;
+      var floor = bids.get(0);
+      if (floor.points() >= Bid.MAX_POINTS) return;
+      if (sides.size() == 1 && main.hasWater() && main.tops() == 0
+          && main.suit() == Rules.mighty(trump).suit() && tops > 0 && main.high().points() > 0
+          && main.outside().get(0).rank() == Rank.KING) {
+        compareEntry(floor, main, main.low(), main.outside().get(0), 1);
+      }
+      if (main.tops() >= 3 && main.hasWater()) {
+        for (var side : sides) {
+          if (!side.hasWater() || side.outside().isEmpty()) continue;
+          var named = side.outside().get(0);
+          if (side.tops() > 0 && side.size() >= 3 && named.points() > 0
+              && sides.stream().filter(l -> l != side).allMatch(l -> l.size() == 1 && l.hasWater())) {
+            compareEntry(floor, side, side.low(), named, 1);
+            if (sides.size() == 1 && main.size() >= 4 && side.size() >= 3) {
+              bids.stream().filter(b -> b.points() == Bid.MAX_POINTS)
+                  .forEach(b -> compareEntry(b, side, side.low(), named, 1));
+            }
+          }
+          if (side.size() == 1 && named.rank() == Rank.ACE && sides.stream()
+              .anyMatch(l -> l.tops() > 0 && l.size() >= 3)) {
+            compareEntry(floor, side, side.low(), named, 1);
+          }
+        }
+      }
+      if (floor.points() == 15 && main.high().rank() == Rank.KING
+          && main.runAfterSupport() >= 2 && main.hasWater() && sides.size() == 2 && tops > 0) {
+        for (var side : sides) {
+          if (side.high().rank() == Rank.KING && side.hasWater() && side.low().points() == 0
+              && !side.low().equals(gun) && !side.outside().isEmpty()
+              && side.outside().get(0).rank() == Rank.ACE) {
+            compareEntry(floor, side, side.low(), main.outside().get(0), 2);
+          }
+        }
+      }
+    }
+
+    private void compareEntry(Bid bid, DiscardLine side, StandardCard first,
+        StandardCard target, int risk) {
+      if (!openings.contains(first) || !target.suit().equals(side.suit()) && nt
+          && target.rank() != Rank.ACE) return;
+      var friend = new CardFriend(target);
+      var key = new Purpose(bid, main.suit(), Route.CONNECTED_ENTRY, side.suit(), friend, Set.of());
+      var plan = new PreparationPlan(bid, buried, friend, Route.CONNECTED_ENTRY.name(), Optional.of(first));
+      var candidate = new Candidate(key, plan, false, lines, 1, risk,
+          buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
+      result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
+    }
+
     void generate() {
+      connectedEntries();
       if (nt && mighty && joker && main.tops() > 0 && main.loose() > 0) {
         for (var bid : bids) {
           if (bid.points() != Bid.MAX_POINTS) continue;

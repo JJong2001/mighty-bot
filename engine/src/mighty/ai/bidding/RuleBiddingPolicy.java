@@ -330,6 +330,11 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
       return AuctionContinuation.lightPolicy(view.self()).apply(view);
     }
     boolean first = !view.bidding().hasOffered(view.self());
+    if (view.bidding().participants().format() == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
+        && view.hand().size() == 10 && weakFifteenPercent < 0) {
+      var personal = controlledEntry(view, hand, publicBid, legal, first);
+      if (personal.isPresent()) return personal.get();
+    }
     if (first && (publicBid == null || publicBid.points() <= 16)
         && view.bidding().participants().format()
             == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING) {
@@ -427,6 +432,13 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
             view, standing.orElseThrow(), List.of(offer.get()), fallback, deadline, shorten).choice();
       }
     }
+    if (first && publicBid != null && publicBid.points() >= 17
+        && publicBid.trump() != Trump.NO_TRUMP && standing.isPresent()
+        && !standing.get().seat().equals(view.self())) {
+      // 비교가 시간 내 끝나지 않으면 확인되지 않은 17노를 자동 선언하지 않는다.
+      var comparison = ContestedSuitAuction.specialCompetition(view, hand, legal, List.of());
+      if (comparison.isPresent()) return comparison.get().choice();
+    }
     if (standing.filter(entry -> !entry.seat().equals(view.self()))
         .filter(entry -> ((BidOffer) entry.action()).bid().points() >= 15)
         .isPresent()) {
@@ -495,6 +507,66 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         ContestedSuitAuction.evaluate(view, publicRival.orElseThrow(), List.copyOf(alternatives));
     // 추가 탐색 자체 때문에 이미 상한 안에서 고른 공약을 다른 기본 공약으로 바꾸지 않습니다.
     return exploration.contains(comparison.choice()) ? comparison.choice() : usual;
+  }
+
+  // 개인 정책. 공개 입찰과 10장의 회수 구조로 명확한 경계만 결정한다.
+  private Optional<BiddingAction> controlledEntry(BiddingView view, BiddingHand hand, Bid rival,
+      List<BidOffer> legal, boolean first) {
+    var nt = Trump.NO_TRUMP;
+    boolean joker = hand.hasJoker();
+    boolean mighty = hand.hasMighty(nt);
+    int ordinary = FlexibleNoTrumpOpening.ordinaryWins(hand);
+    int spades = hand.ordinaryTopRunLength(Suit.SPADE, nt);
+    var suits = List.of(Suit.values());
+    int longest = suits.stream().mapToInt(s -> hand.holding(s).size()).max().orElse(0);
+    long entries = suits.stream().filter(s -> hand.ordinaryTopRunLength(s, nt) > 0).count();
+    if (rival == null && view.bidding().history().isEmpty()) {
+      if (mighty && joker && ordinary >= 7
+          && HighNoTrumpPlan.find(hand).filter(p -> p.tops() >= 4 && spades >= 2
+              && hand.holding(p.primary()).size() + hand.holding(Suit.SPADE).size() == 9).isPresent())
+        return legalEntry(legal, Bid.MAX_POINTS, nt);
+      if (joker && !mighty && spades >= 3 && hand.holding(Suit.SPADE).size() >= 5
+          && entries >= 3 && ordinary >= 5) return legalEntry(legal, 15, nt);
+      if (!joker && !mighty && !hand.hasGun(nt) && spades >= 4 && entries >= 3
+          && hand.holding(Suit.SPADE).size() >= 5) return legalEntry(legal, 15, Trump.SPADE);
+    }
+    if (rival == null || rival.trump() == nt || rival.points() < 15
+        || view.bidding().highestBid().orElseThrow().seat().equals(view.self())) return Optional.empty();
+    if (!first) {
+      // 내 15노에 대한 16기루 공격. 독립 회수가 충분하면 한 단계만 방어한다.
+      if (defendingFifteenNoTrump(view, view.bidding().highestBid().orElseThrow())
+          && joker && mighty && spades > 0 && ordinary >= 4 && entries >= 3
+          && defenseOffers(view, hand, EarlyAuctionPlan.assess(hand), legal).stream()
+              .anyMatch(o -> o.bid().equals(new Bid(16, nt)))) return legalEntry(legal, 16, nt);
+      return Optional.empty();
+    }
+    var theirSuit = Suit.valueOf(rival.trump().name());
+    int shared = hand.holding(theirSuit).size();
+    if (rival.points() == 15) {
+      // 상대 주력에 몰리고 별도 장문양과 특수가 없으면 공격을 넘긴다.
+      if (!joker && !mighty && shared >= 4 && longest == shared && ordinary <= 3
+          && !hand.hasGun(nt) && hand.ordinaryTopRunLength(theirSuit, nt) == 0)
+        return Optional.of(BidPass.INSTANCE);
+      var assessment = NoTrumpBidEvaluator.assess(CandidateResources.from(hand, nt), List.of());
+      if (assessment.canCompete() && assessment.ceilingPoints() == 15 && spades > 0
+          && (joker && shared >= 4 && hand.ordinaryTopRunLength(theirSuit, nt) >= 2
+              || mighty && !joker && hand.holding(Suit.SPADE).size() >= 5 && shared <= 1))
+        return legalEntry(legal, 15, nt);
+    }
+    if (rival.points() == 16) {
+      if (mighty && !joker && shared >= 5 && entries <= 1
+          && hand.ordinaryTopRunLength(theirSuit, nt) == 0) return Optional.of(BidPass.INSTANCE);
+      if (joker && !mighty && entries >= 3 && ordinary >= 5 && longest <= 3
+          && FlexibleNoTrumpOpening.supportedBySpreadTops(hand, 16)) return legalEntry(legal, 16, nt);
+    }
+    return Optional.empty();
+  }
+
+  private static Optional<BiddingAction> legalEntry(List<BidOffer> legal, int points, Trump trump) {
+    var offer = new BidOffer(new Bid(points, trump));
+    if (!legal.contains(offer)) return Optional.empty();
+    AuctionDiagnostics.offered(List.of(offer));
+    return Optional.of(offer);
   }
 
   /** 실제 입찰과 가벼운 가상 반응은 자기 손패와 공개 순서에서 같은 값을 만듭니다. */

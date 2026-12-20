@@ -42,9 +42,21 @@ public final class RuleFriendPolicy implements FriendPolicy {
       return SpecialFriend.NONE;
     }
     var hand = BiddingHand.from(view.hand());
+    var support = bidderEntry(view, hand);
+    if (support.isPresent()) return support.get();
     var retained = chooseExisting(view, hand);
     return NoTrumpDistributionEvaluator.bestSupport(
         hand, view.discardedCards(), view.contract(), view.contractHistory(), retained);
+  }
+
+  static java.util.Optional<CardFriend> bidderEntry(FriendView view, BiddingHand hand) {
+    if (!hand.hasJoker() || !hand.hasMighty(Trump.NO_TRUMP)) return java.util.Optional.empty();
+    return BidderSupportPlan.forContract(hand, view.self(), view.auction(), view.contract(),
+        view.discardedCards()).filter(BidderSupportPlan::callsNextHonor)
+        .filter(p -> p.called().rank() == mighty.model.Rank.KING && !owns(view, p.called()))
+        .filter(p -> hand.holding(p.transfer()).contains(mighty.model.Rank.ACE)
+            && hand.holding(p.transfer()).size() == 2)
+        .map(p -> new CardFriend(p.called()));
   }
 
   private FriendSelection chooseExisting(FriendView view, BiddingHand hand) {

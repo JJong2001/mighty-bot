@@ -236,12 +236,24 @@ public final class PreparationPlanner {
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
       candidates.forEach(c -> trace.fine(c::describe));
     }
-    var plans = candidates.stream()
+    var ranked = candidates.stream()
         .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
             .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
         .map(PreparationPlanner::executablePlan)
         .toList();
+    final List<PreparationPlan> plans;
+    var entry = retainedEntry(view, history.isEmpty() ? List.of(awarded, current) : history);
+    if (entry.isPresent()) {
+      // 비교를 마치지 못해도 호출 카드와 승격 자원을 함께 남긴다.
+      var named = entry.get();
+      var combined = new ArrayList<PreparationPlan>();
+      combined.add(named);
+      for (var alternative : ranked) {
+        if (!alternative.equals(named)) combined.add(alternative);
+      }
+      plans = List.copyOf(combined);
+    } else plans = ranked;
     if (current.trump() == Trump.NO_TRUMP && plans.size() == 1
         && plans.get(0).contract().equals(current)
         && qualifyNoTrump(view.hand(), plans.get(0)).isEmpty()) {
@@ -259,8 +271,60 @@ public final class PreparationPlanner {
     return refined;
   }
 
+  private static Optional<PreparationPlan> retainedEntry(DiscardView view, List<Bid> history) {
+    var nt = Trump.NO_TRUMP;
+    var contract = view.contract();
+    if (contract.trump() != nt || contract.points() < 17 || contract.points() == Bid.MAX_POINTS
+        || !view.hand().contains(Rules.mighty(nt)) || view.auction().isEmpty()) return Optional.empty();
+    // 두 특수 카드가 있으면 입찰자의 문양으로, 조커가 밖이면 콜과 승격을 함께 보존한다.
+    boolean joker = view.hand().contains(Joker.INSTANCE);
+    var gun = Rules.gun(nt);
+    if (!joker && !view.hand().contains(gun)) return Optional.empty();
+    var hand = BiddingHand.from(view.hand());
+    var buried = new ArrayList<Card>();
+    for (var c : view.hand()) {
+      if (!(c instanceof StandardCard card) || card.points() > 0 || card.equals(gun)
+          || card.equals(Rules.mighty(nt))) continue;
+      var suit = card.suit();
+      if (joker ? hand.ordinaryTopRunLength(suit, nt) == 0
+          : suit == gun.suit() || hand.ordinaryTopRunLength(suit, nt) > 0
+              && hand.ordinaryHolding(suit, nt).size() <= 3) buried.add(c);
+    }
+    if (buried.size() != 3) return Optional.empty();
+    var kept = retained(view.hand(), buried);
+    var own = BiddingHand.from(kept);
+    var fv = new FriendView(view.self(), contract, kept, buried, history, view.auction());
+    if (joker) {
+      var target = RuleFriendPolicy.bidderEntry(fv, own);
+      if (target.isEmpty()) return Optional.empty();
+      var suit = ((StandardCard) target.get().card()).suit();
+      var first = Arrays.stream(Suit.values()).filter(s -> s != suit && own.ordinaryTopRunLength(s, nt) >= 2)
+          .map(s -> new StandardCard(s, Rank.ACE)).filter(c -> !c.equals(Rules.mighty(nt))).findFirst();
+      if (first.isPresent()) return Optional.of(new PreparationPlan(contract, buried, target.get(),
+          "입찰자 K 진입과 독립 승구 보존", first));
+    } else if (own.holding(gun.suit()).size() >= 2
+        && new RuleFriendPolicy().choose(fv) instanceof CardFriend named
+        && named.card() instanceof StandardCard target && target.suit() == gun.suit()
+        && !view.hand().contains(target) && own.holding(target.suit()).ranks().stream()
+            .anyMatch(r -> r.value() == target.rank().value() - 1)) {
+      return Optional.of(new PreparationPlan(contract, buried, named, "조커콜과 승격 카드 보존",
+          Optional.of(gun)));
+    }
+    return Optional.empty();
+  }
+
   private static PreparationPlan executablePlan(DiscardPlanExplorer.Candidate candidate) {
     var plan = candidate.plan();
+    if (plan.contract().trump() == Trump.NO_TRUMP && plan.contract().points() == Bid.MAX_POINTS
+        && plan.friend().equals(new CardFriend(Joker.INSTANCE)) && !candidate.secondCallsJoker()) {
+      for (var line : candidate.lines()) {
+        if (line.size() >= 6 && line.tops() >= 4 && line.hasWater()
+            && plan.openingLead().filter(c -> c.suit() != line.suit()).isPresent()) {
+          return new PreparationPlan(plan.contract(), plan.discarded(), plan.friend(),
+              "긴 주력의 연속 승구를 먼저 전개", Optional.of(line.high()));
+        }
+      }
+    }
     // 승격이나 반환을 계획하지 못한 기루라면 임의의 최저 카드를 초구로 고정하지 않는다.
     if (candidate.purpose().route() == DiscardPlanExplorer.Route.HANDOFF
         && plan.contract().trump() != Trump.NO_TRUMP) {

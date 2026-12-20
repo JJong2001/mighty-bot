@@ -117,6 +117,17 @@ final class DeclarerPlan {
     List<SuitDevelopment> sidePlans = developments();
     if (!sidePlans.isEmpty()) {
       SuitDevelopment development = sidePlans.get(0);
+      if (outsideJoker() && outsideMighty()
+          && position.view().friendSelection() instanceof mighty.game.friend.CardFriend named
+          && named.card().equals(Rules.mighty(position.view().contract().trump()))
+          && development.held().size() == 2 && development.blockers().size() == 1
+          && position.view().context().history().stream().anyMatch(t ->
+              t.winner().equals(position.view().self()) && t.cards().get(0).action().card()
+                  .equals(new StandardCard(development.suit(), mighty.model.Rank.ACE)))) {
+        var point = development.held().stream().filter(c -> c.points() > 0).findFirst();
+        if (point.isPresent()) return Optional.of(new PlayDecision(new StandardPlay(point.get(), false),
+            "외부 기루가 없고 조커가 남아 마이티 프렌드에게 막힌 점수를 맡깁니다.", true));
+      }
       Optional<StandardCard> middle = development.middleProbe(position.view(), position.facts());
       if (middle.isPresent()) {
         return Optional.of(

@@ -21,6 +21,18 @@ final class OppositionFollowStrategy {
     if (inferredSupport.isPresent()) return inferredSupport.get();
     var connected = OppositionTrumpFollow.connectedControl(view, facts, legal);
     if (connected.isPresent()) return connected.get();
+    // 주공이 따르지 못했어도 뒤 프렌드가 일반 승구를 빼앗을 수 있으면 먼저 간한다.
+    if (facts.allyWinning() && facts.remainingSeats().size() == 1
+        && facts.teams().friendSeat().filter(facts.remainingSeats()::contains).isPresent()
+        && facts.cards().isVoid(view.context().declarer(), facts.conditions().leadSuit())
+        && !facts.isSecured(facts.currentWinner().orElseThrow())
+        && !view.contract().trump().matches(facts.conditions().leadSuit())) {
+      var low = PlaySupport.ordinary(legal, view).stream().filter(facts.winningActions()::contains)
+          .filter(a -> a.card().points() == 0 && view.contract().trump().matches(((StandardCard) a.card()).suit()))
+          .toList();
+      if (!low.isEmpty()) return new PlayDecision(PlaySupport.cheapest(low, view),
+          "뒤 프렌드의 역전을 막기 위해 낮은 기루로 간합니다.", true);
+    }
     var supportOnYield = OppositionSupport.feedOnDeclarerYield(view, facts, legal);
     if (supportOnYield.isPresent()) return supportOnYield.get();
     var continuation = new TrickContinuation(view, facts);

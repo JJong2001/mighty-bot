@@ -19,7 +19,10 @@ public final class NoTrumpRebidRisk {
   private NoTrumpRebidRisk() {}
 
   public static boolean requiresPreparedConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
-    return requiresFastFallback(current, seen, plan)
+    boolean fragileRaise = current.points() == 15 && current.trump() != Trump.NO_TRUMP
+        && plan.contract().trump() == current.trump() && plan.contract().points() > current.points()
+        && riskySameSuitFull(current, seen, plan, true);
+    return fragileRaise || requiresFastFallback(current, seen, plan)
         || plan.requestsNoTrumpSupportTrial()
         || namedReturnNeedsConfirmation(current, seen, plan)
         || TrumpInsuranceComparison.applies(current, plan.contract())
@@ -43,10 +46,15 @@ public final class NoTrumpRebidRisk {
   }
 
   private static boolean riskySameSuitFull(Bid current, List<Card> seen, PreparationPlan plan) {
+    return riskySameSuitFull(current, seen, plan, false);
+  }
+
+  private static boolean riskySameSuitFull(Bid current, List<Card> seen, PreparationPlan plan,
+      boolean includePartial) {
     var proposed = plan.contract();
     var trump = proposed.trump();
     if (trump == Trump.NO_TRUMP || current.trump() != trump || current.points() >= Bid.MAX_POINTS
-        || proposed.points() != Bid.MAX_POINTS) return false;
+        || !includePartial && proposed.points() != Bid.MAX_POINTS) return false;
     var mighty = Rules.mighty(trump);
     var kept = seen.stream().filter(card -> !plan.discarded().contains(card)).toList();
     if (kept.contains(mighty) && kept.contains(Joker.INSTANCE)) return false;

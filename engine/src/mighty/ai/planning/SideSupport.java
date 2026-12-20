@@ -78,6 +78,13 @@ public final class SideSupport {
         continue;
       }
       // 외부 상위가 문양 길이보다 많으면 한 회전 한 장씩 빼는 수순으로는 부족하다.
+      // 한 장만 승격 대상이면 A로 먼저 확보하고 기루를 정리한 뒤 지원을 받는다.
+      if (feed && promoted == 1 && exposed.isEmpty() && !seen.contains(Joker.INSTANCE)
+          && held.stream().filter(c -> c.points() > 0).count() == 2
+          && held.get(held.size() - 1).rank() == Rank.ACE
+          && hand.stream().filter(c -> c instanceof StandardCard s && trump.matches(s.suit())).count() >= 5) {
+        return Optional.of(held.get(held.size() - 1));
+      }
       boolean spend = feed && !exposed.isEmpty() && (promoted > 0 || exposed.size() > 1
           || barriers > held.size());
       choices.add(new Choice(spend ? exposed.get(0) : low.get(), promoted, held.size()));

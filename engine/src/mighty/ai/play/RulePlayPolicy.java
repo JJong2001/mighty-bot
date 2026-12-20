@@ -534,6 +534,18 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (mighty.isEmpty()) {
       return Optional.empty();
     }
+    // 막자리 확정 간과 점수가 없는 초구의 지원 간을 구분한다.
+    var cheapRuff = PlaySupport.ordinary(legal, view).stream()
+        .filter(facts.winningActions()::contains)
+        .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
+        .filter(a -> a.card().points() == 0)
+        .filter(a -> facts.isSecured(new PublicPlay(view.self(), a))
+            || view.trick().stream().allMatch(p -> p.action().card().points() == 0)
+                && view.trick().size() == 1)
+        .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    if (cheapRuff.isPresent()) {
+      return Optional.of(new PlayDecision(cheapRuff.get(), "낮은 기루로 초구를 지원하고 마이티를 남깁니다.", true));
+    }
     var ordinaryAce = ordinaryOpeningWinner(view, facts, legal, lead, friend);
     if (ordinaryAce.isPresent()) {
       var ordinary =

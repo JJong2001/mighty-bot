@@ -45,6 +45,20 @@ final class MightyReturnDevelopment {
     var takeNormally = ordinary.map(a -> new PlayDecision(a,
         "프렌드의 반환을 확실한 일반 승구로 받고 마이티와 조커를 남깁니다.", true));
     if (securedPoints >= v.contract().points()) return takeNormally;
+    // 마지막 자리에서 중간 승구까지 써 버리면 긴 주력의 후속 회전이 짧아진다.
+    long water = held.stream().filter(c -> c.points() == 0).count();
+    boolean separateEntry = java.util.Arrays.stream(Suit.values()).filter(s -> s != main)
+        .anyMatch(s -> held(p, s).stream().anyMatch(facts::isSuitTop));
+    if (facts.remainingSeats().isEmpty() && separateEntry && water >= 3
+        && covers.stream().anyMatch(a -> !facts.isMasterLead(a)
+            && facts.cards().outsideCards(main).stream().filter(c -> !c.equals(mighty)
+                && c.rank().value() > ((StandardCard) a.card()).rank().value()).count() > 1)
+        && facts.cards().outsideCards(main).stream()
+            .anyMatch(c -> c.points() > 0 && !c.equals(mighty))) {
+      return mightyAction.map(a -> new PlayDecision(a,
+          "다른 문양의 회수 탑이 있어 마이티로 받고 긴 문양의 회전을 남깁니다.",
+          true, PlayDecision.Purpose.MIGHTY_MAIN_DEVELOPMENT));
+    }
     // A lone water card in another suit can still hand away the lead and
     // expose several points. It need not be a long suit or a point card.
     // Spend the only reactive control on development only when the rest

@@ -215,6 +215,17 @@ public final class PreparedRoundEvaluator {
       trace.fine("INSUFFICIENT_PAIRED_EVIDENCE draws=" + completed);
       best = 0;
     }
+    // 지정 프렌드의 승격 또는 콜 진입을 버리고 독박을 가거나 콜을 묻는 전환은
+    // 같은 배분에서 개선 하한이 양수일 때만 받아들인다.
+    if (baseline.contract().trump() == Trump.NO_TRUMP && baseline.contract().points() >= 17
+        && baseline.friend() instanceof CardFriend named && named.card() instanceof StandardCard
+        && !baseline.discarded().contains(mighty.game.rule.Rules.gun(Trump.NO_TRUMP))
+        && seen.contains(mighty.game.rule.Rules.gun(Trump.NO_TRUMP))
+        && (plans.get(best).friend() == SpecialFriend.NONE
+            || plans.get(best).discarded().contains(mighty.game.rule.Rules.gun(Trump.NO_TRUMP)))
+        && !PairedSettlementComparison.hasClearGain(samples.get(0), samples.get(best))) {
+      best = 0;
+    }
     var ledger = ChipEvaluation.current();
     if (ledger != null && completed >= 3) {
       int balance = ledger.table().balances().get(ledger.declarer());
