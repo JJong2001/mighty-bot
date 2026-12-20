@@ -13,7 +13,7 @@ class BlockedPointMightyOpeningTest {
 
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
-      "CQ C10 C5,C10", "CQ C7 C5,C5", "CK CQ C5,C5", "CA CQ C5,CA", "C10 C7 C5,C10",
+      "CQ C10 C5,C10", "CQ C7 C5,C5", "CK CQ C5,C5", "CA CQ C5,CA|C5", "C10 C7 C5,C10",
       "CQ CJ C5,CJ", "CJ C10 C5,C10", "CK CJ C5,CJ", "CK CQ C10 C5,C10",
       "CQ CJ C10 C5,C10", "CK CQ CJ C5,C5", "CA CQ CJ C5,C5", "CA CJ C10 C5,C10",
       "CQ CJ C7 C5,CJ", "CQ CJ C10 C7 C5,C10", "CK CQ C7 C5,C5", "CK CQ CJ C10 C5,C5"})
@@ -22,8 +22,10 @@ class BlockedPointMightyOpeningTest {
         .subList(0, 9 - side.split(" ").length));
     var v = view(0, 0, Trump.HEART, 17, trumps + " D3 " + side, "S4 S5 S6", MIGHTY,
         UnrevealedFriend.INSTANCE, List.of(), List.of());
-    assertEquals(card(expected), policy.choose(v).card());
-    assertEquals(card(expected), policy.chooseForContractTrial(v).card());
+    // A 선출 후 점수 호출과 초구 물패 호출 모두 허용한다. 고립 Q 선출은 제외한다.
+    var allowed = java.util.List.of(expected.split("[|]"));
+    for (var choice : List.of(policy.choose(v), policy.chooseForContractTrial(v)))
+      org.junit.jupiter.api.Assertions.assertTrue(allowed.contains(choice.card().toCode()), choice::toString);
   }
 
   @org.junit.jupiter.params.ParameterizedTest
@@ -48,7 +50,8 @@ class BlockedPointMightyOpeningTest {
     var request = replay(bid, bid, MIGHTY, hands, "S4 S5 S6", history);
     org.junit.jupiter.api.Assertions.assertAll(
         () -> assertEquals(card("HA"), policy.choose(lead).card(), "after CA"),
-        () -> assertEquals(card(spent ? "C5" : "CQ"), policy.choose(request).card(), "request"));
+        () -> assertEquals(card("CQ"), policy.choose(request).card(), "request"),
+        () -> assertEquals(card("CQ"), policy.chooseForContractTrial(request).card(), "trial request"));
   }
 
   @Test

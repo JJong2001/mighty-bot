@@ -51,6 +51,8 @@ final class DeclarerLeadStrategy {
       if (lead.isPresent())
         return new PlayDecision(lead.get(), "부기루의 외부 상위 한 장을 초구에 유도해 남은 점수카드의 승격을 노립니다.", true);
     }
+    var request = resumeSideAfterTrumpDraw(position);
+    if (request.isPresent()) return request.get();
     var followUp = NoTrumpOperations.useReservedJoker(position);
     if (followUp.isPresent()) return followUp.get();
     var solo = NoTrumpOperations.oneLossSolo(position);
@@ -92,6 +94,28 @@ final class DeclarerLeadStrategy {
     return mighty.ai.play.ControlRecoveryPlan.preserveDevelopmentRecovery(
             position.view(), position.facts(), position.legal(), planned)
         .orElse(planned);
+  }
+
+  private static java.util.Optional<PlayDecision> resumeSideAfterTrumpDraw(DeclarerPosition position) {
+    var view = position.view();
+    var trump = view.contract().trump();
+    var history = view.context().history();
+    if (trump == Trump.NO_TRUMP || history.isEmpty() || !position.calls(Rules.mighty(trump))
+        || position.enemiesMayHaveTrump()) return java.util.Optional.empty();
+    var opening = history.get(0).cards().get(0);
+    if (!opening.seat().equals(view.self()) || !(opening.action().card() instanceof StandardCard ace)
+        || ace.rank() != Rank.ACE || trump.matches(ace.suit())
+        || !history.get(0).winner().equals(view.self())) return java.util.Optional.empty();
+    var last = history.get(history.size() - 1).cards().get(0);
+    if (!last.seat().equals(view.self()) || !(last.action().card() instanceof StandardCard drawn)
+        || !trump.matches(drawn.suit())) return java.util.Optional.empty();
+    var side = position.inSuit(ace.suit());
+    if (side.stream().noneMatch(a -> a.card().points() == 0)) return java.util.Optional.empty();
+    var points = side.stream().filter(a -> a.card().points() > 0).toList();
+    if (points.size() != 1 || position.facts().isSuitTop(points.get(0).card()))
+      return java.util.Optional.empty();
+    return java.util.Optional.of(new PlayDecision(points.get(0),
+        "초구 A 이후 기루를 제거했으므로 고립된 부기루 점수를 마이티에 싣습니다.", true));
   }
 
   private static PlayDecision choosePlan(DeclarerPosition position) {
