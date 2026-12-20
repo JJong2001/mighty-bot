@@ -61,7 +61,10 @@ class MightyDrawPlayTest {
         "JK");
     var second = row(2, NT, p(1, "C4"), p(2, "JK"), p(3, "C2"), p(4, "C3"), p(0, "D2"));
     expect(view(2, 0, NT, 17, hand, "", FRIEND, new RevealedFriend(new Seat(2)),
-        List.of(first, second), List.of()), "D3");
+        List.of(first, second), List.of()), "D4");
+    // 같은 요청에서 높은 패가 바뀌면 실전과 계약 평가 모두 그 패를 먼저 정리한다.
+    expect(view(2, 0, NT, 17, hand.replace("D4", "D7"), "", FRIEND, new RevealedFriend(new Seat(2)),
+        List.of(first, second), List.of()), "D7");
   }
 
   @Test

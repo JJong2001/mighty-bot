@@ -73,10 +73,8 @@ final class MightyDrawJokerPlay {
       if (!entry.winner().equals(view.self()) || entry.cards().stream().noneMatch(p ->
           p.seat().equals(view.self()) && p.action().card().equals(Joker.INSTANCE))) return Optional.empty();
       var led = Rules.conditionsFor(Trump.NO_TRUMP, entry.number(), entry.cards().get(0).action()).leadSuit();
-      return returnSuit(view, entry.cards(), led).flatMap(suit -> legal.stream()
-          .filter(a -> a instanceof StandardPlay p && !p.call() && p.card().suit() == suit)
-          .max(Comparator.comparingInt(MightyDrawJokerPlay::rank)))
-          .map(a -> new PlayDecision(a, "조커로 먹은 구에 주공이 버린 문양을 돌려줍니다.", true));
+      return returnSuit(view, entry.cards(), led)
+          .flatMap(suit -> MightyDrawPlay.returnRequestedSuit(legal, suit));
     }
     if (!view.hand().contains(Joker.INSTANCE) || !spadePrefix(view, n, true)
         || facts.isAllyTrickSecured() || view.trickNumber().isLast()

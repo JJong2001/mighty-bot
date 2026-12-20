@@ -162,7 +162,15 @@ final class MightyDrawPlay {
         .map(p -> p.action().card()).filter(StandardCard.class::isInstance)
         .map(StandardCard.class::cast)
         .filter(c -> c.points() == 0 && c.suit() != lead.card().suit() && c.suit() != PRIMARY)
-        .findFirst().flatMap(c -> send(legal, c.suit()));
+        .findFirst().flatMap(c -> returnRequestedSuit(legal, c.suit()));
+  }
+
+  // 조커로 회수한 뒤의 자유 버림 요청에만 적용한다. 마쪼프의 삽 반환은 별개다.
+  static Optional<PlayDecision> returnRequestedSuit(List<Action> legal, Suit suit) {
+    return legal.stream()
+        .filter(a -> a instanceof StandardPlay p && !p.call() && p.card().suit() == suit)
+        .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "주공이 자유롭게 버린 문양의 높은 카드로 선을 돌려줍니다.", true));
   }
 
   private static boolean pressure(PublicPlay play) {
