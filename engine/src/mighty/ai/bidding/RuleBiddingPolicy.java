@@ -153,6 +153,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (deadline - System.nanoTime() <= 0) {
       return fallback.get();
     }
+    if (weakFifteenPercent < 0) {
+      var entry = PersonalSuitEntry.decision(view, hand);
+      if (entry.isPresent()) return entry.get();
+    }
     var job = new AtomicReference<FutureTask<BiddingAction>>();
     var extraAlarm = new AtomicReference<ScheduledFuture<?>>();
     var extraExpired = new AtomicBoolean();

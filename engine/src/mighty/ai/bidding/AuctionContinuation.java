@@ -76,6 +76,10 @@ final class AuctionContinuation {
     var evaluator = new BiddingHandEvaluator();
     return view -> {
       var standing = (BidOffer) view.bidding().highestBid().orElseThrow().action();
+      if (view.self().equals(focus)) {
+        var entry = PersonalSuitEntry.decision(view, BiddingHand.from(view.hand()));
+        if (entry.isPresent()) return entry.get();
+      }
       if (view.self().equals(focus) && standing.bid().points() <= 16) {
         var legal = LegalBiddingActions.bidAndPassActions(view.bidding()).stream()
             .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
