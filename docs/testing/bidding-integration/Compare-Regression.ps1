@@ -17,7 +17,8 @@ function Get-IndexedCases($Rows) {
     return $index
 }
 
-$before = Get-IndexedCases (Import-Csv "$PSScriptRoot/e3b52e4.csv" -Encoding UTF8)
+$reference = Import-Csv "$PSScriptRoot/e3b52e4.csv" -Encoding UTF8
+$before = Get-IndexedCases $reference
 if ($before.Count -ne 1923) { throw 'Invalid reference suite' }
 $rows = foreach ($file in Get-ChildItem $Results -Filter 'TEST-*.xml') {
     $suite = [xml](Get-Content $file.FullName -Raw -Encoding UTF8)
@@ -28,6 +29,15 @@ $rows = foreach ($file in Get-ChildItem $Results -Filter 'TEST-*.xml') {
     }
 }
 if (!$rows) { throw 'No results' }
+# Only remap reviewed renames of previously failing tests. Never remap a pass.
+foreach ($rename in Import-Csv "$PSScriptRoot/renamed.csv" -Encoding UTF8) {
+    $old = @($reference | Where-Object { $_.Class -ceq $rename.Class -and $_.Display -ceq $rename.Old })
+    if ($old.Count -ne 1 -or $old[0].Status -ne 'FAIL') { throw 'Invalid rename' }
+    $sameClass = @($rows | Where-Object Class -CEQ $rename.Class)
+    if ($sameClass.Display -ccontains $rename.Old) { continue }
+    $current = @($sameClass | Where-Object Display -CEQ $rename.New)
+    if ($current.Count -eq 1) { $current[0].Display = $rename.Old }
+}
 $after = Get-IndexedCases $rows
 $diff = foreach ($key in $before.Keys) {
     $old = $before[$key].Status
@@ -43,7 +53,7 @@ foreach ($key in $after.Keys) {
 $diff | Export-Csv $Output -NoTypeInformation -Encoding UTF8
 $diff | Group-Object Before,After | Select-Object Name,Count
 $alerts = @($diff | Where-Object {
-    $_.Before -ne 'FAIL' -and $_.After -in 'FAIL','SKIP','MISSING'
+    $_.After -in 'SKIP','MISSING' -or ($_.Before -ne 'FAIL' -and $_.After -eq 'FAIL')
 })
 if ($alerts.Count) {
     $alerts | Format-List
