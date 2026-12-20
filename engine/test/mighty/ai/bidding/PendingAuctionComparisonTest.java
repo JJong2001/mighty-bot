@@ -228,6 +228,184 @@ class PendingAuctionComparisonTest {
         (raiseSum - passSum - largest) / (double) (target - 1), (raiseSum - passSum - smallest) / (double) (target - 1));
   }
 
+  private record Opened(Paid paid, Bid award, boolean challenged, boolean fixedFallback) {}
+  private record RouteKey(List<PublicBid> auction, Bid ownContract) {}
+
+  @Test
+  void comparesFifteenNoTrumpStealAndConditionalClubSwitchFromOpening() {
+    var actor = SEATS.get(0);
+    var auction = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, SEATS), actor);
+    var hand = CardParser.parseList("CQ CJ C10 C9 C8 C6 C4 S7 D5 H3");
+    var view = new BiddingView(actor, hand, 40, auction);
+    var clubs = new Bid(16, Trump.CLUB);
+    var nt = new BidOffer(NO15);
+    var direct = new BidOffer(clubs);
+    var legal = LegalBiddingActions.bidAndPassActions(auction);
+    assertTrue(legal.containsAll(List.of(nt, direct)));
+    assertFalse(legal.contains(BidPass.INSTANCE), "Opening-seat pass is not a legal baseline");
+    assertTrue(ContractChangeRules.canChange(NO15, NO15, clubs, GamePhase.BEFORE_KITTY));
+    assertFalse(ContractChangeRules.canChange(NO15, NO15, clubs, GamePhase.DISCARD));
+    var service = RoundService.strategic();
+
+    var ordinaryDirect = new ArrayList<Opened>();
+    var ordinarySteal = new ArrayList<Opened>();
+    var pressureSteal = new ArrayList<Opened>();
+    for (int index = 0; index < 64; index++) {
+      long seed = 102_764_551L + index;
+      var board = deal(actor, hand, seed);
+      var ordinary = AuctionContinuation.lightPolicy(actor);
+      // All variants concede an overcall. Only the tested initial action and,
+      // on our own award, the forced pre-kitty declaration are changed.
+      java.util.function.Function<BiddingView,BiddingAction> yield =
+          v -> v.self().equals(actor) ? BidPass.INSTANCE : ordinary.apply(v);
+      var aggressive = ContestedSuitAuction.pressureResponse(actor, yield);
+      var auctionDirect = AuctionContinuation.finish(view, direct, board.hands(), yield);
+      var auctionSteal = AuctionContinuation.finish(view, nt, board.hands(), yield);
+      var auctionPressure = AuctionContinuation.finish(view, nt, board.hands(), aggressive);
+      var cache = new HashMap<RouteKey, Opened>();
+
+      var a = openingRoute(view, board, auctionDirect, clubs, service, cache);
+      var b = openingRoute(view, board, auctionSteal, clubs, service, cache);
+      var d = openingRoute(view, board, auctionPressure, clubs, service, cache);
+      ordinaryDirect.add(a); ordinarySteal.add(b);
+      pressureSteal.add(d);
+      System.out.printf("OPENING_ROUTE_BOARD seed=%d direct=%s steal=%s pressureSteal=%s%n",
+          seed, a, b, d);
+    }
+    openingRouteSummary("direct16C", ordinaryDirect);
+    openingRouteSummary("15NT-switch", ordinarySteal);
+    openingRouteSummary("pressure-15NT-switch", pressureSteal);
+    openingRoutePairs("switch-minus-direct", ordinarySteal, ordinaryDirect);
+    openingRoutePairs("pressure-switch-minus-direct", pressureSteal, ordinaryDirect);
+  }
+
+  @Test
+  void auditsLivePreparationWhenTheQueenSevenActuallyWinsFifteenNoTrump() {
+    var actor = SEATS.get(0);
+    var auction = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, SEATS), actor);
+    var hand = CardParser.parseList("CQ CJ C10 C9 C8 C6 C4 S7 D5 H3");
+    var view = new BiddingView(actor, hand, 40, auction);
+    var service = RoundService.strategic();
+    int matched = 0, stayed = 0, clubBefore = 0, clubFinal = 0;
+    for (int attempt = 0; matched < 8 && attempt < 200; attempt++) {
+      long seed = 102_764_551L + attempt;
+      var board = deal(actor, hand, seed);
+      var ordinary = AuctionContinuation.lightPolicy(actor);
+      var awarded = AuctionContinuation.finish(view, new BidOffer(NO15), board.hands(),
+          v -> v.self().equals(actor) ? BidPass.INSTANCE : ordinary.apply(v));
+      if (!awarded.award().declarer().equals(actor)) continue;
+      var round = RoundState.start(ORDER, awarded.award(), board.hands(), board.kitty(), awarded.bidding().history());
+      assertEquals(NO15, round.contract());
+      // Bind only real starting balances. Do not supply the actual draw/hidden numbering
+      // to the decision; this is the live preparation path, not the sampled score path.
+      try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(SEATS, CHIPS, 0), actor)) {
+        assertEquals(GamePhase.BEFORE_KITTY, round.phase());
+        service.advance(round);
+        assertEquals(GamePhase.DISCARD, round.phase());
+        Bid before = round.contract();
+        assertEquals(new Bid(16, Trump.CLUB), before, "The planned switch must precede kitty access");
+        service.advance(round);
+        assertEquals(GamePhase.FRIEND, round.phase());
+        service.advance(round);
+        assertEquals(GamePhase.PLAY, round.phase());
+        matched++;
+        assertNotEquals(NO15, round.contract(), "An opening 15NT is not this hand's operating contract");
+        if (round.contract().equals(NO15)) stayed++;
+        if (before.equals(new Bid(16, Trump.CLUB))) clubBefore++;
+        if (round.contract().trump() == Trump.CLUB) clubFinal++;
+        System.out.printf("OPENING_LIVE_PREP seed=%d kitty=%s before=%s final=%s history=%s friend=%s%n",
+            seed, board.kitty(), before, round.contract(), round.contractHistory(),
+            round.friendSelection().orElseThrow());
+      }
+    }
+    assertEquals(8, matched);
+    System.out.printf("OPENING_LIVE_SUMMARY n=%d stayed15NT=%d before16C=%d finalClub=%d%n",
+        matched, stayed, clubBefore, clubFinal);
+  }
+
+  private static Opened openingRoute(BiddingView view, Deal board, AuctionContinuation.Outcome auction,
+      Bid ownContract, RoundService service, Map<RouteKey, Opened> cache) {
+    var award = auction.award();
+    boolean own = award.declarer().equals(view.self());
+    var key = new RouteKey(auction.bidding().history(), own ? ownContract : null);
+    return cache.computeIfAbsent(key, ignored -> {
+      var actor = award.declarer();
+      var round = RoundState.start(ORDER, award, board.hands(), board.kitty(), auction.bidding().history());
+      var before = own ? ownContract : PreparationPlanner.beforePublicBid(
+          BiddingHand.from(board.hands().get(actor)), award.contract(), award.contract(),
+          actor, round.publicBids()).orElse(award.contract());
+      if (!before.equals(award.contract())) round.reviseContract(actor, before);
+      if (!own && auction.bidding().history().get(0).action().equals(new BidOffer(NO15))) {
+        assertTrue(auction.opponentRaised());
+        assertTrue(award.contract().points() >= 16);
+        assertTrue(auction.bidding().history().stream().filter(b -> b.seat().equals(view.self()))
+            .skip(1).allMatch(b -> b.action() == BidPass.INSTANCE));
+      }
+      round.takeKitty(actor);
+      boolean fallback = false;
+      try (var ledger = ChipEvaluation.bind(new ChipEvaluation.Table(SEATS, CHIPS, 0), actor);
+           var draw = ChipEvaluation.withDraw(board.hands(), board.kitty());
+           var immediate = ChipEvaluation.roundOnly()) {
+        var plan = new PreparationPlanner().chooseSampled(round.discardView(actor), round.contractHistory());
+        if (own && !plan.contract().equals(ownContract)) {
+          // If the flexible planner wants a different bid, use the engine's discard and friend
+          // policies at the requested denomination rather than changing the tested contract.
+          fallback = true;
+          round.discard(actor, new mighty.ai.preparation.RuleDiscardPolicy().choose(round.discardView(actor)));
+          round.chooseFriend(actor, new mighty.ai.preparation.RuleFriendPolicy().choose(round.friendView(actor)));
+        } else {
+          PreparedRoundEvaluator.applyPreparation(round, plan);
+        }
+        var result = service.playToEnd(round);
+        assertEquals(GamePhase.FINISHED, round.phase());
+        if (own) assertEquals(ownContract, result.contract());
+        var solo = round.friendSelection().orElseThrow() == SpecialFriend.NONE;
+        var paid = new Paid(RoundSettlement.settle(result, solo, CHIPS, 0, new Random(2026)).net(view.self()),
+            own, result.succeeded(), result.friend().filter(view.self()::equals).isPresent(),
+            result.teamPoints() <= result.contract().points() - 10, result.contract());
+        return new Opened(paid, award.contract(), auction.opponentRaised(), fallback);
+      }
+    });
+  }
+
+  private static void openingRouteSummary(String label, List<Opened> results) {
+    int n = results.size();
+    int total = results.stream().mapToInt(r -> r.paid().chips()).sum();
+    var own = results.stream().filter(r -> r.paid().declares()).toList();
+    var lost = results.stream().filter(r -> !r.paid().declares()).toList();
+    System.out.printf(Locale.ROOT,
+        "OPENING_ROUTE_SUMMARY %s n=%d mean=%.3f own=%d made=%d backruns=%d ownSum=%d "
+        + "yielded=%d yieldedSum=%d friend=%d fallback=%d%n",
+        label, n, (double) total / n, own.size(), own.stream().filter(r -> r.paid().achieved()).count(),
+        own.stream().filter(r -> r.paid().backrun()).count(), own.stream().mapToInt(r -> r.paid().chips()).sum(),
+        lost.size(), lost.stream().mapToInt(r -> r.paid().chips()).sum(),
+        lost.stream().filter(r -> r.paid().friend()).count(), own.stream().filter(Opened::fixedFallback).count());
+  }
+
+  private static void openingRoutePairs(String label, List<Opened> left, List<Opened> right) {
+    int n = left.size();
+    var delta = IntStream.range(0, n)
+        .map(i -> left.get(i).paid().chips() - right.get(i).paid().chips()).toArray();
+    double mean = Arrays.stream(delta).average().orElseThrow();
+    double half = 1.998341 * Math.sqrt(Arrays.stream(delta).mapToDouble(d -> Math.pow(d - mean, 2)).sum()
+        / ((double) n * (n - 1)));
+    int ownBoth = 0, leftYieldOnly = 0, rightYieldOnly = 0;
+    int ownBothDelta = 0, leftYieldOnlyDelta = 0, rightYieldOnlyDelta = 0;
+    for (int i = 0; i < n; i++) {
+      boolean a = left.get(i).paid().declares();
+      boolean b = right.get(i).paid().declares();
+      if (a && b) { ownBoth++; ownBothDelta += delta[i]; }
+      if (!a && b) { leftYieldOnly++; leftYieldOnlyDelta += delta[i]; }
+      if (a && !b) { rightYieldOnly++; rightYieldOnlyDelta += delta[i]; }
+    }
+    System.out.printf(Locale.ROOT,
+        "OPENING_ROUTE_PAIRS %s n=%d delta=%.3f ci=[%.3f,%.3f] WTL=%d/%d/%d "
+        + "bothOwn=%d(%d) leftYieldOnly=%d(%d) rightYieldOnly=%d(%d)%n",
+        label, n, mean, mean - half, mean + half, Arrays.stream(delta).filter(d -> d > 0).count(),
+        Arrays.stream(delta).filter(d -> d == 0).count(), Arrays.stream(delta).filter(d -> d < 0).count(),
+        ownBoth, ownBothDelta, leftYieldOnly, leftYieldOnlyDelta, rightYieldOnly, rightYieldOnlyDelta);
+  }
+
   private record Deal(Map<Seat,List<Card>> hands,List<Card> kitty) {}
   private record Paid(int chips,boolean declares,boolean achieved,boolean friend,boolean backrun,Bid contract) {}
 
