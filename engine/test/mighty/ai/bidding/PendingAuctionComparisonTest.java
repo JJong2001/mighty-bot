@@ -141,8 +141,95 @@ class PendingAuctionComparisonTest {
     compareState(115,"SA SK SJ S3 DA DK D7 HA H3 JK",auction,new BidOffer(new Bid(18,Trump.NO_TRUMP)),
         new BidOffer(new Bid(19,Trump.SPADE)),false,heart18,SEATS.get(1),true,16,12_000,true);
   }
+  @Test
+  void comparesPersonalPassVersusRaiseAtTheQueenSevenBoundary() {
+    // The old conversation gave the shape, not the exact ten ranks or the rival suit.
+    personalEntry("queen-seven", "CQ CJ C10 C9 C8 C6 C4 S7 D5 H3",
+        new Bid(15, Trump.HEART), new Bid(16, Trump.CLUB), 81_763_007L, 32);
+    // Archived conditioned pass example and a stronger competing-hand control.
+    personalEntry("pass-control", "SA SJ S8 S3 DJ D5 D4 D2 H10 C4",
+        new Bid(15, Trump.DIAMOND), new Bid(16, Trump.DIAMOND), 81_773_007L, 32);
+    personalEntry("raise-control", "SA SK S5 S3 D10 HA HK HQ H2 JK",
+        CLUB15, new Bid(16, Trump.HEART), 81_783_007L, 32);
+  }
+
+  @Test
+  void independentlyConfirmsTheQueenSevenBoundary() {
+    personalEntry("queen-seven-holdout", "CQ CJ C10 C9 C8 C6 C4 S7 D5 H3",
+        new Bid(15, Trump.HEART), new Bid(16, Trump.CLUB), 91_763_007L, 64);
+  }
+
+  private static void personalEntry(String label, String cards, Bid standing, Bid raise, long seed, int target) {
+    var rival = SEATS.get(0);
+    var auction = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, SEATS), rival)
+        .submit(new PublicBid(rival, new BidOffer(standing)));
+    var actor = auction.currentSeat().orElseThrow();
+    var hand = CardParser.parseList(cards);
+    var view = new BiddingView(actor, hand, 40, auction);
+    var offer = new BidOffer(raise);
+    var legal = LegalBiddingActions.bidAndPassActions(auction);
+    assertTrue(legal.containsAll(List.of(BidPass.INSTANCE, offer)));
+    assertEquals(offer, legal.stream().filter(BidOffer.class::isInstance).map(BidOffer.class::cast)
+        .filter(o -> o.bid().trump() == raise.trump()).findFirst().orElseThrow());
+    var trace = new AuctionDiagnostics();
+    var live = new RuleBiddingPolicy().choose(view, trace);
+    System.out.printf("PERSONAL_LIVE %s offered=%s actual=%s stop=%s pairs=%d baseline=%s additional=%s %n",
+        label, trace.outcomes(legal, live).get(raise), live, trace.stop,
+        trace.counts.get(AuctionDiagnostics.Counter.BASE_PAIRS.ordinal()), trace.baseline, trace.additional);
+
+    System.out.printf("PERSONAL_LIVE_WORK %s candidates=%d draws=%d accepted=%d rounds=%d%n", label,
+        trace.counts.get(AuctionDiagnostics.Counter.BASE_CANDIDATES.ordinal()),
+        trace.counts.get(AuctionDiagnostics.Counter.DRAWS.ordinal()),
+        trace.counts.get(AuctionDiagnostics.Counter.ACCEPTED.ordinal()),
+        trace.counts.get(AuctionDiagnostics.Counter.ROUNDS.ordinal()));
+
+    var evaluator = new BiddingHandEvaluator();
+    var service = RoundService.strategic();
+    var deltas = new ArrayList<Integer>();
+    int passSum = 0, raiseSum = 0, better = 0, tied = 0, worse = 0;
+    int passDecl = 0, passFriend = 0, passFriendSum = 0, raiseDecl = 0, raiseMade = 0, raiseBack = 0;
+    int attempts = 0;
+    for (; deltas.size() < target && attempts < 12_000; attempts++) {
+      long board = seed + attempts;
+      var sample = deal(actor, hand, board);
+      var rivalHand = BiddingHand.from(sample.hands().get(rival));
+      if (evaluator.assess(rivalHand).stream().noneMatch(a -> a.trump() == standing.trump()
+          && a.canCompete() && a.ceilingPoints() >= standing.points())) continue;
+      var pass = run(view, BidPass.INSTANCE, sample, service, false);
+      var raised = run(view, offer, sample, service, false);
+      int delta = raised.chips() - pass.chips();
+      deltas.add(delta);
+      passSum += pass.chips();
+      raiseSum += raised.chips();
+      if (delta > 0) better++; else if (delta == 0) tied++; else worse++;
+      if (pass.declares()) passDecl++;
+      if (pass.friend()) { passFriend++; passFriendSum += pass.chips(); }
+      if (raised.declares()) {
+        raiseDecl++;
+        if (raised.achieved()) raiseMade++;
+        if (raised.backrun()) raiseBack++;
+      }
+      System.out.printf("PERSONAL_BOARD %s seed=%d pass=%d raise=%d delta=%d passRole=%s raiseRole=%s passFinal=%s raiseFinal=%s%n",
+          label, board, pass.chips(), raised.chips(), delta, pass.declares() ? "D" : pass.friend() ? "F" : "O",
+          raised.declares() ? "D" : raised.friend() ? "F" : "O", pass.contract(), raised.contract());
+    }
+    assertEquals(target, deltas.size(), "Insufficient qualified rival holdings for " + label);
+    double mean = deltas.stream().mapToInt(Integer::intValue).average().orElseThrow();
+    double se = Math.sqrt(deltas.stream().mapToDouble(d -> Math.pow(d - mean, 2)).sum() / ((double) target * (target - 1)));
+    double half = (target == 32 ? 2.039513 : 1.998341) * se;
+    int largest = Collections.max(deltas);
+    int smallest = Collections.min(deltas);
+    System.out.printf(Locale.ROOT,
+        "PERSONAL_SUMMARY %s n=%d attempts=%d pass=%.3f raise=%.3f delta=%.3f ci=[%.3f,%.3f]"
+        + " WTL=%d/%d/%d passDecl=%d passFriend=%d passFriendSum=%d raiseDecl=%d made=%d backrun=%d"
+        + " dropBest=%.3f dropWorst=%.3f%n",
+        label, target, attempts, passSum / (double) target, raiseSum / (double) target, mean, mean - half, mean + half,
+        better, tied, worse, passDecl, passFriend, passFriendSum, raiseDecl, raiseMade, raiseBack,
+        (raiseSum - passSum - largest) / (double) (target - 1), (raiseSum - passSum - smallest) / (double) (target - 1));
+  }
+
   private record Deal(Map<Seat,List<Card>> hands,List<Card> kitty) {}
-  private record Paid(int chips,boolean declares,boolean achieved) {}
+  private record Paid(int chips,boolean declares,boolean achieved,boolean friend,boolean backrun,Bid contract) {}
 
   private static void compare(int id,String cards,Bid standing,BiddingAction left,BiddingAction right,boolean fixedAward) {
     compare(id,cards,standing,left,right,fixedAward,false);
@@ -264,7 +351,8 @@ class PendingAuctionComparisonTest {
       assertEquals(GamePhase.FINISHED,round.phase());
       var solo=round.friendSelection().orElseThrow()==SpecialFriend.NONE;
       return new Paid(RoundSettlement.settle(result,solo,CHIPS,0,new Random(2026)).net(view.self()),
-          actor.equals(view.self()),result.succeeded());
+          actor.equals(view.self()), result.succeeded(), result.friend().filter(view.self()::equals).isPresent(),
+          result.teamPoints() <= result.contract().points() - 10, result.contract());
     }
   }
 }
