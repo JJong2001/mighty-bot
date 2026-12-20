@@ -2,6 +2,9 @@ package mighty.ai.preparation;
 
 import java.util.*;
 import mighty.ai.bidding.BiddingHand;
+import mighty.ai.planning.HighNoTrumpPlan;
+import mighty.ai.planning.BidderSupportPlan;
+import mighty.ai.planning.TumbleNoTrumpPlan;
 import mighty.ai.planning.SuitFriendPlan;
 import mighty.ai.planning.NoTrumpSoloPlan;
 import mighty.ai.planning.SideSupport;
@@ -41,6 +44,7 @@ final class DiscardPlanExplorer {
   }
 
   enum Route {
+    TWO_SOURCE_ENTRY, TUMBLE_ENTRY, LONG_SUIT_ENTRY, RUFF_RECOVERY,
     MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
     RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
 
@@ -678,7 +682,58 @@ final class DiscardPlanExplorer {
       }
     }
 
+    // 지정과 버림은 한 후보로 보존한다. 프렌드가 이길 구는 확정 승구로 계산하지 않는다.
+    private void offerConnectedEntries() {
+      if (sampled) return;
+      if (!nt) {
+        if (view.contract().trump() != Trump.NO_TRUMP) return;
+        // 바닥에서 주력 길이만 생긴 경우에도 짧은 문양을 비워 간으로 회수할 수 있다.
+        if (mighty && !joker && main.size() * 2 >= kept.size() && main.tops() == 0
+            && sideTop == null && sides.size() < Suit.values().length - 1) {
+          sides.stream().filter(l -> l.size() == 1 && l.hasWater())
+              .forEach(l -> offer(Route.RUFF_RECOVERY, l.suit(), new CardFriend(Joker.INSTANCE),
+                  l.low(), null, false));
+        }
+        return;
+      }
+      if (!mighty || !joker) return;
+      var hand = BiddingHand.from(kept);
+      var current = bids.get(0);
+      if (main.tops() > 0 && !view.auction().isEmpty()) {
+        BidderSupportPlan.forContract(hand, view.self(), view.auction(), current, buried)
+            .filter(BidderSupportPlan::callsNextHonor)
+            .filter(p -> p.transfer() != main.suit())
+            .ifPresent(p -> {
+              var entry = lines.get(p.transfer().ordinal());
+              if (entry.tops() > 0 && entry.hasWater() && entry.outside().contains(p.called()))
+                offer(Route.NAMED_KING_ENTRY, entry.suit(), new CardFriend(p.called()),
+                    entry.high(), entry.low(), false);
+            });
+      }
+      if (main.size() >= 4 && main.hasWater() && main.tops() == 0
+          && main.blockers() == 1 && main.high().points() > 0) {
+        offer(Route.LONG_SUIT_ENTRY, main.suit(), new CardFriend(main.outside().get(0)),
+            main.low(), null, false);
+      }
+      TumbleNoTrumpPlan.find(hand, buried, current)
+          .filter(p -> p.friend().suit() == main.suit())
+          .ifPresent(p -> offer(Route.TUMBLE_ENTRY, p.opening().suit(),
+              new CardFriend(p.friend()), p.opening(), null, false));
+      var high = HighNoTrumpPlan.find(hand)
+          .filter(p -> p.primary() == main.suit() && p.hasTwoSources(hand));
+      if (high.isEmpty()) return;
+      var observed = DiscardCandidateComparison.friendView(view, current, List.of(current), kept, buried);
+      high.get().support(observed, hand).filter(StandardCard.class::isInstance)
+          .map(StandardCard.class::cast).ifPresent(card -> {
+            var entry = lines.get(card.suit().ordinal());
+            if (entry.hasWater() && !entry.outside().isEmpty() && entry.outside().get(0).equals(card)) {
+              offer(Route.TWO_SOURCE_ENTRY, card.suit(), new CardFriend(card), entry.low(), null, false);
+            }
+          });
+    }
+
     void generate() {
+      offerConnectedEntries();
       if (nt && mighty && joker && main.tops() > 0 && main.loose() > 0) {
         for (var bid : bids) {
           if (bid.points() != Bid.MAX_POINTS) continue;
@@ -775,6 +830,13 @@ final class DiscardPlanExplorer {
       }
       if (nt && !joker) {
         offer(Route.CALL_JOKER, null, SpecialFriend.NONE, sideTop, gun, true);
+        // 총을 쏠 때 같은 문양의 외부 A를 부르면 남은 K를 회수에 쓸 수 있다.
+        var call = lines.get(gun.suit().ordinal());
+        if (!sampled && main != call && call.size() == 2 && call.high().rank() == Rank.KING
+            && !call.outside().isEmpty() && call.outside().get(0).rank() == Rank.ACE) {
+          offer(Route.CALL_JOKER, call.suit(), new CardFriend(call.outside().get(0)),
+              sideTop, gun, true);
+        }
         // 주력의 A를 먼저 쓰고 조커를 제거한 뒤 외부 상위 한 장을 프렌드로 연결한다.
         if (main.tops() > 0 && main.high().rank() == Rank.ACE
             && main.suit() != gun.suit() && main.runAfterSupport() > main.tops()
@@ -883,13 +945,12 @@ final class DiscardPlanExplorer {
       if (target.isEmpty() || target.get().openingSuit() != main.suit()) {
         return;
       }
-      var opening = sides.stream()
-          .filter(line -> line.tops() > 0 && openings.contains(line.high()))
-          .min(Comparator.comparingLong(line -> view.hand().stream()
-              .filter(c -> c instanceof StandardCard card && card.suit() == line.suit())
-              .count()));
-      opening.ifPresent(line -> offer(Route.TRUMP_RETURN, line.suit(), target.get().selection(),
-          line.high(), main.low(), false));
+      for (var line : sides) {
+        if (line.tops() == 0) continue;
+        // 연결 탑의 아래부터 쓰면 A를 독립 회수 수단으로 남길 수 있다.
+        var winner = line.held().get(line.tops() - 1);
+        offer(Route.TRUMP_RETURN, line.suit(), target.get().selection(), winner, main.low(), false);
+      }
     }
 
     void offer(Route route, Suit side, FriendSelection friend, StandardCard first,
@@ -940,6 +1001,12 @@ final class DiscardPlanExplorer {
       if (returnPressure != null && returnPressure.friendMayReturn() > 0)
         projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
+        if ((route == Route.TUMBLE_ENTRY || route == Route.LONG_SUIT_ENTRY)
+            && !bid.equals(view.contract())) continue;
+        if (route == Route.TWO_SOURCE_ENTRY && !bid.equals(bids.get(0))
+            && (bid.points() != Bid.MAX_POINTS || sides.size() != 1)) continue;
+        if (route == Route.RUFF_RECOVERY && (!bid.equals(bids.get(0))
+            || bid.points() == Bid.MAX_POINTS)) continue;
         if (route == Route.JOKER_LOSS && !NoTrumpSoloPlan.supports(bid)) {
           continue;
         }
@@ -979,7 +1046,8 @@ final class DiscardPlanExplorer {
             && friend instanceof CardFriend target
             && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
             && losses == allowance + 1;
-        boolean speculativeReturn = route == Route.TRUMP_RETURN || trialOnReturn
+        boolean speculativeReturn = route == Route.TRUMP_RETURN || route == Route.TWO_SOURCE_ENTRY
+            || route == Route.RUFF_RECOVERY || trialOnReturn
             && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
         boolean trialToss = route == Route.NO_TRUMP_TOSS && bid.points() < Bid.MAX_POINTS
             && sideLosses <= 3; // Admission to trial, not credit for unobserved friend winners.
@@ -1035,6 +1103,12 @@ final class DiscardPlanExplorer {
     var a = main(next);
     var b = main(old);
     var route = next.purpose().route();
+    if (route == Route.LONG_SUIT_ENTRY) {
+      // 지정 상위 아래 장문양과 별개로, 다시 선을 받을 수 있는 긴 탑 문양을 남긴다.
+      int nextLength = longestReturn(next);
+      int oldLength = longestReturn(old);
+      if (nextLength != oldLength) return nextLength > oldLength;
+    }
     if (next.estimatedLosses() != old.estimatedLosses()) {
       return next.estimatedLosses() < old.estimatedLosses();
     }
@@ -1125,6 +1199,12 @@ final class DiscardPlanExplorer {
       }
     }
     return false;
+  }
+
+  private static int longestReturn(Candidate candidate) {
+    return candidate.lines().stream()
+        .filter(line -> line.suit() != candidate.purpose().primary() && line.tops() > 0)
+        .mapToInt(DiscardLine::size).max().orElse(0);
   }
 
   private static boolean preferablePromotion(Candidate a, Candidate b) {
