@@ -369,9 +369,86 @@ public final class CardResources {
         .thenComparingInt(a -> preservationCost(a.card()));
   }
 
+  private boolean securedSuitedFriendTrick() {
+    return view.role() == Role.DECLARER
+        && view.contract().trump() != Trump.NO_TRUMP
+        && view.context().friendStatus() instanceof mighty.game.friend.RevealedFriend friend
+        && facts.currentWinner().filter(w -> w.seat().equals(friend.seat()) && facts.isSecured(w))
+            .isPresent();
+  }
+
+  /** Bank a point now if keeping the blocked honor does not leave a supported line to win it. */
+  java.util.Optional<PlayDecision> feedBlockedSidePoint(java.util.List<mighty.game.action.Action> legal) {
+    if (!securedSuitedFriendTrick() || facts.conditions().jokerCalled()
+        || view.trickNumber().isLast()) return java.util.Optional.empty();
+    var trump = view.contract().trump();
+    var mighty = Rules.mighty(trump);
+    var winners = facts.winningActions();
+    return PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> a instanceof mighty.game.action.StandardPlay p && !p.call())
+        .filter(a -> a.card().points() > 0 && !a.card().equals(Rules.gun(trump))
+            && !facts.cards().isDesignatedFriendCard(a.card()) && !winners.contains(a))
+        .filter(a -> {
+          var card = (StandardCard) a.card();
+          return card.suit() != facts.conditions().leadSuit() && !trump.matches(card.suit())
+              && !facts.isSuitTop(card) && blockedSidePointHasNoSupportedRun(card, mighty);
+        })
+        .min(supportOrder())
+        .map(a -> new PlayDecision(a,
+            "프렌드가 확실히 먹는 구에 막힌 점수카드를 털고, 나중에 맞을 낮은 카드를 남깁니다.",
+            true));
+  }
+
+  private boolean blockedSidePointHasNoSupportedRun(StandardCard card, StandardCard mighty) {
+    var suit = card.suit();
+    var shape = SuitDevelopment.analyze(view, facts, suit);
+    if (shape.held().isEmpty() || !shape.held().get(0).equals(card)
+        || shape.held().stream().noneMatch(c -> c.points() == 0)) return false;
+    var outside = facts.cards().outsideCards(suit).stream().filter(c -> !c.equals(mighty)).toList();
+    var locations = facts.locations();
+    // A seat that may hold the blocker can potentially duck with any ordinary card in the suit.
+    // Check how long it can hold out, not merely how many ranks beat our honor.
+    int rounds = shape.blockers().stream()
+        .flatMap(c -> locations.possibleHolders(c).stream())
+        .distinct().filter(seat -> !facts.teams().isAlly(seat))
+        .mapToInt(seat -> Math.min(locations.countRange(seat, suit).maximum(),
+            (int) outside.stream().filter(c -> locations.possibleHolders(c).contains(seat)).count()))
+        .max().orElse(0);
+    if (rounds == 0) return false; // Do not assume a friendly blocker will duck.
+
+    var routes = ControlRecoveryPlan.development(view, facts, shape, null).routes();
+    var safe = routes.stream().filter(r -> !r.callVulnerable() && !r.canBeOvertaken()).toList();
+    int jokerRound = safe.stream().anyMatch(r -> r.card() == Joker.INSTANCE) ? 1 : 0;
+    int independentRecoveries = (int) safe.stream()
+        .filter(r -> !r.needsReturn() && r.card() != Joker.INSTANCE).count();
+    // A surviving top trump can regain control on a suitable side return. An unrelated side
+    // top does not return the lead on its own, and Joker cannot both clear and regain it.
+    int trumpRecoveries = (int) routes.stream()
+        .filter(r -> r.card() instanceof StandardCard c && !c.equals(mighty)
+            && view.contract().trump().matches(c.suit()) && facts.isSuitTop(c))
+        .count();
+    int later = 10 - view.trickNumber().value();
+    int clearingLosses = Math.max(0, rounds - jokerRound);
+    return rounds >= later || clearingLosses >= shape.held().size()
+        || clearingLosses > independentRecoveries + trumpRecoveries;
+  }
+
   /** 확보된 아군 구에서 물패 폐기가 막힌 점수만 남기면, 개발·회수 가능성과 비교합니다. */
   public PlayDecision preservePointCover(
       PlayDecision selected, java.util.List<mighty.game.action.Action> legal) {
+    if (securedSuitedFriendTrick()
+        && selected.action() instanceof mighty.game.action.StandardPlay p && !p.call()
+        && p.card().suit() != facts.conditions().leadSuit()
+        && !view.contract().trump().matches(p.card().suit())
+        && !p.card().equals(Rules.mighty(view.contract().trump()))
+        && !facts.cards().isDesignatedFriendCard(p.card())
+        && !facts.winningActions().contains(p)) {
+      if (p.card().points() > 0 && !facts.isSuitTop(p.card())) return selected;
+      var point = feedBlockedSidePoint(legal);
+      return point.isPresent() && point.get().action().card().points() >= p.card().points()
+          ? point.get() : selected;
+    }
+
     if (view.trick().isEmpty()
         || !facts.allyWinning()
         || !facts.isSecured(facts.currentWinner().orElseThrow())

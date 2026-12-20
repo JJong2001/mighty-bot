@@ -276,13 +276,14 @@ public final class FollowStrategy {
         && (facts.isSecured(facts.currentWinner().orElseThrow())
             || facts.isSuitTop(facts.currentWinner().orElseThrow().action().card()))) {
       CardResources resources = facts.resources();
+      var sideLoser = resources.feedBlockedSidePoint(actions);
+      if (sideLoser.isPresent()) return sideLoser.get();
       List<Action> points =
           actions.stream()
               .filter(
                   action ->
                       action.card().points() > 0
                           && (!resources.reserved(action.card())
-                              || shouldFeedUnpromotablePoint(view, facts, action)
                               || feedWeakOppositionPoint(view, facts, action))
                           && PointExposurePlan.allows(view, facts, action))
               .toList();
@@ -358,62 +359,6 @@ public final class FollowStrategy {
             .count();
     // 외부 상위가 몇 장씩 함께 빠질지 모르므로 한 번에 한 장씩 빠지는 경우를 기준으로 봅니다.
     return outsideHigher >= minSideCards;
-  }
-
-  /** 보존한 부기루를 회수하려면 외부 상위를 빼고 다시 선을 잡을 수 있어야 합니다. */
-  private static boolean shouldFeedUnpromotablePoint(View view, PlayFacts facts, Action action) {
-    if (view.role() != Role.DECLARER
-        || view.contract().trump() == Trump.NO_TRUMP
-        || !(action.card() instanceof StandardCard card)
-        || !(view.context().friendStatus() instanceof RevealedFriend friend)
-        || !facts.currentWinner().orElseThrow().seat().equals(friend.seat())
-        || !facts.isSecured(facts.currentWinner().orElseThrow())
-        || facts.conditions().leadSuit() == card.suit()
-        || view.contract().trump().matches(card.suit())) {
-      return false;
-    }
-
-    var mighty = Rules.mighty(view.contract().trump());
-    var development = SuitDevelopment.analyze(view, facts, card.suit());
-    if (!development.canDevelop() || !development.held().get(0).equals(card)) {
-      return false;
-    }
-    // 이미 주공이 일반 상위를 내서 운영을 시작한 부기루의 점수 지원만 재평가합니다.
-    boolean developed =
-        view.context().history().stream()
-            .map(trick -> trick.cards().get(0))
-            .anyMatch(
-                lead ->
-                    lead.seat().equals(view.self())
-                        && lead.action().card() instanceof StandardCard earlier
-                        && !earlier.equals(mighty)
-                        && earlier.suit() == card.suit()
-                        && earlier.rank().value() > card.rank().value());
-    if (!developed) {
-      return false;
-    }
-
-    // 낮은 외부 카드로 상위를 숨길 수 있으므로 한 번 돌릴 때 한 장씩만 빠진다고 봅니다.
-    long roundsToClear =
-        facts.cards().outsideCards(card.suit()).stream()
-            .filter(other -> !other.equals(mighty))
-            .count();
-    if (development.held().size() - 1 < roundsToClear) {
-      return true;
-    }
-
-    // 마이티는 부기루를 돌리는 데 쓰지 않고 독립 회수 수단으로만 셉니다.
-    // 친구가 현재 선을 잡고 있으므로 첫 시도와 각 시도 후에 다시 선을 잡아야 합니다.
-    long entriesNeeded = roundsToClear + 1;
-    long entries =
-        view.hand().stream()
-            .filter(StandardCard.class::isInstance)
-            .map(StandardCard.class::cast)
-            .filter(held -> held.equals(mighty) || held.suit() != card.suit())
-            .filter(held -> facts.isMasterLead(new StandardPlay(held, false)))
-            .count();
-    int tricksLeft = 10 - view.trickNumber().value();
-    return entries < entriesNeeded || tricksLeft < roundsToClear + entriesNeeded + 1;
   }
 
   /** 일반 탑카를 보존하고 짧아서 살아남기 어려운 점수부터 안전하게 지원합니다. */
