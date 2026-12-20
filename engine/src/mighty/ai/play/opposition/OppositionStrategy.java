@@ -50,6 +50,25 @@ public final class OppositionStrategy implements RoleStrategy {
     var trump = view.contract().trump();
     var winner = facts.currentWinner().orElseThrow();
     var mighty = Rules.mighty(trump);
+    // 마이티가 뒤에 있을 자리가 둘 이상이면 비점수 간으로 지원을 요구한다.
+    // 뒤가 짧으면 짧은 기루 A로 점수를 챙긴다.
+    if (trump != Trump.NO_TRUMP && view.trickNumber().isFirst()
+        && !trump.matches(facts.conditions().leadSuit())
+        && winner.seat().equals(view.context().declarer())
+        && view.friendSelection().equals(new CardFriend(mighty))
+        && view.context().friendStatus() instanceof UnrevealedFriend
+        && facts.cards().trumps().own().size() == 2
+        && legal.stream().anyMatch(a -> a.card() instanceof StandardCard c
+            && trump.matches(c.suit()) && c.rank() == Rank.ACE)) {
+      var low = facts.winningActions().stream().filter(legal::contains)
+          .filter(a -> a.card() instanceof StandardCard c && trump.matches(c.suit())
+              && c.points() == 0).toList();
+      if (!low.isEmpty()) {
+        if (facts.remainingSeats().size() >= 2) return low;
+        return legal.stream().filter(a -> a.card() instanceof StandardCard c
+            && trump.matches(c.suit()) && c.rank() == Rank.ACE).toList();
+      }
+    }
     if (trump == Trump.NO_TRUMP && view.hand().contains(mighty)
         && view.friendSelection().equals(new CardFriend(Joker.INSTANCE))
         && winner.seat().equals(view.context().declarer())
