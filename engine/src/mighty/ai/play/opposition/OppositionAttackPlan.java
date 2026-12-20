@@ -29,7 +29,7 @@ final class OppositionAttackPlan {
   private OppositionAttackPlan() {}
 
   private static final boolean TRIAL_HANDOFF =
-      Boolean.getBoolean("mighty.experimental.oppositionGuardHandoff");
+      OppositionOptions.system().guardHandoff();
 
   enum Phase { SET_CONTRACT, INCREASE_MARGIN }
 

@@ -8,6 +8,7 @@ import mighty.ai.play.declarer.DeclarerStrategy;
 import mighty.ai.play.friend.FriendStrategy;
 import mighty.ai.play.opposition.OppositionStrategy;
 import mighty.ai.play.opposition.OppositionFutureForecast;
+import mighty.ai.play.opposition.OppositionOptions;
 import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
@@ -27,9 +28,7 @@ import mighty.model.Rank;
  */
 public final class RulePlayPolicy implements PlayPolicy {
 
-  private static final boolean OPPOSITION_FORECAST = Boolean.getBoolean(OppositionFutureForecast.EXPERIMENT);
-  private static final boolean OPPOSITION_ATTACK_REFRESH =
-      Boolean.getBoolean(OppositionFutureForecast.ATTACK_REFRESH);
+  private static final OppositionOptions OPPOSITION_OPTIONS = OppositionOptions.system();
   private static final boolean OPPOSITION_FORECAST_TRACE =
       Boolean.getBoolean("mighty.diagnostic.oppositionForecast");
   private final boolean reuse;
@@ -93,18 +92,18 @@ public final class RulePlayPolicy implements PlayPolicy {
       TurnTrace.compared(view, "friend-intent:shadow", baseline.action(), baseline.action(),
           agreement + " " + frame);
     }
-    if (view.role() != Role.OPPOSITION || !OPPOSITION_FORECAST && !(traced && OPPOSITION_FORECAST_TRACE)) {
+    if (view.role() != Role.OPPOSITION || !OPPOSITION_OPTIONS.forecast() && !(traced && OPPOSITION_FORECAST_TRACE)) {
       return validate(facts, baseline);
     }
     var trial = OppositionFutureForecast.improve(view, facts, legal, baseline);
     if (traced && OPPOSITION_FORECAST_TRACE) {
       var lines = OppositionFutureForecast.inspect(view, facts, facts.legalActions());
       TurnTrace.compared(view, "야당 미래 승구 진단 (선택 전후)", baseline.action(), trial.action(),
-          (OPPOSITION_FORECAST ? "실험 활성: " : "진단 전용: ") + lines);
+          (OPPOSITION_OPTIONS.forecast() ? "실험 활성: " : "진단 전용: ") + lines);
     }
-    if (!OPPOSITION_FORECAST) return validate(facts, baseline);
+    if (!OPPOSITION_OPTIONS.forecast()) return validate(facts, baseline);
     var confirmed = TurnTrace.changed(view, "야당 공통 승구 전망 최종 비교", baseline, trial);
-    if (OPPOSITION_ATTACK_REFRESH) {
+    if (OPPOSITION_OPTIONS.attackRefresh()) {
       confirmed = TurnTrace.changed(view, "야당 득점 뒤 공격 재평가", confirmed,
           OppositionFutureForecast.refreshAfterAttack(view, facts, legal, confirmed));
     }
