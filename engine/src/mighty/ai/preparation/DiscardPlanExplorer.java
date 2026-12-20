@@ -951,12 +951,19 @@ final class DiscardPlanExplorer {
       if (target.isEmpty() || target.get().openingSuit() != main.suit()) {
         return;
       }
+      // 묻은 카드까지 포함해 외부 잔여가 가장 많은 문양을 고른다.
+      var shortest = sides.stream().filter(l -> l.tops() > 0)
+          .mapToLong(l -> knownCount(l.suit())).min().orElse(0);
       for (var line : sides) {
-        if (line.tops() == 0) continue;
+        if (line.tops() == 0 || knownCount(line.suit()) != shortest) continue;
         // 연결 탑의 아래부터 쓰면 A를 독립 회수 수단으로 남길 수 있다.
         var winner = line.held().get(line.tops() - 1);
         offer(Route.TRUMP_RETURN, line.suit(), target.get().selection(), winner, main.low(), false);
       }
+    }
+
+    private long knownCount(Suit suit) {
+      return view.hand().stream().filter(c -> c instanceof StandardCard s && s.suit() == suit).count();
     }
 
     void offer(Route route, Suit side, FriendSelection friend, StandardCard first,

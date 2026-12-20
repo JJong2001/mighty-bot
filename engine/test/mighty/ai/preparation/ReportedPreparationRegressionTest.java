@@ -79,16 +79,16 @@ class ReportedPreparationRegressionTest {
     var kept = seen.stream().filter(c -> !buried.contains(c)).toList();
     assertTrue(mighty.game.bidding.ContractChangeRules.canChange(
         bid, bid, route, GamePhase.DISCARD));
-    assertTrue(kept.contains(CardParser.parse("HK")));
+    assertTrue(kept.contains(CardParser.parse("DK")));
     assertEquals(new CardFriend(CardParser.parse("SA")),
         SuitFriendPlan.choose(BiddingHand.from(kept), buried, Trump.SPADE)
             .orElseThrow().selection());
     assertTrue(options.stream().map(DiscardPlanExplorer.Candidate::plan)
         .anyMatch(p -> p.contract().equals(route)
             && p.friend().equals(new CardFriend(CardParser.parse("SA")))
-            && p.openingLead().filter(CardParser.parse("HK")::equals).isPresent()
+            && p.openingLead().filter(CardParser.parse("DK")::equals).isPresent()
             && Set.copyOf(p.discarded()).equals(Set.copyOf(buried))),
-        "Compare the taught 17-spade / Mighty-friend / heart-K route before pricing any full bid.");
+        "Count the buried HJ as known. DK has fewer known cards in its suit than HK.");
     assertTrue(options.stream().anyMatch(c -> c.plan().contract().equals(bid)),
         "The awarded contract remains available for comparison.");
   }
