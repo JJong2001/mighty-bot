@@ -184,10 +184,22 @@ class BiddingExamplesTest {
   }
 
   @Test
-  @DisplayName("전개 가능한 삽 손패의 첫 입찰은 15노기루다")
-  void opensAtFifteenNoTrumpWithTheDevelopableSpadeHand() {
+  @DisplayName("마이티 호출과 독립 회수가 가능한 장문양은 풀삽부터 알린다")
+  void opensFullAndSignalsTheMightySuitBeforeNoTrump() {
+    var awarded = new Bid(20, Trump.SPADE);
+    var planner = new mighty.ai.preparation.PreparationPlanner();
+    var cardsBeforeKitty = CardParser.parseList("SK SQ SJ S7 S6 S2 DA CA C2 JK");
+    assertEquals(new Bid(20, Trump.NO_TRUMP),
+        planner.beforeKittyContract(cardsBeforeKitty, awarded, awarded));
     assertEquals(
-        new BidOffer(new Bid(15, Trump.NO_TRUMP)), choose("SK SQ SJ S7 S6 S2 DA CA C2 JK", null));
+        new BidOffer(new Bid(20, Trump.SPADE)), choose("SK SQ SJ S7 S6 S2 DA CA C2 JK", null));
+    assertEquals(
+        new BidOffer(new Bid(20, Trump.SPADE)), choose("SK SQ SJ S8 S5 S2 HA DA D4 JK", null));
+    for (var cards : List.of("SK SQ SJ S7 S6 S2 D3 CA C2 JK",
+        "SK SQ S9 S7 S6 S2 DA CA C2 JK", "SK SQ SJ S7 S6 S2 DA CA C2 H4")) {
+      assertTrue(new FirstBidPolicy(BiddingHand.from(CardParser.parseList(cards)))
+          .fullOpening().isEmpty(), cards);
+    }
   }
 
   @Test

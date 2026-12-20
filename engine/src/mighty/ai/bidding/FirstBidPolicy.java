@@ -68,6 +68,33 @@ final class FirstBidPolicy {
     return true;
   }
 
+  /** 마이티는 프렌드 호출에, 조커는 주력 승격에 각각 한 번만 쓴다. */
+  Optional<BidOffer> fullOpening() {
+    var nt = Trump.NO_TRUMP;
+    if (canOpenFullNoTrump()) return Optional.of(new BidOffer(new Bid(Bid.MAX_POINTS, nt)));
+    if (!hand.hasJoker() || hand.hasMighty(nt)) return Optional.empty();
+
+    var main = mighty.game.rule.Rules.mighty(nt).suit();
+    int tops = hand.ordinaryTopRunLength(main, nt);
+    int length = hand.holding(main).size();
+    // 마이티는 외부에 있다. 나머지 일반 카드가 한 곳에 몰리면 실패할 수 있다.
+    if (tops < 3 || length < 6) return Optional.empty();
+    int returns = 0;
+    int calls = 0;
+    for (var suit : Suit.values()) {
+      if (suit == main || hand.holding(suit).size() == 0) continue;
+      int wins = hand.ordinaryTopRunLength(suit, nt);
+      if (wins == 0) return Optional.empty();
+      returns++;
+      calls += hand.holding(suit).size() - wins;
+    }
+    if (returns < 2 || calls != 1) return Optional.empty();
+    return java.util.Arrays.stream(Trump.values())
+        .filter(trump -> trump.matches(main))
+        .map(trump -> new BidOffer(new Bid(Bid.MAX_POINTS, trump)))
+        .findFirst();
+  }
+
   boolean genuine(Bid bid) {
     var assessment = assessment(bid.trump());
     return assessment.canCompete() && bid.points() <= assessment.ceilingPoints();

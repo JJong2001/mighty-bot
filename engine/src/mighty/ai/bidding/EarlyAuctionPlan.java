@@ -146,6 +146,12 @@ public final class EarlyAuctionPlan {
   }
 
   public static Optional<Bid> beforeKitty(BiddingHand hand, Bid awarded, Bid current) {
+    if (awarded.equals(current) && awarded.points() == Bid.MAX_POINTS
+        && awarded.trump() != Trump.NO_TRUMP) {
+      return new FirstBidPolicy(hand).fullOpening()
+          .filter(offer -> offer.bid().equals(awarded))
+          .map(offer -> new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP));
+    }
     if (!awarded.equals(current) || awarded.points() < 15 || awarded.points() > 16) {
       return Optional.empty();
     }
