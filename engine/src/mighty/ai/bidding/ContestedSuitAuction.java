@@ -99,7 +99,16 @@ public final class ContestedSuitAuction {
                 && (hand.hasMighty(trump) || hand.hasJoker());
           }
           var shape = CandidateResources.from(hand, trump);
-          return SuitBidEvaluator.assess(shape).canCompete()
+          var assessment = SuitBidEvaluator.assess(shape);
+          // 상대의 높은 노기루만으로는 우리 기루의 회수 수단이 늘지 않는다.
+          // 장문양이 과반을 넘으면 간으로 선을 되찾는 경로는 별도로 비교한다.
+          if (bid.trump() == Trump.NO_TRUMP
+              && offer.bid().points() > assessment.ceilingPoints()
+              && !shape.mighty() && !shape.joker() && !shape.hasSideOpening()
+              && shape.length() * 2 <= Rank.values().length) {
+            return false;
+          }
+          return assessment.canCompete()
               || shape.length() >= 3
                   && (shape.has(Rank.ACE) || shape.has(Rank.KING))
                   && (shape.hasSideOpening() || shape.mighty()

@@ -201,6 +201,17 @@ class BiddingExamplesTest {
   }
 
   @Test
+  void strongerNoTrumpDoesNotCreateAnEntryForAnUnsupportedSuit() {
+    for (var cards : java.util.List.of("SA SQ S9 S7 S5 S4 D2 D6 H3 C4",
+        "SA SK S9 S7 S5 S4 D2 D6 H3 C4", "SA SQ SJ S10 S5 S4 D2 D6 H3 C4")) {
+      for (int points = 16; points < 20; points++) {
+        assertEquals(BidPass.INSTANCE, choose(cards, new Bid(points, Trump.NO_TRUMP)),
+            cards + " over " + points);
+      }
+    }
+  }
+
+  @Test
   void passesOverFifteenHeartsWithTheAdjudicatedFourHeartHand() {
     assertEquals(
         BidPass.INSTANCE,
