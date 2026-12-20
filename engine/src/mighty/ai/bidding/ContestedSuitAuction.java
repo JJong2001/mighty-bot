@@ -702,6 +702,11 @@ public final class ContestedSuitAuction {
         .filter(b -> RuleBiddingPolicy.defendingFifteenNoTrump(view, b)).isPresent();
     AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_CANDIDATES,
         totals.size() + disguises.size());
+    // An early prefix may promote a challenger. At a high standing bid,
+    // each later prefix must still justify replacing the original baseline.
+    boolean anchoredRebid = first == null && !defense && view.bidding().highestBid()
+        .map(b -> ((BidOffer) b.action()).bid().points() >= 17).orElse(false);
+
     int pairs = 0;
     BiddingAction best = base.choice();
     var contested = new ArrayList<Map<BiddingAction, AuctionOutcome>>();
@@ -746,6 +751,14 @@ public final class ContestedSuitAuction {
           continue;
         }
         var challenger = first == null ? bestChoice(totals) : bestFirstChoice(totals);
+        if (anchoredRebid) {
+          var confirmed = confirmedStandingRebid(base.choice(), challenger, totals);
+          if (!confirmed.equals(best)) {
+            best = confirmed;
+            publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
+          }
+          continue;
+        }
         if (!challenger.equals(best)
             && !(guard && totals.get(challenger).risk.hasCollapsedBackRun())
             && totals.get(challenger).confirmsRaiseOver(totals.get(best))) {
@@ -765,6 +778,12 @@ public final class ContestedSuitAuction {
       }
     }
     return new StandingComparison(best, base.byProfile());
+  }
+
+  static BiddingAction confirmedStandingRebid(BiddingAction baseline, BiddingAction challenger,
+      Map<BiddingAction, Estimate> totals) {
+    if (challenger.equals(baseline)) return baseline;
+    return totals.get(challenger).confirmsRaiseOver(totals.get(baseline)) ? challenger : baseline;
   }
 
   private static Optional<BidOffer> evaluateDisguises(
