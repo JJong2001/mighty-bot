@@ -3944,11 +3944,13 @@ class OperatingPlanTest {
             List.of(first),
             List.of(p(1, "C2"), p(2, "C3"), p(3, "C6"), p(4, "C7")));
     var action = policy.choose(returning);
-    assertEquals(card("SA"), action.card(), () -> {
+    assertEquals(card("C8"), action.card(), () -> {
       var traces = new ArrayList<TurnTrace>();
       policy.recommend(returning, traces::add);
-      return "Use Mighty as the club entry and preserve CA to develop the suit; trace=" + traces.get(0);
+      return "Win with C8 while it can take the trick and preserve both SA and CA; trace=" + traces.get(0);
     });
+    assertEquals(card("C8"), policy.chooseForContractTrial(returning).card());
+    // 별도 수순. 이미 마이티로 잡은 경우의 후속 검사는 그대로 유지한다.
     var second = row(2, Trump.NO_TRUMP, p(1, "C2"), p(2, "C3"), p(3, "C6"), p(4, "C7"), p(0, "SA"));
     View next =
         view(

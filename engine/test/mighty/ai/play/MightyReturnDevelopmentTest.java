@@ -89,8 +89,14 @@ class MightyReturnDevelopmentTest {
         new CardFriend(card("CA")), new RevealedFriend(new Seat(1)), List.of(first, second),
         List.of(p(1, "C3"), p(2, "H9"), p(3, "C7"), p(4, "D3")));
     var policy = new RulePlayPolicy();
-    assertEquals(card("CK"), policy.choose(view).card());
-    assertEquals(card("CK"), policy.chooseForContractTrial(view).card());
+    // C7까지 나온 막자리에서는 C8로 이기고 CK와 마이티를 둘 다 보존한다.
+    assertEquals(card("C8"), policy.choose(view).card());
+    assertEquals(card("C8"), policy.chooseForContractTrial(view).card());
+    var forced = view(0, 0, NT, 18, "SA S5 CK C9 C8 C6 C4 JK", "S4 D2 H10",
+        new CardFriend(card("CA")), new RevealedFriend(new Seat(1)), List.of(first, second),
+        List.of(p(1, "C3"), p(2, "H9"), p(3, "CQ"), p(4, "D3")));
+    assertEquals(card("CK"), policy.choose(forced).card());
+    assertEquals(card("CK"), policy.chooseForContractTrial(forced).card());
   }
 
   private static View position(String hand, String friendLead, String opponent) {

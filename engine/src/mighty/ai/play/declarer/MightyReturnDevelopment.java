@@ -44,6 +44,11 @@ final class MightyReturnDevelopment {
 
     var takeNormally = ordinary.map(a -> new PlayDecision(a,
         "프렌드의 반환을 확실한 일반 승구로 받고 마이티와 조커를 남깁니다.", true));
+    // 다른 문양에 회수가 필요해도 지금만 이길 수 있는 카드는 먼저 검토한다.
+    var cheaper = covers.stream().filter(a -> !facts.isMasterLead(a))
+        .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+    if (cheaper.isPresent()) return cheaper.map(a -> new PlayDecision(a,
+        "지금은 낮은 일반 카드로도 확정 승구를 얻어, 주력 탑과 마이티를 모두 남깁니다.", true));
     if (securedPoints >= v.contract().points()) return takeNormally;
     // A lone water card in another suit can still hand away the lead and
     // expose several points. It need not be a long suit or a point card.
@@ -53,14 +58,6 @@ final class MightyReturnDevelopment {
       if (suit != main && held(p, suit).stream().anyMatch(c -> !facts.isSuitTop(c)))
         return takeNormally;
     }
-
-    // If a card can win because the remaining seats cannot overtake, but
-    // would not win as a lead, use that cheaper entry and retain the master.
-    // This is not the case when an opponent's higher card forces the master out.
-    var cheaper = covers.stream().filter(a -> !facts.isMasterLead(a))
-        .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
-    if (cheaper.isPresent()) return cheaper.map(a -> new PlayDecision(a,
-        "지금은 낮은 일반 카드로도 확정 승구를 얻어, 주력 탑과 마이티를 모두 남깁니다.", true));
 
     // The retained top must actually bridge a gap below it. A ready main can
     // receive the return with its ordinary winner and save both special cards.
