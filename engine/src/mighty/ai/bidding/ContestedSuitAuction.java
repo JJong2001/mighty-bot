@@ -634,6 +634,7 @@ public final class ContestedSuitAuction {
     if (count < (strictPaired ? NAMED_COUNTER_MIN_PAIRS : CONTEST_SCREEN_PER_PROFILE))
       return BidPass.INSTANCE;
     BiddingAction best = BidPass.INSTANCE;
+
     for (var entry : totals.entrySet()) {
       if (!(entry.getKey() instanceof BidOffer offer)) continue;
       var estimate = entry.getValue();
@@ -652,7 +653,40 @@ public final class ContestedSuitAuction {
       }
       best = entry.getKey();
     }
+    // An established spread NT can have uneven positive settlements because
+    // different suits develop on different deals. Do not let one non-backrun
+    // collapse force a weaker suited bid when the advantage survives without
+    // its single best deal. A short sample or a collapsed backrun never qualifies.
+    if (!strictPaired && count == CONTEST_MAX_PER_PROFILE
+        && mighty.ai.planning.SpreadNoTrumpPlan.available(hand)) {
+      var baseline = totals.get(best);
+      for (var entry : totals.entrySet()) {
+        if (!(entry.getKey() instanceof BidOffer offer)
+            || offer.bid().trump() != Trump.NO_TRUMP
+            || offer.bid().points() != 16) continue;
+        var nt = entry.getValue();
+        if (!nt.risk.hasCollapsedBackRun()
+            && gainSurvivesWithoutBestPair(nt.sampleSettlements, baseline.sampleSettlements)
+            && gainSurvivesWithoutBestPair(nt.sampleSettlements, pass.sampleSettlements)) {
+          return offer;
+        }
+      }
+    }
+
     return best;
+  }
+
+  static boolean gainSurvivesWithoutBestPair(List<? extends Number> candidate,
+      List<? extends Number> alternative) {
+    if (candidate.size() < 2 || candidate.size() != alternative.size()) return false;
+    double sum = 0;
+    double best = 0;
+    for (int i = 0; i < candidate.size(); i++) {
+      double gain = candidate.get(i).doubleValue() - alternative.get(i).doubleValue();
+      sum += gain;
+      best = Math.max(best, gain);
+    }
+    return sum > best;
   }
 
   static BiddingAction bestScreenedChoice(

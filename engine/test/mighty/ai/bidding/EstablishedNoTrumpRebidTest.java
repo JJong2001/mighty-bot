@@ -1,6 +1,8 @@
 package mighty.ai.bidding;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -22,7 +24,7 @@ class EstablishedNoTrumpRebidTest {
   private static final Seat SELF = new Seat(0);
   private static final Seat RIVAL = new Seat(1);
 
-  private static BiddingState afterSeventeenHearts() {
+  private static BiddingState afterSixteenHearts() {
     var seats = List.of(SELF, RIVAL, new Seat(2), new Seat(3), new Seat(4));
     var auction = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), SELF)
         .submit(new PublicBid(SELF, offer(15, Trump.NO_TRUMP)))
@@ -30,12 +32,27 @@ class EstablishedNoTrumpRebidTest {
     for (int i = 2; i < seats.size(); i++) {
       auction = auction.submit(new PublicBid(seats.get(i), BidPass.INSTANCE));
     }
-    return auction.submit(new PublicBid(SELF, offer(16, Trump.NO_TRUMP)))
+    return auction;
+  }
+
+  private static BiddingState afterSeventeenHearts() {
+    return afterSixteenHearts().submit(new PublicBid(SELF, offer(16, Trump.NO_TRUMP)))
         .submit(new PublicBid(RIVAL, offer(17, Trump.HEART)));
   }
 
   private static BidOffer offer(int points, Trump trump) {
     return new BidOffer(new Bid(points, trump));
+  }
+
+  @Test
+  void spreadNoTrumpGainCannotDependOnOneBigPayout() {
+    var suited = List.of(16, 16, 20, 44, 22, 22);
+    assertTrue(ContestedSuitAuction.gainSurvivesWithoutBestPair(
+        List.of(28, -16, 28, 32, 160, 112), suited));
+    assertFalse(ContestedSuitAuction.gainSurvivesWithoutBestPair(
+        List.of(8, 8, 10, 20, 160, 11), suited));
+    assertFalse(ContestedSuitAuction.gainSurvivesWithoutBestPair(
+        List.of(28, 160), suited));
   }
 
   @Test
@@ -61,7 +78,15 @@ class EstablishedNoTrumpRebidTest {
 
   @Test
   void returnsToSeventeenNoTrumpWhenTheEarlyClubAdvantageDisappears() {
-    var auction = afterSeventeenHearts();
+    assertRebid(afterSeventeenHearts(), 17);
+  }
+
+  @Test
+  void defendsFifteenNoTrumpWithSixteenNoTrump() {
+    assertRebid(afterSixteenHearts(), 16);
+  }
+
+  private static void assertRebid(BiddingState auction, int points) {
     var view = new BiddingView(SELF, CardParser.parseList("SA SK SJ S3 CA CK C7 HA H3 JK"), 40, auction);
     var trace = new AuctionDiagnostics();
     var result = new RuleBiddingPolicy().choose(view, trace);
@@ -71,6 +96,6 @@ class EstablishedNoTrumpRebidTest {
         + " extraPairs=" + trace.counts.get(AuctionDiagnostics.Counter.EXTRA_PAIRS.ordinal())
         + " candidates=" + trace.outcomes(LegalBiddingActions.bidAndPassActions(auction), result);
     System.out.println(details);
-    assertEquals(offer(17, Trump.NO_TRUMP), result, details);
+    assertEquals(offer(points, Trump.NO_TRUMP), result, details);
   }
 }

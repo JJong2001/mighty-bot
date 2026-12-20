@@ -27,3 +27,22 @@ Related run: four of five passed. The archived case 7's earlier response
 to 16H still selects 17S rather than 16NT on the current branch; that
 independent earlier step is unchanged. The direct second-rebid test
 supplies the public 16NT and verifies the newly repaired 17H response.
+
+## Earlier response: 15NT / rival 16H
+
+This first rebid had a different cause. The live defense evaluator finished
+all six matched boards with no timeout. Pass totalled +50, 16NT +344 and
+17S +140. 16NT was in the candidate list. It had one main-suit collapse
+but no collapsed backrun. Because any collapse triggered the stricter
+paired comparison to pass, the dispersed 16NT payouts failed the gate;
+17S passed it with more uniform positive deltas.
+
+The best single 16NT-over-17S delta was +138; removing it leaves +66.
+Against pass, removing the best +152 still leaves +142. For the existing
+structurally supported spread-NT shape, a complete matched screen now
+allows the 16NT defense to win when its chip gain over both pass and the
+ordinary winner survives removing the largest favorable paired result.
+A collapsed backrun still disqualifies it. Partial screens, other hand
+structures, named-king counters and candidate generation are unchanged.
+This check is robustness to one payout, not a claim of statistical
+certainty from six boards.
