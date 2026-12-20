@@ -689,6 +689,6 @@ class RuleBiddingPolicyTest {
       return;
     }
     assertEquals(new CardFriend(CardParser.parse(expected)), plan.friend());
-    assertEquals(plan.friend(), new RuleFriendPolicy().choose(view));
+    assertEquals(plan.friend(), new RuleFriendPolicy().choose(view), plan::toString);
   }
 }

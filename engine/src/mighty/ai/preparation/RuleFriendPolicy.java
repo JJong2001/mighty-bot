@@ -19,6 +19,8 @@ import mighty.game.observation.FriendView;
 import mighty.game.rule.Rules;
 import mighty.model.Card;
 import mighty.model.Joker;
+import mighty.model.Rank;
+import mighty.model.StandardCard;
 import mighty.model.Trump;
 
 /** 기루의 마이티 확보와 노기루 공통 운영 계획의 지원 카드를 구분합니다. */
@@ -42,12 +44,6 @@ public final class RuleFriendPolicy implements FriendPolicy {
       return SpecialFriend.NONE;
     }
     var hand = BiddingHand.from(view.hand());
-    var retained = chooseExisting(view, hand);
-    return NoTrumpDistributionEvaluator.bestSupport(
-        hand, view.discardedCards(), view.contract(), view.contractHistory(), retained);
-  }
-
-  private FriendSelection chooseExisting(FriendView view, BiddingHand hand) {
     if (hand.hasMighty(Trump.NO_TRUMP)) {
       var support =
           BidderSupportPlan.forContract(
@@ -55,12 +51,23 @@ public final class RuleFriendPolicy implements FriendPolicy {
               .filter(plan -> !owns(view, plan.called()));
       if (support.isPresent()) {
         var plan = support.get();
-        return plan.callsNextHonor()
+        // 강한 공개 입찰과 보유 A 아래의 진입 물패가 함께 남으면 묻기 때의 납치 경로를 잇는다.
+        if (plan.callsNextHonor() && plan.called().rank() == Rank.KING
+            && ((mighty.game.bidding.BidOffer) plan.signal().action()).bid().points() >= 18
+            && hand.contains(new StandardCard(plan.transfer(), Rank.ACE))
+            && view.hand().stream().anyMatch(c -> c instanceof StandardCard entry
+                && entry.suit() == plan.transfer() && c.points() == 0
+                && !c.equals(Rules.gun(Trump.NO_TRUMP))))
+          return new CardFriend(plan.called());
+        var retained = plan.callsNextHonor()
             ? ContestedSuitAuction.preferredFriend(view, plan, chooseUsual(view, hand))
             : new CardFriend(plan.called());
+        return NoTrumpDistributionEvaluator.bestSupport(
+            hand, view.discardedCards(), view.contract(), view.contractHistory(), retained);
       }
     }
-    return chooseUsual(view, hand);
+    return NoTrumpDistributionEvaluator.bestSupport(
+        hand, view.discardedCards(), view.contract(), view.contractHistory(), chooseUsual(view, hand));
   }
 
   private FriendSelection chooseUsual(FriendView view, BiddingHand hand) {

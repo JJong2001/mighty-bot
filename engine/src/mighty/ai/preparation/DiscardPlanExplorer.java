@@ -44,7 +44,7 @@ final class DiscardPlanExplorer {
   }
 
   enum Route {
-    TWO_SOURCE_ENTRY, TUMBLE_ENTRY, LONG_SUIT_ENTRY, RUFF_RECOVERY,
+    TWO_SOURCE_ENTRY, TUMBLE_ENTRY, LONG_SUIT_ENTRY, RUFF_RECOVERY, BIDDER_ENTRY,
     MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
     RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
 
@@ -706,7 +706,7 @@ final class DiscardPlanExplorer {
             .ifPresent(p -> {
               var entry = lines.get(p.transfer().ordinal());
               if (entry.tops() > 0 && entry.hasWater() && entry.outside().contains(p.called()))
-                offer(Route.NAMED_KING_ENTRY, entry.suit(), new CardFriend(p.called()),
+                offer(Route.BIDDER_ENTRY, entry.suit(), new CardFriend(p.called()),
                     entry.high(), entry.low(), false);
             });
       }
@@ -1001,6 +1001,7 @@ final class DiscardPlanExplorer {
       if (returnPressure != null && returnPressure.friendMayReturn() > 0)
         projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
+        if (route == Route.BIDDER_ENTRY && !bid.equals(bids.get(0))) continue;
         if ((route == Route.TUMBLE_ENTRY || route == Route.LONG_SUIT_ENTRY)
             && !bid.equals(view.contract())) continue;
         if (route == Route.TWO_SOURCE_ENTRY && !bid.equals(bids.get(0))
