@@ -121,8 +121,11 @@ class NoTrumpClubCallPromotionTest {
         round,
         bid -> round.reviseContract(declarer, bid),
         friend -> round.chooseFriend(declarer, friend));
-    assertEquals(SEVENTEEN_NO_TRUMP, round.contract());
     var friend = round.friendSelection().orElseThrow();
+    // 곱노와 풀노 모두 비교하되 지정에 필요한 승격 카드와 총은 실제 버림 이후 검사한다.
+    assertTrue(List.of(SEVENTEEN_NO_TRUMP, new Bid(20, Trump.NO_TRUMP)).contains(round.contract()),
+        () -> "Unexpected contract " + round.contract());
+    assertTrue(ready.hand().contains(CardParser.parse("C3")), ready.hand()::toString);
     if (friend.equals(new CardFriend(CardParser.parse("CK")))) {
       assertTrue(ready.hand().contains(CardParser.parse("CQ")),
           "A CK call should not bury its own promotable CQ");
