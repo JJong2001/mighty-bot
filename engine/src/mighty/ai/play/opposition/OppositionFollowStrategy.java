@@ -17,6 +17,8 @@ final class OppositionFollowStrategy {
     if (closingRuff.isPresent()) return closingRuff.get();
     var closingFeed = ContractFailurePressure.supportWinningRuff(view, facts, legal);
     if (closingFeed.isPresent()) return closingFeed.get();
+    var rearRuff = protectAgainstRearFriend(view, facts, legal);
+    if (rearRuff.isPresent()) return rearRuff.get();
     var inferredSupport = OppositionSupport.feedInferredTrumpControl(view, facts, legal);
     if (inferredSupport.isPresent()) return inferredSupport.get();
     var connected = OppositionTrumpFollow.connectedControl(view, facts, legal);
@@ -141,6 +143,25 @@ final class OppositionFollowStrategy {
       return OppositionTrumpFollow.choose(view, facts, legal);
     }
     return FollowStrategy.choose(view, facts, legal);
+  }
+
+  private static Optional<PlayDecision> protectAgainstRearFriend(
+      View view, PlayFacts facts, List<Action> legal) {
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || !facts.allyWinning() || facts.isAllyTrickSecured()
+        || facts.remainingSeats().size() != 1
+        || facts.teams().friendSeat().filter(facts.remainingSeats()::contains).isEmpty()
+        || facts.cards().trumps().own().size() < 2) return Optional.empty();
+    var lead = facts.conditions().leadSuit();
+    var winner = facts.currentWinner().orElseThrow().action().card();
+    if (!(winner instanceof StandardCard card) || card.suit() != lead || trump.matches(lead)
+        || facts.cards().isVoid(facts.remainingSeats().get(0), lead)
+        || facts.cards().outsideCards(lead).stream().anyMatch(c -> c.rank().value() < card.rank().value()))
+      return Optional.empty();
+    return facts.winningActions().stream().filter(legal::contains)
+        .filter(a -> a.card() instanceof StandardCard c && trump.matches(c.suit()) && c.points() == 0)
+        .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "막자리 프렌드가 따라내면 동료를 넘으므로 낮은 간으로 막습니다.", true));
   }
 
   /** 공통 기한 판단을 통과한 뒤 마이티 소모와 조커 공격의 가치를 판단합니다. */

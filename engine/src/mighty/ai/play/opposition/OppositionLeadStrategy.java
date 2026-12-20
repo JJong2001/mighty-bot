@@ -1,5 +1,7 @@
 package mighty.ai.play.opposition;
 
+import mighty.game.friend.CardFriend;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -262,6 +264,22 @@ final class OppositionLeadStrategy {
     var suit = opening.card().suit();
     var lastSuit =
         Rules.conditionsFor(trump, last.number(), last.cards().get(0).action()).leadSuit();
+    // 주공이 초구에 프렌드를 찾고도 야당에 선을 넘긴 문양이다. 다른 문양에 간한 뒤
+    // 주공의 무문양이 드러나면 새 문양을 열기 전에 그 약점을 다시 압박한다.
+    if (!trump.matches(suit) && lastSuit != suit && !trump.matches(lastSuit)
+        && facts.teams().isAlly(first.winner()) && last.winner().equals(view.self())
+        && facts.teams().friendSeat().filter(s -> first.cards().stream()
+            .anyMatch(p -> p.seat().equals(s) && view.friendSelection().equals(new CardFriend(p.action().card()))))
+            .isPresent()
+        && facts.cards().isVoid(view.context().declarer(), lastSuit)
+        && !facts.cards().isVoid(view.context().declarer(), suit)
+        && last.cards().stream().anyMatch(p -> p.seat().equals(view.self())
+            && p.action().card() instanceof StandardCard c && trump.matches(c.suit()))) {
+      var water = ordinary.stream().filter(a -> a instanceof StandardPlay s && !s.call()
+          && s.card().suit() == suit && s.card().points() == 0).toList();
+      if (!water.isEmpty()) return Optional.of(new PlayDecision(PlaySupport.cheapest(water, view),
+          "간으로 잡은 뒤 야당이 이겼던 프렌드 호출 문양을 다시 압박합니다.", true));
+    }
     boolean tookTrumpLead =
         view.context().declarer().equals(last.leader()) && trump.matches(lastSuit);
     boolean alliedRuff =
