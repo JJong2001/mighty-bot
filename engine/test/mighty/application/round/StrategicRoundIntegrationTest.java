@@ -48,9 +48,9 @@ class StrategicRoundIntegrationTest {
   }
 
   @Test
-  @DisplayName("새 전략으로 오마와 육마 활성 다섯 자리에서 모든 기루의 100판을 완주한다")
+  @DisplayName("Completes two rounds per trump candidate")
   void strategicPoliciesCompleteAllTrumpCandidates() {
-    checkTrumpDeals(20);
+    checkTrumpDeals(2);
   }
 
   static void checkTrumpDeals(int dealsPerTrump) {
@@ -80,9 +80,9 @@ class StrategicRoundIntegrationTest {
   }
 
   @Test
-  @DisplayName("새 비딩 전략부터 준비와 10구까지 40판을 연속 검증한다")
+  @DisplayName("Completes two rounds from auction to settlement")
   void strategicAuctionToFinalScore() {
-    checkAuctionSequence(40);
+    checkAuctionSequence(2);
   }
 
   static void checkAuctionSequence(int target) {

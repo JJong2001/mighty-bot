@@ -19,8 +19,6 @@ def corePatterns = smokePatterns + [
 def slowPatterns = [
     'mighty.ai.bidding.RuleBiddingPolicyTest',
     'mighty.ai.play.TumbleRetainedAceReplayTest',
-    'mighty.application.round.StrategicRoundIntegrationTest.strategicPoliciesCompleteAllTrumpCandidates',
-    'mighty.application.round.StrategicRoundIntegrationTest.strategicAuctionToFinalScore',
     'mighty.application.match.MatchSessionTest.currentUiSessionCompletesTwentyRoundsAndRecordsCurrentEngine',
     'mighty.ai.preparation.NoTrumpUpgradeTest.comparesSeventeenNoTrumpAfterFifteenAwardWithFixedDiscards'
 ]
@@ -131,7 +129,6 @@ def deferredChecks = (experimentalPatterns + slowPatterns.findAll {
     'mighty.ai.bidding.FullNoTrumpHandoffTest.seedEightPublishesOnlyLegalPreparationChangesAndSettlesWithoutForcing',
     'mighty.ai.bidding.RuleBiddingPolicyTest.comparesFriendProspectWithTakingContract',
     'mighty.ai.bidding.RuleBiddingPolicyTest.comparesJokerSweepAgainstSuitedBid',
-    'mighty.ai.bidding.RuleBiddingPolicyTest.comparesMoreDealsForUncertainBids',
     'mighty.ai.bidding.RuleBiddingPolicyTest.comparesSeventeenNoTrumpWithSolidMainAndSeparateJokerFriendWin',
     'mighty.ai.bidding.RuleBiddingPolicyTest.comparesSupportOrLimitedLossWithLettingBidderPlay',
     'mighty.ai.bidding.RuleBiddingPolicyTest.comparesTheBiddersHonorWithTheUsualFriendAfterKitty',

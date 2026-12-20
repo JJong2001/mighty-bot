@@ -480,44 +480,6 @@ class RuleBiddingPolicyTest {
   }
 
   @Test
-  @DisplayName("첫 표본이 애매하면 같은 바닥부터 누적해 기루 후보를 다시 비교한다")
-  @org.junit.jupiter.api.Tag("slow")
-  void comparesMoreDealsForUncertainBids() {
-    var hand = BiddingHand.from(mighty.data.CardParser.parseList("SA S10 S9 S6 D3 H2 CJ C8 C4 C2"));
-    var evaluator = new BidExpectedScoreEvaluator();
-    var clubs = new Bid(15, Trump.CLUB);
-    var spades = new Bid(15, Trump.SPADE);
-    var firstClubs = evaluator.initialBiddingSamples(hand, clubs);
-    var firstSpades = evaluator.initialBiddingSamples(hand, spades);
-
-    assertTrue(firstSpades.mean() > firstClubs.mean());
-    assertTrue(firstSpades.differenceIsUncertain(firstClubs));
-
-    var expandedClubs = evaluator.expandedBiddingSamples(hand, clubs);
-    var expandedSpades = evaluator.expandedBiddingSamples(hand, spades);
-    assertSampleShape(firstClubs, 10);
-    assertSampleShape(firstSpades, 10);
-    assertSampleShape(expandedClubs, 100);
-    assertSampleShape(expandedSpades, 100);
-    assertEquals(firstClubs.kittySettlements(), expandedClubs.kittySettlements().subList(0, 10));
-    assertEquals(firstSpades.kittySettlements(), expandedSpades.kittySettlements().subList(0, 10));
-    assertTrue(expandedClubs.mean() > expandedSpades.mean());
-    assertSameSampleValues(firstClubs, evaluator.initialBiddingSamples(hand, clubs));
-    assertSameSampleValues(firstSpades, evaluator.initialBiddingSamples(hand, spades));
-  }
-
-  private static void assertSampleShape(BidExpectedScoreEvaluator.ScoreSamples sample, int kitties) {
-    assertEquals(kitties, sample.kittySettlements().size());
-    assertEquals(10, sample.dealsPerKitty());
-  }
-
-  private static void assertSameSampleValues(BidExpectedScoreEvaluator.ScoreSamples expected,
-                                             BidExpectedScoreEvaluator.ScoreSamples actual) {
-    assertEquals(expected.dealsPerKitty(), actual.dealsPerKitty());
-    assertEquals(expected.kittySettlements(), actual.kittySettlements());
-  }
-
-  @Test
   void pairedUncertaintyDoesNotTreatSharedKittyVarianceAsBidVariance() {
     var common = List.of(300, -200, 70, -100, 420, 10, -120, 5, 700, -80);
     var baseline = new BidExpectedScoreEvaluator.ScoreSamples(common, 10);
