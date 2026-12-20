@@ -194,6 +194,10 @@ class BiddingExamplesTest {
   void opensFullNoTrumpBeforeKittyWithBothSpecialsAndEstablishedHearts() {
     assertEquals(
         new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SA SK SQ HA HK HQ HJ H10 H6 JK", null));
+    assertEquals(
+        new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SA SK SQ DA DK DQ DJ D10 D6 JK", null));
+    assertNotEquals(
+        new BidOffer(new Bid(20, Trump.NO_TRUMP)), choose("SA SK SQ HA HK HQ HJ H10 H6 C2", null));
   }
 
   @Test

@@ -52,6 +52,22 @@ final class FirstBidPolicy {
     return offers.stream().filter(o -> !o.equals(nt)).toList();
   }
 
+  /** 바닥을 보지 않아도 마쪼와 일반 탑으로 모두 이기거나 장문양 한 장만 남는 패. */
+  boolean canOpenFullNoTrump() {
+    var nt = Trump.NO_TRUMP;
+    if (!hand.hasMighty(nt) || !hand.hasJoker()) return false;
+    int loose = 0;
+    for (var suit : Suit.values()) {
+      int length = hand.ordinaryHolding(suit, nt).size();
+      int tops = hand.ordinaryTopRunLength(suit, nt);
+      if (length == tops) continue;
+      // 단독 물패는 회수를 보장하지 않는다. 같은 문양에서 이미 과반을 소진할 수 있어야 한다.
+      loose += length - tops;
+      if (loose > 1 || tops + 2 < mighty.model.Rank.values().length - length) return false;
+    }
+    return true;
+  }
+
   boolean genuine(Bid bid) {
     var assessment = assessment(bid.trump());
     return assessment.canCompete() && bid.points() <= assessment.ceilingPoints();

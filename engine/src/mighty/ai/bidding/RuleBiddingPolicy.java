@@ -334,6 +334,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         && view.bidding().participants().format()
             == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING) {
       var policy = new FirstBidPolicy(hand);
+      if (publicBid == null && policy.canOpenFullNoTrump()) {
+        var full = new BidOffer(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP));
+        if (legal.contains(full)) return full;
+      }
       var candidates = policy.genuineOffers(legal);
       var kittyDevelopment = policy.kittyDevelopmentOffer(legal, candidates);
       if (kittyDevelopment.isEmpty() && (publicBid == null || publicBid.points() <= 15))
