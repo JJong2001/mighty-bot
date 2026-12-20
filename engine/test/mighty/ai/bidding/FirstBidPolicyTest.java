@@ -22,6 +22,19 @@ import org.junit.jupiter.api.Test;
 
 class FirstBidPolicyTest {
   @Test
+  void overlapDoesNotVetoIndependentRoutesOrOtherSuits() {
+    var clubs = new Bid(16, Trump.CLUB);
+    var hand = new FirstBidPolicy(BiddingHand.from(CardParser.parseList("SA SK CK CQ CJ C7 C2 D5 H4 H2")));
+    assertTrue(hand.dependsOnContestedSuit(clubs));
+    assertFalse(hand.dependsOnContestedSuit(new Bid(16, Trump.SPADE)));
+    for (var cards : List.of("SA SK CK CQ CJ C7 C2 D5 H4 JK",
+        "SA SK CA CQ CJ C10 C7 C2 D5 H4", "SA SK CK CQ CJ C7 C2 D5 H4 HA")) {
+      assertFalse(new FirstBidPolicy(BiddingHand.from(CardParser.parseList(cards)))
+          .dependsOnContestedSuit(clubs), cards);
+    }
+  }
+
+  @Test
   void openAtFifteenButKeepTheBridgeWhenContested() {
     checkBridge("HJ CJ D4 DK DQ C4 DJ C2 H8 JK", Trump.DIAMOND);
     checkBridge("H4 CA H8 HQ CJ H2 H6 D4 H9 S8", Trump.HEART);

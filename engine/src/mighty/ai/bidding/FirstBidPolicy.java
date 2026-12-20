@@ -100,6 +100,22 @@ final class FirstBidPolicy {
     return assessment.canCompete() && bid.points() <= assessment.ceilingPoints();
   }
 
+  /** 첫 응수에서 상대가 내 유일한 기루 후보를 먼저 불렀을 때만 적용한다. */
+  boolean dependsOnContestedSuit(Bid rival) {
+    var trump = rival.trump();
+    if (trump == Trump.NO_TRUMP || rival.points() < 15 || rival.points() > 16
+        || hand.hasJoker() || noTrump.canCompete()) return false;
+    var main = CandidateResources.from(hand, trump);
+    if (!assessment(trump).canCompete() || main.has(mighty.model.Rank.ACE)
+        || suits.stream().anyMatch(other -> other.trump() != trump && other.canCompete()
+            && other.ceilingPoints() > rival.points())) return false;
+    // 마이티가 있으면 상대의 프렌드로도 받을 수 있다. 별도 A나 긴 기루가 있으면 경쟁한다.
+    if (main.mighty()) return main.sideAces() == 0 && main.length() <= 5;
+    // 상위가 없는 짧은 기루는 바닥에서 기루와 회수 수단을 모두 얻어야 한다.
+    return main.length() <= 4 && !main.has(mighty.model.Rank.KING)
+        && !main.has(mighty.model.Rank.QUEEN) && main.sideAces() <= 1;
+  }
+
   Optional<BidOffer> kittyDevelopmentOffer(List<BidOffer> legal, List<BidOffer> existing) {
     if (existing.stream().anyMatch(offer -> offer.bid().trump() == Trump.NO_TRUMP)
         || !FlexibleNoTrumpOpening.canDevelopFromKitty(hand)) return Optional.empty();
