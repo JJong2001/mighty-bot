@@ -74,7 +74,7 @@ class DiscardPlanExplorerTest {
             () -> assertTrue(kept.contains(CardParser.parse("C6")) || kept.contains(CardParser.parse("CA")),
                 "Keep an available club to meet the Joker; do not pin an exact burial"),
             () -> assertTrue(CardParser.parseList("DA DK DQ DJ").contains(opening),
-                () -> "Start the established diamond run before seeking the Joker in clubs; was " + opening),
+                () -> "Start the established diamond run before seeking the Joker in clubs; was " + opening + " plan=" + plan),
             () -> assertTrue(published.contains(new Bid(20, Trump.DIAMOND))
                 && published.get(published.size() - 1).equals(new Bid(20, Trump.NO_TRUMP)),
                 "Advertise the diamond run before finishing at full no-trump"));
