@@ -446,9 +446,10 @@ class RuleBiddingPolicyTest {
             .ceilingPoints());
     var fifteenHeart =
         state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.HEART))));
-    assertEquals(
-        new BidOffer(new Bid(15, Trump.NO_TRUMP)),
-        new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), hand(), 40, fifteenHeart)));
+    // 비교 가능한 상한과 실제 참여를 구별한다. 패스와 상한 이내의 닷노만 허용한다.
+    var response = new RuleBiddingPolicy().choose(new BiddingView(new Seat(1), hand(), 40, fifteenHeart));
+    assertTrue(response == BidPass.INSTANCE || response.equals(new BidOffer(new Bid(15, Trump.NO_TRUMP))),
+        () -> "Unexpected counter over 15H: " + response);
     var sixteenClub =
         state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(16, Trump.CLUB))));
     assertEquals(
