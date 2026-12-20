@@ -205,6 +205,15 @@ final class OppositionLeadStrategy {
           .thenComparing(priority);
     }
     var candidates = defeated && safeAttacks.isEmpty() ? knownVoid : safeAttacks;
+    // 한 문양만 남고 주공이 무문양이면, 외부에 한 장만 남은 연결 점수는 낮은 쪽부터 압박한다.
+    if (!defeated && last.winner().equals(view.self())
+        && view.hand().stream().allMatch(c -> c instanceof StandardCard s && s.suit() == lastSuit)
+        && facts.cards().outsideCards(lastSuit).size() <= 1) {
+      var points = candidates.stream().filter(a -> a.card().points() > 0).toList();
+      if (points.size() > 1)
+        return points.stream().min(Comparator.comparingInt(a -> a.card().rank().value()))
+            .map(a -> new PlayDecision(a, "주공의 무문양을 낮은 점수로 이어서 압박합니다.", true));
+    }
     return candidates.stream()
         .min(priority.thenComparingInt(play -> PlaySupport.cost(play, view))
             .thenComparing(play -> play.card().toCode()))
