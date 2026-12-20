@@ -24,6 +24,31 @@ final class AuctionContinuation {
 
   private AuctionContinuation() {}
 
+  static AuctionContinuation.Outcome finishSplitEntry(
+      BiddingView focus, BidOffer first, Map<Seat, List<Card>> hands) {
+    var state = focus.bidding().submit(new PublicBid(focus.self(), first));
+    var policy = lightPolicy(focus.self(), AuctionContinuation::pairedEntryRoll);
+    boolean raised = false;
+    while (!state.isFinished()) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+      var actor = state.currentSeat().orElseThrow();
+      var action = actor.equals(focus.self()) ? BidPass.INSTANCE
+          : policy.apply(new BiddingView(actor, hands.get(actor), 0, state, focus.mode()));
+      raised |= action instanceof BidOffer;
+      state = state.submit(new PublicBid(actor, action));
+    }
+    return new Outcome(state, (BiddingResult) state.result().orElseThrow(), raised);
+  }
+
+  // Use the same disguise roll for the same opponent's nth decision on paired boards.
+  // The public auction still determines which offers are legal and which bands apply.
+  static int pairedEntryRoll(BiddingView view) {
+    var cards = view.hand().stream().map(Card::toCode).sorted().toList();
+    long ownActions = view.bidding().history().stream()
+        .filter(entry -> entry.seat().equals(view.self())).count();
+    return RuleBiddingPolicy.openingRoll(java.util.Objects.hash(cards, view.self().index(), ownActions));
+  }
+
   static Outcome allPass(BiddingView focus, BiddingAction first) {
     return finish(focus, first, Map.of(), null);
   }
@@ -71,6 +96,11 @@ final class AuctionContinuation {
   }
 
   static Function<BiddingView, BiddingAction> lightPolicy(Seat focus) {
+    return lightPolicy(focus, RuleBiddingPolicy::openingRoll);
+  }
+
+  private static Function<BiddingView, BiddingAction> lightPolicy(
+      Seat focus, java.util.function.ToIntFunction<BiddingView> roll) {
     Map<List<Card>, EarlyAuctionPlan.HandPlan> early = new HashMap<>();
     Map<List<Card>, List<BidAssessment>> full = new HashMap<>();
     var evaluator = new BiddingHandEvaluator();
@@ -90,7 +120,7 @@ final class AuctionContinuation {
         var plan = early.computeIfAbsent(
             view.hand(), cards -> EarlyAuctionPlan.assess(BiddingHand.from(cards)));
         if (plan.applies()) {
-          return plan.select(standing.bid(), RuleBiddingPolicy.openingRoll(view))
+          return plan.select(standing.bid(), roll.applyAsInt(view))
               .<BiddingAction>map(BidOffer::new).orElse(BidPass.INSTANCE);
         }
       }

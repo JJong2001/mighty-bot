@@ -47,3 +47,25 @@
 ### Q 이하의 장수 기준
 
 Q 이하에서는 최고 카드보다 기루 장수를 우선한다. 위 Q 다섯 장 기준은 J10을 함께 보유한 경우와 J 또는 10 이하가 최고인 다섯 장에도 동일하게 적용한다. 특수카드가 있으면 15 진입을 허용하고, 초구만 있으면 경계선으로 검토한다. 사이드 승구 수에 따른 14와 15 구분은 잠정 구현이다. 네 장에서 다섯 장으로 늘어나는 차이를 반영하며 여섯 장 이상은 기존 평가를 유지한다.
+
+## Personal K-high four-card entry
+
+Enabled in the personal build. Use `-Dmighty.experimental.splitFifteenEntry=false` to restore
+the previous personal heuristic. Non-opening decisions keep their existing policy. This applies only
+to a marginal five-player opening with one eligible K-high four-card trump
+holding, a side entry, no Mighty or Joker, and no independent competing plan.
+
+- 14 of the suit is the conservative entry (including on an incomplete run),
+  rather than asking that sparse sample results first justify raising 13 to 14.
+- First, draw paired hypothetical deals, let everyone pass over 15, and keep the
+  awarded contract fixed through preparation. The immediate 15 settlement must
+  still be positive after dropping its most favorable deal. An opponent's
+  overcall cannot help this test.
+- Only then compare normal paired first bids of 14 and 15 through standard
+  bidding, preparation, play, and immediate chip settlement. Let the rivals
+  continue bidding; the marginal opener passes subsequent offers. Paired rival
+  stochastic choices share a draw per hand, seat, and decision number. A 15 must
+  show a gain without its best pair and pass the existing suit-risk check.
+- Retain the previous personal opening by explicitly switching the flag off.
+  Validation limits: the rival policy is synthetic, the 12-board screen is
+  limited, and even a positive validation is not a claim about a human table.

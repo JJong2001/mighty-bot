@@ -113,6 +113,20 @@ public final class PreparationPlanner {
     return chooseSampled(view, history, false);
   }
 
+  /** Exact-contract preparation for the isolated hypothetical award; live planning is unchanged. */
+  public PreparationPlan chooseSampledKeeping(DiscardView view) {
+    var contract = view.contract();
+    var explorer = new DiscardPlanExplorer();
+    var candidates = explorer.sampledCandidates(view, contract).stream()
+        .filter(c -> c.plan().contract().equals(contract) && c.plan().publicReturn().isEmpty()).toList();
+    if (candidates.isEmpty()) {
+      candidates = explorer.candidatesForContract(view, contract, contract).stream()
+          .filter(c -> c.plan().publicReturn().isEmpty()).toList();
+    }
+    if (candidates.isEmpty()) throw new IllegalStateException("No exact plan for " + contract);
+    return PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, candidates));
+  }
+
   /** More expensive contract comparisons, reserved for confirmed scoring. */
   public PreparationPlan chooseSampledConfirmed(DiscardView view, List<Bid> history) {
     return chooseSampled(view, history, true);

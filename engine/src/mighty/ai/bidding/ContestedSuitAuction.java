@@ -676,6 +676,83 @@ public final class ContestedSuitAuction {
     return best;
   }
 
+  static BiddingAction splitFifteenOpening(
+      BiddingView view, BidOffer fourteen, AtomicReference<BiddingAction> fallback,
+      long deadline, LongConsumer shorten) {
+    var fifteen = new BidOffer(new Bid(15, fourteen.bid().trump()));
+    long stop = Math.min(deadline, System.nanoTime() + FIRST_OPENING_MAX_NANOS);
+    shorten.accept(stop);
+    var seats = view.bidding().participants().seats();
+    var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
+    var rival = seats.stream().filter(s -> !s.equals(view.self())).findFirst().orElseThrow();
+    var pool = new ArrayList<>(DeckFactory.create().stream()
+        .filter(c -> !view.hand().contains(c)).toList());
+    var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
+    AuctionDiagnostics.offered(List.of(fourteen, fifteen));
+    AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_CANDIDATES, 2);
+    try (var roundOnly = ChipEvaluation.roundOnly()) {
+      return compareSplitFifteen(view, fourteen, fifteen, fallback, order, seats, rival, pool,
+          random, trialService(), stop);
+    }
+  }
+
+  static boolean ownFifteenQualified(List<? extends Number> own) {
+    return gainSurvivesWithoutBestPair(own, Collections.nCopies(own.size(), 0));
+  }
+
+  private static BiddingAction compareSplitFifteen(
+      BiddingView view, BidOffer fourteen, BidOffer fifteen, AtomicReference<BiddingAction> fallback,
+      PlayOrder order, List<Seat> seats, Seat rival, List<Card> pool, Random random,
+      RoundService service, long stop) {
+    fallback.set(fourteen);
+    var held = new ArrayList<CompletedDeal>();
+    var own = new ArrayList<Number>();
+    var trace = AuctionDiagnostics.active();
+    if (trace != null) trace.splitEntry = "OWN_INCOMPLETE";
+    // Cost cap inherited from compareEntry: complete the two phases on the same draws.
+    int target = 2 * CONTEST_MAX_PER_PROFILE;
+    for (int i = 0; i < target; i++) {
+      if (System.nanoTime() >= stop) return fourteen;
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+      Collections.shuffle(pool, random);
+      var hands = dealHands(seats, view.self(), view.hand(), rival, pool);
+      var kitty = List.copyOf(pool.subList(40, 43));
+      var award = AuctionContinuation.allPass(view, fifteen);
+      // Qualify this contract without any benefit from an overcall or contract change.
+      var forced = playQuickAward(view, award, order, hands, kitty, service, true);
+      own.add(forced.settlement());
+      held.add(new CompletedDeal(hands, kitty, Map.of()));
+      if (trace != null) trace.splitOwn = own.size() + "/" + scoreSum(own);
+    }
+    if (!ownFifteenQualified(own)) {
+      if (trace != null) trace.splitEntry = "OWN_REJECTED";
+      return fourteen;
+    }
+    if (trace != null) trace.splitEntry = "AUCTION_INCOMPLETE";
+    var a = new Estimate();
+    var b = new Estimate();
+    for (var deal : held) {
+      if (System.nanoTime() >= stop) return fourteen;
+      var aw14 = AuctionContinuation.finishSplitEntry(view, fourteen, deal.hands());
+      var r14 = playQuickAward(view, aw14, order, deal.hands(), deal.kitty(), service);
+      if (System.nanoTime() >= stop) return fourteen;
+      var aw15 = AuctionContinuation.finishSplitEntry(view, fifteen, deal.hands());
+      var r15 = playQuickAward(view, aw15, order, deal.hands(), deal.kitty(), service);
+      a.add(r14, onDeclarerTeam(r14.result(), view.self()) == onDeclarerTeam(r14.result(), rival));
+      b.add(r15, onDeclarerTeam(r15.result(), view.self()) == onDeclarerTeam(r15.result(), rival));
+      AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
+    }
+    if (trace != null) trace.splitAuction = target + "/" + a.total() + "/" + b.total();
+    boolean better = gainSurvivesWithoutBestPair(b.sampleSettlements, a.sampleSettlements)
+        && checkMainSuit(fifteen, Map.of(fourteen, a, fifteen, b)).equals(fifteen);
+    if (trace != null) trace.splitEntry = better ? "FIFTEEN" : "AUCTION_REJECTED";
+    return better ? fifteen : fourteen;
+  }
+
+  private static double scoreSum(List<? extends Number> scores) {
+    return scores.stream().mapToDouble(Number::doubleValue).sum();
+  }
+
   static boolean gainSurvivesWithoutBestPair(List<? extends Number> candidate,
       List<? extends Number> alternative) {
     if (candidate.size() < 2 || candidate.size() != alternative.size()) return false;
@@ -1181,6 +1258,12 @@ public final class ContestedSuitAuction {
   static AuctionOutcome playQuickAward(
       BiddingView view, AuctionContinuation.Outcome auction, PlayOrder order,
       Map<Seat, List<Card>> hands, List<Card> kitty, RoundService service) {
+    return playQuickAward(view, auction, order, hands, kitty, service, false);
+  }
+
+  private static AuctionOutcome playQuickAward(
+      BiddingView view, AuctionContinuation.Outcome auction, PlayOrder order,
+      Map<Seat, List<Card>> hands, List<Card> kitty, RoundService service, boolean holdContract) {
     var award = auction.award();
     var history = auction.bidding().history();
     var round = RoundState.start(order, award, hands, kitty, history);
@@ -1188,7 +1271,7 @@ public final class ContestedSuitAuction {
     try {
       // 공개 전환은 열 장으로 정하고, 가상 바닥에서는 그 공약의 준비만 근사합니다.
       var offered = award.contract();
-      var before = PreparationPlanner.beforePublicBid(
+      var before = holdContract ? offered : PreparationPlanner.beforePublicBid(
           BiddingHand.from(hands.get(award.declarer())), offered, offered, award.declarer(), history)
           .orElse(offered);
       if (!before.equals(offered)) round.reviseContract(award.declarer(), before);
@@ -1200,8 +1283,9 @@ public final class ContestedSuitAuction {
       long discardStart = AuctionDiagnostics.start();
       try (var immediate = ChipEvaluation.roundOnly();
           var preparing = ChipEvaluation.preparing(award.declarer())) {
-        var plan = SAMPLED_PREPARATION.chooseSampled(
-            round.discardView(award.declarer()), round.contractHistory());
+        var plan = holdContract
+            ? SAMPLED_PREPARATION.chooseSampledKeeping(round.discardView(award.declarer()))
+            : SAMPLED_PREPARATION.chooseSampled(round.discardView(award.declarer()), round.contractHistory());
         mighty.ai.evaluation.PreparedRoundEvaluator.applyPreparation(round, plan);
       } finally {
         AuctionDiagnostics.end(AuctionDiagnostics.Phase.DISCARD, discardStart);

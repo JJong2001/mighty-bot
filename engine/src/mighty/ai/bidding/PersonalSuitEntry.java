@@ -16,6 +16,16 @@ import mighty.model.Suit;
 final class PersonalSuitEntry {
   private PersonalSuitEntry() {}
 
+  static Optional<BidOffer> splitOpening(BiddingView view, BiddingHand hand, BiddingAction personal) {
+    if (!Boolean.parseBoolean(System.getProperty("mighty.experimental.splitFifteenEntry", "true"))
+        || !view.bidding().history().isEmpty()
+        || !(personal instanceof BidOffer offer) || offer.bid().points() < 14) return Optional.empty();
+    var main = CandidateResources.from(hand, offer.bid().trump());
+    if (main.length() != 4 || !main.has(Rank.KING) || main.has(Rank.ACE)
+        || !main.hasSideOpening() || main.mighty() || main.joker()) return Optional.empty();
+    return Optional.of(new BidOffer(new mighty.game.bidding.Bid(14, offer.bid().trump())));
+  }
+
   static Optional<BiddingAction> decision(BiddingView view, BiddingHand hand) {
     if (view.bidding().participants().format() != DealFormat.FIVE_PLAYER_OPENING
         || view.hand().size() != 10) return Optional.empty();

@@ -150,13 +150,12 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     var fallback =
         new AtomicReference<BiddingAction>(
             view.bidding().history().isEmpty() ? forcedOpening(hand) : BidPass.INSTANCE);
-    if (deadline - System.nanoTime() <= 0) {
-      return fallback.get();
-    }
-    if (weakFifteenPercent < 0) {
-      var entry = PersonalSuitEntry.decision(view, hand);
-      if (entry.isPresent()) return entry.get();
-    }
+    var entry = weakFifteenPercent < 0
+        ? PersonalSuitEntry.decision(view, hand) : Optional.<BiddingAction>empty();
+    var split = entry.flatMap(action -> PersonalSuitEntry.splitOpening(view, hand, action));
+    split.ifPresent(fallback::set);
+    if (deadline - System.nanoTime() <= 0) return fallback.get();
+    if (entry.isPresent() && split.isEmpty()) return entry.orElseThrow();
     var job = new AtomicReference<FutureTask<BiddingAction>>();
     var extraAlarm = new AtomicReference<ScheduledFuture<?>>();
     var extraExpired = new AtomicBoolean();
@@ -172,6 +171,10 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     var task = new FutureTask<>(() -> {
       AuctionDiagnostics.enter(trace);
       try (var scoring = ChipEvaluation.bind(chipFrame)) {
+        if (split.isPresent()) {
+          return ContestedSuitAuction.splitFifteenOpening(
+              view, split.orElseThrow(), fallback, deadline, shorten);
+        }
         return choose(view, hand, fallback, deadline, shorten);
       } finally {
         AuctionDiagnostics.exit();

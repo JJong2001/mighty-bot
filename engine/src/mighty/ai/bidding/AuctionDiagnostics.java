@@ -61,6 +61,9 @@ final class AuctionDiagnostics {
     return results;
   }
 
+  volatile String splitEntry = "";
+  volatile String splitOwn = "";
+  volatile String splitAuction = "";
   volatile String baseline = "";
   volatile String additional = "";
   volatile String disguise = "not completed";
