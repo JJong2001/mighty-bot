@@ -97,5 +97,7 @@ class EstablishedNoTrumpRebidTest {
         + " candidates=" + trace.outcomes(LegalBiddingActions.bidAndPassActions(auction), result);
     System.out.println(details);
     assertEquals(offer(points, Trump.NO_TRUMP), result, details);
+    assertTrue(trace.counts.get(AuctionDiagnostics.Counter.BASE_PAIRS.ordinal()) > 0,
+        "Must compare matched deals rather than returning a shape-only bid: " + details);
   }
 }

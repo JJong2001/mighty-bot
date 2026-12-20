@@ -1,0 +1,1 @@
+7 FAIL org.opentest4j.AssertionFailedError: expected: <BidOffer[bid=Bid[points=17, trump=NO_TRUMP]]> but was: <BidOffer[bid=Bid[points=18, trump=CLUB]]>

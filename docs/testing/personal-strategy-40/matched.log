@@ -1,0 +1,2 @@
+left=PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[CQ, D7, S7], friend=CardFriend[card=HQ], reason=CALL_JOKER, openingLead=Optional[HA], secondLead=Optional[C3], publicReturn=Optional.empty] right=PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[CQ, D7, S7], friend=NONE, reason=CALL_JOKER, openingLead=Optional[HA], secondLead=Optional[C3], publicReturn=Optional.empty]
+PREP_PAIR row=96 n=12 fixed_better=8 tie=0 live_better=4 delta=28 fixed_wins=11 live_wins=4

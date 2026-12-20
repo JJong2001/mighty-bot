@@ -534,7 +534,9 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         || view.bidding().highestBid().orElseThrow().seat().equals(view.self())) return Optional.empty();
     if (!first) {
       // 내 15노에 대한 16기루 공격. 독립 회수가 충분하면 한 단계만 방어한다.
-      if (defendingFifteenNoTrump(view, view.bidding().highestBid().orElseThrow())
+      // Preserve the settlement comparison for the established spread-NT route.
+      if (!SpreadNoTrumpPlan.available(hand)
+          && defendingFifteenNoTrump(view, view.bidding().highestBid().orElseThrow())
           && joker && mighty && spades > 0 && ordinary >= 4 && entries >= 3
           && defenseOffers(view, hand, EarlyAuctionPlan.assess(hand), legal).stream()
               .anyMatch(o -> o.bid().equals(new Bid(16, nt)))) return legalEntry(legal, 16, nt);
