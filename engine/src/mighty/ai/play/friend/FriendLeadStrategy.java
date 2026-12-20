@@ -20,6 +20,12 @@ final class FriendLeadStrategy {
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
     List<Action> ordinary =
         PlaySupport.ordinary(legal, view).stream().filter(a -> !((StandardPlay) a).call()).toList();
+    var spent = FriendSupportIntent.spentOpeningSuit(view);
+    if (spent.isPresent()) {
+      var alternatives = ordinary.stream()
+          .filter(action -> ((StandardCard) action.card()).suit() != spent.get()).toList();
+      if (!alternatives.isEmpty()) ordinary = alternatives;
+    }
     var extraSupport = NoTrumpReturn.afterExtraSupportCall(view, facts, ordinary);
     if (extraSupport.isPresent()) {
       return extraSupport.get();

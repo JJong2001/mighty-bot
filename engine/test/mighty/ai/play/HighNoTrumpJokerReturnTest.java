@@ -40,6 +40,22 @@ class HighNoTrumpJokerReturnTest {
   private final RulePlayPolicy policy = new RulePlayPolicy();
 
   @ParameterizedTest
+  @ValueSource(strings = {"SK", "SQ", "SJ"})
+  void readsTheOpeningBeforeTheLowJokerCall(String opening) {
+    var history = List.of(
+        row(1, NT, p(0, opening), p(1, "S2"), p(2, "S4"), p(3, "S5"), p(4, "S7")),
+        row(2, NT, p(0, "D5"), p(1, "JK"), p(2, "D6"), p(3, "D7"), p(4, "D8")));
+    var view = withPriorContract(view(1, 0, NT, 16, "S3 S6 S8 S9 S10 H4 H5 C4", "",
+        JOKER_FRIEND, new RevealedFriend(FRIEND), history, List.of()), new Bid(16, Trump.CLUB));
+    assertEquals(opening.equals("SK"), FriendSupportIntent.spentOpeningSuit(view).isPresent());
+    if (opening.equals("SK")) {
+      for (var action : List.of(policy.choose(view), policy.chooseForContractTrial(view))) {
+        assertTrue(((StandardCard) action.card()).suit() != Suit.SPADE);
+      }
+    }
+  }
+
+  @ParameterizedTest
   @CsvSource({"16,17", "17,18", "18,19", "16,19"})
   void returnsTheLowRequestWithoutSeeingTheSpadeHonors(int prior, int points) {
     assertEquals(Suit.DIAMOND, fixedReturn(prior, points, Trump.SPADE, "S3 S6 S8 D4 D8 H4 H5 C3"));

@@ -16,6 +16,28 @@ public final class FriendSupportIntent {
 
   private FriendSupportIntent() {}
 
+  /** 조커프가 물패 호출을 받은 직후에만 초구의 연속 상위 신호를 읽는다. */
+  public static Optional<Suit> spentOpeningSuit(View view) {
+    var history = view.context().history();
+    if (view.contract().trump() != Trump.NO_TRUMP || history.size() != 2
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !(friend.card() instanceof Joker)) return Optional.empty();
+    var first = history.get(0);
+    var call = history.get(1);
+    var declarer = view.context().declarer();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (!first.leader().equals(declarer) || !first.winner().equals(declarer)
+        || !(first.cards().get(0).action() instanceof StandardPlay opening)
+        || opening.card().suit() != mighty.suit() || opening.card().rank() != Rank.KING
+        || !call.leader().equals(declarer) || !call.winner().equals(view.self())
+        || !(call.cards().get(0).action() instanceof StandardPlay request)
+        || request.call() || request.card().points() != 0 || request.card().suit() == mighty.suit()
+        || call.cards().stream().noneMatch(play -> play.seat().equals(view.self())
+            && play.action().card() instanceof Joker)) return Optional.empty();
+    // KQ가 이어졌다면 Q로 시작할 수 있었다. 마이티 소유를 확정하지 않는다.
+    return Optional.of(mighty.suit());
+  }
+
   /** 17~19노에서 조커를 부르기 전 주공이 마지막으로 공개한 기루 공약입니다. */
   public static Optional<Suit> jokerNoTrumpPriorSuit(View view) {
     var current = view.contract();
