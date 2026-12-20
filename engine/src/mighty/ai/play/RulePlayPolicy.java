@@ -534,6 +534,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (mighty.isEmpty()) {
       return Optional.empty();
     }
+    var ruff = openingSupportRuff(view, facts, legal, lead);
+    if (ruff.isPresent()) return ruff;
     var ordinaryAce = ordinaryOpeningWinner(view, facts, legal, lead, friend);
     if (ordinaryAce.isPresent()) {
       var ordinary =
@@ -545,6 +547,19 @@ public final class RulePlayPolicy implements PlayPolicy {
       return Optional.of(new PlayDecision(ordinary.action(), ordinary.reason(), true));
     }
     return mighty.map(action -> new PlayDecision(action, "주공의 초구 마이티 호출에 응답해 선을 확보합니다."));
+  }
+
+  private static Optional<PlayDecision> openingSupportRuff(
+      View view, PlayFacts facts, List<Action> legal, StandardPlay lead) {
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP || trump.matches(lead.card().suit())) return Optional.empty();
+    // 실린 점수가 있으면 재간 위험을 감수하지 않는다. 물패 호출은 일반 간으로도 지원한다.
+    return facts.winningActions().stream().filter(legal::contains)
+        .filter(a -> a.card() instanceof StandardCard c && trump.matches(c.suit()) && c.points() == 0)
+        .filter(a -> facts.isSecured(new PublicPlay(view.self(), a))
+            || facts.trickPoints() == 0 && facts.cards().trumps().own().size() > 1)
+        .min(java.util.Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "비점수 기루로 초구를 지원하고 마이티를 남깁니다.", true));
   }
 
   private static Optional<Action> ordinaryOpeningWinner(
