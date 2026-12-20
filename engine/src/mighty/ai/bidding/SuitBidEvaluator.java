@@ -9,6 +9,28 @@ final class SuitBidEvaluator {
 
   private SuitBidEvaluator() {}
 
+  /** A supplemental raise needs a playable line, not merely an entry or a special card. */
+  static boolean hasSupplementalControl(CandidateResources resources) {
+    if (!resources.hasSideOpening()) return false;
+
+    var trump = resources.hand().ordinaryHolding(resources.primary(), resources.trump());
+    int established = trump.consecutiveFrom(Rank.ACE);
+    boolean recovery = resources.mighty() || resources.joker();
+    // The first missing honor can be forced out. Count the run *under* that stopper,
+    // not the tops already spent getting there. Reserve the special for recovery.
+    int afterStopper = 0;
+    for (int value = Rank.ACE.value() - established - 1; value >= Rank.TWO.value(); value--) {
+      final int next = value;
+      if (trump.ranks().stream().noneMatch(rank -> rank.value() == next)) break;
+      afterStopper++;
+    }
+    if (established >= 2 || (recovery && afterStopper >= 2)) return true;
+
+    // An established side route can justify a short trump holding without assuming a sweep.
+    // These side cards exclude Mighty, leaving the special available for one recovery.
+    return recovery && resources.sideTopRun() >= 2 && resources.sideWater() <= 1;
+  }
+
   static BidAssessment assess(CandidateResources resources) {
     int length = resources.length();
     boolean specials = resources.mighty() || resources.joker();

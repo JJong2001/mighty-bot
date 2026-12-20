@@ -51,7 +51,7 @@ Q 이하에서는 최고 카드보다 기루 장수를 우선한다. 위 Q 다�
 ## Personal K-high four-card entry
 
 Enabled in the personal build. Use `-Dmighty.experimental.splitFifteenEntry=false` to restore
-the previous personal heuristic. Non-opening decisions keep their existing policy. This applies only
+the previous personal opening heuristic. This opening flag does not control responses. It applies only
 to a marginal five-player opening with one eligible K-high four-card trump
 holding, a side entry, no Mighty or Joker, and no independent competing plan.
 
@@ -69,3 +69,18 @@ holding, a side entry, no Mighty or Joker, and no independent competing plan.
 - Retain the previous personal opening by explicitly switching the flag off.
   Validation limits: the rival policy is synthetic, the 12-board screen is
   limited, and even a positive validation is not a claim about a human table.
+
+## Responding to a suited 15
+
+The supplemental suited 16 screen does not infer a trump campaign from an ace
+and an entry alone. Require a reachable trump run (already established, or
+promoted behind one stopper with a separate recovery) or an established side
+run when the bidder has few side cards to dispose of and a special reserved
+for recovery. A playable short suit remains eligible. Do not assume a specific
+kitty or friend; the paired play trials still determine the choice.
+
+Before publishing a new response to a suited 15, complete the existing minimum
+screen of common deals. A supplemental 16 must clear both pass and the best
+ordinary route on those same deals, without an observed main-suit collapse
+causing a backrun. An interrupted prefix keeps the established action. This
+does not change the personal 14/15 opening split or preparation after award.

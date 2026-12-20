@@ -99,6 +99,10 @@ public final class ContestedSuitAuction {
                 && (hand.hasMighty(trump) || hand.hasJoker());
           }
           var shape = CandidateResources.from(hand, trump);
+          if (isSuitedFifteen(bid) && offer.bid().points() == 16
+              && !supportsInitialSuitedSixteen(hand, offer.bid())) {
+            return shape.length() >= 3 && SuitBidEvaluator.hasSupplementalControl(shape);
+          }
           return SuitBidEvaluator.assess(shape).canCompete()
               || shape.length() >= 3
                   && (shape.has(Rank.ACE) || shape.has(Rank.KING))
@@ -537,6 +541,8 @@ public final class ContestedSuitAuction {
         : standing.seat();
     boolean compatibility = false;
     var own = BiddingHand.from(view.hand());
+    var sixteenResponse = firstDeclaration && isSuitedFifteen(bid)
+        ? new FirstBidPolicy(own) : null;
     boolean jokerDefense = defense && own.hasJoker();
     boolean guard = standing != null && RuleBiddingPolicy.defendingFifteenNoTrump(view, standing);
     boolean modelPressure = jokerDefense || defense && observed.size() == 1
@@ -608,13 +614,50 @@ public final class ContestedSuitAuction {
       paired.add(new CompletedDeal(hands, kitty, Map.copyOf(settlements)));
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
       completed++;
-      best = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
+      if (sixteenResponse != null) {
+        best = confirmedSuitedFifteenResponse(totals, kittyDevelopment, completed, sixteenResponse, best);
+      } else {
+        best = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
+      }
       if (defense) best = confirmedDefense(totals, own, namedKingCounter);
       if (guard && totals.get(best).risk.hasCollapsedBackRun()) best = BidPass.INSTANCE;
       publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
       if (!jokerDefense && completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
     }
     return new StandingComparison(best, byProfile);
+  }
+
+  private static boolean isSuitedFifteen(Bid bid) {
+    return bid != null && bid.points() == 15 && bid.trump() != Trump.NO_TRUMP;
+  }
+
+  static BiddingAction confirmedSuitedFifteenResponse(
+      Map<BiddingAction, Estimate> totals, Optional<BidOffer> kittyDevelopment, int completed,
+      FirstBidPolicy policy, BiddingAction established) {
+    var pass = totals.get(BidPass.INSTANCE);
+    if (completed < CONTEST_SCREEN_PER_PROFILE || pass.sampleSettlements.size() != completed) {
+      return established;
+    }
+    var ordinary = new LinkedHashMap<>(totals);
+    var supplemental = new LinkedHashMap<BiddingAction, Estimate>();
+    totals.forEach((action, estimate) -> {
+      if (action instanceof BidOffer offer && offer.bid().points() == 16
+          && offer.bid().trump() != Trump.NO_TRUMP && !policy.genuine(offer.bid())) {
+        ordinary.remove(action);
+        supplemental.put(action, estimate);
+      }
+    });
+    var verified = bestScreenedChoice(ordinary, kittyDevelopment, completed);
+    var baseline = ordinary.get(verified);
+    for (var entry : supplemental.entrySet()) {
+      var score = entry.getValue();
+      if (score.sampleSettlements.size() == completed && !score.risk.hasCollapsedBackRun()
+          && score.total() > totals.get(verified).total()
+          && score.confirmsRaiseOver(pass) && score.confirmsRaiseOver(baseline)) {
+        verified = entry.getKey();
+      }
+    }
+    return verified;
   }
 
   static boolean supportsInitialSuitedSixteen(BiddingHand rival, Bid bid) {
@@ -815,6 +858,8 @@ public final class ContestedSuitAuction {
         totals.size() + disguises.size());
     // An early prefix may promote a challenger. At a high standing bid,
     // each later prefix must still justify replacing the original baseline.
+    boolean suitedFifteenResponse = first != null && view.bidding().highestBid()
+        .map(b -> isSuitedFifteen(((BidOffer) b.action()).bid())).orElse(false);
     boolean anchoredRebid = first == null && !defense && view.bidding().highestBid()
         .map(b -> ((BidOffer) b.action()).bid().points() >= 17).orElse(false);
 
@@ -861,7 +906,9 @@ public final class ContestedSuitAuction {
           publish(fallback, best, AuctionDiagnostics.Choice.ADDITIONAL, totals);
           continue;
         }
-        var challenger = first == null ? bestChoice(totals) : bestFirstChoice(totals);
+        var challenger = suitedFifteenResponse
+            ? confirmedSuitedFifteenResponse(totals, Optional.empty(), pairs, first, best)
+            : first == null ? bestChoice(totals) : bestFirstChoice(totals);
         if (anchoredRebid) {
           var confirmed = confirmedStandingRebid(base.choice(), challenger, totals);
           if (!confirmed.equals(best)) {
