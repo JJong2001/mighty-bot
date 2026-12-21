@@ -2,7 +2,7 @@ param(
     [string]$Results = 'engine/build/test-results/test',
     [string]$Output = 'engine/build/bid-comparison.csv',
     [switch]$Partial,
-    [ValidateSet('e3b52e4','4266031')]
+    [ValidateSet('e3b52e4','4266031','e5d9664')]
     [string]$Baseline = 'e3b52e4'
 )
 $ErrorActionPreference = 'Stop'
@@ -21,8 +21,8 @@ function Get-IndexedCases($Rows) {
 
 $reference = Import-Csv "$PSScriptRoot/$Baseline.csv" -Encoding UTF8
 $before = Get-IndexedCases $reference
-$expected = if ($Baseline -eq '4266031') { 1928 } else { 1923 }
-$passes = if ($Baseline -eq '4266031') { 1922 } else { 1913 }
+$expected = @{e3b52e4=1923; '4266031'=1928; e5d9664=1934}[$Baseline]
+$passes = @{e3b52e4=1913; '4266031'=1922; e5d9664=1933}[$Baseline]
 if ($before.Count -ne $expected -or @($reference | Where-Object Status -eq PASS).Count -ne $passes) {
     throw 'Invalid reference suite'
 }
