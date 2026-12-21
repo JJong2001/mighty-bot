@@ -464,6 +464,7 @@ public final class ContestedSuitAuction {
         }
       }
       best = bestChoice(totals);
+      best = checkFriendAlternative(best, totals, BiddingHand.from(view.hand()), bid);
       completed.addAll(paired);
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, paired.size());
       publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
@@ -656,12 +657,31 @@ public final class ContestedSuitAuction {
     return new StandingComparison(best, byProfile);
   }
 
+  private static BiddingAction checkFriendAlternative(BiddingAction choice,
+      Map<BiddingAction, Estimate> totals, BiddingHand hand, Bid rival) {
+    if (rival == null || rival.points() < 15 || rival.trump() == Trump.NO_TRUMP
+        || !hand.hasMighty(rival.trump()) || !(choice instanceof BidOffer offer)
+        || offer.bid().trump() == Trump.NO_TRUMP || !totals.containsKey(BidPass.INSTANCE))
+      return choice;
+    var shape = CandidateResources.from(hand, offer.bid().trump());
+    if (shape.length() > 4 || singletonAceDefense(hand, rival)) return choice;
+    if (offer.bid().points() <= SuitBidEvaluator.assess(shape).ceilingPoints()) return choice;
+    // 자기 상한 밖의 짧은 기루로 손실을 줄이려면 충분한 배분에서 패스와 비교한다.
+    var estimate = totals.get(choice);
+    var pass = totals.get(BidPass.INSTANCE);
+    return estimate.total() > 0 || (estimate.sampleSettlements.size() >= NAMED_COUNTER_MIN_PAIRS
+        && estimate.confirmsRaiseOver(pass))
+        ? choice : BidPass.INSTANCE;
+  }
+
   private static boolean supportsRecoveryContest(BiddingHand hand, Bid rival) {
+    if (!hand.hasJoker() || hand.hasMighty(Trump.NO_TRUMP)) return false;
     if (FlexibleNoTrumpOpening.ordinaryWins(hand) >= 5
         && FlexibleNoTrumpOpening.supportedBySpreadTops(hand, rival.points())) return true;
     // 겹친 문양의 상위를 직접 막고 다른 문양에서 회수할 수 있는 개발형 노기루.
     var nt = Trump.NO_TRUMP;
-    return java.util.Arrays.stream(Suit.values()).anyMatch(s -> rival.trump().matches(s)
+    return rival.points() == 15
+        && java.util.Arrays.stream(Suit.values()).anyMatch(s -> rival.trump().matches(s)
         && hand.ordinaryTopRunLength(s, nt) >= 2
         && FlexibleNoTrumpOpening.ordinaryWins(hand) > hand.ordinaryTopRunLength(s, nt))
         && NoTrumpBidEvaluator.assess(CandidateResources.from(hand, nt), List.of())
@@ -800,6 +820,11 @@ public final class ContestedSuitAuction {
           continue;
         }
         var challenger = first == null ? bestChoice(totals) : bestFirstChoice(totals);
+        var standing = view.bidding().highestBid();
+        if (standing.isPresent() && first == null && !defense) {
+          challenger = checkFriendAlternative(challenger, totals, BiddingHand.from(view.hand()),
+              ((BidOffer) standing.orElseThrow().action()).bid());
+        }
         if (first != null && challenger == BidPass.INSTANCE && best instanceof BidOffer prior
             && prior.bid().trump() == Trump.NO_TRUMP && pairs < NAMED_COUNTER_MIN_PAIRS
             && !totals.get(best).risk.hasCollapsedBackRun()
