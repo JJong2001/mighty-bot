@@ -1,0 +1,16 @@
+# Safety/conservative reference only; not installed in the launcher.
+# The code defaults for the twelve shipped strategy mechanisms remain untouched.
+-Dmighty.experimental.noTrumpRebidPaths=false
+-Dmighty.experimental.noTrumpNamedAcePromotion=false
+-Dmighty.experimental.friendEntryPlanning=false
+-Dmighty.experimental.trialJokerRecovery=false
+-Dmighty.experimental.declarerJokerManagement=false
+-Dmighty.experimental.friendJokerManagement=false
+-Dmighty.experimental.oppositionJokerManagement=false
+-Dmighty.experimental.oppositionSuitSharing=false
+-Dmighty.experimental.jointContractPlanning=false
+-Dmighty.experimental.preserveOperationalBurials=false
+-Dmighty.experimental.oppositionDefenseDeadline=false
+-Dmighty.experimental.oppositionResidualSuit=false
+-Dmighty.experimental.sharedPreparationDeadline=false
+-Dmighty.experimental.cacheCompletedRiskProofs=false
