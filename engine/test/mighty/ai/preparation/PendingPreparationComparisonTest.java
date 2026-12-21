@@ -156,54 +156,46 @@ class PendingPreparationComparisonTest {
 
   @Test
   void comparesTheIndependentReturnAndImmediateClubEntryOnTheSamePreparation() {
-    var award = new Bid(15,Trump.HEART);
+    // 실제 묻기에서는 D4가 빠질 수 있다. 운영 일치는 PreparationConnectionTest에서 검증한다.
+    var award = new Bid(15, Trump.HEART);
     var seen = CardParser.parseList("S4 SA DA C2 C4 H6 H9 HQ HA JK D4 HK CA");
-    var auction = List.of(new PublicBid(SELF,new BidOffer(award)));
-    var own = seen.subList(0,10);
-    var kitty = seen.subList(10,13);
     var pool = new ArrayList<>(DeckFactory.create());
     pool.removeAll(seen);
-    var service=RoundService.strategic();
-    var exemplar=PreparedRoundEvaluator.createRound(own,award,kitty,pool,auction);
-    exemplar.takeKitty(SELF);
-    service.advance(exemplar);
-    var afterDiscard=exemplar.contractHistory();
-    var discarded=exemplar.friendView(SELF).discardedCards();
-    service.advance(exemplar);
-    var last=exemplar.contractHistory();
-    var friend=exemplar.friendSelection().orElseThrow();
-    var opening=new mighty.ai.play.RulePlayPolicy().choose(exemplar.currentView()).card();
-    var d4=(StandardCard) CardParser.parse("D4");
-    System.out.printf("PREP_ACTUAL row=101 history=%s friend=%s buried=%s opening=%s%n",last,friend,discarded,opening);
-    if(exemplar.contract().trump()!=Trump.NO_TRUMP || discarded.contains(d4) || !(opening instanceof StandardCard actual)) return;
-    var before=List.copyOf(afterDiscard.subList(1,afterDiscard.size()));
-    var after=List.copyOf(last.subList(afterDiscard.size(),last.size()));
-    var a = new PreparedRoundEvaluator.ResolvedPreparation(before,discarded,after,friend,
-        Optional.of(d4),Optional.empty(),Optional.empty());
-    var b = new PreparedRoundEvaluator.ResolvedPreparation(before,discarded,after,friend,
-        Optional.of(actual),Optional.empty(),Optional.empty());
-    int better=0,tie=0,worse=0,delta=0;
-    for(int i=0;i<24;i++){
-      var draw=new ArrayList<>(pool);
-      Collections.shuffle(draw,new Random(101700L+i));
-      int x=openingPairScore(own,kitty,draw,award,auction,service,a);
-      int y=openingPairScore(own,kitty,draw,award,auction,service,b);
-      int d=x-y; delta+=d;
-      if(d>0)better++; else if(d<0)worse++; else tie++;
+    assertEquals(40, pool.size());
+    var plan = new PreparedRoundEvaluator.ResolvedPreparation(
+        List.of(new Bid(17, Trump.NO_TRUMP)), CardParser.parseList("S4 C4 H6"), List.of(),
+        new CardFriend(CardParser.parse("DK")));
+    var service = RoundService.strategic();
+    int better = 0, tie = 0, worse = 0, delta = 0;
+    for (int i = 0; i < 24; i++) {
+      var draw = new ArrayList<>(pool);
+      Collections.shuffle(draw, new Random(101700L + i));
+      int left = openingPairScore(seen, draw, award, service, plan, "D4");
+      int right = openingPairScore(seen, draw, award, service, plan, "C2");
+      int difference = left - right;
+      delta += difference;
+      if (difference > 0) better++;
+      else if (difference < 0) worse++;
+      else tie++;
     }
-    System.out.printf("PREP_OPENING_PAIR row=101 left=D4 right=%s n=24 better=%d tie=%d worse=%d delta=%d%n",
-        opening,better,tie,worse,delta);
+    assertEquals(24, better + tie + worse);
+    System.out.printf("PREP_OPENING_PAIR row=101 left=D4 right=C2 n=24 better=%d tie=%d worse=%d delta=%d%n",
+        better, tie, worse, delta);
   }
 
-  private static int openingPairScore(List<Card> own,List<Card> kitty,List<Card> draw,Bid award,
-      List<PublicBid> auction,RoundService service,PreparedRoundEvaluator.ResolvedPreparation plan) {
-    var round=PreparedRoundEvaluator.createRound(own,award,kitty,draw,auction);
+  private static int openingPairScore(List<Card> seen, List<Card> draw, Bid award,
+      RoundService service, PreparedRoundEvaluator.ResolvedPreparation plan, String first) {
+    var round = PreparedRoundEvaluator.createRound(seen.subList(0, 10), award,
+        seen.subList(10, 13), draw, List.of(new PublicBid(SELF, new BidOffer(award))));
     round.takeKitty(SELF);
-    PreparedRoundEvaluator.applyPreparation(round,plan);
-    var result=service.playToEnd(round);
-    return RoundSettlement.settle(result,plan.friend()==mighty.game.friend.SpecialFriend.NONE,
-        CHIPS,0,new Random(2026)).net(SELF);
-
+    PreparedRoundEvaluator.applyPreparation(round, plan);
+    assertEquals(plan.friend(), round.friendSelection().orElseThrow());
+    assertEquals(new Bid(17, Trump.NO_TRUMP), round.contract());
+    var action = new mighty.game.action.StandardPlay((StandardCard) CardParser.parse(first), false);
+    round.play(new mighty.game.trick.PublicPlay(SELF, action));
+    var result = service.playToEnd(round);
+    assertEquals(action, round.history().get(0).cards().get(0).action());
+    return RoundSettlement.settle(result, false, CHIPS, 0, new Random(2026)).net(SELF);
   }
 
   @Test
