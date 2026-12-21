@@ -320,17 +320,29 @@ public final class PreparationPlanner {
   public PreparationPlan withOptionalNoTrumpPlans(DiscardView view, List<Bid> history,
       PreparationPlan base, boolean quick) {
     var selected = withMidToss(view, history, base, quick);
-    if (!Boolean.getBoolean(FRIEND_ENTRY_PLANNING) || history.isEmpty()) return selected;
+    boolean namedAce = Boolean.getBoolean(FRIEND_ENTRY_PLANNING);
+    boolean deficitHonor = Boolean.getBoolean(DeficitHonorFriend.OPTION);
+    if ((!namedAce && !deficitHonor) || history.isEmpty()) return selected;
     var frame = mighty.game.round.ChipEvaluation.current();
     if (frame != null && (frame.table().active().size() != 5
         || !frame.numbering().isEmpty() || !frame.declarer().equals(view.self()))) return selected;
     if (selected.requestsMidToss() || selected.requestsNoTrumpSupportTrial()) return selected;
-    var entries = FriendEntryPlanning.candidates(view, history, selected);
+    var entries = new ArrayList<PreparationPlan>();
+    if (namedAce) entries.addAll(FriendEntryPlanning.candidates(view, history, selected));
+    var deficitEntries = deficitHonor ? DeficitHonorFriend.candidates(view, selected)
+        .stream().filter(p -> qualifyNoTrump(view.hand(), p).isPresent()).toList()
+        : List.<PreparationPlan>of();
+    entries.addAll(deficitEntries);
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
-    trace.fine(() -> "D06 candidates=" + entries.size() + " contract=" + selected.contract()
+    trace.fine(() -> "D06 candidates=" + (entries.size()-deficitEntries.size())
+        + " contract=" + selected.contract()
         + " quick=" + quick);
-    return preparedScores.compareFriendEntries(history, view.hand(),
+    if (deficitHonor) trace.fine(() -> "D13 candidates=" + deficitEntries);
+    var compared = preparedScores.compareFriendEntries(history, view.hand(),
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), selected, entries, quick);
+    if (deficitHonor && !deficitEntries.isEmpty()) trace.fine(() -> "D13 selected="
+        + DeficitHonorFriend.REASON.equals(compared.reason()) + " plan=" + compared);
+    return compared;
   }
 
   /** Same public plan selection in live preparation and the hypothetical award. */
