@@ -17,7 +17,7 @@ public final class CardResources {
   private final boolean reuse;
   private final java.util.Map<mighty.game.action.Action, java.util.Map<Suit, ProtectionOutlook>>
       protection = new java.util.HashMap<>();
-  private final java.util.Map<mighty.game.action.Action, Integer> losses =
+  private final java.util.Map<mighty.game.action.Action, ControlExposure> losses =
       new java.util.HashMap<>();
   private final java.util.Map<mighty.game.action.Action, Integer> exposures =
       new java.util.HashMap<>();
@@ -235,13 +235,36 @@ public final class CardResources {
 
   /** 같은 점수를 지원해도 남은 기루 수비와 독립 탑의 손실은 다릅니다. */
   public int controlLoss(mighty.game.action.Action action) {
+    // 진단과 무손실 여부만 사용한다. 서로 다른 위험을 점수로 환산하지 않는다.
+    var lost = exposure(action);
+    return Math.max(lost.protectedPoints(), Math.max(lost.ruffs(), lost.guards()));
+  }
+
+  public record ControlExposure(boolean trumpGuard, int ruffs, int guards, int protectedPoints)
+      implements Comparable<ControlExposure> {
+    private static final java.util.Comparator<ControlExposure> ORDER =
+        java.util.Comparator.comparing(ControlExposure::trumpGuard)
+            .thenComparingInt(ControlExposure::ruffs)
+            .thenComparingInt(ControlExposure::guards)
+            .thenComparingInt(ControlExposure::protectedPoints);
+
+    @Override
+    public int compareTo(ControlExposure other) {
+      return ORDER.compare(this, other);
+    }
+  }
+
+  public ControlExposure exposure(mighty.game.action.Action action) {
     return reuse
         ? losses.computeIfAbsent(action, this::computeControlLoss)
         : computeControlLoss(action);
   }
 
-  private int computeControlLoss(mighty.game.action.Action action) {
-    int loss = 0;
+  private ControlExposure computeControlLoss(mighty.game.action.Action action) {
+    boolean trumpGuard = false;
+    int guards = 0;
+    int protectedPoints = 0;
+    int ruffs = 0;
     for (Suit suit : Suit.values()) {
       if (view.role() == Role.OPPOSITION
           && !view.contract().trump().matches(suit)
@@ -253,17 +276,18 @@ public final class CardResources {
       if ((view.contract().trump().matches(suit) || before.highest().points() > 0)
           && before.maximumRounds() > 0
           && before.survivesWorst()
-          && !remaining.survivesWorst())
-        // 일반 문양의 잠재 한 구와, 간·순회까지 제어하는 기루 수비는 기능이 다릅니다.
-        loss += view.contract().trump().matches(suit) ? 4 : 1;
-      loss += Math.max(0, before.protectedPoints() - remaining.protectedPoints());
+          && !remaining.survivesWorst()) {
+        guards++;
+        trumpGuard |= view.contract().trump().matches(suit);
+      }
+      protectedPoints += Math.max(0, before.protectedPoints() - remaining.protectedPoints());
     }
     if (action.card() instanceof StandardCard used
         && view.contract().trump().matches(used.suit())
         && !facts.winningActions().contains(action)) {
-      loss += 2 * Math.max(0, potentialRuffs(null) - potentialRuffs(action));
+      ruffs = Math.max(0, potentialRuffs(null) - potentialRuffs(action));
     }
-    return loss;
+    return new ControlExposure(trumpGuard, ruffs, guards, protectedPoints);
   }
 
   /** 같은 문양의 서열 수비와 별도로 결장 사이드의 간 기회를 셉니다. 확정 승수는 아닙니다. */
@@ -302,22 +326,22 @@ public final class CardResources {
         || facts.conditions().jokerCalled()
         || facts.cards().isDesignatedFriendCard(selected.action().card())) return selected;
     if (ScoreSupport.decisive(view, facts, legal).isPresent()) return selected;
-    int selectedLoss = controlLoss(selected.action());
+    var selectedLoss = exposure(selected.action());
     int selectedExposure = forcedPointExposure(selected.action());
-    if (selectedLoss == 0 && selectedExposure == 0) return selected;
+    if (controlLoss(selected.action()) == 0 && selectedExposure == 0) return selected;
     boolean securedSupport = facts.isAllyTrickSecured();
     return PlaySupport.ordinary(legal, view).stream()
         .filter(a -> !facts.winningActions().contains(a))
         .filter(
             a ->
-                controlLoss(a) < selectedLoss
-                    || controlLoss(a) == selectedLoss && forcedPointExposure(a) < selectedExposure)
+                exposure(a).compareTo(selectedLoss) < 0
+                    || exposure(a).equals(selectedLoss) && forcedPointExposure(a) < selectedExposure)
         .filter(a -> PointExposurePlan.allows(view, facts, a))
         .filter(
             a ->
                 a.card().points() <= selected.action().card().points()
                     || securedSupport
-                    || controlLoss(a) < selectedLoss)
+                    || exposure(a).compareTo(selectedLoss) < 0)
         .filter(a -> !securedSupport || a.card().points() >= selected.action().card().points())
         .filter(
             a ->
@@ -325,8 +349,8 @@ public final class CardResources {
                     || a.card().points() <= selected.action().card().points()
                     || !ScoreSupport.lossWouldDefeatContract(view, facts, a.card().points()))
         .min(
-            java.util.Comparator.<mighty.game.action.Action>comparingInt(
-                    a -> controlLoss(a) + (facts.allyWinning() ? 0 : a.card().points()))
+            java.util.Comparator.comparing(this::exposure)
+                .thenComparingInt(a -> facts.allyWinning() ? 0 : a.card().points())
                 .thenComparing(supportOrder()))
         .map(a -> new PlayDecision(a, selected.reason() + " 제출 후 문양 받침과 이후 간 기회를 비교해 수비를 보존합니다."))
         .orElse(selected);
@@ -364,7 +388,7 @@ public final class CardResources {
   }
 
   public java.util.Comparator<mighty.game.action.Action> supportOrder() {
-    return java.util.Comparator.comparingInt(this::controlLoss)
+    return java.util.Comparator.comparing(this::exposure)
         .thenComparingInt(this::forcedPointExposure)
         .thenComparing(a -> preservationCost(a.card()));
   }
@@ -389,7 +413,7 @@ public final class CardResources {
         .filter(a -> a.card().points() > 0 && !facts.isSuitTop(a.card()))
         .filter(a -> !facts.winningActions().contains(a))
         .filter(a -> forcedPointExposure(a) < exposure)
-        .filter(a -> controlLoss(a) <= controlLoss(selected.action()))
+        .filter(a -> exposure(a).compareTo(exposure(selected.action())) <= 0)
         .min(supportOrder())
         .map(
             a ->
@@ -460,7 +484,7 @@ public final class CardResources {
         .filter(a -> view.contract().trump().matches(((StandardCard) a.card()).suit()))
         .filter(facts.winningActions()::contains)
         .filter(a -> facts.isSecured(new mighty.game.trick.PublicPlay(view.self(), a)))
-        .filter(a -> controlLoss(a) < controlLoss(selected.action()))
+        .filter(a -> exposure(a).compareTo(exposure(selected.action())) < 0)
         .filter(
             a -> {
               int target =
@@ -518,7 +542,7 @@ public final class CardResources {
                           || facts.winningActions().contains(selected.action())
                           || !facts.winningActions().contains(a))) return false;
                   return (closesWindow
-                          || controlLoss(a) <= controlLoss(selected.action())
+                          || exposure(a).compareTo(exposure(selected.action())) <= 0
                               && forcedPointExposure(a) <= forcedPointExposure(selected.action()))
                       && (leading || retainsFriendlyAccess(a));
                 })

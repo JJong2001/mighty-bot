@@ -40,7 +40,7 @@ public final class JokerCallPlan {
             || facts.cards().outsideCards(gun.suit()).stream().noneMatch(card ->
                 card.rank().value() > gun.rank().value()
                     && card.rank().value() < other.card().rank().value()))
-        .filter(other -> resources.controlLoss(other) <= resources.controlLoss(low)
+        .filter(other -> resources.exposure(other).compareTo(resources.exposure(low)) <= 0
             && resources.forcedPointExposure(other) <= resources.forcedPointExposure(low))
         .filter(other -> facts.board().planAfter(view, other).leadProspect()
             == facts.board().planAfter(view, low).leadProspect())

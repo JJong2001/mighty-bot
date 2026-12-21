@@ -133,7 +133,7 @@ final class DeclarerShedding {
             .min(
                 Comparator.<Action>comparingDouble(
                         a -> points + a.card().points() + behind + resources.forcedPointExposure(a))
-                    .thenComparingInt(a -> resources.controlLoss(a))
+                    .thenComparing(resources::exposure)
                     .thenComparingInt(a -> -a.card().points())
                     .thenComparingInt(a -> -((StandardCard) a.card()).rank().value()));
     if (shed.isPresent()
@@ -164,7 +164,7 @@ final class DeclarerShedding {
         && !facts.allyWinning() && !facts.winningActions().isEmpty()) {
       var alternative = position.inSuit(point.suit()).stream()
           .filter(a -> a.card().points() == 0 && water.contains(a.card()))
-          .filter(a -> resources.controlLoss(a) <= resources.controlLoss(shed.get()))
+          .filter(a -> resources.exposure(a).compareTo(resources.exposure(shed.get())) <= 0)
           .filter(a -> resources.forcedPointExposure(a) <= resources.forcedPointExposure(shed.get()))
           .findFirst();
       if (alternative.isPresent())

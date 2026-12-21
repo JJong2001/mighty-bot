@@ -97,7 +97,7 @@ final class OppositionSupport {
                 && !view.contract().trump().matches(((StandardCard) a.card()).suit())
                 && !facts.isMasterLead(a)
                 && !resources.after(null, ((StandardCard) a.card()).suit()).survivesWorst()))
-        .min(Comparator.comparingInt((Action a) -> resources.controlLoss(a))
+        .min(Comparator.comparing(resources::exposure)
             .thenComparingInt(a -> sideLength(view, (StandardCard) a.card()))
             .thenComparing(resources.supportOrder()))
         .map(a -> new PlayDecision(a, closes

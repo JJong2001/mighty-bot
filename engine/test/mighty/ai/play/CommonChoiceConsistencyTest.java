@@ -11,6 +11,20 @@ import org.junit.jupiter.api.Test;
 
 class CommonChoiceConsistencyTest {
   @Test
+  void losingTrumpControlCannotBeOffsetByAddingUnrelatedPointCover() {
+    var lostTrump = new CardResources.ControlExposure(true, 0, 1, 0);
+    var lostRuff = new CardResources.ControlExposure(false, 1, 0, 0);
+    var loosePoints = new CardResources.ControlExposure(false, 0, 0, 4);
+    assertTrue(lostTrump.compareTo(lostRuff) > 0);
+    assertTrue(lostRuff.compareTo(loosePoints) > 0);
+    var v = coverView(false);
+    var facts = new PlayFacts(v);
+    var best = new RulePlayPolicy().choose(v);
+    assertTrue(facts.resources().exposure(best).protectedPoints()
+        <= facts.resources().exposure(p(4, "H2").action()).protectedPoints());
+  }
+
+  @Test
   void ordinaryCardsPrecedeSpecialsAndRetentionPrecedesRank() {
     var v = coverView(true);
     var resources = new PlayFacts(v).resources();
