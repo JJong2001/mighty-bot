@@ -430,7 +430,9 @@ public final class FollowStrategy {
     var trump = view.contract().trump();
     return Comparator.comparing(
             (Action a) -> mighty.ai.play.friend.FriendReturnReserve.protects(view, a.card()))
-        // 먼저 짧은 문양을 비운다. 간 기회를 잃는 후보는 공통 수비 검토에서 걸러낸다.
+        // 기루를 한 장 버려도 그 문양을 비울 수 없다면 이후 간 기회를 먼저 지킨다.
+        .thenComparing(a -> trump.matches(((StandardCard) a.card()).suit())
+            && length(view, (StandardCard) a.card()) > 1)
         .thenComparingLong(a -> length(view, (StandardCard) a.card()))
         .thenComparing(a -> trump.matches(((StandardCard) a.card()).suit()))
         .thenComparing(a -> a.card().equals(Rules.gun(trump)))
