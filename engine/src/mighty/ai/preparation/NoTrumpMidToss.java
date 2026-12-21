@@ -11,6 +11,7 @@ import mighty.model.*;
 final class NoTrumpMidToss {
   private static final Trump NT = Trump.NO_TRUMP;
   private static final StandardCard MIGHTY = Rules.mighty(NT);
+  private static final int MIN_SELF_CONTROLLED_ROUNDS = 2;
 
   private NoTrumpMidToss() {}
 
@@ -35,7 +36,11 @@ final class NoTrumpMidToss {
 
     var all = view.hand().stream().sorted(Comparator.comparing(Card::toCode)).toList();
     // Avoid the discard search entirely when the held cards cannot form even a broad outline.
-    if (signals.keySet().stream().noneMatch(s -> all.contains(new StandardCard(s, Rank.ACE)))
+    // An opposing bid says where help could be, not which missing honors it has.
+    // Require a real uninterrupted sweep before the discard, not tops created by burying blockers.
+    signals.keySet().removeIf(s -> DiscardLine.analyze(s, NT, all, List.of()).tops()
+        < MIN_SELF_CONTROLLED_ROUNDS);
+    if (signals.isEmpty()
         || Arrays.stream(Suit.values()).noneMatch(s -> recoveryShape(all, s))) return Optional.empty();
     if (Arrays.stream(Suit.values()).anyMatch(s -> DiscardLine.analyze(s, NT, all, List.of()).tops() >= 4))
       return Optional.empty();
@@ -49,7 +54,7 @@ final class NoTrumpMidToss {
         // A self-running long suit remains the baseline, not a mandatory handoff.
         if (lines.stream().anyMatch(l -> l.tops() >= 4 && l.tops() == l.size())) continue;
         for (var line : lines) {
-          if (!signals.containsKey(line.suit()) || line.tops() == 0
+          if (!signals.containsKey(line.suit()) || line.tops() < MIN_SELF_CONTROLLED_ROUNDS
               || line.outside().isEmpty() || line.loose() > 1) continue;
           for (var main : lines) {
             if (main == line || !recoveryShape(held, main.suit())

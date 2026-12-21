@@ -37,6 +37,17 @@ class NoTrumpMidTossTest {
     }
   }
 
+  @Test void aBidCannotTurnASingleTopOrAGappedRunIntoADelegatedSuit() {
+    var aceOnly = cards("S5 DA DK H2 H8 HA C4 CK CA JK C5 S6 HQ");
+    var heartBid = List.of(new PublicBid(RIVAL, new BidOffer(new Bid(16, Trump.HEART))));
+    var sixteen = new mighty.game.observation.DiscardView(DECLARER,
+        new Bid(16, Trump.NO_TRUMP), aceOnly, heartBid);
+    assertTrue(NoTrumpMidToss.candidate(sixteen).isEmpty());
+    assertTrue(NoTrumpMidToss.candidate(view(17, Suit.CLUB,
+        "S5 DA DK H2 H8 HA C4 CQ CA JK D9 S3 S7")).isEmpty());
+    assertTrue(NoTrumpMidToss.candidate(view(17, Suit.CLUB,
+        "S5 DA DK H2 H8 HA C4 CK CA JK D9 S3 S7")).isPresent());
+  }
   @Test void leavesSelfRunningHandsUnreliableCallsAndFullContractsAlone() {
     assertTrue(NoTrumpMidToss.candidate(view(17, Suit.CLUB,
         "S5 DA DK DQ DJ H2 HA CA CK C4 JK S3 S7")).isEmpty());
