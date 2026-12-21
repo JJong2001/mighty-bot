@@ -27,7 +27,7 @@ public final class CardLocationInference {
   private final CardKnowledge cards;
   private final PublicBehaviorInference behavior;
   private final Set<Seat> jokerCallNonHolders;
-  private Distribution distribution;
+  private DealConstraints distribution;
 
   public CardLocationInference(View view, CardKnowledge cards) {
     this(view, cards, new PublicBehaviorInference(view));
@@ -305,159 +305,9 @@ public final class CardLocationInference {
     return d.valid && row >= 0 && d.domains.getOrDefault(card, 0) == (1 << row);
   }
 
-  private Distribution distribution() {
-    if (distribution == null) distribution = new Distribution();
+  private DealConstraints distribution() {
+    if (distribution == null) distribution = new DealConstraints(view, cards, this::initialHolders, this::remaining);
     return distribution;
-  }
-
-  /** 네 문양·특수카드가 같은 손패 칸을 차지한다는 확정 제약만 전파합니다. */
-  private final class Distribution {
-    final List<Seat> seats =
-        view.context().playOrder().seats().stream()
-            .filter(seat -> !seat.equals(view.self()))
-            .toList();
-    final Map<Card, Integer> domains = new LinkedHashMap<>();
-    final int rows =
-        seats.size() + (view.privateInfo() instanceof mighty.game.observation.DeclarerInfo ? 0 : 1);
-    final int[] capacity = new int[rows];
-    final int[][] minimum = new int[rows][6];
-    final int[][] maximum = new int[rows][6];
-    boolean valid = true;
-
-    Distribution() {
-      int[] totals = new int[6];
-      for (int row = 0; row < seats.size(); row++) capacity[row] = remaining(seats.get(row));
-      if (rows > seats.size()) capacity[rows - 1] = 3;
-      for (Card card : cards.outsideCards()) {
-        int mask = 0;
-        var holders = initialHolders(card);
-        for (int row = 0; row < seats.size(); row++)
-          if (holders.contains(seats.get(row))) mask |= 1 << row;
-        boolean called = view.friendSelection() instanceof CardFriend f && f.card().equals(card);
-        if (rows > seats.size() && !called) mask |= 1 << (rows - 1);
-        domains.put(card, mask);
-        totals[category(card)]++;
-      }
-      if (Arrays.stream(capacity).sum() != domains.size()) {
-        valid = false;
-        return;
-      }
-      boolean changed;
-      do {
-        changed = pruneSaturatedSeats();
-        if (!valid) return;
-        initializeBounds();
-        tightenBounds(totals);
-        if (!valid) return;
-        changed |= pruneByBounds();
-      } while (valid && changed);
-    }
-
-    /** 일부 자리의 남은 칸이 전부 찼으면 다른 카드가 그 자리로 갈 수 없습니다. */
-    private boolean pruneSaturatedSeats() {
-      boolean changed = false;
-      if (domains.containsValue(0)) {
-        valid = false;
-        return false;
-      }
-      for (int subset = 1; subset < (1 << rows); subset++) {
-        int slots = 0, confined = 0;
-        for (int row = 0; row < rows; row++) if ((subset & (1 << row)) != 0) slots += capacity[row];
-        for (int mask : domains.values()) if ((mask & ~subset) == 0) confined++;
-        if (confined > slots) {
-          valid = false;
-          return false;
-        }
-        if (confined != slots) continue;
-        for (var entry : domains.entrySet()) {
-          int mask = entry.getValue();
-          if ((mask & ~subset) != 0 && (mask & subset) != 0) {
-            entry.setValue(mask & ~subset);
-            changed = true;
-          }
-        }
-      }
-      return changed;
-    }
-
-    private void initializeBounds() {
-      for (int row = 0; row < rows; row++) {
-        Arrays.fill(minimum[row], 0);
-        Arrays.fill(maximum[row], 0);
-        for (var entry : domains.entrySet())
-          if ((entry.getValue() & (1 << row)) != 0) {
-            int category = category(entry.getKey());
-            maximum[row][category]++;
-            if (Integer.bitCount(entry.getValue()) == 1) minimum[row][category]++;
-          }
-      }
-    }
-
-    /** 행은 한 사람의 손패 칸, 열은 네 문양·마이티·조커의 총 장수입니다. */
-    private void tightenBounds(int[] totals) {
-      boolean changed;
-      do {
-        changed = false;
-        for (int row = 0; row < rows; row++)
-          for (int category = 0; category < totals.length; category++) {
-            int otherMin = 0, otherMax = 0, elseMin = 0, elseMax = 0;
-            for (int c = 0; c < totals.length; c++)
-              if (c != category) {
-                otherMin += minimum[row][c];
-                otherMax += maximum[row][c];
-              }
-            for (int r = 0; r < rows; r++)
-              if (r != row) {
-                elseMin += minimum[r][category];
-                elseMax += maximum[r][category];
-              }
-            int lo =
-                Math.max(
-                    minimum[row][category],
-                    Math.max(capacity[row] - otherMax, totals[category] - elseMax));
-            int hi =
-                Math.min(
-                    maximum[row][category],
-                    Math.min(capacity[row] - otherMin, totals[category] - elseMin));
-            if (lo > hi) {
-              valid = false;
-              return;
-            }
-            changed |= lo != minimum[row][category] || hi != maximum[row][category];
-            minimum[row][category] = lo;
-            maximum[row][category] = hi;
-          }
-      } while (changed);
-    }
-
-    private boolean pruneByBounds() {
-      boolean changed = false;
-      for (int row = 0; row < rows; row++)
-        for (int category = 0; category < 6; category++) {
-          int possible = 0;
-          for (var entry : domains.entrySet())
-            if (category(entry.getKey()) == category && (entry.getValue() & (1 << row)) != 0)
-              possible++;
-          for (var entry : domains.entrySet())
-            if (category(entry.getKey()) == category && (entry.getValue() & (1 << row)) != 0) {
-              int before = entry.getValue();
-              if (maximum[row][category] == 0) entry.setValue(before & ~(1 << row));
-              else if (minimum[row][category] == possible) entry.setValue(1 << row);
-              if (entry.getValue() == 0) {
-                valid = false;
-                return false;
-              }
-              changed |= before != entry.getValue();
-            }
-        }
-      return changed;
-    }
-
-    int category(Card card) {
-      if (card instanceof Joker) return 5;
-      if (card.equals(Rules.mighty(view.contract().trump()))) return 4;
-      return ((StandardCard) card).suit().ordinal();
-    }
   }
 
   /** 해당 자리의 미소모 점수 위협 후보입니다. 실제 보유 장수나 승리 횟수는 아닙니다. */
