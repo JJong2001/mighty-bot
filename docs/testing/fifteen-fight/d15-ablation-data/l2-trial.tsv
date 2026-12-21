@@ -1,0 +1,4 @@
+SAMPLE	L2	PASS	A	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	1539
+SAMPLE	L2	PASS	C	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	201
+SAMPLE	L2	NT	A	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	1808
+SAMPLE	L2	NT	C	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	985

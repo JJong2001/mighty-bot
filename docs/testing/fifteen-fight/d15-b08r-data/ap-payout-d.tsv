@@ -1,0 +1,18 @@
+SOURCE	D	17501482	16D	C4,C8,CQ,DA,H4,H5,HK,JK,SA,SJ	C10,CJ,D8	MATCH
+ARCHIVED_DECISION	D	17501482	60	B	PASS	1353	NORMAL	BASELINE	[3, 0, 42, 6, 12, 18, 0, 6, 0]	[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]	B08-R Assessment[main=Main[suit=HEART, length=3, topRun=0, exteriorAboveBest=1, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=1], mighty=true, joker=true, eligible=true, noTrumpControl=true, conversion=false, preemption=false, continuedCompetition=false, rivalSupportCandidate=false]
+ARCHIVED_DECISION	D	17501482	60	C	PASS	1536	NORMAL	BASELINE	[3, 0, 42, 6, 12, 18, 0, 6, 0]	[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=22.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]	B08-R Assessment[main=Main[suit=HEART, length=3, topRun=0, exteriorAboveBest=1, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=1], mighty=true, joker=true, eligible=true, noTrumpControl=true, conversion=false, preemption=false, continuedCompetition=false, rivalSupportCandidate=false]
+ARCHIVED_DECISION	D	17501482	60	D	16:NO_TRUMP	4340	NORMAL	BASELINE	[3, 0, 42, 6, 12, 18, 0, 6, 0]	[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=34.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]	B08-R Assessment[main=Main[suit=HEART, length=3, topRun=0, exteriorAboveBest=1, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=1], mighty=true, joker=true, eligible=true, noTrumpControl=true, conversion=false, preemption=false, continuedCompetition=false, rivalSupportCandidate=false]
+ARCHIVED_DECISION	D	17501482	60	E	16:NO_TRUMP	1700	NORMAL	BASELINE	[3, 0, 42, 6, 12, 18, 0, 6, 0]	[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=34.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]	B08-R Assessment[main=Main[suit=HEART, length=3, topRun=0, exteriorAboveBest=1, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=1], mighty=true, joker=true, eligible=true, noTrumpControl=true, conversion=false, preemption=false, continuedCompetition=false, rivalSupportCandidate=false]
+DEAL	17501482	17501482	archived-exact	[C10, D8, CJ]
+RESULT	17501482	17501482	B	PASS	1	16:DIAMOND	16:DIAMOND	16:DIAMOND	12	-4	-4	0
+PATH	17501482	17501482	B	[Bid[points=16, trump=DIAMOND]]	false	false
+ROLE	17501482	17501482	B	FRIEND	CardFriend[card=SA]	HJ
+RESULT	17501482	17501482	C	PASS	1	16:DIAMOND	16:DIAMOND	16:DIAMOND	16	6	6	0
+PATH	17501482	17501482	C	[Bid[points=16, trump=DIAMOND]]	true	false
+ROLE	17501482	17501482	C	FRIEND	CardFriend[card=SA]	CJ
+RESULT	17501482	17501482	D	16:NO_TRUMP	0	16:NO_TRUMP	16:NO_TRUMP	16:NO_TRUMP	19	36	36	4
+PATH	17501482	17501482	D	[Bid[points=16, trump=NO_TRUMP]]	true	false
+ROLE	17501482	17501482	D	DECLARER	CardFriend[card=HA]	H5
+RESULT	17501482	17501482	E	16:NO_TRUMP	0	16:NO_TRUMP	16:NO_TRUMP	16:NO_TRUMP	19	36	36	4
+PATH	17501482	17501482	E	[Bid[points=16, trump=NO_TRUMP]]	true	false
+ROLE	17501482	17501482	E	DECLARER	CardFriend[card=HA]	H5

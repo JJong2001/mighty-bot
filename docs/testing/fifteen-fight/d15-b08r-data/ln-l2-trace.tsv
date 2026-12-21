@@ -1,0 +1,48 @@
+BEGIN	L2	PASS	B	trial
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=1]	FRIEND	[HQ, JK, C4, H4, HA, SA, C9, S9, CA, SK]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S8, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S4, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S10, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S5, call=false]]]	StandardPlay[card=SK, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=2]	FRIEND	[HQ, JK, C4, H4, HA, SA, C9, S9, CA]	[]	StandardPlay[card=HA, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=3]	FRIEND	[HQ, JK, C4, H4, SA, C9, S9, CA]	[]	StandardPlay[card=HQ, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=4]	FRIEND	[JK, C4, H4, SA, C9, S9, CA]	[]	StandardPlay[card=C4, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=5]	FRIEND	[JK, H4, SA, C9, S9, CA]	[PublicPlay[seat=Seat[index=2], action=StandardPlay[card=DJ, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DK, call=false]]]	StandardPlay[card=H4, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=6]	FRIEND	[JK, SA, C9, S9, CA]	[]	StandardPlay[card=C9, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=7]	FRIEND	[JK, SA, S9, CA]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H7, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S6, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D4, call=false]]]	StandardPlay[card=S9, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=8]	FRIEND	[JK, SA, CA]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H8, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S7, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D8, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CK, call=false]]]	StandardPlay[card=CA, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=9]	FRIEND	[JK, SA]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HK, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D2, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SJ, call=false]]]	JokerFollow[]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=10]	FRIEND	[SA]	[]	StandardPlay[card=SA, call=false]
+SAMPLE	L2	PASS	B	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	3738
+BEGIN	L2	PASS	C	trial
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=1]	FRIEND	[HQ, JK, C4, H4, HA, SA, C9, S9, CA, SK]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S8, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S4, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S10, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S5, call=false]]]	StandardPlay[card=SK, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=2]	FRIEND	[HQ, JK, C4, H4, HA, SA, C9, S9, CA]	[]	StandardPlay[card=HA, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=3]	FRIEND	[HQ, JK, C4, H4, SA, C9, S9, CA]	[]	StandardPlay[card=HQ, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=4]	FRIEND	[JK, C4, H4, SA, C9, S9, CA]	[]	StandardPlay[card=C4, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=5]	FRIEND	[JK, H4, SA, C9, S9, CA]	[PublicPlay[seat=Seat[index=2], action=StandardPlay[card=DJ, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DK, call=false]]]	StandardPlay[card=H4, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=6]	FRIEND	[JK, SA, C9, S9, CA]	[]	StandardPlay[card=C9, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=7]	FRIEND	[JK, SA, S9, CA]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H7, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S6, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D4, call=false]]]	StandardPlay[card=S9, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=8]	FRIEND	[JK, SA, CA]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H8, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S7, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D8, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CK, call=false]]]	StandardPlay[card=CA, call=false]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=9]	FRIEND	[JK, SA]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HK, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D2, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SJ, call=false]]]	JokerFollow[]
+STEP	Bid[points=16, trump=HEART]	TrickNumber[value=10]	FRIEND	[SA]	[]	StandardPlay[card=SA, call=false]
+SAMPLE	L2	PASS	C	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	290
+BEGIN	L2	NT	B	trial
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=1]	DECLARER	[HQ, JK, H4, HA, SA, C9, CA, SK, HJ, H8]	[]	StandardPlay[card=H4, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=2]	DECLARER	[HQ, JK, HA, SA, C9, CA, SK, HJ, H8]	[PublicPlay[seat=Seat[index=2], action=StandardPlay[card=DA, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D4, call=false]]]	StandardPlay[card=C9, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=3]	DECLARER	[HQ, JK, HA, SA, CA, SK, HJ, H8]	[PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=C7, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S5, call=false]]]	StandardPlay[card=SA, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=4]	DECLARER	[HQ, JK, HA, CA, SK, HJ, H8]	[]	StandardPlay[card=HA, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=5]	DECLARER	[HQ, JK, CA, SK, HJ, H8]	[]	JokerLead[declaredSuit=HEART]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=6]	DECLARER	[HQ, CA, SK, HJ, H8]	[]	StandardPlay[card=H8, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=7]	DECLARER	[HQ, CA, SK, HJ]	[PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D10, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DK, call=false]]]	StandardPlay[card=HJ, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=8]	DECLARER	[HQ, CA, SK]	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]]	StandardPlay[card=SK, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=9]	DECLARER	[HQ, CA]	[]	StandardPlay[card=HQ, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=10]	DECLARER	[CA]	[]	StandardPlay[card=CA, call=false]
+SAMPLE	L2	NT	B	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	2204
+BEGIN	L2	NT	C	trial
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=1]	DECLARER	[HQ, JK, H4, HA, SA, C9, CA, SK, HJ, H8]	[]	StandardPlay[card=H4, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=2]	DECLARER	[HQ, JK, HA, SA, C9, CA, SK, HJ, H8]	[PublicPlay[seat=Seat[index=2], action=StandardPlay[card=DA, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D4, call=false]]]	StandardPlay[card=HJ, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=3]	DECLARER	[HQ, JK, HA, SA, C9, CA, SK, H8]	[PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=C7, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S5, call=false]]]	StandardPlay[card=HA, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=4]	DECLARER	[HQ, JK, SA, C9, CA, SK, H8]	[]	StandardPlay[card=SK, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=5]	DECLARER	[HQ, JK, SA, C9, CA, H8]	[]	StandardPlay[card=CA, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=6]	DECLARER	[HQ, JK, SA, C9, H8]	[]	StandardPlay[card=SA, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=7]	DECLARER	[HQ, JK, C9, H8]	[]	JokerLead[declaredSuit=HEART]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=8]	DECLARER	[HQ, C9, H8]	[]	StandardPlay[card=C9, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=9]	DECLARER	[HQ, H8]	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CK, call=false]]]	StandardPlay[card=H8, call=false]
+STEP	Bid[points=16, trump=NO_TRUMP]	TrickNumber[value=10]	DECLARER	[HQ]	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DK, call=false]]]	StandardPlay[card=HQ, call=false]
+SAMPLE	L2	NT	C	-8.0	-16.0	12	2	[Bid[points=16, trump=NO_TRUMP]]	false	1344

@@ -1,0 +1,4 @@
+LIVE	L2	PASS	A	8	8	18	0	[Bid[points=16, trump=HEART]]	CardFriend[card=SA]
+LIVE	L2	PASS	C	8	8	18	0	[Bid[points=16, trump=HEART]]	CardFriend[card=SA]
+LIVE	L2	NT	A	-8	-8	14	2	[Bid[points=16, trump=NO_TRUMP]]	FIRST_TRICK
+LIVE	L2	NT	C	-8	-8	14	2	[Bid[points=16, trump=NO_TRUMP]]	FIRST_TRICK
