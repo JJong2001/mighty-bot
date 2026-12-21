@@ -111,35 +111,24 @@ public final class RulePlayPolicy implements PlayPolicy {
     return validate(facts, confirmed);
   }
 
+  private Optional<PlayDecision> sharedPriority(View view, PlayFacts facts, List<Action> legal) {
+    return TrumpExchange.continueRuffs(view, facts, legal)
+        .or(() -> FriendStrategy.unblock(view, facts, legal))
+        .or(() -> MightyDrawPlay.choose(view, facts, legal))
+        .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
+        .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
+        .or(() -> OneTrickShedding.choose(view, facts, legal))
+        .or(() -> designatedKingOpeningResponse(view, facts, legal))
+        .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
+        .or(() -> MightyFriendTrumpCloseout.choose(view, facts, legal))
+        .or(() -> FirstFriendNoTrumpHandoff.choose(view, facts, legal))
+        .or(() -> honorPressure(view, facts, legal))
+        .or(() -> finishNoTrumpRun(view, facts, legal));
+  }
+
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
-    var exchange = TrumpExchange.continueRuffs(view, facts, legal);
-    if (exchange.isPresent()) return exchange.orElseThrow();
-    var unblock = FriendStrategy.unblock(view, facts, legal);
-    if (unblock.isPresent()) return unblock.get();
-    var draw = MightyDrawPlay.choose(view, facts, legal);
-    if (draw.isPresent()) {
-      return draw.get();
-    }
-    var mightyDraw = MightyDrawJokerPlay.choose(view, facts, legal);
-    if (mightyDraw.isPresent()) return mightyDraw.get();
-    var toss = NoTrumpTossPlay.choose(view, facts, legal);
-    if (toss.isPresent()) return toss.get();
-    var shedding = OneTrickShedding.choose(view, facts, legal);
-    if (shedding.isPresent()) return shedding.get();
-    var promotion = designatedKingOpeningResponse(view, facts, legal);
-    if (promotion.isPresent()) return promotion.get();
-    var handoff = explicitNoTrumpMightyHandoff(view, facts, legal);
-    if (handoff.isPresent()) return handoff.get();
-    var closeout = MightyFriendTrumpCloseout.choose(view, facts, legal);
-    if (closeout.isPresent()) return closeout.get();
-    var openingFriendReturn = FirstFriendNoTrumpHandoff.choose(view, facts, legal);
-    if (openingFriendReturn.isPresent()) return openingFriendReturn.get();
-    var pressure = honorPressure(view, facts, legal);
-    if (pressure.isPresent()) {
-      return pressure.get();
-    }
-    var run = finishNoTrumpRun(view, facts, legal);
-    if (run.isPresent()) return run.get();
+    var priority = sharedPriority(view, facts, legal);
+    if (priority.isPresent()) return priority.orElseThrow();
     var recoveryWithMainToDevelop = NoTrumpFriendReturnRecovery.choose(view, facts, legal);
     if (recoveryWithMainToDevelop.isPresent()) return recoveryWithMainToDevelop.get();
     if (view.role() == Role.DECLARER && !view.trick().isEmpty()
@@ -230,18 +219,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return TrumpExchange.continueRuffs(view, facts, legal)
-        .or(() -> FriendStrategy.unblock(view, facts, legal))
-        .or(() -> MightyDrawPlay.choose(view, facts, legal))
-        .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
-        .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
-        .or(() -> OneTrickShedding.choose(view, facts, legal))
-        .or(() -> designatedKingOpeningResponse(view, facts, legal))
-        .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
-        .or(() -> MightyFriendTrumpCloseout.choose(view, facts, legal))
-        .or(() -> FirstFriendNoTrumpHandoff.choose(view, facts, legal))
-        .or(() -> honorPressure(view, facts, legal))
-        .or(() -> finishNoTrumpRun(view, facts, legal))
+    return sharedPriority(view, facts, legal)
         .or(() -> preparedOpening(view, legal))
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
