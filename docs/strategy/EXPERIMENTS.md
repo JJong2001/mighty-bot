@@ -63,3 +63,9 @@
 | O05-D | `mighty.experimental.oppositionResidualSuit` | OFF | O04의 수비 손실 비교에서 공개 보유 범위와 실제 진행 근거를 분리한다. |
 
 두 옵션은 O04가 켜져야 동작한다. 신규 풀노 128쌍에서 O04의 우위나 O05의 추가 향상이 확인되지 않았다. [연구와 원자료](../testing/fifteen-fight/o05-defense-opportunity.md).
+
+## D06: 일반 A 프렌드 진입·반환
+
+| ID | JVM 설정 | 기본값 | 적용 범위 |
+|---|---|---|---|
+| D06 | `mighty.experimental.friendEntryPlanning` | OFF | 노기루의 동일 공약 준비와 실제 첫 두 선출. [D06 검증](../testing/fifteen-fight/d06-friend-entry-planning.md). |

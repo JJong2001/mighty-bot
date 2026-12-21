@@ -1,0 +1,10 @@
+D06PLAN	original-nt-quick	0	Q6-HA-entry	0	SJ,CQ,DA,JK,C9,HK,H4,C4,SA,C8,C10,D8,CJ	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	102768000
+D06PLAN	original-nt-quick	0	Q6-HA-entry	1	SJ,CQ,DA,JK,C9,HK,H4,C4,SA,C8,C10,D8,CJ	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	153238500
+D06P	original-nt-quick	0	Q6-HA-entry	live	false	false	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	102768000	371613000	50
+D06P	original-nt-quick	0	Q6-HA-entry	live	true	false	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	153238500	371613000	50
+D06P	original-nt-quick	0	Q6-HA-entry	live	false	true	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	102768000	92893900	50
+D06P	original-nt-quick	0	Q6-HA-entry	live	true	true	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	153238500	92893900	50
+D06P	original-nt-quick	0	Q6-HA-entry	trial	false	false	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	102768000	74667500	50
+D06P	original-nt-quick	0	Q6-HA-entry	trial	true	false	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	153238500	74667500	50
+D06P	original-nt-quick	0	Q6-HA-entry	trial	false	true	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	102768000	70315800	50
+D06P	original-nt-quick	0	Q6-HA-entry	trial	true	true	16:NO_TRUMP	20:NO_TRUMP	FIRST_TRICK	H4,HK,SJ	C4	-	false	17	-24	-24	false	3	0	false	1	1	CLUB	false	10	3	4	3	153238500	70315800	50
