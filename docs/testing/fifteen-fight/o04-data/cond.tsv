@@ -1,0 +1,706 @@
+O04	cond	0	1-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	204487300	3
+O04	cond	0	1-CA	20	1	15	false	[-40, 20, 20, -20, 20]	27	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D9, call=false]	43883100	3
+O04	cond	0	1-CA	20	2	15	false	[-40, 20, 20, -20, 20]	27	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D9, call=false]	31475000	3
+O04	cond	0	2-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	25312800	3
+O04	cond	0	2-CA	20	1	16	false	[-32, 16, 16, -16, 16]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	24916300	3
+O04	cond	0	2-CA	20	2	16	false	[-32, 16, 16, -16, 16]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	24614100	3
+O04	cond	0	2-HA-K	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	11997700	1
+O04	cond	0	2-HA-K	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	9877700	1
+O04	cond	0	2-HA-K	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	9880600	1
+O04	cond	0	2-HA-4	20	0	12	false	[-64, -32, 32, 32, 32]	0	-	34552200	1
+O04	cond	0	2-HA-4	20	1	12	false	[-64, -32, 32, 32, 32]	0	-	21659300	1
+O04	cond	0	2-HA-4	20	2	12	false	[-64, -32, 32, 32, 32]	0	-	23409900	1
+O04	cond	0	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	8075600	3
+O04	cond	0	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	11077000	3
+O04	cond	0	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	8979000	3
+O04	cond	0	4-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	15464900	3
+O04	cond	0	4-CA	20	1	15	false	[-40, 20, 20, -20, 20]	27	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D9, call=false]	18285600	3
+O04	cond	0	4-CA	20	2	15	false	[-40, 20, 20, -20, 20]	27	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D9, call=false]	17400600	3
+O04	cond	0	5-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	15278300	3
+O04	cond	0	5-CA	20	1	15	false	[-40, 20, 20, -20, 20]	22	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D6, call=false]	16257100	3
+O04	cond	0	5-CA	20	2	15	false	[-40, 20, 20, -20, 20]	22	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D6, call=false]	19051500	3
+O04	cond	1	1-CA	20	0	17	false	[-24, 12, 12, 12, -12]	0	-	998627400	4
+O04	cond	1	1-CA	20	1	17	false	[-24, 12, 12, 12, -12]	0	-	715922800	4
+O04	cond	1	1-CA	20	2	17	false	[-24, 12, 12, 12, -12]	0	-	580640100	4
+O04	cond	1	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	10271600	4
+O04	cond	1	2-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	12041800	4
+O04	cond	1	2-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	10977600	4
+O04	cond	1	2-HA-K	20	0	10	false	[-120, 53, 53, -40, 54]	0	-	9995600	3
+O04	cond	1	2-HA-K	20	1	10	false	[-120, 53, 53, -40, 54]	0	-	9750600	3
+O04	cond	1	2-HA-K	20	2	10	false	[-120, 53, 53, -40, 54]	0	-	9574200	3
+O04	cond	1	2-HA-4	20	0	9	false	[-120, 53, 53, -40, 54]	0	-	520921900	3
+O04	cond	1	2-HA-4	20	1	9	false	[-120, 53, 53, -40, 54]	0	-	478617600	3
+O04	cond	1	2-HA-4	20	2	9	false	[-120, 53, 53, -40, 54]	0	-	452104900	3
+FIXTURE	1	{Seat[index=0]=[SJ, CQ, DA, JK, C9, HK, H4, C4, SA, C8], Seat[index=1]=[D4, D9, DK, S5, DJ, H3, D7, C6, H9, DQ], Seat[index=2]=[HJ, C2, HQ, H6, C5, S2, D10, H10, D5, H7], Seat[index=3]=[C7, S4, HA, H5, D3, H8, SK, S10, D6, H2], Seat[index=4]=[S7, S9, SQ, S3, CA, CK, S8, D2, S6, C3]}	[C10, D8, CJ]
+DEAL	2-FIXTURE	0	{Seat[index=0]=[SJ, CQ, DA, JK, C9, HK, H4, C4, SA, C8], Seat[index=1]=[D4, D9, DK, S5, DJ, H3, D7, C6, H9, DQ], Seat[index=2]=[HJ, C2, HQ, H6, C5, S2, D10, H10, D5, H7], Seat[index=3]=[C7, S4, HA, H5, D3, H8, SK, S10, D6, H2], Seat[index=4]=[S7, S9, SQ, S3, CA, CK, S8, D2, S6, C3]}	[C10, D8, CJ]
+TR	2-FIXTURE	0	1	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=DA, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D4, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D2, call=false]]]
+TR	2-FIXTURE	0	2	4	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C4, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C6, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C2, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=C7, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CA, call=false]]]
+TR	2-FIXTURE	0	3	4	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CK, call=false]], PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C8, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S5, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H2, call=false]]]
+TR	2-FIXTURE	0	4	0	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C3, call=false]], PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S2, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D6, call=false]]]
+TR	2-FIXTURE	0	5	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=SA, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H7, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S4, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]]
+TR	2-FIXTURE	0	6	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CJ, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D7, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H6, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H5, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S6, call=false]]]
+TR	2-FIXTURE	0	7	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C10, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H8, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S3, call=false]]]
+TR	2-FIXTURE	0	8	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C9, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DJ, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=HJ, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=HA, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S7, call=false]]]
+TR	2-FIXTURE	0	9	0	[PublicPlay[seat=Seat[index=0], action=JokerLead[declaredSuit=HEART]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DQ, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S10, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S8, call=false]]]
+O04	cond	1	2-FIXTURE	20	0	20	true	[80, -40, -40, -40, 40]	0	-	8230700	4
+DEAL	2-FIXTURE	1	{Seat[index=0]=[SJ, CQ, DA, JK, C9, HK, H4, C4, SA, C8], Seat[index=1]=[D4, D9, DK, S5, DJ, H3, D7, C6, H9, DQ], Seat[index=2]=[HJ, C2, HQ, H6, C5, S2, D10, H10, D5, H7], Seat[index=3]=[C7, S4, HA, H5, D3, H8, SK, S10, D6, H2], Seat[index=4]=[S7, S9, SQ, S3, CA, CK, S8, D2, S6, C3]}	[C10, D8, CJ]
+TR	2-FIXTURE	1	1	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=DA, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D4, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D2, call=false]]]
+TR	2-FIXTURE	1	2	4	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C4, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C6, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C2, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=C7, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CA, call=false]]]
+TR	2-FIXTURE	1	3	4	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CK, call=false]], PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C8, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S5, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H2, call=false]]]
+TR	2-FIXTURE	1	4	0	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C3, call=false]], PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S2, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D6, call=false]]]
+TR	2-FIXTURE	1	5	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=SA, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H7, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S4, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]]
+TR	2-FIXTURE	1	6	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CJ, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D7, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H6, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H5, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S6, call=false]]]
+TR	2-FIXTURE	1	7	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C10, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H8, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S3, call=false]]]
+TR	2-FIXTURE	1	8	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C9, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DJ, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=HJ, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=HA, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S7, call=false]]]
+TR	2-FIXTURE	1	9	0	[PublicPlay[seat=Seat[index=0], action=JokerLead[declaredSuit=HEART]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DQ, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S10, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S8, call=false]]]
+O04	cond	1	2-FIXTURE	20	1	20	true	[80, -40, -40, -40, 40]	0	-	8579800	4
+DEAL	2-FIXTURE	2	{Seat[index=0]=[SJ, CQ, DA, JK, C9, HK, H4, C4, SA, C8], Seat[index=1]=[D4, D9, DK, S5, DJ, H3, D7, C6, H9, DQ], Seat[index=2]=[HJ, C2, HQ, H6, C5, S2, D10, H10, D5, H7], Seat[index=3]=[C7, S4, HA, H5, D3, H8, SK, S10, D6, H2], Seat[index=4]=[S7, S9, SQ, S3, CA, CK, S8, D2, S6, C3]}	[C10, D8, CJ]
+TR	2-FIXTURE	2	1	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=DA, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D4, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D3, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D2, call=false]]]
+TR	2-FIXTURE	2	2	4	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C4, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C6, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C2, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=C7, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CA, call=false]]]
+TR	2-FIXTURE	2	3	4	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CK, call=false]], PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C8, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S5, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C5, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H2, call=false]]]
+TR	2-FIXTURE	2	4	0	[PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C3, call=false]], PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S2, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D6, call=false]]]
+TR	2-FIXTURE	2	5	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=SA, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H7, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S4, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]]
+TR	2-FIXTURE	2	6	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CJ, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D7, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H6, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H5, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S6, call=false]]]
+TR	2-FIXTURE	2	7	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C10, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D9, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H8, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S3, call=false]]]
+TR	2-FIXTURE	2	8	0	[PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C9, call=false]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DJ, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=HJ, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=HA, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S7, call=false]]]
+TR	2-FIXTURE	2	9	0	[PublicPlay[seat=Seat[index=0], action=JokerLead[declaredSuit=HEART]], PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DQ, call=false]], PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H10, call=false]], PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S10, call=false]], PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S8, call=false]]]
+O04	cond	1	2-FIXTURE	20	2	20	true	[80, -40, -40, -40, 40]	0	-	8099800	4
+O04	cond	1	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	8217000	4
+O04	cond	1	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	8758300	4
+O04	cond	1	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	8555000	4
+O04	cond	1	4-CA	20	0	17	false	[-24, 12, 12, 12, -12]	0	-	463078400	4
+O04	cond	1	4-CA	20	1	17	false	[-24, 12, 12, 12, -12]	0	-	419113700	4
+O04	cond	1	4-CA	20	2	17	false	[-24, 12, 12, 12, -12]	0	-	417475800	4
+O04	cond	1	5-CA	20	0	17	false	[-24, 12, 12, 12, -12]	0	-	93633600	4
+O04	cond	1	5-CA	20	1	18	false	[-16, 8, 8, 8, -8]	34	3:StandardPlay[card=H8, call=false] -> 3:StandardPlay[card=S10, call=false]	105885900	4
+O04	cond	1	5-CA	20	2	17	false	[-24, 12, 12, 12, -12]	0	-	94879100	4
+O04	cond	2	1-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	386875100	3
+O04	cond	2	1-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	368343900	3
+O04	cond	2	1-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	352372700	3
+O04	cond	2	2-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	345666600	3
+O04	cond	2	2-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	374412400	3
+O04	cond	2	2-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	366515200	3
+O04	cond	2	2-HA-K	20	0	20	true	[80, -40, -40, 40, -40]	0	-	5415000	3
+O04	cond	2	2-HA-K	20	1	20	true	[80, -40, -40, 40, -40]	0	-	5410700	3
+O04	cond	2	2-HA-K	20	2	20	true	[80, -40, -40, 40, -40]	0	-	5104700	3
+O04	cond	2	2-HA-4	20	0	20	true	[80, -40, -40, 40, -40]	0	-	381063300	3
+O04	cond	2	2-HA-4	20	1	20	true	[80, -40, -40, 40, -40]	0	-	377685600	3
+O04	cond	2	2-HA-4	20	2	20	true	[80, -40, -40, 40, -40]	0	-	371278400	3
+O04	cond	2	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	7091600	3
+O04	cond	2	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	38	2:StandardPlay[card=H6, call=false] -> 2:StandardPlay[card=DK, call=false]	6969500	3
+O04	cond	2	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	6974800	3
+O04	cond	2	4-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	319114900	3
+O04	cond	2	4-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	350603200	3
+O04	cond	2	4-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	344899100	3
+O04	cond	2	5-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	7162000	3
+O04	cond	2	5-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	6377000	3
+O04	cond	2	5-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	8384800	3
+O04	cond	3	1-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	353062600	3
+O04	cond	3	1-CA	20	1	17	false	[-24, 12, 12, -12, 12]	0	-	323273400	3
+O04	cond	3	1-CA	20	2	17	false	[-24, 12, 12, -12, 12]	0	-	338263200	3
+O04	cond	3	2-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	313077500	3
+O04	cond	3	2-CA	20	1	18	false	[-16, 8, 8, -8, 8]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=DJ, call=false]	321771500	3
+O04	cond	3	2-CA	20	2	18	false	[-16, 8, 8, -8, 8]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=DJ, call=false]	318057000	3
+O04	cond	3	2-HA-K	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	3156400	1
+O04	cond	3	2-HA-K	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	3168300	1
+O04	cond	3	2-HA-K	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	2918200	1
+O04	cond	3	2-HA-4	20	0	20	true	[80, 40, -40, -40, -40]	0	-	1875000	1
+O04	cond	3	2-HA-4	20	1	20	true	[80, 40, -40, -40, -40]	0	-	1550500	1
+O04	cond	3	2-HA-4	20	2	20	true	[80, 40, -40, -40, -40]	0	-	1798000	1
+O04	cond	3	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	307562200	3
+O04	cond	3	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	325291400	3
+O04	cond	3	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	314111600	3
+O04	cond	3	4-CA	20	0	16	false	[-32, 16, 16, -16, 16]	0	-	7375900	3
+O04	cond	3	4-CA	20	1	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H9, call=false] -> 1:StandardPlay[card=S10, call=false]	6668100	3
+O04	cond	3	4-CA	20	2	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H9, call=false] -> 1:StandardPlay[card=S10, call=false]	7400700	3
+O04	cond	3	5-CA	20	0	16	false	[-32, 16, 16, -16, 16]	0	-	7493100	3
+O04	cond	3	5-CA	20	1	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H9, call=false] -> 1:StandardPlay[card=S10, call=false]	6605800	3
+O04	cond	3	5-CA	20	2	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H9, call=false] -> 1:StandardPlay[card=S10, call=false]	8126500	3
+O04	cond	4	1-CA	20	0	19	false	[-8, 4, 4, -4, 4]	0	-	6702900	3
+O04	cond	4	1-CA	20	1	19	false	[-8, 4, 4, -4, 4]	0	-	5933700	3
+O04	cond	4	1-CA	20	2	19	false	[-8, 4, 4, -4, 4]	0	-	7328300	3
+O04	cond	4	2-CA	20	0	16	false	[-32, 16, 16, -16, 16]	0	-	7652700	3
+O04	cond	4	2-CA	20	1	16	false	[-32, 16, 16, -16, 16]	0	-	7656500	3
+O04	cond	4	2-CA	20	2	16	false	[-32, 16, 16, -16, 16]	0	-	10366500	3
+O04	cond	4	2-HA-K	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	224465200	1
+O04	cond	4	2-HA-K	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	213506900	1
+O04	cond	4	2-HA-K	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	213635400	1
+O04	cond	4	2-HA-4	20	0	20	true	[80, 40, -40, -40, -40]	0	-	3145600	1
+O04	cond	4	2-HA-4	20	1	20	true	[80, 40, -40, -40, -40]	0	-	3188800	1
+O04	cond	4	2-HA-4	20	2	20	true	[80, 40, -40, -40, -40]	0	-	3402400	1
+O04	cond	4	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	2353400	3
+O04	cond	4	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	1996700	3
+O04	cond	4	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	2645200	3
+O04	cond	4	4-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	7728400	3
+O04	cond	4	4-CA	20	1	13	false	[-56, 28, 28, -28, 28]	32	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D7, call=false]	7542300	3
+O04	cond	4	4-CA	20	2	13	false	[-56, 28, 28, -28, 28]	32	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D7, call=false]	7451900	3
+O04	cond	4	5-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	7099800	3
+O04	cond	4	5-CA	20	1	13	false	[-56, 28, 28, -28, 28]	22	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D4, call=false]	7758600	3
+O04	cond	4	5-CA	20	2	13	false	[-56, 28, 28, -28, 28]	22	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=D4, call=false]	7370300	3
+O04	cond	5	1-CA	20	0	15	false	[-40, 20, -20, 20, 20]	0	-	9132000	2
+O04	cond	5	1-CA	20	1	15	false	[-40, 20, -20, 20, 20]	22	3:StandardPlay[card=S9, call=false] -> 3:StandardPlay[card=H10, call=false]	8373500	2
+O04	cond	5	1-CA	20	2	15	false	[-40, 20, -20, 20, 20]	0	-	8434500	2
+O04	cond	5	2-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	7638800	2
+O04	cond	5	2-CA	20	1	20	true	[80, -40, 40, -40, -40]	22	3:StandardPlay[card=S9, call=false] -> 3:StandardPlay[card=H10, call=false]	8668300	2
+O04	cond	5	2-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	6297800	2
+O04	cond	5	2-HA-K	20	0	9	false	[-120, 53, 53, -40, 54]	0	-	7379600	3
+O04	cond	5	2-HA-K	20	1	9	false	[-120, 53, 53, -40, 54]	0	-	8580200	3
+O04	cond	5	2-HA-K	20	2	9	false	[-120, 53, 53, -40, 54]	0	-	9478000	3
+O04	cond	5	2-HA-4	20	0	10	false	[-120, 53, 53, -40, 54]	0	-	7405100	3
+O04	cond	5	2-HA-4	20	1	10	false	[-120, 53, 53, -40, 54]	0	-	7565100	3
+O04	cond	5	2-HA-4	20	2	10	false	[-120, 53, 53, -40, 54]	0	-	8040000	3
+O04	cond	5	3-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	6530700	2
+O04	cond	5	3-CA	20	1	20	true	[80, -40, 40, -40, -40]	22	3:StandardPlay[card=S9, call=false] -> 3:StandardPlay[card=H10, call=false]	6432100	2
+O04	cond	5	3-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	6753700	2
+O04	cond	5	4-CA	20	0	15	false	[-40, 20, -20, 20, 20]	0	-	6474000	2
+O04	cond	5	4-CA	20	1	15	false	[-40, 20, -20, 20, 20]	0	-	7392300	2
+O04	cond	5	4-CA	20	2	15	false	[-40, 20, -20, 20, 20]	0	-	7406400	2
+O04	cond	5	5-CA	20	0	15	false	[-40, 20, -20, 20, 20]	0	-	6931100	2
+O04	cond	5	5-CA	20	1	15	false	[-40, 20, -20, 20, 20]	0	-	6883500	2
+O04	cond	5	5-CA	20	2	15	false	[-40, 20, -20, 20, 20]	0	-	6480200	2
+O04	cond	6	1-CA	20	0	14	false	[-48, -24, 24, 24, 24]	0	-	6321900	1
+O04	cond	6	1-CA	20	1	18	false	[-16, -8, 8, 8, 8]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=H10, call=false]	5996400	1
+O04	cond	6	1-CA	20	2	14	false	[-48, -24, 24, 24, 24]	0	-	7327600	1
+O04	cond	6	2-CA	20	0	16	false	[-32, -16, 16, 16, 16]	0	-	6727500	1
+O04	cond	6	2-CA	20	1	16	false	[-32, -16, 16, 16, 16]	30	4:StandardPlay[card=D7, call=false] -> 4:StandardPlay[card=H10, call=false]	6622500	1
+O04	cond	6	2-CA	20	2	16	false	[-32, -16, 16, 16, 16]	0	-	7081500	1
+O04	cond	6	2-HA-K	20	0	19	false	[-8, 4, 4, -4, 4]	0	-	2940100	3
+O04	cond	6	2-HA-K	20	1	19	false	[-8, 4, 4, -4, 4]	0	-	2664300	3
+O04	cond	6	2-HA-K	20	2	19	false	[-8, 4, 4, -4, 4]	0	-	3407500	3
+O04	cond	6	2-HA-4	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	5576300	3
+O04	cond	6	2-HA-4	20	1	18	false	[-16, 8, 8, -8, 8]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=D7, call=false]	6097800	3
+O04	cond	6	2-HA-4	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	6934200	3
+O04	cond	6	3-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	6856000	1
+O04	cond	6	3-CA	20	1	20	true	[80, 40, -40, -40, -40]	30	4:StandardPlay[card=D7, call=false] -> 4:StandardPlay[card=H10, call=false]	6723200	1
+O04	cond	6	3-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	6302600	1
+O04	cond	6	4-CA	20	0	14	false	[-48, -24, 24, 24, 24]	0	-	7071100	1
+O04	cond	6	4-CA	20	1	14	false	[-48, -24, 24, 24, 24]	30	4:StandardPlay[card=D7, call=false] -> 4:StandardPlay[card=H10, call=false]	6930300	1
+O04	cond	6	4-CA	20	2	14	false	[-48, -24, 24, 24, 24]	0	-	8311200	1
+O04	cond	6	5-CA	20	0	14	false	[-48, -24, 24, 24, 24]	0	-	6856900	1
+O04	cond	6	5-CA	20	1	14	false	[-48, -24, 24, 24, 24]	30	4:StandardPlay[card=D7, call=false] -> 4:StandardPlay[card=H10, call=false]	6841900	1
+O04	cond	6	5-CA	20	2	14	false	[-48, -24, 24, 24, 24]	0	-	7615600	1
+O04	cond	7	1-CA	20	0	19	false	[-8, 4, 4, 4, -4]	0	-	6154700	4
+O04	cond	7	1-CA	20	1	19	false	[-8, 4, 4, 4, -4]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6517000	4
+O04	cond	7	1-CA	20	2	19	false	[-8, 4, 4, 4, -4]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6583400	4
+O04	cond	7	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	6345400	4
+O04	cond	7	2-CA	20	1	16	false	[-32, 16, 16, 16, -16]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	7653200	4
+O04	cond	7	2-CA	20	2	16	false	[-32, 16, 16, 16, -16]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	7228600	4
+O04	cond	7	2-HA-K	20	0	10	false	[-120, -40, 53, 53, 54]	0	-	5779000	1
+O04	cond	7	2-HA-K	20	1	10	false	[-120, -40, 53, 53, 54]	0	-	6168100	1
+O04	cond	7	2-HA-K	20	2	10	false	[-120, -40, 53, 53, 54]	0	-	8025000	1
+O04	cond	7	2-HA-4	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	3861400	1
+O04	cond	7	2-HA-4	20	1	17	false	[-24, -12, 12, 12, 12]	0	-	3267700	1
+O04	cond	7	2-HA-4	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	4071000	1
+O04	cond	7	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	7327200	4
+O04	cond	7	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6895600	4
+O04	cond	7	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	7724700	4
+O04	cond	7	4-CA	20	0	19	false	[-8, 4, 4, 4, -4]	0	-	5942500	4
+O04	cond	7	4-CA	20	1	19	false	[-8, 4, 4, 4, -4]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6618500	4
+O04	cond	7	4-CA	20	2	19	false	[-8, 4, 4, 4, -4]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6994700	4
+O04	cond	7	5-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	6188400	4
+O04	cond	7	5-CA	20	1	15	false	[-40, 20, 20, 20, -20]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6072700	4
+O04	cond	7	5-CA	20	2	15	false	[-40, 20, 20, 20, -20]	13	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=D6, call=false]	6632700	4
+O04	cond	8	1-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	2571800	2
+O04	cond	8	1-CA	20	1	20	true	[80, -40, 40, -40, -40]	0	-	2879400	2
+O04	cond	8	1-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	3525300	2
+O04	cond	8	2-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	4406000	2
+O04	cond	8	2-CA	20	1	17	false	[-24, 12, -12, 12, 12]	0	-	4482900	2
+O04	cond	8	2-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	3851600	2
+O04	cond	8	2-HA-K	20	0	20	true	[80, -40, 40, -40, -40]	0	-	4451500	2
+O04	cond	8	2-HA-K	20	1	20	true	[80, -40, 40, -40, -40]	0	-	4746100	2
+O04	cond	8	2-HA-K	20	2	20	true	[80, -40, 40, -40, -40]	0	-	4926800	2
+O04	cond	8	2-HA-4	20	0	20	true	[80, -40, 40, -40, -40]	0	-	3502900	2
+O04	cond	8	2-HA-4	20	1	20	true	[80, -40, 40, -40, -40]	0	-	2356000	2
+O04	cond	8	2-HA-4	20	2	20	true	[80, -40, 40, -40, -40]	0	-	3189100	2
+O04	cond	8	3-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	4757000	2
+O04	cond	8	3-CA	20	1	20	true	[80, -40, 40, -40, -40]	23	4:StandardPlay[card=S8, call=false] -> 4:StandardPlay[card=D10, call=false]	3877400	2
+O04	cond	8	3-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	4054200	2
+O04	cond	8	4-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	327714700	2
+O04	cond	8	4-CA	20	1	20	true	[80, -40, 40, -40, -40]	0	-	318206300	2
+O04	cond	8	4-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	304945100	2
+O04	cond	8	5-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	6111200	2
+O04	cond	8	5-CA	20	1	20	true	[80, -40, 40, -40, -40]	25	4:StandardPlay[card=S8, call=false] -> 4:StandardPlay[card=H10, call=false]	5783900	2
+O04	cond	8	5-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	7405000	2
+O04	cond	9	1-CA	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	5927200	1
+O04	cond	9	1-CA	20	1	17	false	[-24, -12, 12, 12, 12]	29	3:StandardPlay[card=S8, call=false] -> 3:StandardPlay[card=DQ, call=false]	6651100	1
+O04	cond	9	1-CA	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	6334300	1
+O04	cond	9	2-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5824300	1
+O04	cond	9	2-CA	20	1	16	false	[-32, -16, 16, 16, 16]	29	3:StandardPlay[card=S8, call=false] -> 3:StandardPlay[card=DQ, call=false]	6641200	1
+O04	cond	9	2-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	5565100	1
+O04	cond	9	2-HA-K	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	3365600	3
+O04	cond	9	2-HA-K	20	1	18	false	[-16, 8, 8, -8, 8]	0	-	2802800	3
+O04	cond	9	2-HA-K	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	2790000	3
+O04	cond	9	2-HA-4	20	0	14	false	[-48, 24, 24, -24, 24]	0	-	379121500	3
+O04	cond	9	2-HA-4	20	1	14	false	[-48, 24, 24, -24, 24]	0	-	380533900	3
+O04	cond	9	2-HA-4	20	2	14	false	[-48, 24, 24, -24, 24]	0	-	344814200	3
+O04	cond	9	3-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	4725800	1
+O04	cond	9	3-CA	20	1	20	true	[80, 40, -40, -40, -40]	29	3:StandardPlay[card=S8, call=false] -> 3:StandardPlay[card=HA, call=false]	4979100	1
+O04	cond	9	3-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	4835700	1
+O04	cond	9	4-CA	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	4981700	1
+O04	cond	9	4-CA	20	1	14	false	[-48, -24, 24, 24, 24]	29	3:StandardPlay[card=H9, call=false] -> 3:StandardPlay[card=SK, call=false]	7147800	1
+O04	cond	9	4-CA	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	6121900	1
+O04	cond	9	5-CA	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	5488200	1
+O04	cond	9	5-CA	20	1	14	false	[-48, -24, 24, 24, 24]	29	3:StandardPlay[card=H9, call=false] -> 3:StandardPlay[card=SK, call=false]	5808400	1
+O04	cond	9	5-CA	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	5696900	1
+O04	cond	10	1-CA	20	0	6	false	[-120, 53, 53, 54, -40]	0	-	439638100	4
+O04	cond	10	1-CA	20	1	6	false	[-120, 53, 53, 54, -40]	0	-	449557100	4
+O04	cond	10	1-CA	20	2	6	false	[-120, 53, 53, 54, -40]	0	-	455437600	4
+O04	cond	10	2-CA	20	0	14	false	[-48, 24, 24, 24, -24]	0	-	227449500	4
+O04	cond	10	2-CA	20	1	14	false	[-48, 24, 24, 24, -24]	0	-	225552800	4
+O04	cond	10	2-CA	20	2	14	false	[-48, 24, 24, 24, -24]	0	-	211862100	4
+O04	cond	10	2-HA-K	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	382954100	2
+O04	cond	10	2-HA-K	20	1	17	false	[-24, 12, -12, 12, 12]	0	-	388838500	2
+O04	cond	10	2-HA-K	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	368708000	2
+O04	cond	10	2-HA-4	20	0	12	false	[-64, 32, -32, 32, 32]	0	-	665739100	2
+O04	cond	10	2-HA-4	20	1	12	false	[-64, 32, -32, 32, 32]	0	-	636630500	2
+O04	cond	10	2-HA-4	20	2	12	false	[-64, 32, -32, 32, 32]	0	-	633564000	2
+O04	cond	10	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	195819200	4
+O04	cond	10	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	192445800	4
+O04	cond	10	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	190353900	4
+O04	cond	10	4-CA	20	0	14	false	[-48, 24, 24, 24, -24]	0	-	504576700	4
+O04	cond	10	4-CA	20	1	14	false	[-48, 24, 24, 24, -24]	0	-	507472900	4
+O04	cond	10	4-CA	20	2	14	false	[-48, 24, 24, 24, -24]	0	-	509351700	4
+O04	cond	10	5-CA	20	0	16	false	[-32, 16, 16, 16, -16]	0	-	6829300	4
+O04	cond	10	5-CA	20	1	16	false	[-32, 16, 16, 16, -16]	0	-	5894000	4
+O04	cond	10	5-CA	20	2	16	false	[-32, 16, 16, 16, -16]	0	-	6887000	4
+O04	cond	11	1-CA	20	0	14	false	[-48, 24, 24, -24, 24]	0	-	6160000	3
+O04	cond	11	1-CA	20	1	18	false	[-16, 8, 8, -8, 8]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=HQ, call=false]	5774100	3
+O04	cond	11	1-CA	20	2	14	false	[-48, 24, 24, -24, 24]	0	-	5487200	3
+O04	cond	11	2-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	5443200	3
+O04	cond	11	2-CA	20	1	20	true	[80, -40, -40, 40, -40]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=HQ, call=false]	4334400	3
+O04	cond	11	2-CA	20	2	17	false	[-24, 12, 12, -12, 12]	0	-	6326000	3
+O04	cond	11	2-HA-K	20	0	20	true	[80, -40, -40, -40, 40]	0	-	3006700	4
+O04	cond	11	2-HA-K	20	1	20	true	[80, -40, -40, -40, 40]	0	-	3496200	4
+O04	cond	11	2-HA-K	20	2	20	true	[80, -40, -40, -40, 40]	0	-	3082700	4
+O04	cond	11	2-HA-4	20	0	20	true	[80, -40, -40, -40, 40]	0	-	487947200	4
+O04	cond	11	2-HA-4	20	1	20	true	[80, -40, -40, -40, 40]	0	-	505523200	4
+O04	cond	11	2-HA-4	20	2	20	true	[80, -40, -40, -40, 40]	0	-	509767300	4
+O04	cond	11	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	2177900	3
+O04	cond	11	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	1922800	3
+O04	cond	11	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	2042500	3
+O04	cond	11	4-CA	20	0	14	false	[-48, 24, 24, -24, 24]	0	-	5989300	3
+O04	cond	11	4-CA	20	1	18	false	[-16, 8, 8, -8, 8]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=HQ, call=false]	5574600	3
+O04	cond	11	4-CA	20	2	14	false	[-48, 24, 24, -24, 24]	0	-	5701800	3
+O04	cond	11	5-CA	20	0	14	false	[-48, 24, 24, -24, 24]	0	-	7050600	3
+O04	cond	11	5-CA	20	1	18	false	[-16, 8, 8, -8, 8]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=HQ, call=false]	6647800	3
+O04	cond	11	5-CA	20	2	14	false	[-48, 24, 24, -24, 24]	0	-	6469700	3
+O04	cond	12	1-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5714000	4
+O04	cond	12	1-CA	20	1	20	true	[80, -40, -40, -40, 40]	34	3:StandardPlay[card=D9, call=false] -> 3:StandardPlay[card=H10, call=false]	5660700	4
+O04	cond	12	1-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	6144900	4
+O04	cond	12	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	4077700	4
+O04	cond	12	2-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	4768700	4
+O04	cond	12	2-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	4374400	4
+O04	cond	12	2-HA-K	20	0	20	true	[80, -40, -40, -40, 40]	0	-	4234200	4
+O04	cond	12	2-HA-K	20	1	20	true	[80, -40, -40, -40, 40]	0	-	4149100	4
+O04	cond	12	2-HA-K	20	2	20	true	[80, -40, -40, -40, 40]	0	-	4067500	4
+O04	cond	12	2-HA-4	20	0	20	true	[80, -40, -40, -40, 40]	0	-	321329700	4
+O04	cond	12	2-HA-4	20	1	20	true	[80, -40, -40, -40, 40]	38	2:StandardPlay[card=S5, call=false] -> 2:StandardPlay[card=D10, call=false]	323584100	4
+O04	cond	12	2-HA-4	20	2	20	true	[80, -40, -40, -40, 40]	0	-	350472800	4
+O04	cond	12	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	3556300	4
+O04	cond	12	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	3538300	4
+O04	cond	12	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	3072600	4
+O04	cond	12	4-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5275000	4
+O04	cond	12	4-CA	20	1	20	true	[80, -40, -40, -40, 40]	34	3:StandardPlay[card=D9, call=false] -> 3:StandardPlay[card=H10, call=false]	6080400	4
+O04	cond	12	4-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	6584800	4
+O04	cond	12	5-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5258100	4
+O04	cond	12	5-CA	20	1	20	true	[80, -40, -40, -40, 40]	29	3:StandardPlay[card=D9, call=false] -> 3:StandardPlay[card=H3, call=false]	5465300	4
+O04	cond	12	5-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	5449000	4
+O04	cond	13	1-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	6515100	2
+O04	cond	13	1-CA	20	1	18	false	[-16, 8, -8, 8, 8]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	5635300	2
+O04	cond	13	1-CA	20	2	18	false	[-16, 8, -8, 8, 8]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	6191000	2
+O04	cond	13	2-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	6012900	2
+O04	cond	13	2-CA	20	1	20	true	[80, -40, 40, -40, -40]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	7041500	2
+O04	cond	13	2-CA	20	2	20	true	[80, -40, 40, -40, -40]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	7263600	2
+O04	cond	13	2-HA-K	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	90575000	1
+O04	cond	13	2-HA-K	20	1	17	false	[-24, -12, 12, 12, 12]	0	-	84310100	1
+O04	cond	13	2-HA-K	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	82079800	1
+O04	cond	13	2-HA-4	20	0	10	false	[-120, -40, 53, 53, 54]	0	-	5193000	1
+O04	cond	13	2-HA-4	20	1	10	false	[-120, -40, 53, 53, 54]	0	-	5246400	1
+O04	cond	13	2-HA-4	20	2	10	false	[-120, -40, 53, 53, 54]	0	-	5095700	1
+O04	cond	13	3-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	7509600	2
+O04	cond	13	3-CA	20	1	20	true	[80, -40, 40, -40, -40]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	6678800	2
+O04	cond	13	3-CA	20	2	20	true	[80, -40, 40, -40, -40]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	6707600	2
+O04	cond	13	4-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	6057000	2
+O04	cond	13	4-CA	20	1	18	false	[-16, 8, -8, 8, 8]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	5599000	2
+O04	cond	13	4-CA	20	2	18	false	[-16, 8, -8, 8, 8]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	5460900	2
+O04	cond	13	5-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	5547400	2
+O04	cond	13	5-CA	20	1	18	false	[-16, 8, -8, 8, 8]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	5838100	2
+O04	cond	13	5-CA	20	2	18	false	[-16, 8, -8, 8, 8]	27	1:StandardPlay[card=H8, call=false] -> 1:StandardPlay[card=DJ, call=false]	7137400	2
+O04	cond	14	1-CA	20	0	12	false	[-64, -32, 32, 32, 32]	0	-	5805500	1
+O04	cond	14	1-CA	20	1	12	false	[-64, -32, 32, 32, 32]	0	-	5933500	1
+O04	cond	14	1-CA	20	2	12	false	[-64, -32, 32, 32, 32]	0	-	4675800	1
+O04	cond	14	2-CA	20	0	8	false	[-120, -40, 53, 53, 54]	0	-	5103800	1
+O04	cond	14	2-CA	20	1	8	false	[-120, -40, 53, 53, 54]	0	-	6080400	1
+O04	cond	14	2-CA	20	2	8	false	[-120, -40, 53, 53, 54]	0	-	5851600	1
+O04	cond	14	2-HA-K	20	0	15	false	[-40, 20, -20, 20, 20]	0	-	39308800	2
+O04	cond	14	2-HA-K	20	1	15	false	[-40, 20, -20, 20, 20]	0	-	38315700	2
+O04	cond	14	2-HA-K	20	2	15	false	[-40, 20, -20, 20, 20]	0	-	40781700	2
+O04	cond	14	2-HA-4	20	0	20	true	[80, -40, 40, -40, -40]	0	-	5807300	2
+O04	cond	14	2-HA-4	20	1	20	true	[80, -40, 40, -40, -40]	29	3:StandardPlay[card=S8, call=false] -> 3:StandardPlay[card=D7, call=false]	6241900	2
+O04	cond	14	2-HA-4	20	2	20	true	[80, -40, 40, -40, -40]	0	-	5299900	2
+O04	cond	14	3-CA	20	0	8	false	[-120, -40, 53, 53, 54]	0	-	6012100	1
+O04	cond	14	3-CA	20	1	8	false	[-120, -40, 53, 53, 54]	0	-	5589100	1
+O04	cond	14	3-CA	20	2	8	false	[-120, -40, 53, 53, 54]	0	-	5912700	1
+O04	cond	14	4-CA	20	0	10	false	[-120, -40, 53, 53, 54]	0	-	6076000	1
+O04	cond	14	4-CA	20	1	10	false	[-120, -40, 53, 53, 54]	0	-	5843700	1
+O04	cond	14	4-CA	20	2	10	false	[-120, -40, 53, 53, 54]	0	-	5668400	1
+O04	cond	14	5-CA	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	5652700	1
+O04	cond	14	5-CA	20	1	18	false	[-16, -8, 8, 8, 8]	34	3:StandardPlay[card=S8, call=false] -> 3:StandardPlay[card=H10, call=false]	5490300	1
+O04	cond	14	5-CA	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	6141400	1
+O04	cond	15	1-CA	20	0	19	false	[-8, 4, 4, -4, 4]	0	-	233864300	3
+O04	cond	15	1-CA	20	1	19	false	[-8, 4, 4, -4, 4]	0	-	233904700	3
+O04	cond	15	1-CA	20	2	19	false	[-8, 4, 4, -4, 4]	0	-	236076100	3
+O04	cond	15	2-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	5062800	3
+O04	cond	15	2-CA	20	1	18	false	[-16, 8, 8, -8, 8]	0	-	4606400	3
+O04	cond	15	2-CA	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	4751000	3
+O04	cond	15	2-HA-K	20	0	12	false	[-64, 32, 32, -32, 32]	0	-	249073400	3
+O04	cond	15	2-HA-K	20	1	12	false	[-64, 32, 32, -32, 32]	0	-	239809000	3
+O04	cond	15	2-HA-K	20	2	12	false	[-64, 32, 32, -32, 32]	0	-	233575000	3
+O04	cond	15	2-HA-4	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	366702100	3
+O04	cond	15	2-HA-4	20	1	18	false	[-16, 8, 8, -8, 8]	0	-	334390800	3
+O04	cond	15	2-HA-4	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	322545200	3
+O04	cond	15	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	2300300	3
+O04	cond	15	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	2141300	3
+O04	cond	15	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	2661000	3
+O04	cond	15	4-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	524369100	3
+O04	cond	15	4-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	514156900	3
+O04	cond	15	4-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	534902700	3
+O04	cond	15	5-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	239289000	3
+O04	cond	15	5-CA	20	1	20	true	[80, -40, -40, 40, -40]	0	-	236872800	3
+O04	cond	15	5-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	237359200	3
+O04	cond	16	1-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	134014400	4
+O04	cond	16	1-CA	20	1	18	false	[-16, 8, 8, 8, -8]	0	-	130060300	4
+O04	cond	16	1-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	136137800	4
+O04	cond	16	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	127091700	4
+O04	cond	16	2-CA	20	1	16	false	[-32, 16, 16, 16, -16]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	124821300	4
+O04	cond	16	2-CA	20	2	16	false	[-32, 16, 16, 16, -16]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	124442800	4
+O04	cond	16	2-HA-K	20	0	16	false	[-32, -16, 16, 16, 16]	0	-	25238700	1
+O04	cond	16	2-HA-K	20	1	16	false	[-32, -16, 16, 16, 16]	0	-	26354600	1
+O04	cond	16	2-HA-K	20	2	16	false	[-32, -16, 16, 16, 16]	0	-	25485200	1
+O04	cond	16	2-HA-4	20	0	11	false	[-72, -36, 36, 36, 36]	0	-	256701300	1
+O04	cond	16	2-HA-4	20	1	11	false	[-72, -36, 36, 36, 36]	0	-	268377500	1
+O04	cond	16	2-HA-4	20	2	11	false	[-72, -36, 36, 36, 36]	0	-	267210900	1
+O04	cond	16	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	122159400	4
+O04	cond	16	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	124130300	4
+O04	cond	16	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	120968100	4
+O04	cond	16	4-CA	20	0	17	false	[-24, 12, 12, 12, -12]	0	-	5677700	4
+O04	cond	16	4-CA	20	1	17	false	[-24, 12, 12, 12, -12]	0	-	6157100	4
+O04	cond	16	4-CA	20	2	17	false	[-24, 12, 12, 12, -12]	0	-	5638600	4
+O04	cond	16	5-CA	20	0	16	false	[-32, 16, 16, 16, -16]	0	-	7494000	4
+O04	cond	16	5-CA	20	1	16	false	[-32, 16, 16, 16, -16]	0	-	6396200	4
+O04	cond	16	5-CA	20	2	16	false	[-32, 16, 16, 16, -16]	0	-	7532000	4
+O04	cond	17	1-CA	20	0	15	false	[-40, 20, 20, 20, -20]	0	-	254964100	4
+O04	cond	17	1-CA	20	1	15	false	[-40, 20, 20, 20, -20]	32	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	242156200	4
+O04	cond	17	1-CA	20	2	15	false	[-40, 20, 20, 20, -20]	32	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	250126600	4
+O04	cond	17	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	244457100	4
+O04	cond	17	2-CA	20	1	17	false	[-24, 12, 12, 12, -12]	29	3:StandardPlay[card=S8, call=false] -> 3:StandardPlay[card=H3, call=false]	251822900	4
+O04	cond	17	2-CA	20	2	16	false	[-32, 16, 16, 16, -16]	32	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=D10, call=false]	254136800	4
+O04	cond	17	2-HA-K	20	0	14	false	[-48, -24, 24, 24, 24]	0	-	34294000	1
+O04	cond	17	2-HA-K	20	1	14	false	[-48, -24, 24, 24, 24]	0	-	34181200	1
+O04	cond	17	2-HA-K	20	2	14	false	[-48, -24, 24, 24, 24]	0	-	37826100	1
+O04	cond	17	2-HA-4	20	0	11	false	[-72, -36, 36, 36, 36]	0	-	292222900	1
+O04	cond	17	2-HA-4	20	1	11	false	[-72, -36, 36, 36, 36]	0	-	295074900	1
+O04	cond	17	2-HA-4	20	2	11	false	[-72, -36, 36, 36, 36]	0	-	292331100	1
+O04	cond	17	3-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	252747700	4
+O04	cond	17	3-CA	20	1	18	false	[-16, 8, 8, 8, -8]	0	-	248026300	4
+O04	cond	17	3-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	248585200	4
+O04	cond	17	4-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	303088100	4
+O04	cond	17	4-CA	20	1	17	false	[-24, 12, 12, 12, -12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	319052800	4
+O04	cond	17	4-CA	20	2	17	false	[-24, 12, 12, 12, -12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	319999400	4
+O04	cond	17	5-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5171200	4
+O04	cond	17	5-CA	20	1	17	false	[-24, 12, 12, 12, -12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	6278600	4
+O04	cond	17	5-CA	20	2	17	false	[-24, 12, 12, 12, -12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5948100	4
+O04	cond	18	1-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	5486600	3
+O04	cond	18	1-CA	20	1	14	false	[-48, 24, 24, -24, 24]	23	2:StandardPlay[card=H8, call=false] -> 2:StandardPlay[card=D4, call=false]	6292900	3
+O04	cond	18	1-CA	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	5405100	3
+O04	cond	18	2-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	5237800	3
+O04	cond	18	2-CA	20	1	16	false	[-32, 16, 16, -16, 16]	33	2:StandardPlay[card=H8, call=false] -> 2:StandardPlay[card=D4, call=false]	5760500	3
+O04	cond	18	2-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	5472900	3
+O04	cond	18	2-HA-K	20	0	11	false	[-72, 36, -36, 36, 36]	0	-	5984500	2
+O04	cond	18	2-HA-K	20	1	11	false	[-72, 36, -36, 36, 36]	0	-	6295100	2
+O04	cond	18	2-HA-K	20	2	11	false	[-72, 36, -36, 36, 36]	0	-	5901600	2
+O04	cond	18	2-HA-4	20	0	20	true	[80, -40, 40, -40, -40]	0	-	5813400	2
+O04	cond	18	2-HA-4	20	1	20	true	[80, -40, 40, -40, -40]	0	-	7265900	2
+O04	cond	18	2-HA-4	20	2	20	true	[80, -40, 40, -40, -40]	0	-	6154300	2
+O04	cond	18	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	6701800	3
+O04	cond	18	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	33	2:StandardPlay[card=H8, call=false] -> 2:StandardPlay[card=D4, call=false]	6341100	3
+O04	cond	18	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	0	-	5966800	3
+O04	cond	18	4-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	5577300	3
+O04	cond	18	4-CA	20	1	14	false	[-48, 24, 24, -24, 24]	23	2:StandardPlay[card=H8, call=false] -> 2:StandardPlay[card=D4, call=false]	6018300	3
+O04	cond	18	4-CA	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	5546500	3
+O04	cond	18	5-CA	20	0	18	false	[-16, 8, 8, -8, 8]	0	-	5850000	3
+O04	cond	18	5-CA	20	1	14	false	[-48, 24, 24, -24, 24]	23	2:StandardPlay[card=H8, call=false] -> 2:StandardPlay[card=D4, call=false]	6178600	3
+O04	cond	18	5-CA	20	2	18	false	[-16, 8, 8, -8, 8]	0	-	6601100	3
+O04	cond	19	1-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	6115300	2
+O04	cond	19	1-CA	20	1	17	false	[-24, 12, -12, 12, 12]	12	3:StandardPlay[card=H7, call=false] -> 3:StandardPlay[card=S6, call=false]	6231800	2
+O04	cond	19	1-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	5831100	2
+O04	cond	19	2-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	4660200	2
+O04	cond	19	2-CA	20	1	20	true	[80, -40, 40, -40, -40]	0	-	6057400	2
+O04	cond	19	2-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	4781400	2
+O04	cond	19	2-HA-K	20	0	11	false	[-72, 36, 36, -36, 36]	0	-	5944600	3
+O04	cond	19	2-HA-K	20	1	11	false	[-72, 36, 36, -36, 36]	0	-	6577300	3
+O04	cond	19	2-HA-K	20	2	11	false	[-72, 36, 36, -36, 36]	0	-	6181000	3
+O04	cond	19	2-HA-4	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	3055200	3
+O04	cond	19	2-HA-4	20	1	17	false	[-24, 12, 12, -12, 12]	0	-	2970000	3
+O04	cond	19	2-HA-4	20	2	17	false	[-24, 12, 12, -12, 12]	0	-	3582500	3
+O04	cond	19	3-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	1780900	2
+O04	cond	19	3-CA	20	1	20	true	[80, -40, 40, -40, -40]	0	-	2038400	2
+O04	cond	19	3-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	1602400	2
+O04	cond	19	4-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	6154300	2
+O04	cond	19	4-CA	20	1	17	false	[-24, 12, -12, 12, 12]	12	3:StandardPlay[card=H7, call=false] -> 3:StandardPlay[card=S6, call=false]	5561200	2
+O04	cond	19	4-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	6562200	2
+O04	cond	19	5-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	5919200	2
+O04	cond	19	5-CA	20	1	17	false	[-24, 12, -12, 12, 12]	12	3:StandardPlay[card=H7, call=false] -> 3:StandardPlay[card=S6, call=false]	5835000	2
+O04	cond	19	5-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	6722800	2
+O04	cond	20	1-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	154928200	4
+O04	cond	20	1-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	149277600	4
+O04	cond	20	1-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	157231300	4
+O04	cond	20	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	4876400	4
+O04	cond	20	2-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	5270900	4
+O04	cond	20	2-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	4772900	4
+O04	cond	20	2-HA-K	20	0	20	true	[80, -40, -40, -40, 40]	0	-	2647800	4
+O04	cond	20	2-HA-K	20	1	20	true	[80, -40, -40, -40, 40]	0	-	3125600	4
+O04	cond	20	2-HA-K	20	2	20	true	[80, -40, -40, -40, 40]	0	-	3042700	4
+O04	cond	20	2-HA-4	20	0	20	true	[80, -40, -40, -40, 40]	0	-	2305300	4
+O04	cond	20	2-HA-4	20	1	20	true	[80, -40, -40, -40, 40]	0	-	1669400	4
+O04	cond	20	2-HA-4	20	2	20	true	[80, -40, -40, -40, 40]	0	-	2088400	4
+O04	cond	20	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5787000	4
+O04	cond	20	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	5641400	4
+O04	cond	20	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	5212900	4
+O04	cond	20	4-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5055300	4
+O04	cond	20	4-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	5486800	4
+O04	cond	20	4-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	5146200	4
+O04	cond	20	5-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5592900	4
+O04	cond	20	5-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	5106900	4
+O04	cond	20	5-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	4958000	4
+O04	cond	21	1-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	3942000	1
+O04	cond	21	1-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	3647800	1
+O04	cond	21	1-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	5365200	1
+O04	cond	21	2-CA	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	4025900	1
+O04	cond	21	2-CA	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	5064200	1
+O04	cond	21	2-CA	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	4433300	1
+O04	cond	21	2-HA-K	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5095600	1
+O04	cond	21	2-HA-K	20	1	20	true	[80, 40, -40, -40, -40]	0	-	4840000	1
+O04	cond	21	2-HA-K	20	2	20	true	[80, 40, -40, -40, -40]	0	-	4574000	1
+O04	cond	21	2-HA-4	20	0	20	true	[80, 40, -40, -40, -40]	0	-	2312000	1
+O04	cond	21	2-HA-4	20	1	20	true	[80, 40, -40, -40, -40]	0	-	2422700	1
+O04	cond	21	2-HA-4	20	2	20	true	[80, 40, -40, -40, -40]	0	-	2068600	1
+O04	cond	21	3-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	4863200	1
+O04	cond	21	3-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	4658800	1
+O04	cond	21	3-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	4297700	1
+O04	cond	21	4-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	6185900	1
+O04	cond	21	4-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	5958500	1
+O04	cond	21	4-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	5629400	1
+O04	cond	21	5-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5978200	1
+O04	cond	21	5-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	6500300	1
+O04	cond	21	5-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	5963500	1
+O04	cond	22	1-CA	20	0	15	false	[-40, 20, 20, 20, -20]	0	-	595391700	4
+O04	cond	22	1-CA	20	1	15	false	[-40, 20, 20, 20, -20]	0	-	614885300	4
+O04	cond	22	1-CA	20	2	15	false	[-40, 20, 20, 20, -20]	0	-	615872600	4
+O04	cond	22	2-CA	20	0	16	false	[-32, 16, 16, 16, -16]	0	-	293282800	4
+O04	cond	22	2-CA	20	1	16	false	[-32, 16, 16, 16, -16]	0	-	291804000	4
+O04	cond	22	2-CA	20	2	16	false	[-32, 16, 16, 16, -16]	0	-	295528500	4
+O04	cond	22	2-HA-K	20	0	11	false	[-72, 36, 36, -36, 36]	0	-	6231100	3
+O04	cond	22	2-HA-K	20	1	11	false	[-72, 36, 36, -36, 36]	0	-	6870700	3
+O04	cond	22	2-HA-K	20	2	11	false	[-72, 36, 36, -36, 36]	0	-	6124800	3
+O04	cond	22	2-HA-4	20	0	20	true	[80, -40, -40, 40, -40]	0	-	1569400	3
+O04	cond	22	2-HA-4	20	1	20	true	[80, -40, -40, 40, -40]	0	-	2035600	3
+O04	cond	22	2-HA-4	20	2	20	true	[80, -40, -40, 40, -40]	0	-	1707300	3
+O04	cond	22	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	159538200	4
+O04	cond	22	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	158638000	4
+O04	cond	22	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	155132200	4
+O04	cond	22	4-CA	20	0	15	false	[-40, 20, 20, 20, -20]	0	-	305596900	4
+O04	cond	22	4-CA	20	1	14	false	[-48, 24, 24, 24, -24]	33	2:StandardPlay[card=D9, call=false] -> 2:StandardPlay[card=S9, call=false]	306415000	4
+O04	cond	22	4-CA	20	2	15	false	[-40, 20, 20, 20, -20]	0	-	311106600	4
+O04	cond	22	5-CA	20	0	15	false	[-40, 20, 20, 20, -20]	0	-	6623800	4
+O04	cond	22	5-CA	20	1	14	false	[-48, 24, 24, 24, -24]	33	2:StandardPlay[card=D9, call=false] -> 2:StandardPlay[card=S9, call=false]	6091800	4
+O04	cond	22	5-CA	20	2	15	false	[-40, 20, 20, 20, -20]	0	-	6550700	4
+O04	cond	23	1-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	267688500	2
+O04	cond	23	1-CA	20	1	17	false	[-24, 12, -12, 12, 12]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=D10, call=false]	261767300	2
+O04	cond	23	1-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	255293500	2
+O04	cond	23	2-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	253329600	2
+O04	cond	23	2-CA	20	1	16	false	[-32, 16, -16, 16, 16]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=D10, call=false]	261047700	2
+O04	cond	23	2-CA	20	2	16	false	[-32, 16, -16, 16, 16]	37	1:StandardPlay[card=HA, call=false] -> 1:StandardPlay[card=DJ, call=false]	256592800	2
+O04	cond	23	2-HA-K	20	0	20	true	[80, 40, -40, -40, -40]	0	-	2359200	1
+O04	cond	23	2-HA-K	20	1	20	true	[80, 40, -40, -40, -40]	0	-	2821500	1
+O04	cond	23	2-HA-K	20	2	20	true	[80, 40, -40, -40, -40]	0	-	2176900	1
+O04	cond	23	2-HA-4	20	0	20	true	[80, 40, -40, -40, -40]	0	-	1802100	1
+O04	cond	23	2-HA-4	20	1	20	true	[80, 40, -40, -40, -40]	0	-	1841200	1
+O04	cond	23	2-HA-4	20	2	20	true	[80, 40, -40, -40, -40]	0	-	1475800	1
+O04	cond	23	3-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	250795700	2
+O04	cond	23	3-CA	20	1	20	true	[80, -40, 40, -40, -40]	0	-	256219300	2
+O04	cond	23	3-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	252266500	2
+O04	cond	23	4-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	275050900	2
+O04	cond	23	4-CA	20	1	17	false	[-24, 12, -12, 12, 12]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=D10, call=false]	333370800	2
+O04	cond	23	4-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	274496100	2
+O04	cond	23	5-CA	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	293177300	2
+O04	cond	23	5-CA	20	1	17	false	[-24, 12, -12, 12, 12]	35	4:StandardPlay[card=S9, call=false] -> 4:StandardPlay[card=D10, call=false]	261130700	2
+O04	cond	23	5-CA	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	257954200	2
+O04	cond	24	1-CA	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	5350200	1
+O04	cond	24	1-CA	20	1	14	false	[-48, -24, 24, 24, 24]	19	4:StandardPlay[card=S2, call=false] -> 4:StandardPlay[card=H7, call=false]	5798600	1
+O04	cond	24	1-CA	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	6039300	1
+O04	cond	24	2-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5369500	1
+O04	cond	24	2-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	5947200	1
+O04	cond	24	2-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	5025700	1
+O04	cond	24	2-HA-K	20	0	8	false	[-120, 53, -40, 53, 54]	0	-	6192400	2
+O04	cond	24	2-HA-K	20	1	8	false	[-120, 53, -40, 53, 54]	0	-	5091100	2
+O04	cond	24	2-HA-K	20	2	8	false	[-120, 53, -40, 53, 54]	0	-	5169100	2
+O04	cond	24	2-HA-4	20	0	11	false	[-72, 36, -36, 36, 36]	0	-	4704000	2
+O04	cond	24	2-HA-4	20	1	11	false	[-72, 36, -36, 36, 36]	0	-	6406700	2
+O04	cond	24	2-HA-4	20	2	11	false	[-72, 36, -36, 36, 36]	0	-	5292200	2
+O04	cond	24	3-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5768300	1
+O04	cond	24	3-CA	20	1	20	true	[80, 40, -40, -40, -40]	19	4:StandardPlay[card=S2, call=false] -> 4:StandardPlay[card=H7, call=false]	5479800	1
+O04	cond	24	3-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	5005300	1
+O04	cond	24	4-CA	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	5465700	1
+O04	cond	24	4-CA	20	1	17	false	[-24, -12, 12, 12, 12]	19	4:StandardPlay[card=S2, call=false] -> 4:StandardPlay[card=H7, call=false]	6010400	1
+O04	cond	24	4-CA	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	6163600	1
+O04	cond	24	5-CA	20	0	17	false	[-24, -12, 12, 12, 12]	0	-	6416700	1
+O04	cond	24	5-CA	20	1	17	false	[-24, -12, 12, 12, 12]	0	-	6192600	1
+O04	cond	24	5-CA	20	2	17	false	[-24, -12, 12, 12, 12]	0	-	5382900	1
+O04	cond	25	1-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	6298800	4
+O04	cond	25	1-CA	20	1	15	false	[-40, 20, 20, 20, -20]	34	3:StandardPlay[card=H8, call=false] -> 3:StandardPlay[card=D7, call=false]	6651300	4
+O04	cond	25	1-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	5763400	4
+O04	cond	25	2-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5579600	4
+O04	cond	25	2-CA	20	1	16	false	[-32, 16, 16, 16, -16]	34	3:StandardPlay[card=H8, call=false] -> 3:StandardPlay[card=D7, call=false]	5468400	4
+O04	cond	25	2-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	5341500	4
+O04	cond	25	2-HA-K	20	0	11	false	[-72, 36, 36, -36, 36]	0	-	5075400	3
+O04	cond	25	2-HA-K	20	1	11	false	[-72, 36, 36, -36, 36]	0	-	5329600	3
+O04	cond	25	2-HA-K	20	2	11	false	[-72, 36, 36, -36, 36]	0	-	6191300	3
+O04	cond	25	2-HA-4	20	0	20	true	[80, -40, -40, 40, -40]	0	-	667395800	3
+O04	cond	25	2-HA-4	20	1	20	true	[80, -40, -40, 40, -40]	0	-	692898600	3
+O04	cond	25	2-HA-4	20	2	20	true	[80, -40, -40, 40, -40]	0	-	682683100	3
+O04	cond	25	3-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	6005800	4
+O04	cond	25	3-CA	20	1	20	true	[80, -40, -40, -40, 40]	0	-	5598700	4
+O04	cond	25	3-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	5996100	4
+O04	cond	25	4-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	5633300	4
+O04	cond	25	4-CA	20	1	15	false	[-40, 20, 20, 20, -20]	34	3:StandardPlay[card=H8, call=false] -> 3:StandardPlay[card=D7, call=false]	6013400	4
+O04	cond	25	4-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	6339200	4
+O04	cond	25	5-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	5491200	4
+O04	cond	25	5-CA	20	1	15	false	[-40, 20, 20, 20, -20]	34	3:StandardPlay[card=H8, call=false] -> 3:StandardPlay[card=D7, call=false]	6159800	4
+O04	cond	25	5-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	6653600	4
+O04	cond	26	1-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	6500100	3
+O04	cond	26	1-CA	20	1	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5821500	3
+O04	cond	26	1-CA	20	2	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5037300	3
+O04	cond	26	2-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	5348300	3
+O04	cond	26	2-CA	20	1	20	true	[80, -40, -40, 40, -40]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5208600	3
+O04	cond	26	2-CA	20	2	20	true	[80, -40, -40, 40, -40]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5217500	3
+O04	cond	26	2-HA-K	20	0	15	false	[-40, -20, 20, 20, 20]	0	-	7641100	1
+O04	cond	26	2-HA-K	20	1	15	false	[-40, -20, 20, 20, 20]	0	-	9540700	1
+O04	cond	26	2-HA-K	20	2	15	false	[-40, -20, 20, 20, 20]	0	-	8170700	1
+O04	cond	26	2-HA-4	20	0	10	false	[-120, -40, 53, 53, 54]	0	-	282951500	1
+O04	cond	26	2-HA-4	20	1	10	false	[-120, -40, 53, 53, 54]	0	-	279019700	1
+O04	cond	26	2-HA-4	20	2	10	false	[-120, -40, 53, 53, 54]	0	-	286834100	1
+O04	cond	26	3-CA	20	0	20	true	[80, -40, -40, 40, -40]	0	-	4979600	3
+O04	cond	26	3-CA	20	1	20	true	[80, -40, -40, 40, -40]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	6471400	3
+O04	cond	26	3-CA	20	2	20	true	[80, -40, -40, 40, -40]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5123400	3
+O04	cond	26	4-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	5317100	3
+O04	cond	26	4-CA	20	1	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5252300	3
+O04	cond	26	4-CA	20	2	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	6752500	3
+O04	cond	26	5-CA	20	0	17	false	[-24, 12, 12, -12, 12]	0	-	5729800	3
+O04	cond	26	5-CA	20	1	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	6207600	3
+O04	cond	26	5-CA	20	2	17	false	[-24, 12, 12, -12, 12]	27	1:StandardPlay[card=H6, call=false] -> 1:StandardPlay[card=D10, call=false]	5924200	3
+O04	cond	27	1-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	3093900	1
+O04	cond	27	1-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	3957500	1
+O04	cond	27	1-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	3890300	1
+O04	cond	27	2-CA	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	6212700	1
+O04	cond	27	2-CA	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	4375400	1
+O04	cond	27	2-CA	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	3745600	1
+O04	cond	27	2-HA-K	20	0	19	false	[-8, -4, 4, 4, 4]	0	-	36053900	1
+O04	cond	27	2-HA-K	20	1	19	false	[-8, -4, 4, 4, 4]	0	-	38759600	1
+O04	cond	27	2-HA-K	20	2	19	false	[-8, -4, 4, 4, 4]	0	-	33858700	1
+O04	cond	27	2-HA-4	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	139192000	1
+O04	cond	27	2-HA-4	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	129430400	1
+O04	cond	27	2-HA-4	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	127696000	1
+O04	cond	27	3-CA	20	0	18	false	[-16, -8, 8, 8, 8]	0	-	3958200	1
+O04	cond	27	3-CA	20	1	18	false	[-16, -8, 8, 8, 8]	0	-	4150300	1
+O04	cond	27	3-CA	20	2	18	false	[-16, -8, 8, 8, 8]	0	-	3869000	1
+O04	cond	27	4-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	6190600	1
+O04	cond	27	4-CA	20	1	20	true	[80, 40, -40, -40, -40]	23	2:StandardPlay[card=S4, call=false] -> 2:StandardPlay[card=H6, call=false]	7689600	1
+O04	cond	27	4-CA	20	2	20	true	[80, 40, -40, -40, -40]	23	2:StandardPlay[card=S4, call=false] -> 2:StandardPlay[card=H6, call=false]	6818300	1
+O04	cond	27	5-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	6538400	1
+O04	cond	27	5-CA	20	1	20	true	[80, 40, -40, -40, -40]	23	2:StandardPlay[card=S4, call=false] -> 2:StandardPlay[card=H6, call=false]	6567400	1
+O04	cond	27	5-CA	20	2	20	true	[80, 40, -40, -40, -40]	23	2:StandardPlay[card=S4, call=false] -> 2:StandardPlay[card=H6, call=false]	6991400	1
+O04	cond	28	1-CA	20	0	18	false	[-16, 8, -8, 8, 8]	0	-	7314900	2
+O04	cond	28	1-CA	20	1	18	false	[-16, 8, -8, 8, 8]	32	1:StandardPlay[card=S6, call=false] -> 1:StandardPlay[card=DJ, call=false]	7519800	2
+O04	cond	28	1-CA	20	2	18	false	[-16, 8, -8, 8, 8]	32	1:StandardPlay[card=S6, call=false] -> 1:StandardPlay[card=DJ, call=false]	5855200	2
+O04	cond	28	2-CA	20	0	16	false	[-32, 16, -16, 16, 16]	0	-	6995800	2
+O04	cond	28	2-CA	20	1	16	false	[-32, 16, -16, 16, 16]	32	1:StandardPlay[card=S6, call=false] -> 1:StandardPlay[card=DJ, call=false]	6441000	2
+O04	cond	28	2-CA	20	2	16	false	[-32, 16, -16, 16, 16]	32	1:StandardPlay[card=S6, call=false] -> 1:StandardPlay[card=DJ, call=false]	6067600	2
+O04	cond	28	2-HA-K	20	0	7	false	[-120, 53, 53, 54, -40]	0	-	5895000	4
+O04	cond	28	2-HA-K	20	1	7	false	[-120, 53, 53, 54, -40]	0	-	5940200	4
+O04	cond	28	2-HA-K	20	2	7	false	[-120, 53, 53, 54, -40]	0	-	5757300	4
+O04	cond	28	2-HA-4	20	0	13	false	[-56, 28, 28, 28, -28]	0	-	335727800	4
+O04	cond	28	2-HA-4	20	1	13	false	[-56, 28, 28, 28, -28]	0	-	320705200	4
+O04	cond	28	2-HA-4	20	2	13	false	[-56, 28, 28, 28, -28]	0	-	307430600	4
+O04	cond	28	3-CA	20	0	20	true	[80, -40, 40, -40, -40]	0	-	2656000	2
+O04	cond	28	3-CA	20	1	20	true	[80, -40, 40, -40, -40]	0	-	2205900	2
+O04	cond	28	3-CA	20	2	20	true	[80, -40, 40, -40, -40]	0	-	2330700	2
+O04	cond	28	4-CA	20	0	19	false	[-8, 4, -4, 4, 4]	0	-	6522900	2
+O04	cond	28	4-CA	20	1	19	false	[-8, 4, -4, 4, 4]	0	-	5452900	2
+O04	cond	28	4-CA	20	2	19	false	[-8, 4, -4, 4, 4]	0	-	6538300	2
+O04	cond	28	5-CA	20	0	14	false	[-48, 24, -24, 24, 24]	0	-	6975500	2
+O04	cond	28	5-CA	20	1	14	false	[-48, 24, -24, 24, 24]	0	-	6792000	2
+O04	cond	28	5-CA	20	2	14	false	[-48, 24, -24, 24, 24]	0	-	7300300	2
+O04	cond	29	1-CA	20	0	16	false	[-32, 16, 16, 16, -16]	0	-	319412100	4
+O04	cond	29	1-CA	20	1	16	false	[-32, 16, 16, 16, -16]	0	-	343341100	4
+O04	cond	29	1-CA	20	2	16	false	[-32, 16, 16, 16, -16]	0	-	319834500	4
+O04	cond	29	2-CA	20	0	14	false	[-48, 24, 24, 24, -24]	0	-	5650400	4
+O04	cond	29	2-CA	20	1	14	false	[-48, 24, 24, 24, -24]	0	-	5335800	4
+O04	cond	29	2-CA	20	2	14	false	[-48, 24, 24, 24, -24]	0	-	6346400	4
+O04	cond	29	2-HA-K	20	0	12	false	[-64, 32, 32, -32, 32]	0	-	263939700	3
+O04	cond	29	2-HA-K	20	1	12	false	[-64, 32, 32, -32, 32]	0	-	237718500	3
+O04	cond	29	2-HA-K	20	2	12	false	[-64, 32, 32, -32, 32]	0	-	239458600	3
+O04	cond	29	2-HA-4	20	0	10	false	[-120, 53, 53, -40, 54]	0	-	665805100	3
+O04	cond	29	2-HA-4	20	1	10	false	[-120, 53, 53, -40, 54]	0	-	661670700	3
+O04	cond	29	2-HA-4	20	2	10	false	[-120, 53, 53, -40, 54]	0	-	659484700	3
+O04	cond	29	3-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	3355200	4
+O04	cond	29	3-CA	20	1	18	false	[-16, 8, 8, 8, -8]	0	-	2910400	4
+O04	cond	29	3-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	3502800	4
+O04	cond	29	4-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	285514200	4
+O04	cond	29	4-CA	20	1	18	false	[-16, 8, 8, 8, -8]	38	2:StandardPlay[card=S10, call=false] -> 2:StandardPlay[card=D10, call=false]	296662500	4
+O04	cond	29	4-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	313361400	4
+O04	cond	29	5-CA	20	0	20	true	[80, -40, -40, -40, 40]	0	-	5365600	4
+O04	cond	29	5-CA	20	1	14	false	[-48, 24, 24, 24, -24]	34	3:StandardPlay[card=H10, call=false] -> 3:StandardPlay[card=S9, call=false]	6324300	4
+O04	cond	29	5-CA	20	2	20	true	[80, -40, -40, -40, 40]	0	-	5342100	4
+O04	cond	30	1-CA	20	0	7	false	[-120, 53, 53, 54, -40]	0	-	50545200	4
+O04	cond	30	1-CA	20	1	7	false	[-120, 53, 53, 54, -40]	0	-	45972900	4
+O04	cond	30	1-CA	20	2	7	false	[-120, 53, 53, 54, -40]	0	-	41816700	4
+O04	cond	30	2-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	3554600	4
+O04	cond	30	2-CA	20	1	18	false	[-16, 8, 8, 8, -8]	0	-	3340500	4
+O04	cond	30	2-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	3458600	4
+O04	cond	30	2-HA-K	20	0	12	false	[-64, 32, -32, 32, 32]	0	-	5409300	2
+O04	cond	30	2-HA-K	20	1	12	false	[-64, 32, -32, 32, 32]	0	-	5318400	2
+O04	cond	30	2-HA-K	20	2	12	false	[-64, 32, -32, 32, 32]	0	-	5508300	2
+O04	cond	30	2-HA-4	20	0	17	false	[-24, 12, -12, 12, 12]	0	-	2642300	2
+O04	cond	30	2-HA-4	20	1	17	false	[-24, 12, -12, 12, 12]	0	-	3003100	2
+O04	cond	30	2-HA-4	20	2	17	false	[-24, 12, -12, 12, 12]	0	-	2862600	2
+O04	cond	30	3-CA	20	0	18	false	[-16, 8, 8, 8, -8]	0	-	3857300	4
+O04	cond	30	3-CA	20	1	18	false	[-16, 8, 8, 8, -8]	0	-	3263000	4
+O04	cond	30	3-CA	20	2	18	false	[-16, 8, 8, 8, -8]	0	-	3432700	4
+O04	cond	30	4-CA	20	0	15	false	[-40, 20, 20, 20, -20]	0	-	374400200	4
+O04	cond	30	4-CA	20	1	14	false	[-48, 24, 24, 24, -24]	29	3:StandardPlay[card=S9, call=false] -> 3:StandardPlay[card=H8, call=false]	396660200	4
+O04	cond	30	4-CA	20	2	15	false	[-40, 20, 20, 20, -20]	0	-	375630800	4
+O04	cond	30	5-CA	20	0	15	false	[-40, 20, 20, 20, -20]	0	-	5776600	4
+O04	cond	30	5-CA	20	1	14	false	[-48, 24, 24, 24, -24]	29	3:StandardPlay[card=S9, call=false] -> 3:StandardPlay[card=H8, call=false]	20292600	4
+O04	cond	30	5-CA	20	2	15	false	[-40, 20, 20, 20, -20]	0	-	6094400	4
+O04	cond	31	1-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	4951100	1
+O04	cond	31	1-CA	20	1	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	4404300	1
+O04	cond	31	1-CA	20	2	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	4442400	1
+O04	cond	31	2-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5643400	1
+O04	cond	31	2-CA	20	1	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	5584700	1
+O04	cond	31	2-CA	20	2	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	5377000	1
+O04	cond	31	2-HA-K	20	0	20	true	[80, 40, -40, -40, -40]	0	-	4572700	1
+O04	cond	31	2-HA-K	20	1	20	true	[80, 40, -40, -40, -40]	8	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C2, call=false]	4614900	1
+O04	cond	31	2-HA-K	20	2	20	true	[80, 40, -40, -40, -40]	8	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C2, call=false]	4475600	1
+O04	cond	31	2-HA-4	20	0	20	true	[80, 40, -40, -40, -40]	0	-	121506300	1
+O04	cond	31	2-HA-4	20	1	20	true	[80, 40, -40, -40, -40]	0	-	112890000	1
+O04	cond	31	2-HA-4	20	2	20	true	[80, 40, -40, -40, -40]	0	-	111074700	1
+O04	cond	31	3-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5185900	1
+O04	cond	31	3-CA	20	1	20	true	[80, 40, -40, -40, -40]	0	-	5302500	1
+O04	cond	31	3-CA	20	2	20	true	[80, 40, -40, -40, -40]	0	-	4461200	1
+O04	cond	31	4-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	5034700	1
+O04	cond	31	4-CA	20	1	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	4237200	1
+O04	cond	31	4-CA	20	2	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	4211500	1
+O04	cond	31	5-CA	20	0	20	true	[80, 40, -40, -40, -40]	0	-	6752500	1
+O04	cond	31	5-CA	20	1	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	7034800	1
+O04	cond	31	5-CA	20	2	20	true	[80, 40, -40, -40, -40]	12	2:StandardPlay[card=D7, call=false] -> 2:StandardPlay[card=C5, call=false]	5941600	1
