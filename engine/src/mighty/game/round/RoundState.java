@@ -255,13 +255,20 @@ public final class RoundState {
     if (!actor.equals(declarer) || !history.isEmpty() || !trick.isEmpty()
         || !hands.get(declarer).contains(card)
         || followup.filter(next -> next.equals(card) || !hands.get(declarer).contains(next)).isPresent()
-        || tossMain.filter(suit -> suit != card.suit()
-            || contract.trump() != mighty.model.Trump.NO_TRUMP).isPresent()) {
+        || tossMain.filter(suit -> contract.trump() != mighty.model.Trump.NO_TRUMP
+            || (suit != card.suit() && !validMidTossRecovery(suit))).isPresent()) {
       throw new IllegalArgumentException("주공의 초구 계획을 현재 상태에 적용할 수 없습니다.");
     }
     openingLead = Optional.of(card);
     secondLead = followup;
     lateTossMain = tossMain;
+  }
+
+  private boolean validMidTossRecovery(mighty.model.Suit suit) {
+    var mightyCard = Rules.mighty(mighty.model.Trump.NO_TRUMP);
+    var ace = new mighty.model.StandardCard(suit, mighty.model.Rank.ACE);
+    return !ace.equals(mightyCard) && selection.equals(Optional.of(new CardFriend(mightyCard)))
+        && hands.get(declarer).contains(ace);
   }
 
   public View currentView() {

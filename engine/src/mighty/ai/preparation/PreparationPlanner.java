@@ -282,7 +282,18 @@ public final class PreparationPlanner {
     var refined = PromotionFriendComparison.refine(view, selected,
         declarations.stream().distinct().count() == 1);
     trace.fine(() -> "FINAL_PREPARATION " + refined);
-    return refined;
+    return withMidToss(view, declarations, refined, false);
+  }
+
+  /** Same public plan selection in live preparation and the hypothetical award. */
+  public PreparationPlan withMidToss(DiscardView view, List<Bid> history, PreparationPlan base, boolean quick) {
+    if (!Boolean.getBoolean("mighty.experimental.noTrumpMidToss") || !base.contract().equals(view.contract())
+        || base.publicReturn().isPresent() || base.requestsNoTrumpSupportTrial()) return base;
+    var frame = mighty.game.round.ChipEvaluation.current();
+    if (frame != null && !frame.numbering().isEmpty()) return base;
+    return NoTrumpMidToss.candidate(view).map(plan -> preparedScores.compareMidToss(history,
+        view.hand(), DiscardCandidateComparison.relativeAuction(view.self(), view.auction()),
+        base, plan, quick)).orElse(base);
   }
 
   private static Optional<PreparationPlan> retainedEntry(DiscardView view, List<Bid> history) {

@@ -500,6 +500,79 @@ public final class PreparedRoundEvaluator {
         samples.stream().mapToInt(Outcome::settlement).min().orElseThrow());
   }
 
+
+  /**
+   * Compare one extra same-contract plan on blind, paired draws. The lottery
+   * drawn by the outer auction is deliberately not an input to plan selection.
+   */
+  public PreparationPlan compareMidToss(List<Bid> history, List<Card> seen, List<PublicBid> auction,
+      PreparationPlan base, PreparationPlan toss, boolean quick) {
+    if (history.isEmpty() || !base.contract().equals(toss.contract()) || !toss.requestsMidToss())
+      return base;
+    var key = new MidTossKey(List.copyOf(history), List.copyOf(seen), List.copyOf(auction), base, toss,
+        ChipEvaluation.cacheKey(), Boolean.getBoolean("mighty.experimental.noTrumpMidTossFriend"));
+    var cached = MID_TOSS_CACHE.get(key);
+    if (cached != null) return cached;
+    if (MID_TOSS_CACHE.size() > 256) MID_TOSS_CACHE.clear();
+    var deadline = nanoTime.getAsLong() + (quick ? 350_000_000L : CHOICE_BUDGET_NANOS);
+    var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
+    var posterior = AuctionPosteriorDeals.forPublicAuction(unseen, auction);
+    if (posterior.isEmpty()) return base;
+    var random = new Random(0x5737101L ^ seen.stream().map(Card::toCode).sorted().toList().hashCode());
+    var old = new ArrayList<Integer>();
+    var next = new ArrayList<Integer>();
+    int oldBackruns = 0, nextBackruns = 0;
+    try (var noContinuation = ChipEvaluation.roundOnly();
+         var virtual = ChipEvaluation.synthetic()) {
+      for (int i = 0; i < 8; i++) {
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+        if (nanoTime.getAsLong() >= deadline) return base;
+        if (i == 4 && (nextBackruns > oldBackruns
+            || next.stream().mapToInt(Integer::intValue).sum()
+                <= old.stream().mapToInt(Integer::intValue).sum())) {
+          MID_TOSS_CACHE.putIfAbsent(key, base);
+          return base;
+        }
+        // Keep innocent and concealed bids possible. Never condition on friend identity.
+        List<Card> pool;
+        if (i % 2 == 0) {
+          var shuffled = new ArrayList<>(unseen);
+          Collections.shuffle(shuffled, random);
+          pool = shuffled;
+        } else pool = posterior.get().next(random);
+        for (var plan : List.of(base, toss)) {
+          if (nanoTime.getAsLong() >= deadline) return base;
+          var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
+          for (int h = 1; h < history.size(); h++) {
+            if (!history.get(h).equals(round.contract())) round.reviseContract(DECLARER, history.get(h));
+          }
+          round.takeKitty(DECLARER);
+          try (var draw = ChipEvaluation.withDraw(pool, i)) {
+            applyPreparation(round, plan);
+            // Screen with the bounded contract policy. Only if worth pursuing,
+            // require an independent batch using actual play, not the cheap trial.
+            var result = (i < 4 ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE).playToEnd(round);
+            var value = ChipEvaluation.score(result, plan.friend() == SpecialFriend.NONE, DECLARER);
+            boolean backrun = result.teamPoints() <= result.contract().points() - 10;
+            if (plan == base) { old.add(value); if (backrun) oldBackruns++; }
+            else { next.add(value); if (backrun) nextBackruns++; }
+          }
+        }
+      }
+    }
+    if (nanoTime.getAsLong() >= deadline) return base;
+    var selected = nextBackruns <= oldBackruns
+        && PairedSettlementComparison.hasClearGain(old.subList(4, 8), next.subList(4, 8))
+        && Collections.min(next.subList(4, 8)) >= Collections.min(old.subList(4, 8)) ? toss : base;
+    MID_TOSS_CACHE.putIfAbsent(key, selected);
+    return selected;
+  }
+
+  private record MidTossKey(List<Bid> history, List<Card> seen, List<PublicBid> auction,
+      PreparationPlan base, PreparationPlan challenger, ChipEvaluation.Frame scoring, boolean friendExperiment) {}
+
+  private static final Map<MidTossKey, PreparationPlan> MID_TOSS_CACHE = new ConcurrentHashMap<>();
+
   public record ResolvedPreparation(
       List<Bid> beforeDiscard,
       List<Card> discarded,
@@ -522,6 +595,7 @@ public final class PreparedRoundEvaluator {
       Optional<mighty.model.StandardCard> openingLead,
       Optional<mighty.model.StandardCard> secondLead,
       Set<Card> discarded,
+      Optional<mighty.model.Suit> tossSuit,
       List<PublicBid> auction,
       int samples,
       boolean contractTrial,
@@ -685,6 +759,7 @@ public final class PreparedRoundEvaluator {
             preparation.openingLead(),
             preparation.secondLead(),
             Set.copyOf(preparation.discarded()),
+            preparation.lateTossMain(),
             List.copyOf(auction),
             samples,
             contractTrial,

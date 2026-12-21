@@ -119,6 +119,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     var mightyDraw = MightyDrawJokerPlay.choose(view, facts, legal);
     if (mightyDraw.isPresent()) return mightyDraw.get();
+    var midToss = NoTrumpMidTossPlay.choose(view, facts, legal);
+    if (midToss.isPresent()) return midToss.get();
     var toss = NoTrumpTossPlay.choose(view, facts, legal);
     if (toss.isPresent()) return toss.get();
     var shedding = OneTrickShedding.choose(view, facts, legal);
@@ -230,6 +232,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     return FriendStrategy.unblock(view, facts, legal)
         .or(() -> MightyDrawPlay.choose(view, facts, legal))
         .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
+        .or(() -> NoTrumpMidTossPlay.choose(view, facts, legal))
         .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
         .or(() -> OneTrickShedding.choose(view, facts, legal))
         .or(() -> designatedKingOpeningResponse(view, facts, legal))
@@ -399,6 +402,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     var legal = policyCandidates(view, facts);
     return MightyDrawPlay.choose(view, facts, legal)
         .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
+        .or(() -> NoTrumpMidTossPlay.choose(view, facts, legal))
         .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
         .or(() -> OneTrickShedding.choose(view, facts, legal))
         .or(() -> designatedKingOpeningResponse(view, facts, legal))

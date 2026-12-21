@@ -11,7 +11,14 @@ import mighty.model.Suit;
 /** 주공 자기 13장으로 비교한 공약·버리기·프렌드의 일관된 선택입니다. */
 public record PreparationPlan(
     Bid contract, List<Card> discarded, FriendSelection friend, String reason,
-    Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn) {
+    Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn,
+    Optional<Suit> midTossRecovery) {
+  static final String MID_TOSS = "NO_TRUMP_MID_TOSS";
+
+  public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
+      Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn) {
+    this(contract, discarded, friend, reason, openingLead, secondLead, publicReturn, Optional.empty());
+  }
   public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
       Optional<StandardCard> openingLead, Optional<StandardCard> secondLead) {
     this(contract, discarded, friend, reason, openingLead, secondLead, Optional.empty());
@@ -34,8 +41,10 @@ public record PreparationPlan(
     return "NO_TRUMP_TOSS".equals(reason);
   }
 
+  public boolean requestsMidToss() { return midTossRecovery.isPresent(); }
+
   public Optional<mighty.model.Suit> lateTossMain() {
-    return requestsNoTrumpToss() ? openingLead.map(StandardCard::suit) : Optional.empty();
+    return requestsNoTrumpToss() ? openingLead.map(StandardCard::suit) : midTossRecovery;
   }
 
   public boolean requestsNoTrumpSupportTrial() {
