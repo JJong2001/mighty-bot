@@ -264,7 +264,7 @@ public final class BidExpectedScoreEvaluator {
           var view = round.discardView(DECLARER);
           var plan = PREPARATION_PLANNER.chooseSampled(view, round.contractHistory());
           plan = PREPARATION_PLANNER.withMidToss(view, round.contractHistory(), plan, true);
-          double score = PreparedRoundEvaluator.playPrepared(round, plan).settlement();
+          double score = PreparedRoundEvaluator.playPreparedConversionTrial(round, plan).settlement();
           samples.add(score * weights.get(i) * allocations.size());
         }
       }

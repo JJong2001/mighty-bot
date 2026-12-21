@@ -797,6 +797,12 @@ public final class PreparedRoundEvaluator {
     return previous == null ? completed : previous;
   }
 
+  /** Play one B08 conversion-pair arm without nesting live play searches. */
+  public static Outcome playPreparedConversionTrial(RoundState round, PreparationPlan preparation) {
+    applyPreparation(round, preparation);
+    return playResolved(round, CONTRACT_TRIAL_SERVICE);
+  }
+
   public static Outcome playPrepared(RoundState round, PreparationPlan preparation) {
     applyPreparation(round, preparation);
     return playResolved(round);
