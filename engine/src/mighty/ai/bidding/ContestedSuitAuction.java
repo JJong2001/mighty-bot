@@ -62,7 +62,7 @@ public final class ContestedSuitAuction {
   private static final long FIRST_OPENING_MAX_NANOS = 3_000_000_000L;
   private static final long FIRST_CONTEST_MAX_NANOS = 6_000_000_000L;
 
-  private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual, ChipEvaluation.Frame scoring) {}
+  private record FriendComparison(FriendView view, BidderSupportPlan plan, FriendSelection usual, ChipEvaluation.Frame scoring, java.util.Map<String,String> options) {}
 
   // 준비 단계와 실제 지정 단계가 동일한 관측을 사용하면 짝지은 대국을 다시 열지 않습니다.
   private static final Map<FriendComparison, FriendSelection> FRIEND_CACHE =
@@ -1480,7 +1480,7 @@ public final class ContestedSuitAuction {
     if (FRIEND_CACHE.size() >= 256) {
       FRIEND_CACHE.clear();
     }
-    var key = new FriendComparison(view, plan, usual, ChipEvaluation.cacheKey());
+    var key = new FriendComparison(view, plan, usual, ChipEvaluation.cacheKey(), mighty.ai.evaluation.EvaluationOptions.snapshot());
     var cached = FRIEND_CACHE.get(key);
     if (cached != null) return cached;
     var completed = compareFriends(view, plan, usual, called);

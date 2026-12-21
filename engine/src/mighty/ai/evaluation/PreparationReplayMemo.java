@@ -40,7 +40,7 @@ final class PreparationReplayMemo {
   ProofKey proofKey(List<Card> own,List<Bid> history,List<PublicBid> auction,
       mighty.ai.preparation.PreparationPlan stay,mighty.ai.preparation.PreparationPlan upgrade,String seed) {
     return new ProofKey(List.copyOf(own),List.copyOf(history),List.copyOf(auction),stay,upgrade,seed,
-        ChipEvaluation.current(),managedOptions());
+        ChipEvaluation.current(),EvaluationOptions.snapshot());
   }
   boolean cacheRisk(){return !bypass&&Boolean.getBoolean(CACHE_RISK);}
   void shareRiskDeadline(java.util.function.LongSupplier clock,long deadline){riskClock=clock;riskDeadline=deadline;}
@@ -52,7 +52,7 @@ final class PreparationReplayMemo {
   void completeRisk(ProofKey p,PreparedRoundEvaluator.RebidConfirmation out,
       mighty.ai.preparation.PreparationPlan stay,mighty.ai.preparation.PreparationPlan plan){
     if(!Double.isFinite(out.lowerBound())){riskTimeouts++;return;}
-    if(p!=null&&p.options().equals(managedOptions()))proofs.putIfAbsent(p,out);
+    if(p!=null&&p.options().equals(EvaluationOptions.snapshot()))proofs.putIfAbsent(p,out);
     if(out.accepted())riskApproved.computeIfAbsent(plan,ignored->new HashSet<>()).add(stay);
   }
   boolean verifiedRisk(mighty.ai.preparation.PreparationPlan p,mighty.ai.preparation.PreparationPlan stay){
@@ -78,21 +78,12 @@ final class PreparationReplayMemo {
                      List<Card> pool, PreparedRoundEvaluator.ResolvedPreparation plan,
                      ChipEvaluation.Frame ledger, RoundService policy, Map<String,String> options) {}
 
-  private static Map<String,String> managedOptions() {
-    var props=System.getProperties();
-    var result=new TreeMap<String,String>();
-    synchronized (props) {
-      for (var k:props.stringPropertyNames()) if (k.startsWith("mighty."))
-        result.put(k,props.getProperty(k));
-    }
-    return Map.copyOf(result);
-  }
 
   /** Call only under the ledger/draw scope in which the actual replay would run. */
   Replay trial(List<Card> seen,List<Bid> history,List<PublicBid> auction,List<Card> pool,
       PreparedRoundEvaluator.ResolvedPreparation plan,RoundService policy,java.util.function.Supplier<Replay> compute) {
     var key=new Key(List.copyOf(seen),List.copyOf(history),List.copyOf(auction),List.copyOf(pool),
-        plan,ChipEvaluation.current(),policy,managedOptions());
+        plan,ChipEvaluation.current(),policy,EvaluationOptions.snapshot());
     var value=bypass?null:results.get(key);
     if(value!=null) hits++;
     else {
@@ -101,7 +92,7 @@ final class PreparationReplayMemo {
       value=compute.get();
       playNanos+=System.nanoTime()-start;
       if(value==null){incomplete++;return null;}
-      if(!bypass && results.size()<MAX_ENTRIES && key.options().equals(managedOptions())) results.put(key,value);
+      if(!bypass && results.size()<MAX_ENTRIES && key.options().equals(EvaluationOptions.snapshot())) results.put(key,value);
     }
     if(traceSamples) {
       var r=value;

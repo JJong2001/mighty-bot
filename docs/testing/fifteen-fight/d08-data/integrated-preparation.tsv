@@ -1,0 +1,89 @@
+PREP	0	false	2312860501	[[], [], [D10, D2, S2], CardFriend[card=SA], Optional[C7], Optional.empty, Optional.empty, Bid[points=20, trump=NO_TRUMP]]
+EVAL	0	true	E02 timeout stage=confirm completed=0 fallback=legacy
+PREP	0	true	3059722599	[[], [], [D10, D2, S2], CardFriend[card=SA], Optional[C7], Optional.empty, Optional.empty, Bid[points=20, trump=NO_TRUMP]]
+PAY	0	0	false	false	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	1	true	3328397899
+PAY	0	0	false	true	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	1	true	21648700
+PAY	0	0	true	false	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	1	true	2404478800
+PAY	0	0	true	true	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	1	true	34041600
+PAY	0	1	false	false	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	2	true	46498200
+PAY	0	1	false	true	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	2	true	12600100
+PAY	0	1	true	false	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	2	true	18327700
+PAY	0	1	true	true	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	1	9	2	true	17475200
+EVAL	5	true	E02 timeout stage=before-screen completed=0 fallback=legacy
+PREP	5	true	2113625300	[[Bid[points=20, trump=DIAMOND]], [], [H9, S3, S9], CardFriend[card=JK], Optional[HA], Optional.empty, Optional.empty, Bid[points=20, trump=DIAMOND]]
+PREP	5	false	2057477900	[[Bid[points=20, trump=DIAMOND]], [], [CA, S3, S9], FIRST_TRICK, Optional[H9], Optional.empty, Optional.empty, Bid[points=20, trump=DIAMOND]]
+PAY	5	0	false	false	Bid[points=20, trump=DIAMOND]	-4	-4	19	false	false	2	3	0	true	353192600
+PAY	5	0	false	true	Bid[points=20, trump=DIAMOND]	-4	-4	19	false	false	2	3	0	true	25301400
+PAY	5	0	true	false	Bid[points=20, trump=DIAMOND]	-16	-16	16	false	false	3	2	0	true	636900700
+PAY	5	0	true	true	Bid[points=20, trump=DIAMOND]	-16	-16	16	false	false	3	2	0	true	20817799
+PAY	5	1	false	false	Bid[points=20, trump=DIAMOND]	-20	-20	15	false	false	2	3	0	true	573434499
+PAY	5	1	false	true	Bid[points=20, trump=DIAMOND]	-20	-20	15	false	false	2	3	0	true	18644000
+PAY	5	1	true	false	Bid[points=20, trump=DIAMOND]	56	56	20	true	false	0	2	-1	false	577385801
+PAY	5	1	true	true	Bid[points=20, trump=DIAMOND]	56	56	20	true	false	10	2	0	true	26502700
+EVAL	11	true	E02 timeout stage=before-screen completed=0 fallback=legacy
+PREP	11	true	2142525600	[[], [], [D10, DJ, HA], NONE, Optional[S6], Optional.empty, Optional.empty, Bid[points=17, trump=NO_TRUMP]]
+PREP	11	false	1371865101	[[], [], [D10, DJ, HA], NONE, Optional[S6], Optional.empty, Optional.empty, Bid[points=17, trump=NO_TRUMP]]
+PAY	11	0	false	false	Bid[points=17, trump=NO_TRUMP]	144	144	18	true	false	2	9	0	true	18557201
+PAY	11	0	false	true	Bid[points=17, trump=NO_TRUMP]	144	144	18	true	false	2	9	0	true	11216701
+PAY	11	0	true	false	Bid[points=17, trump=NO_TRUMP]	144	144	18	true	false	2	9	0	true	16976000
+PAY	11	0	true	true	Bid[points=17, trump=NO_TRUMP]	144	144	18	true	false	2	9	0	true	13088800
+PAY	11	1	false	false	Bid[points=17, trump=NO_TRUMP]	128	128	17	true	false	0	9	-1	false	19384800
+PAY	11	1	false	true	Bid[points=17, trump=NO_TRUMP]	128	128	17	true	false	10	9	0	true	12809600
+PAY	11	1	true	false	Bid[points=17, trump=NO_TRUMP]	128	128	17	true	false	0	9	-1	false	31891001
+PAY	11	1	true	true	Bid[points=17, trump=NO_TRUMP]	128	128	17	true	false	10	9	0	true	13439201
+EVAL	15	true	E02 timeout stage=before-screen completed=0 fallback=legacy
+PREP	15	true	2237865000	[[], [], [D4, D5, H5], CardFriend[card=SA], Optional[DA], Optional[C2], Optional.empty, Bid[points=17, trump=NO_TRUMP]]
+PREP	15	false	2029260700	[[], [], [D4, D5, H5], CardFriend[card=SA], Optional[DA], Optional[C2], Optional.empty, Bid[points=17, trump=NO_TRUMP]]
+PAY	15	0	false	false	Bid[points=17, trump=NO_TRUMP]	-12	-12	14	false	false	2	5	4	true	17499000
+PAY	15	0	false	true	Bid[points=17, trump=NO_TRUMP]	-12	-12	14	false	false	2	5	4	true	13832400
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	13908201
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	11327301
+PAY	15	1	false	false	Bid[points=17, trump=NO_TRUMP]	32	32	17	true	false	2	5	4	true	568242600
+PAY	15	1	false	true	Bid[points=17, trump=NO_TRUMP]	32	32	17	true	false	2	5	4	true	14502901
+PAY	15	1	true	false	Bid[points=17, trump=NO_TRUMP]	32	32	17	true	false	2	5	4	true	540673200
+PAY	15	1	true	true	Bid[points=17, trump=NO_TRUMP]	32	32	17	true	false	2	5	4	true	13555300
+PREP	20	false	515388599	[[], [], [C2, C8, S2], CardFriend[card=DA], Optional[H3], Optional.empty, Optional.empty, Bid[points=20, trump=SPADE]]
+EVAL	20	true	E02 timeout stage=confirm completed=1 fallback=legacy
+PREP	20	true	2011249701	[[], [], [C2, C8, S2], CardFriend[card=DA], Optional[H3], Optional.empty, Optional.empty, Bid[points=20, trump=SPADE]]
+PAY	20	0	false	false	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	9	1	true	26365400
+PAY	20	0	false	true	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	9	1	true	16109601
+PAY	20	0	true	false	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	0	1	true	31649101
+PAY	20	0	true	true	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	10	1	true	31345300
+PAY	20	1	false	false	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	3	4	true	15427301
+PAY	20	1	false	true	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	3	4	true	14482500
+PAY	20	1	true	false	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	3	4	true	14042600
+PAY	20	1	true	true	Bid[points=20, trump=SPADE]	56	56	20	true	false	3	3	4	true	16276700
+EVAL	31	true	E04 risk result=lower-not-positive pairs=32 lower=-8.479227574660442
+EVAL	31	true	E02 timeout stage=confirm completed=0 fallback=legacy
+PREP	31	true	2872284800	[[], [], [H2, H6, S10], CardFriend[card=JK], Optional[H9], Optional.empty, Optional.empty, Bid[points=18, trump=CLUB]]
+PREP	31	false	1892820900	[[], [], [H2, H6, S10], CardFriend[card=JK], Optional[H9], Optional.empty, Optional.empty, Bid[points=18, trump=CLUB]]
+PAY	31	0	false	false	Bid[points=18, trump=CLUB]	20	20	18	true	false	2	2	0	true	1398685800
+PAY	31	0	false	true	Bid[points=18, trump=CLUB]	20	20	18	true	false	2	2	0	true	12657500
+PAY	31	0	true	false	Bid[points=18, trump=CLUB]	20	20	18	true	false	2	2	0	true	1107453300
+PAY	31	0	true	true	Bid[points=18, trump=CLUB]	20	20	18	true	false	2	2	0	true	8778101
+PAY	31	1	false	false	Bid[points=18, trump=CLUB]	-6	-6	15	false	false	2	2	0	true	898060001
+PAY	31	1	false	true	Bid[points=18, trump=CLUB]	-6	-6	15	false	false	2	2	0	true	11718900
+PAY	31	1	true	false	Bid[points=18, trump=CLUB]	-6	-6	15	false	false	2	2	0	true	850425400
+PAY	31	1	true	true	Bid[points=18, trump=CLUB]	-6	-6	15	false	false	2	2	0	true	8535800
+PREP	32	false	154356300	[[], [], [CJ, D10, D4], CardFriend[card=SK], Optional[S3], Optional.empty, Optional.empty, Bid[points=20, trump=NO_TRUMP]]
+EVAL	32	true	E02 timeout stage=before-screen completed=0 fallback=legacy
+PREP	32	true	2510045201	[[], [], [CJ, D10, D4], FIRST_TRICK, Optional[S3], Optional.empty, Optional.empty, Bid[points=20, trump=NO_TRUMP]]
+PAY	32	0	false	false	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	0	5	-1	false	97127700
+PAY	32	0	false	true	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	10	5	0	true	11128800
+PAY	32	0	true	false	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	0	5	-1	false	104084500
+PAY	32	0	true	true	Bid[points=20, trump=NO_TRUMP]	80	112	20	true	false	10	5	0	true	11283500
+PAY	32	1	false	false	Bid[points=20, trump=NO_TRUMP]	-24	-24	17	false	false	10	2	0	true	282765800
+PAY	32	1	false	true	Bid[points=20, trump=NO_TRUMP]	-24	-24	17	false	false	10	2	0	true	10423100
+PAY	32	1	true	false	Bid[points=20, trump=NO_TRUMP]	-24	-24	17	false	false	10	2	0	true	76422100
+PAY	32	1	true	true	Bid[points=20, trump=NO_TRUMP]	-24	-24	17	false	false	10	2	0	true	9431399
+PREP	34	false	1510829100	[[Bid[points=20, trump=HEART]], [], [CA, D4, SJ], CardFriend[card=JK], Optional[DA], Optional[H2], Optional.empty, Bid[points=20, trump=HEART]]
+EVAL	34	true	E02 timeout stage=confirm completed=3 fallback=legacy
+PREP	34	true	2202655200	[[Bid[points=20, trump=HEART]], [], [CA, D4, SJ], CardFriend[card=JK], Optional[DA], Optional[H2], Optional.empty, Bid[points=20, trump=HEART]]
+PAY	34	0	false	false	Bid[points=20, trump=HEART]	-20	-20	15	false	false	2	2	0	true	5125200
+PAY	34	0	false	true	Bid[points=20, trump=HEART]	-20	-20	15	false	false	2	2	0	true	6918100
+PAY	34	0	true	false	Bid[points=20, trump=HEART]	-20	-20	15	false	false	2	2	0	true	5741900
+PAY	34	0	true	true	Bid[points=20, trump=HEART]	-20	-20	15	false	false	2	2	0	true	7998700
+PAY	34	1	false	false	Bid[points=20, trump=HEART]	-8	-8	18	false	false	3	2	0	true	7495000
+PAY	34	1	false	true	Bid[points=20, trump=HEART]	-8	-8	18	false	false	3	2	0	true	11000500
+PAY	34	1	true	false	Bid[points=20, trump=HEART]	-8	-8	18	false	false	3	2	0	true	7569000
+PAY	34	1	true	true	Bid[points=20, trump=HEART]	-8	-8	18	false	false	3	2	0	true	7896300

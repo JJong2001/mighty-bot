@@ -102,3 +102,7 @@ E02가 이미 ON인 개인판의 5인 준비에서만 적용한다. 세 옵션 �
 | D07-C | `mighty.experimental.oppositionJokerManagement` | OFF | 9구 점수 투입과 조커 캡처의 실패선·마지막 구 비교 |
 
 실전과 경량 플레이 모두 같은 조건에서 작동한다. 기존 `trialJokerRecovery`를 제거하거나 활성화하지 않는다. [D07 감사와 재생 자료](../testing/fifteen-fight/d07-joker-management.md).
+
+## D08: 마이티 선 회수와 통합 교차 검증
+
+D08은 신규 전략 옵션을 추가하지 않는다. 별도의 연구용 조합에서 기존 실험들을 켜고 검증하며, 전역 평가 캐시를 설정별로 분리한다. [D08 현황과 대응 자료](../testing/fifteen-fight/d08-mighty-audit.md).

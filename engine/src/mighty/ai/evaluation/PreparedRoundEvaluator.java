@@ -598,7 +598,7 @@ public final class PreparedRoundEvaluator {
     if (history.isEmpty() || !base.contract().equals(toss.contract()) || !toss.requestsMidToss())
       return base;
     var key = new MidTossKey(List.copyOf(history), List.copyOf(seen), List.copyOf(auction), base, toss,
-        ChipEvaluation.cacheKey(), Boolean.parseBoolean(System.getProperty("mighty.experimental.noTrumpMidTossFriend", "true")));
+        ChipEvaluation.cacheKey(), quick, EvaluationOptions.snapshot());
     var cached = MID_TOSS_CACHE.get(key);
     if (cached != null) return cached;
     if (MID_TOSS_CACHE.size() > 256) MID_TOSS_CACHE.clear();
@@ -670,11 +670,7 @@ public final class PreparedRoundEvaluator {
     if (alternatives.isEmpty()) return base;
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
     var key = new FriendEntryKey(List.copyOf(history), List.copyOf(seen), List.copyOf(auction),
-        base, List.copyOf(alternatives), ChipEvaluation.cacheKey(), quick,
-        Boolean.getBoolean("mighty.experimental.oppositionSuitSharing"),
-        Boolean.getBoolean("mighty.experimental.oppositionDefenseDeadline"),
-        Boolean.getBoolean("mighty.experimental.oppositionResidualSuit"),
-        Boolean.getBoolean("mighty.experimental.trialJokerRecovery"));
+        base, List.copyOf(alternatives), ChipEvaluation.cacheKey(), quick, EvaluationOptions.snapshot());
     var cached = FRIEND_ENTRY_CACHE.get(key);
     if (cached != null) return cached;
     if (FRIEND_ENTRY_CACHE.size() > 256) FRIEND_ENTRY_CACHE.clear();
@@ -757,9 +753,9 @@ public final class PreparedRoundEvaluator {
 
   private record FriendEntryKey(List<Bid> history, List<Card> seen, List<PublicBid> auction,
       PreparationPlan baseline, List<PreparationPlan> alternatives, ChipEvaluation.Frame ledger,
-      boolean quick, boolean sharing, boolean deadline, boolean residual, boolean trialRecovery) {}
+      boolean quick, Map<String, String> options) {}
   private record MidTossKey(List<Bid> history, List<Card> seen, List<PublicBid> auction,
-      PreparationPlan base, PreparationPlan challenger, ChipEvaluation.Frame scoring, boolean friendExperiment) {}
+      PreparationPlan base, PreparationPlan challenger, ChipEvaluation.Frame scoring, boolean quick, Map<String, String> options) {}
 
   private static final Map<MidTossKey, PreparationPlan> MID_TOSS_CACHE = new ConcurrentHashMap<>();
 
@@ -789,7 +785,8 @@ public final class PreparedRoundEvaluator {
       List<PublicBid> auction,
       int samples,
       boolean contractTrial,
-      ChipEvaluation.Frame scoring) {}
+      ChipEvaluation.Frame scoring, boolean exactFriend,
+      Optional<mighty.model.Suit> publicReturn, Map<String, String> options) {}
 
   public Score evaluate(
       Bid current, List<Card> seen, PreparationPlan preparation, List<PublicBid> auction) {
@@ -932,7 +929,7 @@ public final class PreparedRoundEvaluator {
     return preparedSamples(current, seen, preparation, auction, samples, false);
   }
 
-  private List<Outcome> preparedSamples(
+  List<Outcome> preparedSamples(
       Bid current, List<Card> seen, PreparationPlan preparation, List<PublicBid> auction,
       int samples, boolean contractTrial) {
     List<Card> kept =
@@ -953,7 +950,7 @@ public final class PreparedRoundEvaluator {
             List.copyOf(auction),
             samples,
             contractTrial,
-            ChipEvaluation.cacheKey());
+            ChipEvaluation.cacheKey(), preparation.exactFriend(), preparation.publicReturn(), EvaluationOptions.snapshot());
     if (PREPARED_CACHE.size() > 512) {
       PREPARED_CACHE.clear();
     }

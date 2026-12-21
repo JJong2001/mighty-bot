@@ -35,7 +35,7 @@ public final class BidExpectedScoreEvaluator {
   private static final Seat DECLARER = new Seat(0);
   private static final PreparationPlanner PREPARATION_PLANNER = new PreparationPlanner();
 
-  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty, ChipEvaluation.Frame scoring, boolean confirmed, List<PublicBid> auction) {}
+  private record EvaluationKey(String hand, Bid contract, int dealsPerKitty, ChipEvaluation.Frame scoring, boolean confirmed, List<PublicBid> auction, Map<String,String> options) {}
 
   static final class ScoreSamples {
     private final List<Double> kittySettlements;
@@ -134,7 +134,7 @@ public final class BidExpectedScoreEvaluator {
       return new ScoreSamples(List.of(), dealsPerKitty);
     }
     String handKey = own.stream().map(Card::toCode).sorted().toList().toString();
-    var key = new EvaluationKey(handKey, contract, dealsPerKitty, ChipEvaluation.cacheKey(), confirmed, List.copyOf(auction));
+    var key = new EvaluationKey(handKey, contract, dealsPerKitty, ChipEvaluation.cacheKey(), confirmed, List.copyOf(auction), mighty.ai.evaluation.EvaluationOptions.snapshot());
     if (CACHE.size() > 512) {
       CACHE.clear();
     }
@@ -213,7 +213,7 @@ public final class BidExpectedScoreEvaluator {
 
   private static final int REBID_CONVERSION_PAIRS = 6;
   private record ConversionKey(List<Card> hand, Bid awarded, List<Bid> routes,
-      List<PublicBid> auction, ChipEvaluation.Frame ledger, boolean contextual, boolean friendEntry) {}
+      List<PublicBid> auction, ChipEvaluation.Frame ledger, boolean contextual, boolean friendEntry, Map<String,String> options) {}
   private static final Map<ConversionKey, Bid> CONVERSION_CACHE = new ConcurrentHashMap<>();
 
   static Bid bestRebidConversion(BiddingHand hand, Bid awarded, List<Bid> routes,
@@ -224,7 +224,7 @@ public final class BidExpectedScoreEvaluator {
     try (var roundOnly = ChipEvaluation.roundOnly()) {
       var key = new ConversionKey(own, awarded, List.copyOf(routes), List.copyOf(auction),
           ChipEvaluation.cacheKey(), AuctionDealWeights.contextualEnabled(),
-          Boolean.getBoolean(mighty.ai.preparation.PreparationPlanner.FRIEND_ENTRY_PLANNING));
+          Boolean.getBoolean(mighty.ai.preparation.PreparationPlanner.FRIEND_ENTRY_PLANNING), mighty.ai.evaluation.EvaluationOptions.snapshot());
       if (CONVERSION_CACHE.size() > 256) CONVERSION_CACHE.clear();
       return CONVERSION_CACHE.computeIfAbsent(key, BidExpectedScoreEvaluator::compareConversions);
     }

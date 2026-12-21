@@ -1,0 +1,42 @@
+LABEL	5	0	false	false
+PAY	5	0	false	false	Bid[points=20, trump=DIAMOND]	-4	-4	19	false	false	2	3	0	true	1172795800
+LABEL	5	0	false	true
+PAY	5	0	true	false	Bid[points=20, trump=DIAMOND]	-4	-4	19	false	false	2	3	0	true	501892400
+LABEL	5	0	true	false
+PAY	5	0	false	false	Bid[points=20, trump=DIAMOND]	-16	-16	16	false	false	3	2	0	true	1011616401
+LABEL	5	0	true	true
+PAY	5	0	true	false	Bid[points=20, trump=DIAMOND]	-16	-16	16	false	false	3	2	0	true	677305200
+LABEL	5	1	false	false
+PAY	5	1	false	false	Bid[points=20, trump=DIAMOND]	-20	-20	15	false	false	2	3	0	true	578124300
+LABEL	5	1	false	true
+PAY	5	1	true	false	Bid[points=20, trump=DIAMOND]	-20	-20	15	false	false	2	3	0	true	510433101
+LABEL	5	1	true	false
+PAY	5	1	false	false	Bid[points=20, trump=DIAMOND]	56	56	20	true	false	0	2	-1	false	455494099
+LABEL	5	1	true	true
+PAY	5	1	true	false	Bid[points=20, trump=DIAMOND]	56	56	20	true	false	0	2	-1	false	379277700
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	87815700
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	39943600
+ABLATE	15	0	oppositionSuitSharing
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	-12	-12	14	false	false	2	5	4	true	53784299
+ABLATE	15	0	oppositionSuitSharing
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	-12	-12	14	false	false	2	5	4	true	33555300
+ABLATE	15	0	trialJokerRecovery
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	36985200
+ABLATE	15	0	trialJokerRecovery
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	28954600
+ABLATE	15	0	declarerJokerManagement
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	24629501
+ABLATE	15	0	declarerJokerManagement
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	23266100
+ABLATE	15	0	friendJokerManagement
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	27434700
+ABLATE	15	0	friendJokerManagement
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	23112700
+ABLATE	15	0	oppositionJokerManagement
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	27750300
+ABLATE	15	0	oppositionJokerManagement
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	41126200
+ABLATE	15	0	noTrumpNamedAcePromotion
+PAY	15	0	true	false	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	31975401
+ABLATE	15	0	noTrumpNamedAcePromotion
+PAY	15	0	true	true	Bid[points=17, trump=NO_TRUMP]	44	44	20	true	false	2	5	4	true	25925201
