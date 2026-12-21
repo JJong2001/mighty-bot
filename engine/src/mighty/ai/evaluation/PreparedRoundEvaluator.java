@@ -536,13 +536,8 @@ public final class PreparedRoundEvaluator {
   private record PreparedEvaluationKey(
       Bid current,
       List<Card> kept,
-      Bid selected,
-      FriendSelection friend,
-      Optional<mighty.model.StandardCard> openingLead,
-      Optional<mighty.model.StandardCard> secondLead,
-      Set<Card> discarded,
+      PreparationPlan plan,
       List<PublicBid> auction,
-      int samples,
       boolean contractTrial,
       ChipEvaluation.Frame scoring) {}
 
@@ -687,7 +682,7 @@ public final class PreparedRoundEvaluator {
     return preparedSamples(current, seen, preparation, auction, samples, false);
   }
 
-  private List<Outcome> preparedSamples(
+  List<Outcome> preparedSamples(
       Bid current, List<Card> seen, PreparationPlan preparation, List<PublicBid> auction,
       int samples, boolean contractTrial) {
     List<Card> kept =
@@ -699,28 +694,25 @@ public final class PreparedRoundEvaluator {
         new PreparedEvaluationKey(
             current,
             kept,
-            preparation.contract(),
-            preparation.friend(),
-            preparation.openingLead(),
-            preparation.secondLead(),
-            Set.copyOf(preparation.discarded()),
+            preparation,
             List.copyOf(auction),
-            samples,
             contractTrial,
             ChipEvaluation.cacheKey());
     if (PREPARED_CACHE.size() > 512) {
       PREPARED_CACHE.clear();
     }
-    var cached = PREPARED_CACHE.get(key);
-    if (cached != null) return cached;
+    var cached = PREPARED_CACHE.getOrDefault(key, List.of());
+    if (cached.size() >= samples) return cached.subList(0, samples);
     List<Card> unseen = DeckFactory.create().stream().filter(card -> !seen.contains(card)).toList();
     String seenKey = seen.stream().map(Card::toCode).sorted().toList().toString();
     Random random = new Random(seenKey.hashCode());
-    List<Outcome> outcomes = new ArrayList<>();
+    List<Outcome> outcomes = new ArrayList<>(cached);
     for (int sample = 0; sample < samples; sample++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       List<Card> opponents = new ArrayList<>(unseen);
       Collections.shuffle(opponents, random);
+      // 짝 비교의 난수 순서는 그대로 전진시키고 완료한 대국만 건너뛴다.
+      if (sample < cached.size()) continue;
       RoundState round =
           createRound(kept, current, preparation.discarded(), opponents, key.auction());
       round.takeKitty(DECLARER);
@@ -731,8 +723,8 @@ public final class PreparedRoundEvaluator {
       }
     }
     var completed = List.copyOf(outcomes);
-    var previous = PREPARED_CACHE.putIfAbsent(key, completed);
-    return previous == null ? completed : previous;
+    return PREPARED_CACHE.merge(key, completed, (a, b) -> a.size() >= b.size() ? a : b)
+        .subList(0, samples);
   }
 
   public static Outcome playPrepared(RoundState round, PreparationPlan preparation) {
