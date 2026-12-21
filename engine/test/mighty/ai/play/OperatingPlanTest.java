@@ -20,24 +20,27 @@ class OperatingPlanTest {
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({"SA,DA", "SK,DA SA", "SQ,DA SA SK"})
   void oppositionUsesExpiringJokerBeforeRuffingEvenWhenAllyLeads(String top, String spent) {
-    String owned = top + " JK";
-    var current = List.of(p(0, "CJ"), p(1, "CA"));
-    var history = countedHistory(owned, "", spent, "S2 S3 S4", current, null);
-    View v =
-        view(
-            2,
-            0,
-            Trump.SPADE,
-            16,
-            owned,
-            "",
-            SpecialFriend.FIRST_TRICK,
-            new RevealedFriend(new Seat(4)),
-            history,
-            current);
+    var bid = new Bid(16, Trump.SPADE);
+    var t = bid.trump();
+    var leads = new ArrayList<>(List.of("SA", "SK", "SQ"));
+    assertTrue(leads.remove(top));
+    var turns = List.of("DA D2 D3 D4 DQ", "DK D6 D7 D8 D9",
+        leads.get(0) + " S2 S3 S4 S5", leads.get(1) + " S6 S7 S8 S9",
+        "HA H2 H3 H4 H5", "HK H6 H7 H8 H9", "CK C2 C3 C4 C5", "CQ C6 C7 C8 C9");
+    var hands = new ArrayList<>(List.of("CJ SJ", "CA S10", top + " JK", "DJ HQ", "D5 HJ"));
+    var history = new ArrayList<PublicTrick>();
+    for (String turn : turns) {
+      var cards = turn.split(" ");
+      for (int seat = 0; seat < 5; seat++) hands.set(seat, hands.get(seat) + " " + cards[seat]);
+      history.add(row(history.size() + 1, t, p(0, cards[0]), p(1, cards[1]),
+          p(2, cards[2]), p(3, cards[3]), p(4, cards[4])));
+    }
+    var v = replay(bid, bid, new CardFriend(card("DQ")), hands, "C10 H10 D10", history,
+        List.of(p(0, "CJ"), p(1, "CA")));
+    assertEquals(new Seat(2), v.self());
     var facts = new PlayFacts(v);
     assertTrue(facts.allyWinning());
-    assertTrue(facts.cards().publicHistory().cards().contains(card("DA")));
+    assertTrue(facts.cards().publicHistory().cards().containsAll(CardParser.parseList(spent)));
     assertTrue(facts.isSuitTop(card(top)));
     assertEquals(Joker.INSTANCE, policy.choose(v).card());
   }
@@ -57,7 +60,7 @@ class OperatingPlanTest {
             16,
             "SA S2 C6 C7 C8 H2 H3 H4 H5",
             "D8 D9 D10",
-            new CardFriend(card("DA")),
+            SpecialFriend.FIRST_TRICK,
             new RevealedFriend(new Seat(1)),
             history,
             List.of(p(1, "DA"), p(2, "D4"), p(3, "D5"), p(4, "D6")));
@@ -76,7 +79,7 @@ class OperatingPlanTest {
             Trump.SPADE,
             16,
             "SA S2 C6 C7 C8 H2 H3 H4 H5 H6",
-            "D8 D9 D10",
+            "",
             new CardFriend(card("SA")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(),
@@ -138,7 +141,7 @@ class OperatingPlanTest {
             Trump.DIAMOND,
             16,
             "SA JK H3 H4 D2 D3 D4 C2 C3",
-            "D8 D9 D10",
+            "",
             new CardFriend(card("SA")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
             history,
