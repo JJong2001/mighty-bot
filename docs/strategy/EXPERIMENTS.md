@@ -118,3 +118,13 @@ D08은 신규 전략 옵션을 추가하지 않는다. 별도의 연구용 조�
 B08-R의 자격은 후보 생성의 근거이지 채택 보증이 아니다. 바닥 전 비교에는 가상 공통 배분만 사용한다. 상대의 높은 입찰을 통해 일반 K 프렌드를 검토하더라도 실제 보유자 추정을 확정하지 않는다. D09의 초구 신호도 공개 정보의 가설이지 숨은 카드 보유에 대한 증명이 아니다.
 
 재현 도구와 코호트는 [fifteen-fight](../testing/fifteen-fight/)의 B08RReplay, B08RSummary, D09Replay에 보존한다. 실행기 기본값이나 일반 실전 시간 한도를 바꾸지 않는다.
+## 1차 L·N 운영 개선: D08-R / D13 / D14
+
+| ID | JVM 옵션 | 기본값 | 독립 검증 범위 |
+|---|---|---|---|
+| D08-R | `mighty.experimental.declarerMightyRotation` | OFF | 마이티 회수와 메인 A 보존. 조커가 있고 같은 메인이 반환되는 제한 조건. [D08-R-M01](../testing/fifteen-fight/d08r-mighty-rotation.md) |
+| D13 | `mighty.experimental.noTrumpDeficitHonorFriend` | OFF | 장악을 보완하는 결손 상위 프렌드·버림·초구·진입을 공통 배분으로 비교 |
+| D14-A | `mighty.experimental.friendOrderedFullReturn` | OFF | 실제 선 인계 뒤 합법·가용한 20문양 우선순위를 적용. [D14-S01](../testing/fifteen-fight/d14-ordered-receiver.md) |
+| D14-B | `mighty.experimental.declarerOrderedFullReturn` | OFF | 이미 결정한 20노 운영의 주 반환과 독립 회수 문양을 실제 공약 이력으로 송신 |
+
+지정 카드가 주공 수중에 있는 것처럼 승구로 계산하지 않는다. 수신·송신을 독립적으로 비교하며, 기존 수신기는 신호의 마지막 문양을 우선할 수 있으므로 송신 단독으로 뜻이 통한다고 가정하지 않는다. 준비를 고정한 원본과 자율 준비, 경량과 실전, 10초와 60초 연구 결과는 분리한다. 이 실험으로 공약 상승 문턱, 입찰 시간, 위험 확인, 실행기 설정을 변경하지 않는다.
