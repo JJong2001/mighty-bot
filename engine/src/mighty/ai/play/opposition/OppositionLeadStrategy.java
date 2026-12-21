@@ -215,7 +215,7 @@ final class OppositionLeadStrategy {
             .map(a -> new PlayDecision(a, "주공의 무문양을 낮은 점수로 이어서 압박합니다.", true));
     }
     return candidates.stream()
-        .min(priority.thenComparingInt(play -> PlaySupport.cost(play, view))
+        .min(priority.thenComparing(PlaySupport.spendingOrder(view))
             .thenComparing(play -> play.card().toCode()))
         .map(action -> new PlayDecision(action, defeated
             ? "공약 실패가 확정되어 남은 점수를 더 가져올 공개 무문양을 공격합니다."
@@ -252,7 +252,7 @@ final class OppositionLeadStrategy {
             .isEmpty())
         .min(Comparator.<StandardPlay, Boolean>comparing(play ->
                 continuation.alliedLeadAfter(play).filter(lead -> !lead.counterRisk()).isEmpty())
-            .thenComparingInt(play -> PlaySupport.cost(play, view)))
+            .thenComparing(PlaySupport.spendingOrder(view)))
         .map(play -> new PlayDecision(play, "프렌드의 기루를 조커로 끊어 남긴 기루를 지키며 주공의 공개 무문양을 공격합니다."));
   }
 

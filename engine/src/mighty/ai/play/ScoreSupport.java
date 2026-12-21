@@ -52,7 +52,7 @@ public final class ScoreSupport {
     var feed =
         ordinary.stream()
             .filter(a -> a.card().points() == 1)
-            .min(Comparator.comparingInt(a -> resources.preservationCost(a.card())));
+            .min(Comparator.comparing(a -> resources.preservationCost(a.card())));
     if (!opposition
         || feed.isEmpty()
         || captured + current + 1 != target

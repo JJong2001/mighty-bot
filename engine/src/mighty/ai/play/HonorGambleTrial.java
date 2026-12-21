@@ -155,7 +155,8 @@ final class HonorGambleTrial {
     Action alternative = selected.action().equals(joker.get())
         ? ordinary.stream().max(java.util.Comparator
             .comparingInt((Action action) -> facts.board().planAfter(view, action).floor())
-            .thenComparingInt(action -> -facts.resources().preservationCost(action.card())))
+            .thenComparing(action -> facts.resources().preservationCost(action.card()),
+                java.util.Comparator.reverseOrder()))
             .orElseThrow()
         : joker.get();
     var past = new ArrayList<PublicPlay>(facts.cards().publicHistory().completedPlays());

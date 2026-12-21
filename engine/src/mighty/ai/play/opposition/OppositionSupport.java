@@ -354,7 +354,7 @@ final class OppositionSupport {
 
   private static int supportCost(StandardCard card) {
     // 다른 지원 점수가 있으면 A를 남기되, 부기루 수비보다 A를 무조건 우선하지 않습니다.
-    return (card.rank() == Rank.ACE ? 100 : 0) + card.rank().value();
+    return card.rank().value();
   }
 
   private static boolean supportOpportunity(View view, PlayFacts facts) {

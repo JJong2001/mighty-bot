@@ -21,7 +21,7 @@ public final class CardResources {
       new java.util.HashMap<>();
   private final java.util.Map<mighty.game.action.Action, Integer> exposures =
       new java.util.HashMap<>();
-  private final java.util.Map<Card, Integer> costs = new java.util.HashMap<>();
+  private final java.util.Map<Card, Preservation> costs = new java.util.HashMap<>();
   private int protectionComputations;
   private int exposureComputations;
 
@@ -366,7 +366,7 @@ public final class CardResources {
   public java.util.Comparator<mighty.game.action.Action> supportOrder() {
     return java.util.Comparator.comparingInt(this::controlLoss)
         .thenComparingInt(this::forcedPointExposure)
-        .thenComparingInt(a -> preservationCost(a.card()));
+        .thenComparing(a -> preservationCost(a.card()));
   }
 
   /** 확보된 아군 구에서 물패 폐기가 막힌 점수만 남기면, 개발·회수 가능성과 비교합니다. */
@@ -694,22 +694,34 @@ public final class CardResources {
   }
 
   /** 강제 따라내기 등 보존할 수 없는 경우에는 손실이 작은 자원부터 선택합니다. */
-  public int preservationCost(Card card) {
+  public Preservation preservationCost(Card card) {
     return reuse
         ? costs.computeIfAbsent(card, this::computePreservationCost)
         : computePreservationCost(card);
   }
 
-  private int computePreservationCost(Card card) {
-    if (card.equals(Rules.mighty(view.contract().trump()))) {
-      return 2100;
+  private Preservation computePreservationCost(Card card) {
+    if (card.equals(Rules.mighty(view.contract().trump()))) return Preservation.MIGHTY;
+    if (card instanceof Joker) return Preservation.JOKER;
+    var standard = (StandardCard) card;
+    return new Preservation(
+        retentionPriority(card),
+        view.contract().trump().matches(standard.suit()),
+        standard.rank().value());
+  }
+
+  public record Preservation(int priority, boolean trump, int rank)
+      implements Comparable<Preservation> {
+    private static final Preservation JOKER = new Preservation(3, false, 0);
+    private static final Preservation MIGHTY = new Preservation(3, false, 1);
+    private static final java.util.Comparator<Preservation> ORDER =
+        java.util.Comparator.comparingInt(Preservation::priority)
+            .thenComparing(Preservation::trump)
+            .thenComparingInt(Preservation::rank);
+
+    @Override
+    public int compareTo(Preservation other) {
+      return ORDER.compare(this, other);
     }
-    if (card instanceof Joker) {
-      return 2000;
-    }
-    StandardCard standard = (StandardCard) card;
-    return retentionPriority(card) * 500
-        + (view.contract().trump().matches(standard.suit()) ? 100 : 0)
-        + standard.rank().value();
   }
 }

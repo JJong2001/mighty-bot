@@ -115,7 +115,7 @@ public final class OppositionFutureForecast {
         .filter(a -> !(a instanceof StandardPlay p && p.call()))
         .sorted(Comparator.<Action>comparingInt(a -> frame.current(a).guaranteedPoints()).reversed()
             .thenComparingInt(a -> frame.current(a).lead() == Lead.SELF ? 0 : 1)
-            .thenComparingInt(a -> PlaySupport.cost(a, view)))
+            .thenComparing(PlaySupport.spendingOrder(view)))
         .toList();
     if (frame.needed > 0) {
       for (Action candidate : candidates) {
@@ -169,11 +169,11 @@ public final class OppositionFutureForecast {
           || trumps.matches(p.card().suit()) || p.card().equals(Rules.mighty(trumps))
           || !facts.isSuitTop(p.card())) continue;
       topsBySuit.merge(p.card().suit(), a,
-          (first, second) -> PlaySupport.cost(first, view) <= PlaySupport.cost(second, view) ? first : second);
+          (first, second) -> PlaySupport.spendingOrder(view).compare(first, second) <= 0 ? first : second);
     }
     var tops = topsBySuit.values().stream()
         .sorted(Comparator.comparing((Action a) -> ((StandardCard) a.card()).suit() != suit)
-            .thenComparingInt(a -> PlaySupport.cost(a, view))).toList();
+            .thenComparing(PlaySupport.spendingOrder(view))).toList();
     if (tops.isEmpty()) return existing;
 
     var frame = new Frame(view, facts, false);

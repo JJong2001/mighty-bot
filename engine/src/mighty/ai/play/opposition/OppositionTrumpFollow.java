@@ -240,7 +240,7 @@ final class OppositionTrumpFollow {
         var pressure =
             trumps.stream()
                 .filter(action -> Rules.strength(action.card(), facts.conditions()) > ordinaryReply)
-                .min(Comparator.comparingInt(action -> PlaySupport.cost(action, view)));
+                .min(PlaySupport.spendingOrder(view));
         if (pressure.isPresent()) {
           return Optional.of(
               new PlayDecision(
@@ -273,13 +273,13 @@ final class OppositionTrumpFollow {
             .toList();
     var behind = facts.remainingSeats().stream().filter(opponents::contains).toList();
     var resources = facts.resources();
-    int certainCost = resources.preservationCost(certain.card());
+    var certainCost = resources.preservationCost(certain.card());
     double certainFutureRisk = overtakeExposure(view, facts, certain, opponents);
     return winners.stream()
         .filter(
             candidate ->
                 candidate.equals(certain)
-                    || resources.preservationCost(candidate.card()) < certainCost)
+                    || resources.preservationCost(candidate.card()).compareTo(certainCost) < 0)
         .min(
             Comparator.<Action>comparingDouble(
                     candidate -> {
@@ -292,7 +292,7 @@ final class OppositionTrumpFollow {
                           (1 - now) * (later - certainFutureRisk) * certain.card().points();
                       return pointsAtRisk - preservation;
                     })
-                .thenComparingInt(candidate -> resources.preservationCost(candidate.card())))
+                .thenComparing(candidate -> resources.preservationCost(candidate.card())))
         .orElseThrow();
   }
 

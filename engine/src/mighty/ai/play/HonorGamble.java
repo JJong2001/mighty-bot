@@ -55,7 +55,7 @@ final class HonorGamble {
             })
         .sorted(
             java.util.Comparator.comparingInt((Action a) -> outlook(view, facts, a).upperBehind())
-                .thenComparingInt(a -> resources.preservationCost(a.card())))
+                .thenComparing(a -> resources.preservationCost(a.card())))
         .toList();
   }
 

@@ -152,7 +152,7 @@ final class ContractFailurePressure {
       var point =
           points.stream()
               .filter(action -> !defense.defense((StandardCard) action.card()))
-              .min(Comparator.comparingInt(action -> PlaySupport.cost(action, view)));
+              .min(PlaySupport.spendingOrder(view));
       if (point.isPresent()) {
         return point.map(
             action -> new PlayDecision(action, "부기루 수비에 필요 없는 한 점을 먼저 싣고 주공 뒤의 추가 점수로 압박합니다."));

@@ -70,7 +70,7 @@ final class OppositionAttackPlan {
         })
         .min(Comparator.comparing((Action a) -> a.card().equals(Rules.mighty(view.contract().trump())))
             .thenComparing(a -> !facts.allyWinning() || facts.winningActions().contains(a))
-            .thenComparingInt(a -> PlaySupport.cost(a, view)))
+            .thenComparing(PlaySupport.spendingOrder(view)))
         .map(a -> new PlayDecision(a, "확정 승구에서 필요한 점수를 확보해 공약 실패를 확정합니다.", true));
   }
 
@@ -178,7 +178,7 @@ final class OppositionAttackPlan {
             && !line.masterWithoutRuff())
         .thenComparing(line -> !line.cycled())
         .thenComparingInt(SideLine::heldLength)
-        .thenComparingInt(line -> PlaySupport.cost(line.action(), view)))
+        .thenComparing(line -> line.action(), PlaySupport.spendingOrder(view)))
         .map(line -> new PlayDecision(line.action(), line.repeatedRuff()
             ? "같은 무문양을 다시 공격해 주공에게 기루 사용을 요구합니다."
             : "주공의 무문양과 뒤 야당의 점수·회수 가능성을 함께 이용합니다.", true));
@@ -212,7 +212,7 @@ final class OppositionAttackPlan {
             .filter(l -> facts.locations().possiblePointCards(declarer, low.card().suit()).stream()
                 .anyMatch(c -> !c.equals(l.control())))
             .isPresent())
-        .min(Comparator.comparingInt(a -> PlaySupport.cost(a, view)))
+        .min(PlaySupport.spendingOrder(view))
         .map(a -> new PlayDecision(a,
             "동료의 상위로 점수와 선을 넘기고 주공의 후속 점수를 잡을 탑을 남깁니다.", true));
   }
@@ -244,7 +244,7 @@ final class OppositionAttackPlan {
     return facts.passingActions(legal).stream()
         .filter(a -> a instanceof StandardPlay p && !p.call() && p.card().suit() == top.suit()
             && p.card().points() == 0)
-        .min(Comparator.comparingInt(a -> PlaySupport.cost(a, view)))
+        .min(PlaySupport.spendingOrder(view))
         .map(a -> new PlayDecision(a, "동료의 확인 가능한 승구에 선을 넘기고 주공의 후속 점수를 잡을 상위를 보존합니다.", true));
   }
 

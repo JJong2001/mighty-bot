@@ -127,7 +127,7 @@ public final class FollowStrategy {
       var waiting =
           facts.passingActions(PlaySupport.ordinary(legal, view)).stream()
               .filter(a -> a.card().points() == 0 && !resources.reserved(a.card()))
-              .min(java.util.Comparator.comparingInt(a -> resources.preservationCost(a.card())));
+              .min(java.util.Comparator.comparing(a -> resources.preservationCost(a.card())));
       if (waiting.isPresent())
         return Optional.of(
             new PlayDecision(
@@ -327,7 +327,7 @@ public final class FollowStrategy {
     }
     return new PlayDecision(
         candidates.stream()
-            .min(Comparator.comparingInt(action -> resources.preservationCost(action.card())))
+            .min(Comparator.comparing(action -> resources.preservationCost(action.card())))
             .orElseThrow(),
         reason + " 강제 제출에서는 회수 자원 손실을 최소화합니다.");
   }

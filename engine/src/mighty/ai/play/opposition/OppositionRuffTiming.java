@@ -309,7 +309,7 @@ final class OppositionRuffTiming {
                                     held instanceof StandardCard card
                                         && card.suit() == ((StandardCard) action.card()).suit())
                             .count())
-                .thenComparingInt(action -> resources.preservationCost(action.card())))
+                .thenComparing(action -> resources.preservationCost(action.card())))
         .map(
             action ->
                 new PlayDecision(action, "흘려서 주공이 가질 수 있는 외부 탑 기루를 막을 상위와 그 아래 수비를 모두 남깁니다."));

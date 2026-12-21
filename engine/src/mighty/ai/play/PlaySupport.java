@@ -23,24 +23,26 @@ public final class PlaySupport {
   private PlaySupport() {}
 
   /** 특수카드, 기루, 일반 카드 순으로 보존 비용을 높게 둡니다. */
-  public static int cost(Action action, View view) {
-    if (action.card().equals(Rules.mighty(view.contract().trump()))) {
-      return 100;
-    }
-    if (action.card() instanceof Joker) {
-      return 90;
-    }
-    StandardCard card = (StandardCard) action.card();
-    return card.rank().value()
-        + (view.contract().trump().matches(card.suit()) ? 20 : 0)
-        + (action instanceof StandardPlay play && play.call() ? 1 : 0);
+  public static Comparator<Action> spendingOrder(View view) {
+    var trump = view.contract().trump();
+    var mighty = Rules.mighty(trump);
+    return Comparator.comparing((Action a) -> a.card().equals(mighty))
+        .thenComparing(a -> a.card() instanceof Joker)
+        .thenComparing(a -> a.card() instanceof StandardCard c && trump.matches(c.suit()))
+        .thenComparingInt(PlaySupport::ordinaryRank);
+  }
+
+  private static int ordinaryRank(Action action) {
+    if (!(action.card() instanceof StandardCard card)) return 0;
+    // 총을 쏘는 수는 한 단계 높은 일반 카드와 동순위다.
+    return card.rank().value() + (action instanceof StandardPlay play && play.call() ? 1 : 0);
   }
 
   /** 같은 우선순위에서도 재현 가능한 가장 저렴한 행동을 선택합니다. */
   public static Action cheapest(List<Action> actions, View view) {
     return actions.stream()
         .min(
-            Comparator.<Action>comparingInt(action -> cost(action, view))
+            spendingOrder(view)
                 .thenComparing(action -> action.card().toCode()))
         .orElseThrow();
   }

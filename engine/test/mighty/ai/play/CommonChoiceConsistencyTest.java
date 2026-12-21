@@ -11,6 +11,23 @@ import org.junit.jupiter.api.Test;
 
 class CommonChoiceConsistencyTest {
   @Test
+  void ordinaryCardsPrecedeSpecialsAndRetentionPrecedesRank() {
+    var v = coverView(true);
+    var resources = new PlayFacts(v).resources();
+    var order = PlaySupport.spendingOrder(v);
+    for (var pair : List.of(List.of("D2", "HQ"), List.of("HQ", "JK"), List.of("JK", "SA"))) {
+      assertTrue(order.compare(p(4, pair.get(0)).action(), p(4, pair.get(1)).action()) < 0);
+    }
+    for (var a : v.hand()) {
+      for (var b : v.hand()) {
+        if (resources.retentionPriority(a) < resources.retentionPriority(b)) {
+          assertTrue(resources.preservationCost(a).compareTo(resources.preservationCost(b)) < 0);
+        }
+      }
+    }
+  }
+
+  @Test
   void declarerUsesTheSupportSignalAsAnExpectationNotASecuredWin() {
     var all = supportSignalHistory("CK");
     var fourth = row(4, Trump.NO_TRUMP, p(1, "D5"), p(2, "D6"), p(3, "DK"), p(4, "D7"), p(0, "D8"));
