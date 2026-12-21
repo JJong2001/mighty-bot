@@ -1354,6 +1354,17 @@ public final class ContestedSuitAuction {
     return result.declarer().equals(seat) || result.friend().filter(seat::equals).isPresent();
   }
 
+  private record BidEvidence(boolean qualifies, int ceiling, int length, int calledRun,
+      boolean sideOpening, int controls, int topPoints) {
+    static final Comparator<BidEvidence> ORDER = Comparator.comparing(BidEvidence::qualifies)
+        .thenComparingInt(BidEvidence::ceiling)
+        .thenComparingInt(BidEvidence::length)
+        .thenComparingInt(BidEvidence::calledRun)
+        .thenComparing(BidEvidence::sideOpening)
+        .thenComparingInt(BidEvidence::controls)
+        .thenComparingInt(BidEvidence::topPoints);
+  }
+
   private static List<Card> draw(
       List<Card> unseen,
       Bid signal,
@@ -1367,7 +1378,7 @@ public final class ContestedSuitAuction {
       return pool;
     }
     List<Card> closest = null;
-    int best = Integer.MIN_VALUE;
+    BidEvidence best = null;
     int plausible = 0;
     for (int attempt = 0; attempt < DRAW_LIMIT; attempt++) {
       Collections.shuffle(pool, random);
@@ -1380,24 +1391,16 @@ public final class ContestedSuitAuction {
       }
       // 고공약을 설명할 수 있는 두 가상 패 중 초구와 조커 대응 수단이 나은 쪽을 씁니다.
       // 특정 A나 총의 소유를 강제하지 않으며 어느 공약을 시험하든 같은 배분을 사용합니다.
-      int strength;
-      if (qualifies) {
-        plausible++;
-        int opening = suit.hasSideOpening() || suit.mighty() ? 1 : 0;
-        int jokerControl = suit.joker() || hand.hasGun(signal.trump()) ? 1 : 0;
-        strength = 10000 + opening + jokerControl;
-      } else {
-        strength = assessment.ceilingPoints() * 100 + suit.length() * 10 + suit.pointsAtTop();
-      }
-      if (nextHonor.isPresent()) {
-        // 외부 차상위 한 장만으로 고공약을 설명하지 않습니다. 문양 길이, 상위 연결,
-        // 별도 초구를 함께 본 뒤 가장 가까운 배분을 쓰며 카드 주인을 고정하지 않습니다.
-        var target = nextHonor.get().called();
-        int run = hand.holding(target.suit()).consecutiveFrom(target.rank());
-        strength = strength * 4 + run * 12 + (suit.hasSideOpening() ? 5 : 0);
-      }
-      if (strength > best) {
-        best = strength;
+      if (qualifies) plausible++;
+      int run = nextHonor.map(BidderSupportPlan::called)
+          .map(target -> hand.holding(target.suit()).consecutiveFrom(target.rank())).orElse(0);
+      int opening = suit.hasSideOpening() || suit.mighty() ? 1 : 0;
+      int jokerControl = suit.joker() || hand.hasGun(signal.trump()) ? 1 : 0;
+      var evidence = new BidEvidence(qualifies, qualifies ? 0 : assessment.ceilingPoints(),
+          qualifies ? 0 : suit.length(), run, nextHonor.isPresent() && suit.hasSideOpening(),
+          qualifies ? opening + jokerControl : 0, qualifies ? 0 : suit.pointsAtTop());
+      if (best == null || BidEvidence.ORDER.compare(evidence, best) > 0) {
+        best = evidence;
         closest = List.copyOf(pool);
       }
       if (plausible == 2) {
