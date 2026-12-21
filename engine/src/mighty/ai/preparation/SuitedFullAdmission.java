@@ -42,6 +42,17 @@ final class SuitedFullAdmission {
     if (proposed.points() != Bid.MAX_POINTS || trump == Trump.NO_TRUMP || proposed.equals(current))
       return true;
     var line = DiscardLine.analyze(Suit.valueOf(trump.name()), trump, kept, buried);
+    // 문양을 바꿔 마이티를 잃는 경우, 외부 조커와 기루 공백, 부기루 공백을
+    // 하나의 마이티 프렌드로 모두 해결했다고 볼 수 없다.
+    if (current.trump() != trump && (kept.contains(Rules.mighty(current.trump()))
+        || buried.contains(Rules.mighty(current.trump())))
+        && !kept.contains(Rules.mighty(trump)) && !kept.contains(Joker.INSTANCE)
+        && !buried.contains(Joker.INSTANCE) && !kept.contains(Rules.gun(trump))
+        && line.loose() > 0 && line.outside().stream()
+            .filter(c -> c.rank().value() > line.held().get(line.tops()).rank().value()).count() > 1
+        && java.util.Arrays.stream(Suit.values()).filter(s -> !trump.matches(s))
+            .map(s -> DiscardLine.analyze(s, trump, kept, buried))
+            .anyMatch(side -> side.loose() > 0)) return false;
     if (line.tops() >= 2) return true;
     int ownedControls = (kept.contains(Rules.mighty(trump)) ? 1 : 0)
         + (kept.contains(Joker.INSTANCE) ? 1 : 0);
