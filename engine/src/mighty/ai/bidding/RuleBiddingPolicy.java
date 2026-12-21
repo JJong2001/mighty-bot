@@ -396,6 +396,16 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
           weakFifteenPercent < 0);
     }
     if (!first && standing.isPresent()) {
+      // 짧은 기루로 한 번 응수한 뒤 조커 통제 없이 상한 밖으로 다시 올리지 않는다.
+      if (publicBid.points() >= 16 && hand.hasMighty(Trump.NO_TRUMP)
+          && !hand.hasJoker() && !hand.hasGun(Trump.NO_TRUMP)
+          && view.bidding().history().stream().filter(b -> b.seat().equals(view.self()))
+              .allMatch(b -> b.action() instanceof BidOffer prior
+                  && prior.bid().trump() != Trump.NO_TRUMP
+                  && hand.trumpCount(prior.bid().trump()) <= 4)) {
+        var policy = new FirstBidPolicy(hand);
+        if (legal.stream().noneMatch(offer -> policy.genuine(offer.bid()))) return BidPass.INSTANCE;
+      }
       var recovery = recoveryReentryOffers(view, legal);
       if (!recovery.isEmpty()) {
         logCandidates(recovery);

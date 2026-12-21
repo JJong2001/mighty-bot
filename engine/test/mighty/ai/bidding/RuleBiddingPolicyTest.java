@@ -177,8 +177,12 @@ class RuleBiddingPolicyTest {
             .choose(
                 new BiddingView(new Seat(1), mighty.data.CardParser.parseList(cards), 40, auction));
     if (standing == 15 && cards.equals("SA SK S5 S3 D10 HA HK H3 H2 CK")) {
-      assertTrue(List.of(BidPass.INSTANCE, new BidOffer(new Bid(16, Trump.NO_TRUMP))).contains(action),
-          () -> "Compare the friend opportunity with a bounded NT challenge; got " + action);
+      if (action.equals(new BidOffer(new Bid(16, Trump.HEART)))) {
+        assertBoundedHeartResponse(auction, cards);
+      } else {
+        assertTrue(List.of(BidPass.INSTANCE, new BidOffer(new Bid(16, Trump.NO_TRUMP))).contains(action),
+            () -> "Compare the friend opportunity with a bounded NT challenge; got " + action);
+      }
       return;
     }
     if (standing == 15 && cards.equals("SA SK S5 S3 D10 HA HK HQ H2 JK")) {
@@ -287,6 +291,24 @@ class RuleBiddingPolicyTest {
     assertTrue((long) enemy.successes * ally.deals < (long) ally.successes * enemy.deals);
     assertTrue((long) enemy.settlement * ally.deals < (long) ally.settlement * enemy.deals);
     assertTrue(comparison.estimates().containsKey(BidPass.INSTANCE));
+  }
+
+  @Test
+  void shortHeartResponseEndsWhenTheAuctionMovesBeyondTheHand() {
+    var auction = state().submit(new PublicBid(new Seat(0), new BidOffer(new Bid(15, Trump.CLUB))));
+    assertBoundedHeartResponse(auction, "SA SK S5 S3 D10 HA HK H3 H2 CK");
+  }
+
+  private static void assertBoundedHeartResponse(mighty.game.bidding.BiddingState auction, String cards) {
+    var self = new Seat(1);
+    var response = auction.submit(new PublicBid(self, new BidOffer(new Bid(16, Trump.HEART))));
+    for (var next : List.of(new Bid(16, Trump.NO_TRUMP), new Bid(17, Trump.DIAMOND),
+        new Bid(17, Trump.SPADE), new Bid(17, Trump.CLUB))) {
+      var state = response.submit(new PublicBid(new Seat(2), new BidOffer(next)));
+      for (int seat : List.of(3, 4, 0)) state = state.submit(new PublicBid(new Seat(seat), BidPass.INSTANCE));
+      assertEquals(BidPass.INSTANCE, new RuleBiddingPolicy().choose(
+          new BiddingView(self, mighty.data.CardParser.parseList(cards), 40, state)), next.toString());
+    }
   }
 
   @Test
