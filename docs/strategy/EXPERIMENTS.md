@@ -54,3 +54,12 @@
 | ID | JVM 설정 | 기본값 | 범위 | 결과 |
 |---|---|---|---|---|
 | O04 | `mighty.experimental.oppositionSuitSharing` | OFF | 실전 및 공약 시험의 노기루 야당 버림 | D05 기존 배분에서는 저지 개선, 독립 신규 80판에서는 저지 건수 변화 없음. [상세](../testing/fifteen-fight/o04-suit-sharing.md). |
+
+## O05: 노기루 야당 잔여 문양 수비 기회
+
+| ID | JVM 설정 | 기본값 | 결과 |
+|---|---|---|---|
+| O05-C | `mighty.experimental.oppositionDefenseDeadline` | OFF | O04의 수비 손실 비교에서 특수 소모 기한과 남는 일반 회전을 확인한다. |
+| O05-D | `mighty.experimental.oppositionResidualSuit` | OFF | O04의 수비 손실 비교에서 공개 보유 범위와 실제 진행 근거를 분리한다. |
+
+두 옵션은 O04가 켜져야 동작한다. 신규 풀노 128쌍에서 O04의 우위나 O05의 추가 향상이 확인되지 않았다. [연구와 원자료](../testing/fifteen-fight/o05-defense-opportunity.md).
