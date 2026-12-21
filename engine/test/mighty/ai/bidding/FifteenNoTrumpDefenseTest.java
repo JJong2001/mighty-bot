@@ -54,6 +54,23 @@ class FifteenNoTrumpDefenseTest {
         List.of(new BidOffer(new Bid(16, SPADE)))).isEmpty());
   }
 
+  @Test void switchingMightyToTrumpAceCannotAlsoCoverTwoMissingHonors() {
+    var v = view("SA SJ S9 S3 HA H3 CA CK C7 JK", new Bid(15, NO_TRUMP), new Bid(16, HEART));
+    var seats = AuctionDisguiseReplay.SEATS;
+    var state = v.bidding().submit(new PublicBid(seats.get(0), NT))
+        .submit(new PublicBid(seats.get(1), new BidOffer(new Bid(17, HEART))));
+    var legal = LegalBiddingActions.bidAndPassActions(state).stream()
+        .filter(BidOffer.class::isInstance).map(BidOffer.class::cast).toList();
+    for (var rank : List.of("SJ", "SQ")) {
+      var cards = CardParser.parseList("SA " + rank + " S9 S3 HA H3 CA CK C7 JK");
+      var turn = new BiddingView(seats.get(0), cards, 40, state);
+      var offers = ContestedSuitAuction.raiseOffers(
+          turn, BiddingHand.from(cards), state.highestBid().orElseThrow(), legal);
+      assertTrue(offers.contains(new BidOffer(new Bid(17, NO_TRUMP))));
+      assertEquals(rank.equals("SQ"), offers.contains(new BidOffer(new Bid(18, SPADE))));
+    }
+  }
+
   @Test void doubleControlKeepsBothRoutes() {
     var offers = candidates("H2 HQ DA D2 JK SA SQ C9 D10 H3");
     assertEquals(2, offers.size());

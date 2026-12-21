@@ -100,6 +100,8 @@ public final class ContestedSuitAuction {
           }
           var shape = CandidateResources.from(hand, trump);
           var assessment = SuitBidEvaluator.assess(shape);
+          if (bid.points() >= 17 && offer.bid().points() > assessment.ceilingPoints()
+              && losesControlOnSwitch(shape)) return false;
           // 상대의 높은 노기루만으로는 우리 기루의 회수 수단이 늘지 않는다.
           // 장문양이 과반을 넘으면 간으로 선을 되찾는 경로는 별도로 비교한다.
           if (bid.trump() == Trump.NO_TRUMP
@@ -123,6 +125,17 @@ public final class ContestedSuitAuction {
       addSpecialOffers(hand, legal, bid, singletonAceDefense(hand, bid), support, offers);
     }
     return List.copyOf(offers);
+  }
+
+  // 노기루 마이티가 기루 A로 바뀌면 그 A를 독립 회수로도 셀 수 없다.
+  // 다음 기루까지의 빈 상위를 전부 메우기에 조커가 부족한 경우를 구분한다.
+  private static boolean losesControlOnSwitch(CandidateResources shape) {
+    if (!shape.hand().hasMighty(Trump.NO_TRUMP) || shape.mighty()
+        || shape.length() > 4 || !shape.has(Rank.ACE)) return false;
+    var ranks = shape.holding().ranks();
+    if (ranks.size() < 2) return true;
+    int missing = ranks.get(0).value() - ranks.get(1).value() - 1;
+    return missing > (shape.joker() ? 1 : 0);
   }
 
   /** 바닥 전 평가가 같은 높이의 실제 문양과 합법 복원 경로를 가진 위장 문양을 구분합니다. */
