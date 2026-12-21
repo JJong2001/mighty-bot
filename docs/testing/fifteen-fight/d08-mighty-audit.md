@@ -94,3 +94,7 @@ E03의 요청 내 메모는 이미 전략 프로퍼티를 키에 포함했다. �
 
 - Java 17에서 엔진을 컴파일한 뒤 `docs/testing/fifteen-fight`의 연구 헬퍼를 같은 클래스패스에 컴파일한다. `mighty.ai.bidding.D08Cohort <seed|archive|d06|toss17|opp|fresh> <count> true`. 결과 요약: `node docs/testing/fifteen-fight/d08-cohort-summary.mjs docs/testing/fifteen-fight/d08-data fixed-corrected-seed fixed-corrected-archive fixed-corrected-d06 fixed-corrected-toss17 fixed-corrected-opp fixed-corrected-fresh`. 자세한 재생 안내: [고정 준비 재생](d08-fixed-replay-method.md).
 - 실제 준비/입찰/옵션 제거: `mighty.ai.bidding.D08IntegratedPreparation prep|bid|cross` (D06PolicyReplay, E02Independent, E03Independent 및 해당 연구 소스 필요). 옵션 키는 `D08ResearchFlags.java`. 공개 이력 비교는 `mighty.ai.bidding.D08PublicAllocations`.
+
+## 추가 확인: D08-R-M01
+
+원래 D08 표본에서 반복적 마이티 오용 근거가 부족했다는 결론은 유지한다. 이후 사용자가 복원한 L6에서 노기루 같은 문양 반환을 ♣A 대신 마이티로 회수하면 고정 준비 결과가 실전·경량 모두 −32→+28칩이었다. 동시에 공개 수순을 유지한 대체 배분 32쌍의 평균은 실전 −5.50칩이므로 일반 적용은 권고하지 않는다. [D08-R-M01 및 반례](d08r-mighty-rotation.md).

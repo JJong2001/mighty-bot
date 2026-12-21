@@ -167,6 +167,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     }
     var run = finishNoTrumpRun(view, facts, legal);
     if (run.isPresent()) return run.get();
+    var rotation = NoTrumpMightyRotation.choose(view, facts, legal);
+    if (rotation.isPresent()) return rotation.orElseThrow();
     var recoveryWithMainToDevelop = NoTrumpFriendReturnRecovery.choose(view, facts, legal);
     if (recoveryWithMainToDevelop.isPresent()) return recoveryWithMainToDevelop.get();
     if (view.role() == Role.DECLARER && !view.trick().isEmpty()
@@ -327,6 +329,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> honorPressure(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
+        .or(() -> NoTrumpMightyRotation.choose(view, facts, legal))
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
@@ -494,6 +497,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> explicitNoTrumpMightyHandoff(view, facts, legal))
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
+        .or(() -> NoTrumpMightyRotation.choose(view, facts, legal))
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
