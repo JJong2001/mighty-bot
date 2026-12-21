@@ -228,6 +228,9 @@ public final class TrumpOwnership {
 
   /** 소유 추정은 확정 제거에 쓰지 않고 가능한 자리의 가중치로만 사용합니다. */
   public Map<Seat, Double> ownerProbabilities(StandardCard card, PlayFacts facts) {
+    for (var seat : view.context().playOrder().seats()) {
+      if (facts.locations().guaranteedInHand(seat, card)) return Map.of(seat, 1.0);
+    }
     if (own().contains(card)) {
       return Map.of(view.self(), 1.0);
     }

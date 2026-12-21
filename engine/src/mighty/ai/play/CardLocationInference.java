@@ -30,6 +30,17 @@ public final class CardLocationInference {
   private DealConstraints distribution;
   private mighty.ai.analysis.DealSpace space;
 
+  /** 주공이 관측한 외부 카드만 분배한다. 다른 역할의 미확인 묻기를 노출하지 않는다. */
+  Optional<Map<Card, Seat>> sampleOpponents(Random random) {
+    var d = distribution();
+    if (!d.valid || d.rows != d.seats.size()) return Optional.empty();
+    return space().sample(random).map(deal -> {
+      Map<Card, Seat> owners = new LinkedHashMap<>();
+      for (var card : d.domains.keySet()) owners.put(card, d.seats.get(deal.get(card)));
+      return Map.copyOf(owners);
+    });
+  }
+
   /** 비공개 묻기를 포함해 외부 카드들이 동시에 해당 자리에 있을 기본 확률. */
   public OptionalDouble jointOwnership(Map<Card, Seat> owners) {
     var d = distribution();

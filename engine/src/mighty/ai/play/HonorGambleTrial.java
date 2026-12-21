@@ -388,7 +388,9 @@ final class HonorGambleTrial {
     for (int attempt = 0; existing.size() < pairs && attempt < pairs * 16; attempt++) {
       if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
       if (System.nanoTime() - deadline >= 0) break;
-      var deal = uniformPressureDeal(view, pool, past, random);
+      var owners = facts.locations().sampleOpponents(random);
+      if (owners.isEmpty()) break;
+      var deal = uniformPressureDeal(view, pool, past, owners.orElseThrow());
       var left = position(view, deal, past);
       if (left.isEmpty()) continue;
       try (var chipDraw = mighty.game.round.ChipEvaluation.withDraw(deal.hands(), deal.buried())) {
@@ -415,19 +417,16 @@ final class HonorGambleTrial {
 
   // Draw from the legal public-prefix range without using actual hidden hands.
   // Exact history replay rejects impossible follows before either arm is played.
-  private static Deal uniformPressureDeal(View view, List<Card> pool, List<PublicPlay> past, Random random) {
-    Collections.shuffle(pool, random);
+  private static Deal uniformPressureDeal(View view, List<Card> pool, List<PublicPlay> past,
+      Map<Card, Seat> owners) {
     var hands = new HashMap<Seat, List<Card>>();
-    int offset = 0;
     for (var seat : view.context().playOrder().seats()) {
       var hand = new ArrayList<Card>();
       for (var play : past) if (play.seat().equals(seat)) hand.add(play.action().card());
       if (seat.equals(view.self())) {
         hand.addAll(view.hand());
       } else {
-        int end = offset + 10 - hand.size();
-        hand.addAll(pool.subList(offset, end));
-        offset = end;
+        for (var card : pool) if (seat.equals(owners.get(card))) hand.add(card);
       }
       hands.put(seat, hand);
     }
