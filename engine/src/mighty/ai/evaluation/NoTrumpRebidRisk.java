@@ -20,12 +20,35 @@ public final class NoTrumpRebidRisk {
 
   public static boolean requiresPreparedConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
     return requiresFastFallback(current, seen, plan)
+        || exposedLongTrumpRaise(current, seen, plan)
         || exposedSideRun(current, seen, plan)
         || plan.requestsNoTrumpSupportTrial()
         || namedReturnNeedsConfirmation(current, seen, plan)
         || TrumpInsuranceComparison.applies(current, plan.contract())
             && TrumpInsuranceComparison.analyze(current, seen, plan)
                 .needsConfirmation(plan.contract().points());
+  }
+
+  // 기루를 끝까지 뽑는 데 사용한 특수 카드를 사이드 회수에도 쓴 것으로 보지 않는다.
+  static boolean exposedLongTrumpRaise(Bid current, List<Card> seen, PreparationPlan plan) {
+    var next = plan.contract();
+    var trump = current.trump();
+    if (trump == Trump.NO_TRUMP || (next.trump() != trump && next.trump() != Trump.NO_TRUMP)
+        || next.points() <= current.points())
+      return false;
+    trump = next.trump();
+    var kept = seen.stream().filter(c -> !plan.discarded().contains(c)).toList();
+    var primary = Suit.valueOf(current.trump().name());
+    var main = HoldingControl.analyze(kept, plan.discarded(), trump, primary);
+    if (main.length() <= kept.size() / 2 || main.topRun() == main.length()) return false;
+    int exposed = 0;
+    for (var suit : Suit.values()) {
+      if (suit == primary) continue;
+      var side = HoldingControl.analyze(kept, plan.discarded(), trump, suit);
+      if (side.topRun() > 0) return false;
+      exposed += side.length();
+    }
+    return exposed > 0 && exposed >= Bid.MAX_POINTS - next.points();
   }
 
   private static boolean exposedSideRun(Bid current, List<Card> seen, PreparationPlan plan) {

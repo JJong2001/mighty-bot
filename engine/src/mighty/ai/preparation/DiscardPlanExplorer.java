@@ -930,6 +930,10 @@ final class DiscardPlanExplorer {
         }
       }
       if (sideTop == null && main.hasWater()) {
+        if (nt && joker && main.size() > kept.size() / 2 && main.tops() >= 2
+            && main.tops() < main.size() && friend.card().equals(Rules.mighty(trump))) {
+          offer(Route.RUN, null, friend, main.high(), main.held().get(1), false);
+        }
         offer(Route.SPECIAL, null, friend, main.low(), null, false);
       }
     }

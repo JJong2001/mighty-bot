@@ -237,12 +237,26 @@ public final class PreparedRoundEvaluator {
             && (stay < 0 || totals[i] > totals[stay])) stay = i;
       }
       if (stay >= 0) {
+        // 기루 인상과 노기루 전환이 모두 가능하면 같은 주력의 낮은 노기루도 검증한다.
+        if (NoTrumpRebidRisk.exposedLongTrumpRaise(activeContract, seen, plans.get(best))) {
+          int lower = -1;
+          for (int i = 0; i < plans.size(); i++) {
+            var bid = plans.get(i).contract();
+            if (bid.trump() == Trump.NO_TRUMP && plans.get(i).publicReturn().isEmpty()
+                && bid.points() < plans.get(best).contract().points() && totals[i] > totals[stay]
+                && (lower < 0 || bid.points() < plans.get(lower).contract().points()
+                    || bid.equals(plans.get(lower).contract()) && totals[i] > totals[lower])) lower = i;
+          }
+          if (lower >= 0 && confirmRiskyUpgrade(history, seen, unseen, auction,
+              plans.get(stay), plans.get(lower), key).accepted()) stay = lower;
+        }
         var confirmation = confirmRiskyUpgrade(history, seen, unseen, auction,
             plans.get(stay), plans.get(best), key);
         trace.fine("PREPARED_UPGRADE_CONFIRM contract=" + plans.get(best).contract()
             + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
             + " accepted=" + confirmation.accepted());
         if (confirmation.accepted()) return plans.get(best);
+        if (!plans.get(stay).contract().equals(activeContract)) return plans.get(stay);
         return alternateNamedEntry(history, seen, unseen, auction, plans, totals, completed, stay, best, key)
             .orElse(plans.get(stay));
       }
