@@ -114,3 +114,14 @@ K의 초기 보유자가 야당이면 클로버 1~2장 54쌍 E−B −0.15, 3장
 남은 범위: 더 넓은 문양 길이·상위 구조·특수카드 조합, 자유 버림을 함께 최적화해 다시 평가하는 대규모 비교, 프렌드 추가 승구의 진짜 공통 가치, 전체 B08 수익성 귀속. 운영 구현이나 입찰 기준을 지금 변경하지 않는다.
 
 재현 코드는 이 폴더의 `D04Standalone.java`(인수 `exact 1`, `conditioned 32`, `uniform 32`), `D04ExtraStandalone.java`(`conditioned 96`), `D04FriendBranch.java`(`conditioned 32`)와 앞의 세 하네스다. 최신 개인판 엔진을 컴파일한 뒤 `javac -encoding UTF-8 -cp engine/build/classes/java/main -d <out> <source>`, 이어 `java -cp "<out>;engine/build/classes/java/main" mighty.ai.bidding.<클래스> <인수>`로 실행한다. 발행 자료에 원본·대응 정산 TSV도 보존했다.
+
+## 개인판 실험 스위치
+
+| 실험 | 시스템 속성 | 기본값 | 변경 범위 |
+|---|---|---|---|
+| B08 재입찰 | `mighty.experimental.noTrumpRebidPaths` | OFF | 켰을 때 10초. 바닥 전 중첩 대국만 경량화(`62dea5a`). |
+| 경량 플레이 조커 보존 | `mighty.experimental.trialJokerRecovery` | OFF | 기존 입찰/공약 대국에서만. 우군 반환, 일반 카드 승구 확보, 별도 문양 개발과 마이티 회수 여지가 겹칠 때. |
+| D04 일반 A 프렌드 승격 | `mighty.experimental.noTrumpNamedAcePromotion` | OFF | 16~19노기루에서 준비 후보와 그 후보의 동적 후속. |
+| D05 장문양 | 없음 (연구 전용) | 해당 없음 | 실전 풀노 평가·상향 조건 변경 없음. |
+
+기존 12개 스위치의 값은 변경하지 않았다. 스위치는 독립적으로 켜고 끌 수 있다. 경량 조커 보존 실험은 같은 ♥A 준비를 고정한 D04 원본 + 새 8배분에서 기존 경량 정산 합계 −4→+204, 9/9에서 전체 플레이 정산과 일치(기존 경량 대비 호전 4, 동률 4, 하락 1). 강제 ♣A 앞수 및 표본 선택 준비는 결과 동일. 이 작은 표본만 보고 기본 ON으로 하지 않았다. 관련 5개 검사 통과.
