@@ -81,8 +81,12 @@ class PendingAuctionComparisonTest {
   void comparesHigherStandingAndIndependentOpeningCases() {
     var nt15 = new BidOffer(NO15);
     var s15 = new BidOffer(new Bid(15, Trump.SPADE));
-    compare(23,"JK SK S5 S3 D10 HA HK HQ H2 CK",new Bid(18,Trump.CLUB),BidPass.INSTANCE,
-        new BidOffer(new Bid(18,Trump.NO_TRUMP)),false,true);
+    // 선 덜끌은 희귀한 극단 조건이다. 균등 추출과 긴 끌을 배정하는 실험을 구분한다.
+    var standing = new Bid(18, Trump.CLUB);
+    var auction = BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, SEATS), SEATS.get(0))
+        .submit(new PublicBid(SEATS.get(0), new BidOffer(standing)));
+    compareState(23, "JK SK S5 S3 D10 HA HK HQ H2 CK", auction, BidPass.INSTANCE,
+        new BidOffer(new Bid(18, Trump.NO_TRUMP)), false, standing, SEATS.get(0), true, SAMPLES, 250_000, false);
     compare(24,"SA SK S5 S3 D10 HA HK HQ H2 JK",CLUB15,new BidOffer(new Bid(16,Trump.HEART)),nt15,false,true);
     compare(27,"S2 SQ SK SA CA C7 H4 H10 HQ JK",null,new BidOffer(new Bid(16,Trump.NO_TRUMP)),s15,false);
     compare(28,"S8 SJ SA D3 D10 DA C8 CK CA JK",null,new BidOffer(new Bid(13,Trump.SPADE)),nt15,false);
@@ -109,7 +113,8 @@ class PendingAuctionComparisonTest {
     var second=first.submit(new PublicBid(SEATS.get(0),nt16))
         .submit(new PublicBid(SEATS.get(1),new BidOffer(new Bid(17,Trump.HEART))));
     compareState(15,"SA SK SJ S3 DA DK D7 HA H3 JK",second,new BidOffer(new Bid(17,Trump.NO_TRUMP)),
-        new BidOffer(new Bid(18,Trump.DIAMOND)),false,new Bid(17,Trump.HEART),SEATS.get(1),true);
+        new BidOffer(new Bid(18,Trump.DIAMOND)),false,new Bid(17,Trump.HEART),SEATS.get(1),true,
+        SAMPLES,40_000,false);
   }
   @Test
   void comparesCostlyResponsesWithEnoughCredibleRivalHoldings() {
@@ -129,17 +134,36 @@ class PendingAuctionComparisonTest {
   }
   @Test
   void comparesTheLastCostlyResponseAfterARealEighteenHeartBid() {
-    var auction=BiddingState.start(new DealParticipants(DealFormat.FIVE_PLAYER_OPENING,SEATS),SEATS.get(0))
-        .submit(new PublicBid(SEATS.get(0),new BidOffer(NO15)))
-        .submit(new PublicBid(SEATS.get(1),new BidOffer(new Bid(16,Trump.HEART))));
-    for(int i=2;i<5;i++) auction=auction.submit(new PublicBid(SEATS.get(i),BidPass.INSTANCE));
-    var heart18=new Bid(18,Trump.HEART);
-    auction=auction.submit(new PublicBid(SEATS.get(0),new BidOffer(new Bid(16,Trump.NO_TRUMP))))
-        .submit(new PublicBid(SEATS.get(1),new BidOffer(new Bid(17,Trump.HEART))))
-        .submit(new PublicBid(SEATS.get(0),new BidOffer(new Bid(17,Trump.NO_TRUMP))))
-        .submit(new PublicBid(SEATS.get(1),new BidOffer(heart18)));
-    compareState(115,"SA SK SJ S3 DA DK D7 HA H3 JK",auction,new BidOffer(new Bid(18,Trump.NO_TRUMP)),
-        new BidOffer(new Bid(19,Trump.SPADE)),false,heart18,SEATS.get(1),true,16,12_000,true);
+    var actor = SEATS.get(0);
+    var rival = SEATS.get(1);
+    var state = HeartContestTest.afterSeventeenNoTrump()
+        .submit(new PublicBid(rival, new BidOffer(new Bid(18, Trump.HEART))));
+    var own = CardParser.parseList("SA SK SJ S3 DA DK D7 HA H3 JK");
+    var view = new BiddingView(actor, own, 40, state);
+    var left = new BidOffer(new Bid(18, Trump.NO_TRUMP));
+    var right = new BidOffer(new Bid(19, Trump.SPADE));
+    assertTrue(LegalBiddingActions.bidAndPassActions(state).containsAll(List.of(left, right)));
+    var pool = new ArrayList<>(DeckFactory.create());
+    pool.removeAll(own);
+    pool.removeAll(HeartContestTest.RIVAL);
+    assertEquals(33, pool.size());
+    var service = RoundService.strategic();
+    var differences = new ArrayList<Integer>();
+    for (int i = 0; i < SAMPLES; i++) {
+      var rest = new ArrayList<>(pool);
+      Collections.shuffle(rest, new Random(68_550_000L + i));
+      var hands = new LinkedHashMap<Seat, List<Card>>();
+      hands.put(actor, own);
+      hands.put(rival, HeartContestTest.RIVAL);
+      for (int j = 0; j < 3; j++)
+        hands.put(SEATS.get(j + 2), List.copyOf(rest.subList(j * 10, j * 10 + 10)));
+      var deal = new Deal(hands, List.copyOf(rest.subList(30, 33)));
+      var a = run(view, left, deal, service, false);
+      var b = run(view, right, deal, service, false);
+      differences.add(a.chips() - b.chips());
+    }
+    assertEquals(SAMPLES, differences.size());
+    System.out.println("BID_PAIR row=115 fixedRival=true 18NT-19S=" + differences);
   }
   private record Deal(Map<Seat,List<Card>> hands,List<Card> kitty) {}
   private record Paid(int chips,boolean declares,boolean achieved) {}
@@ -179,7 +203,7 @@ class PendingAuctionComparisonTest {
       long seed = (id == 106 ? 16 : id)*10_000L+attempts+(qualifyRival ? 67_400_000L : 0);
       Deal deal = enrichedClubs ? suitEnrichedDeal(actor,hand,rival,Suit.valueOf(standing.trump().name()),seed) : deal(actor,hand,seed);
       if (qualifyRival && standing.points() > Bid.MIN_POINTS
-          && evaluator.assess(BiddingHand.from(deal.hands().get(rival))).stream()
+          && evaluator.assess(BiddingHand.from(deal.hands().get(rival)), List.of(), Set.of(standing.trump())).stream()
               .noneMatch(a -> a.trump().equals(standing.trump()) && a.canCompete()
                   && a.ceilingPoints() >= standing.points())) continue;
       sample++;
@@ -191,11 +215,8 @@ class PendingAuctionComparisonTest {
       if(a.declares()){leftAward++;if(a.achieved())leftWin++;}
       if(b.declares()){rightAward++;if(b.achieved())rightWin++;}
     }
-        if (sample < target) {
-      System.out.printf("BID_INSUFFICIENT row=%d matches=%d attempts=%d target=%d%n",
-          id,sample,attempts,target);
-      return; // Scarce qualified holdings are a sampling limit, not a strategy result.
-    }
+    assertEquals(target, sample, "표본 미달 row=" + id + " attempts=" + attempts);
+    assertEquals(target, better + tie + worse);
     System.out.printf("BID_PAIR row=%d qualified=%s enrichedStandingSuit=%s attempts=%d left=%s right=%s n=%d better=%d tie=%d worse=%d delta=%d declares=%d/%d ownWins=%d/%d%n",
         id,qualifyRival,enrichedClubs,attempts,left,right,sample,better,tie,worse,delta,leftAward,rightAward,leftWin,rightWin);
   }
