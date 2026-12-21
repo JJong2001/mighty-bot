@@ -43,7 +43,7 @@ own discard candidate; they do not run the optional nested comparison below.
 
 ### Experimental promotion opening and friend comparison
 
-Enable with JVM option `-Dmighty.ai.promotionFriend=true` (off by default).
+Enabled by default on the personal branch; disable with `-Dmighty.ai.promotionFriend=false`.
 The chosen suited contract and discard stay fixed. Keep the selected fallback opening and
 friend as the baseline, and enumerate low side openings with one higher blocker
 that can promote at least one point card. Compare both Joker friend and

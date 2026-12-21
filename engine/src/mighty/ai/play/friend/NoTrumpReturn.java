@@ -522,7 +522,7 @@ final class NoTrumpReturn {
   /** Try an evidenced awarded suit without replacing later clear calls or fallback suits. */
   private static List<Suit> preferAwardedFullReturn(
       View view, PlayFacts facts, List<Suit> requested, Suit call, int callIndex) {
-    if (!Boolean.getBoolean(FULL_AWARD_EXPERIMENT)
+    if (!Boolean.parseBoolean(System.getProperty(FULL_AWARD_EXPERIMENT, "true"))
         || requested.isEmpty() || requested.get(0) == call
         || hasRepeatedEighteenRequest(view,
             PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory()))) {

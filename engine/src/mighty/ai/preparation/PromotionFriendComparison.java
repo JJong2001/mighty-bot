@@ -53,7 +53,7 @@ final class PromotionFriendComparison {
 
   static PreparationPlan refine(DiscardView view, PreparationPlan baseline, boolean allowTrials) {
     var preferred = preferLowOpening(view, baseline);
-    if (!allowTrials || !Boolean.getBoolean(FLAG)) return preferred;
+    if (!allowTrials || !Boolean.parseBoolean(System.getProperty(FLAG, "true"))) return preferred;
     long budgetMillis = Math.max(0L,
         Math.min(30_000L, Long.getLong(FLAG + ".budgetMillis", DEFAULT_BUDGET_MILLIS)));
     return study(view, preferred, SCREEN_PAIRS, CONFIRM_PAIRS, budgetMillis * 1_000_000L)

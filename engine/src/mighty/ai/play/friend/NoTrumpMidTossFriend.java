@@ -25,7 +25,7 @@ final class NoTrumpMidTossFriend {
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> ordinary) {
     var mighty = Rules.mighty(Trump.NO_TRUMP);
-    if (!Boolean.getBoolean(EXPERIMENT) || view.contract().trump() != Trump.NO_TRUMP
+    if (!Boolean.parseBoolean(System.getProperty(EXPERIMENT, "true")) || view.contract().trump() != Trump.NO_TRUMP
         || !view.friendSelection().equals(new CardFriend(mighty))) {
       return Optional.empty();
     }

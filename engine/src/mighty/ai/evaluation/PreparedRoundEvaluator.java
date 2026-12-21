@@ -510,7 +510,7 @@ public final class PreparedRoundEvaluator {
     if (history.isEmpty() || !base.contract().equals(toss.contract()) || !toss.requestsMidToss())
       return base;
     var key = new MidTossKey(List.copyOf(history), List.copyOf(seen), List.copyOf(auction), base, toss,
-        ChipEvaluation.cacheKey(), Boolean.getBoolean("mighty.experimental.noTrumpMidTossFriend"));
+        ChipEvaluation.cacheKey(), Boolean.parseBoolean(System.getProperty("mighty.experimental.noTrumpMidTossFriend", "true")));
     var cached = MID_TOSS_CACHE.get(key);
     if (cached != null) return cached;
     if (MID_TOSS_CACHE.size() > 256) MID_TOSS_CACHE.clear();

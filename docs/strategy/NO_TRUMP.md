@@ -34,8 +34,8 @@
 
 개인판 실험 옵션:
 - 주공 후보의 생성·동일 배패 선별은 개인판 기본 ON. `-Dmighty.experimental.noTrumpMidToss=false`로 끌 수 있다.
-- `-Dmighty.experimental.noTrumpMidTossFriend=true`: 프렌드의 공개 정보 기반 응수 비교.
-- 프렌드 실험은 기본값 OFF. 후보를 기본으로 비교한다는 뜻이지, 중간 토스를 기본 수순으로 강제하지 않는다.
+- 프렌드의 공개 정보 기반 응수 비교도 개인판 기본 ON. `-Dmighty.experimental.noTrumpMidTossFriend=false`로 끌 수 있다.
+- 후보를 기본으로 비교한다는 뜻이지, 중간 토스를 기본 수순으로 강제하지 않는다.
 
 자력으로 끝낼 수 있는 메인은 안정적인 기준안이다. 중간 토스는 (1) 상대의
 문양 입찰과 주공의 선행 탑이 프렌드의 별도 승구를 만들 여지가 있고,
@@ -176,3 +176,18 @@ A만 있는 문양에서 상대 입찰만 근거로 탑이 이어진다고 세�
 문제 판만 +52칩, 나머지는 동일했다. 균등 및 기본 운영 정산은 동일했다.
 이 검증은 프렌드 반환만 수정했다. 관련 27개 테스트와 브리지
 결정 검사 통과.
+
+## 개인판의 켜진 실험 옵션
+
+개인판은 다음 일곱 옵션을 기본으로 켠다. 각 옵션은 같은 키에
+`-D<키>=false`를 지정하면 개별적으로 끌 수 있다. 실제 카드 채택 조건과
+기존 운영으로 복귀하는 기준은 그대로다.
+
+- `mighty.experimental.auctionPosterior` 및 `mighty.experimental.auctionPosteriorHybrid`:
+  가상 배분에 공개 상대 입찰을 반영한다. 둘 다 ON이면 혼합 추론 한 가지를
+  사용하며 중복 가중하지 않는다. 기본 추론만 쓰려면 혼합을 끈다.
+- `mighty.experimental.noTrumpJokerFriendTiming` 및
+  `mighty.experimental.noTrumpJokerOrdinaryReturn`: 노기루 조커프의 주공 타이밍과 일반 반환.
+- `mighty.experimental.noTrumpMidTossFriend`: 마이티프가 공개 이력으로 토스에 응수하는 추가 실험.
+- `mighty.experimental.friendFullAwardReturn`: 20노 프렌드의 공개 입찰·공약 신호 해석.
+- `mighty.ai.promotionFriend`: 승격을 살리는 초구와 프렌드 지정을 짝배패로 비교.

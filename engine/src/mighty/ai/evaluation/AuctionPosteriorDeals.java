@@ -21,8 +21,8 @@ final class AuctionPosteriorDeals {
   private final List<Card> unseen;
 
   static Optional<AuctionPosteriorDeals> experimental(List<Card> unseen, List<PublicBid> virtualAuction) {
-    boolean hybrid = Boolean.getBoolean(HYBRID_EXPERIMENT);
-    if (!hybrid && !Boolean.getBoolean(EXPERIMENT)) return Optional.empty();
+    boolean hybrid = Boolean.parseBoolean(System.getProperty(HYBRID_EXPERIMENT, "true"));
+    if (!hybrid && !Boolean.parseBoolean(System.getProperty(EXPERIMENT, "true"))) return Optional.empty();
     return forPublicAuction(unseen, virtualAuction, hybrid);
   }
 

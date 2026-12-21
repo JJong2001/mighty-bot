@@ -77,10 +77,19 @@ class PromotionFriendComparisonTest {
   }
 
   @Test
-  void leavesTheBaselineUnchangedByDefaultAndWhenTimeIsExhausted() {
+  @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+  void leavesTheBaselineUnchangedWhenDisabledOrTimeIsExhausted() {
     var view = new DiscardView(new Seat(0), BID, SEEN);
     var baseline = jokerPlan("D5");
-    assertSame(baseline, PromotionFriendComparison.refine(view, baseline));
+    var key = PromotionFriendComparison.FLAG;
+    var previous = System.getProperty(key);
+    try {
+      System.setProperty(key, "false");
+      assertSame(baseline, PromotionFriendComparison.refine(view, baseline));
+    } finally {
+      if (previous == null) System.clearProperty(key);
+      else System.setProperty(key, previous);
+    }
     var option = PromotionFriendComparison.candidate(SEEN, baseline).orElseThrow();
     assertFalse(PromotionFriendComparison.compare(view, baseline, option, 24, 0));
   }

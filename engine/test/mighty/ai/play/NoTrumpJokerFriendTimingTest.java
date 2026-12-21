@@ -13,6 +13,7 @@ import mighty.game.trick.PublicTrick;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
+@org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
 class NoTrumpJokerFriendTimingTest {
   private static final Trump NT = Trump.NO_TRUMP;
 
@@ -27,11 +28,11 @@ class NoTrumpJokerFriendTimingTest {
     var key = NoTrumpJokerFriendTiming.EXPERIMENT;
     var old = System.getProperty(key);
     try {
-      System.clearProperty(key);
+      System.setProperty(key, "false");
       assertEquals(card("SJ"), policy.choose(probe).card());
       assertEquals(card("SJ"), policy.choose(offer).card());
       var trial = policy.chooseForContractTrial(probe);
-      System.setProperty(key, "true");
+      System.clearProperty(key);
       assertEquals(card("DK"), policy.choose(probe).card());
       assertEquals(card("D4"), policy.recommend(offer, traces::add).action().card());
       assertFalse(new PlayFacts(offer).isSuitTop(card("D4")));
@@ -78,10 +79,10 @@ class NoTrumpJokerFriendTimingTest {
     var key = NoTrumpJokerFriendTiming.RETURN_EXPERIMENT;
     var old = System.getProperty(key);
     try {
-      System.clearProperty(key);
+      System.setProperty(key, "false");
       var trial = policy.chooseForContractTrial(friend);
       assertInstanceOf(mighty.game.action.JokerLead.class, policy.choose(friend));
-      System.setProperty(key, "true");
+      System.clearProperty(key);
       assertEquals(card("S4"), policy.choose(friend).card());
       assertEquals(trial, policy.chooseForContractTrial(friend));
     } finally {
