@@ -22,6 +22,21 @@ class FriendReturnTransitionTest {
   private static final CardFriend ACE = new CardFriend(card("DA"));
 
   @Test
+  void keepsTheOnlyAnnouncedReturnWhileTheDeclarerCashesSideAces() {
+    var first = row(1, NT, p(0, "HA"), p(1, "H9"), p(2, "HJ"), p(3, "HQ"), p(4, "H2"));
+    var v = withPriorContract(
+        view(4, 0, NT, 17, "SA S2 S4 H3 H4 H6 H7 H8 C10", "",
+            new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, List.of(first),
+            List.of(p(0, "DA"), p(1, "D2"), p(2, "D6"), p(3, "D9"))),
+        new Bid(16, Trump.CLUB));
+    var policy = new RulePlayPolicy();
+    for (var action : List.of(policy.choose(v), policy.chooseForContractTrial(v))) {
+      assertEquals(Suit.HEART, ((StandardCard) action.card()).suit(), action.toString());
+      assertEquals(0, action.card().points());
+    }
+  }
+
+  @Test
   void keepTheSideTopWhenAnotherLowFollowIsStillAvailable() {
     var history = List.of(
         row(1, NT, p(0, "C3"), p(1, "CA"), p(2, "C4"), p(3, "C5"), p(4, "C7")),

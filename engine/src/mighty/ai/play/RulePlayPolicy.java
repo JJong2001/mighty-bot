@@ -671,6 +671,36 @@ public final class RulePlayPolicy implements PlayPolicy {
   /**
    * 게임 규칙상의 합법 수와 전략상 보존을 적용한 후보를 구분합니다.
    */
+  private static List<Action> reservePendingReturn(
+      View view, PlayFacts facts, List<Action> legal) {
+    var declarer = view.context().declarer();
+    if (view.trick().isEmpty() || !facts.allyWinning()
+        || !view.trick().get(0).seat().equals(declarer)
+        || !(view.trick().get(0).action().card() instanceof StandardCard lead)
+        || !facts.isSuitTop(lead)
+        || !(view.friendSelection() instanceof CardFriend friend)
+        || !view.hand().contains(friend.card())
+        || view.context().history().stream().anyMatch(t -> !t.winner().equals(declarer))
+        || ScoreSupport.decisive(view, facts, legal).isPresent()) return legal;
+
+    var primary = FriendSupportIntent.disclosedPrimary(view).orElse(null);
+    if (primary == null || primary == lead.suit() || facts.cards().isVoid(declarer, primary)
+        || legal.stream().noneMatch(a -> a.card() instanceof StandardCard c
+            && c.suit() != primary && c.points() == 0 && !facts.isSuitTop(c))) return legal;
+    var retained = legal.stream().filter(a -> !(a.card() instanceof StandardCard c)
+        || c.suit() != primary
+        || !mighty.ai.play.friend.FriendReturnReserve.protects(view, c)).toList();
+    if (retained.size() == legal.size()) return legal;
+    // 이미 주공이 이긴 문양의 여분 물패를 먼저 정리해 다른 반환 경로도 남긴다.
+    var spare = retained.stream().filter(a -> a.card() instanceof StandardCard c
+        && c.points() == 0 && !facts.isSuitTop(c)
+        && !mighty.ai.play.friend.FriendReturnReserve.protects(view, c)
+        && view.context().history().stream().anyMatch(t ->
+            t.cards().get(0).action().card() instanceof StandardCard prior
+                && prior.suit() == c.suit())).toList();
+    return spare.isEmpty() || view.trick().size() != 4 ? retained : spare;
+  }
+
   private List<Action> policyCandidates(View view, PlayFacts facts) {
     List<Action> legal = facts.legalActions();
     if (view.trickNumber().isFirst()
@@ -700,6 +730,7 @@ public final class RulePlayPolicy implements PlayPolicy {
       }
     }
     if (view.role() == Role.FRIEND && view.contract().trump() == Trump.NO_TRUMP) {
+      legal = reservePendingReturn(view, facts, legal);
       List<Action> withoutCall =
           legal.stream()
               .filter(action -> !(action instanceof StandardPlay play) || !play.call())
