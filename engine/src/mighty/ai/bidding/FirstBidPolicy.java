@@ -134,8 +134,8 @@ final class FirstBidPolicy {
             || early != null && offer.bid().trump() == Trump.NO_TRUMP
                 && early.restoration(offer.bid()).isPresent())
         .sorted(Comparator.comparingInt((BidOffer offer) -> stage(offer.bid()))
-            .thenComparing(Comparator.comparingInt(
-                (BidOffer offer) -> assessment(offer.bid().trump()).preference()).reversed())
+            .thenComparing(offer -> assessment(offer.bid().trump()), BidAssessment.ROUTE_ORDER.reversed())
+            .thenComparing(offer -> !hand.hasMighty(offer.bid().trump()))
             .thenComparing(Comparator.comparingInt(
                 (BidOffer offer) -> hand.trumpCount(offer.bid().trump())).reversed()))
         .toList();
@@ -180,7 +180,7 @@ final class FirstBidPolicy {
         .filter(offer -> offer.bid().points() == points && offer.bid().trump() != Trump.NO_TRUMP)
         .filter(offer -> !genuine(offer.bid()))
         .sorted(Comparator.comparingInt((BidOffer offer) -> hand.trumpCount(offer.bid().trump()))
-            .thenComparingInt(offer -> assessment(offer.bid().trump()).preference()))
+            .thenComparing(offer -> assessment(offer.bid().trump()), BidAssessment.ROUTE_ORDER))
         .limit(MAX_DISGUISE_CANDIDATES)
         .toList();
   }

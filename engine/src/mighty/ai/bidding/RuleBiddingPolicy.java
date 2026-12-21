@@ -52,7 +52,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
   }
   private static final Comparator<Candidate> CANDIDATE_ORDER =
       Comparator.comparingInt(Candidate::highestSuccessScore)
-          .thenComparingInt(candidate -> candidate.assessment().preference())
+          .thenComparing(Candidate::assessment, BidAssessment.ROUTE_ORDER)
           .thenComparingInt(candidate -> -candidate.offer().bid().points());
   private static final Comparator<ScoredCandidate> SCORE_ORDER =
       Comparator.comparingDouble((ScoredCandidate candidate) -> candidate.samples().mean())
@@ -624,7 +624,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
                             && (hand.hasMighty(Trump.NO_TRUMP) || hand.hasJoker())
                         : hand.trumpCount(a.trump()) >= 5
                             && CandidateResources.from(hand, a.trump()).hasSideOpening())
-            .sorted(Comparator.comparingInt(BidAssessment::preference).reversed())
+            .sorted(BidAssessment.ROUTE_ORDER.reversed())
             .toList();
     // 문양 하나와 노기루 하나만, 각 기존 상한의 바로 윗 숫자를 시험합니다.
     var suited =

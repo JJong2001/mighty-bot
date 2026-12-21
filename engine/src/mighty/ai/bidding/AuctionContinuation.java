@@ -93,16 +93,17 @@ final class AuctionContinuation {
       var assessments = full.computeIfAbsent(
           view.hand(), cards -> evaluator.assess(BiddingHand.from(cards)));
       Bid best = null;
-      int preference = Integer.MIN_VALUE;
+      BidAssessment preferred = null;
       for (var legal : LegalBiddingActions.bidAndPassActions(view.bidding())) {
         if (!(legal instanceof BidOffer offer)) continue;
         var suit = assessments.stream()
             .filter(assessment -> assessment.trump() == offer.bid().trump()).findFirst().orElseThrow();
         if (suit.canCompete() && suit.ceilingPoints() >= offer.bid().points()
             && (best == null || offer.bid().points() < best.points()
-                || offer.bid().points() == best.points() && suit.preference() > preference)) {
+                || offer.bid().points() == best.points()
+                    && BidAssessment.ROUTE_ORDER.compare(suit, preferred) > 0)) {
           best = offer.bid();
-          preference = suit.preference();
+          preferred = suit;
         }
       }
       return best == null ? BidPass.INSTANCE : new BidOffer(best);

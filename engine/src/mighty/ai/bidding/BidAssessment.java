@@ -15,6 +15,12 @@ public record BidAssessment(
     List<String> reasons,
     boolean compareWithSuitedBids) {
 
+  // 기존 preference 필드는 외부 진단과 생성자 호환에만 남긴다.
+  static final java.util.Comparator<BidAssessment> ROUTE_ORDER =
+      java.util.Comparator.comparing(BidAssessment::canCompete)
+          .thenComparingInt(BidAssessment::ceilingPoints)
+          .thenComparing(plan -> plan.trump() == Trump.NO_TRUMP);
+
   public BidAssessment(
       Trump trump,
       boolean canCompete,

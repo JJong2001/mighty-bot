@@ -124,8 +124,8 @@ public final class EarlyAuctionPlan {
   static HandPlan assess(BiddingHand hand) {
     var suits = Arrays.stream(Trump.values()).filter(t -> t != Trump.NO_TRUMP)
         .map(t -> SuitBidEvaluator.assess(CandidateResources.from(hand, t))).toList();
-    var main = suits.stream().max(Comparator.comparingInt(BidAssessment::ceilingPoints)
-        .thenComparingInt(BidAssessment::preference)).orElseThrow();
+    var main = suits.stream().max(BidAssessment.ROUTE_ORDER
+        .thenComparing(plan -> hand.hasMighty(plan.trump()))).orElseThrow();
     var noTrump = NoTrumpBidEvaluator.assess(CandidateResources.from(hand, Trump.NO_TRUMP), List.of());
     int nt = noTrump.canCompete() ? noTrump.ceilingPoints() : 0;
     int suited = main.canCompete() ? main.ceilingPoints() : 0;
