@@ -857,10 +857,15 @@ final class DiscardPlanExplorer {
           continue;
         }
         // 세 회전 안에 이미 연결된 탑만으로 밀 수 있으면 초구 지원을 요청하지 않는다.
-        if (line.developable() && (!prune || line.loose() > 1 && line.tops() < 3)
-            || line == main && line.blockers() > 0 && line.blockers() <= 3) {
+        boolean ruffEntry = !sampled && !nt && mighty && joker && main.tops() == 0
+            && line != main && line.tops() == 0 && line.size() >= 2
+            && lines.stream().anyMatch(l -> l.size() == 0)
+            && sides.stream().anyMatch(l -> l.tops() > 0);
+        boolean promotion = line.developable() && (!prune || line.loose() > 1 && line.tops() < 3)
+            || line == main && line.blockers() > 0 && line.blockers() <= 3;
+        if (ruffEntry || promotion) {
           var side = line == main ? null : line.suit();
-          if (line.blockers() == 1) {
+          if (promotion && line.blockers() == 1) {
             var blocker = line.outside().get(0);
             var helper = new CardFriend(blocker);
             offer(Route.CALL_TOP, side, helper, line.low(), null, false);
@@ -1089,7 +1094,10 @@ final class DiscardPlanExplorer {
             continue;
           }
         }
+        // 초구 위임 후 두 문양을 비운 안과 독립 탑을 남긴 안을 합치지 않는다.
         var cleared = route == Route.SIDE_ENTRY && side == null
+            || route == Route.FIRST_TRICK && !sampled && !nt && mighty && joker && side != null
+                && main.tops() == 0 && tops > 0 && bid.equals(view.contract())
             ? lines.stream().filter(l -> l.size() == 0).map(DiscardLine::suit)
             .collect(java.util.stream.Collectors.toUnmodifiableSet())
             : Set.<Suit>of();

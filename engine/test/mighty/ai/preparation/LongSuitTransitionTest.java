@@ -13,6 +13,20 @@ import org.junit.jupiter.api.Test;
 
 class LongSuitTransitionTest {
   @Test
+  void compareTwoVoidsWithOneVoidAndAnIndependentTop() {
+    var bid = new Bid(16, Trump.SPADE);
+    var hand = CardParser.parseList("S4 S7 S9 SQ DK DA H5 H6 H7 HJ C4 C6 JK");
+    var view = new DiscardView(new Seat(0), bid, hand, List.of());
+    var discards = new DiscardPlanExplorer().explore(view, bid).stream()
+        .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.contract().equals(bid) && p.friend() == mighty.game.friend.SpecialFriend.FIRST_TRICK)
+        .filter(p -> p.openingLead().map(Card::toCode).orElse("").equals("H5"))
+        .map(p -> Set.copyOf(p.discarded())).toList();
+    for (var choice : List.of("C4 C6 DK", "C4 C6 HJ"))
+      assertTrue(discards.contains(Set.copyOf(CardParser.parseList(choice))));
+  }
+
+  @Test
   void selfDirectedDrawAndReturnDependentDrawAreDifferentPlans() {
     var current = new Bid(16, Trump.DIAMOND);
     var auction = new ArrayList<PublicBid>();
