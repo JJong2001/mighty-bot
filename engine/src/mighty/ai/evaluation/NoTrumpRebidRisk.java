@@ -20,11 +20,33 @@ public final class NoTrumpRebidRisk {
 
   public static boolean requiresPreparedConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
     return requiresFastFallback(current, seen, plan)
+        || exposedSideRun(current, seen, plan)
         || plan.requestsNoTrumpSupportTrial()
         || namedReturnNeedsConfirmation(current, seen, plan)
         || TrumpInsuranceComparison.applies(current, plan.contract())
             && TrumpInsuranceComparison.analyze(current, seen, plan)
                 .needsConfirmation(plan.contract().points());
+  }
+
+  private static boolean exposedSideRun(Bid current, List<Card> seen, PreparationPlan plan) {
+    var trump = plan.contract().trump();
+    if (current.trump() == Trump.NO_TRUMP || (current.trump() != trump && trump != Trump.NO_TRUMP)
+        || plan.contract().points() <= current.points()
+        || Bid.MAX_POINTS - plan.contract().points() >= 4) return false;
+    var kept = seen.stream().filter(c -> !plan.discarded().contains(c)).toList();
+    if (kept.contains(Rules.mighty(trump))) return false;
+    // 외부 탑에 점수 연결을 내줘야 하면 한 구에 주공 점수와 야당 세 점이 실릴 수 있다.
+    for (var suit : Suit.values()) {
+      if (trump.matches(suit)) continue;
+      var line = HoldingControl.analyze(kept, plan.discarded(), trump, suit);
+      if (plan.friend() instanceof mighty.game.friend.CardFriend friend
+          && friend.card() instanceof StandardCard named && named.suit() == suit
+          && named.rank() == mighty.model.Rank.ACE) continue;
+      if (line.blockers() == 1 && line.connected() >= 3
+          && kept.stream().anyMatch(c -> c instanceof StandardCard card
+              && card.suit() == suit && c.points() > 0)) return true;
+    }
+    return false;
   }
 
   private static boolean namedReturnNeedsConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
