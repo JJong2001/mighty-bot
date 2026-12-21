@@ -9,6 +9,7 @@ import mighty.ai.play.friend.FriendStrategy;
 import mighty.ai.play.opposition.OppositionStrategy;
 import mighty.ai.play.opposition.OppositionFutureForecast;
 import mighty.ai.play.opposition.OppositionOptions;
+import mighty.ai.play.opposition.OppositionSuitSharing;
 import mighty.game.Role;
 import mighty.game.action.Action;
 import mighty.game.action.JokerLead;
@@ -93,7 +94,7 @@ public final class RulePlayPolicy implements PlayPolicy {
           agreement + " " + frame);
     }
     if (view.role() != Role.OPPOSITION || !OPPOSITION_OPTIONS.forecast() && !(traced && OPPOSITION_FORECAST_TRACE)) {
-      return validate(facts, baseline);
+      return validate(facts, shareOppositionSuits(view, facts, baseline));
     }
     var trial = OppositionFutureForecast.improve(view, facts, legal, baseline);
     if (traced && OPPOSITION_FORECAST_TRACE) {
@@ -101,13 +102,18 @@ public final class RulePlayPolicy implements PlayPolicy {
       TurnTrace.compared(view, "야당 미래 승구 진단 (선택 전후)", baseline.action(), trial.action(),
           (OPPOSITION_OPTIONS.forecast() ? "실험 활성: " : "진단 전용: ") + lines);
     }
-    if (!OPPOSITION_OPTIONS.forecast()) return validate(facts, baseline);
+    if (!OPPOSITION_OPTIONS.forecast()) return validate(facts, shareOppositionSuits(view, facts, baseline));
     var confirmed = TurnTrace.changed(view, "야당 공통 승구 전망 최종 비교", baseline, trial);
     if (OPPOSITION_OPTIONS.attackRefresh()) {
       confirmed = TurnTrace.changed(view, "야당 득점 뒤 공격 재평가", confirmed,
           OppositionFutureForecast.refreshAfterAttack(view, facts, legal, confirmed));
     }
-    return validate(facts, confirmed);
+    return validate(facts, shareOppositionSuits(view, facts, confirmed));
+  }
+
+  private static PlayDecision shareOppositionSuits(View view, PlayFacts facts, PlayDecision baseline) {
+    return TurnTrace.changed(view, "O04 opposition suit sharing", baseline,
+        OppositionSuitSharing.prefer(view, facts, baseline));
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
@@ -220,6 +226,11 @@ public final class RulePlayPolicy implements PlayPolicy {
   static final String TRIAL_JOKER_RECOVERY = "mighty.experimental.trialJokerRecovery";
 
   public Action chooseForContractTrial(View view) {
+    if (OppositionSuitSharing.applies(view)) {
+      checkCancellation();
+      var facts = new PlayFacts(view, reuse);
+      return shareOppositionSuits(view, facts, fastDecision(view, facts, policyCandidates(view, facts), false)).action();
+    }
     var baseline = usualDecision(view, false);
     if (!Boolean.getBoolean(TRIAL_JOKER_RECOVERY) || baseline.action().card() != Joker.INSTANCE
         || view.role() != Role.DECLARER || view.contract().trump() != Trump.NO_TRUMP
@@ -261,6 +272,10 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
+    return fastDecision(view, facts, legal, planOpposition);
+  }
+
+  private PlayDecision fastDecision(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
     return FriendStrategy.unblock(view, facts, legal)
         .or(() -> MightyDrawPlay.choose(view, facts, legal))
         .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
