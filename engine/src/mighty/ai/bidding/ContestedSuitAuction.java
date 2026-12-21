@@ -223,6 +223,14 @@ public final class ContestedSuitAuction {
       // 충분한 자력 경로를 가진 진짜 후보만 기본값으로 남깁니다. 경계 패는 기본 패스를 유지합니다.
       publish(fallback, offers.get(0), AuctionDiagnostics.Choice.BASELINE, Map.of());
     }
+    if (!uncontested && standing.action() instanceof BidOffer opponent
+        && opponent.bid().trump() != Trump.NO_TRUMP && opponent.bid().points() <= 16) {
+      var hand = BiddingHand.from(view.hand());
+      var nt = new BidOffer(new Bid(opponent.bid().points(), Trump.NO_TRUMP));
+      if (offers.contains(nt) && hand.hasJoker() && !hand.hasMighty(Trump.NO_TRUMP)
+          && supportsRecoveryContest(hand, opponent.bid()))
+        publish(fallback, nt, AuctionDiagnostics.Choice.BASELINE, Map.of());
+    }
     var alternatives = new LinkedHashSet<>(offers);
     if (kittyDevelopment.isPresent() && fallback.get() instanceof BidOffer basic) {
       alternatives.add(basic);
@@ -619,11 +627,32 @@ public final class ContestedSuitAuction {
       completed++;
       best = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
       if (defense) best = confirmedDefense(totals, own, namedKingCounter);
+      if (firstDeclaration && bid != null && best == BidPass.INSTANCE
+          && bid.trump() != Trump.NO_TRUMP && bid.points() >= 15 && bid.points() <= 16
+          && own.hasJoker() && !own.hasMighty(Trump.NO_TRUMP)) {
+        var counter = new BidOffer(new Bid(bid.points(), Trump.NO_TRUMP));
+        var route = totals.get(counter);
+        if (route != null && !route.risk.hasCollapsedBackRun()
+            && (completed < NAMED_COUNTER_MIN_PAIRS || !totals.get(best).confirmsRaiseOver(route))
+            && supportsRecoveryContest(own, bid)) best = counter;
+      }
       if (guard && totals.get(best).risk.hasCollapsedBackRun()) best = BidPass.INSTANCE;
       publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
       if (!jokerDefense && completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
     }
     return new StandingComparison(best, byProfile);
+  }
+
+  private static boolean supportsRecoveryContest(BiddingHand hand, Bid rival) {
+    if (FlexibleNoTrumpOpening.ordinaryWins(hand) >= 5
+        && FlexibleNoTrumpOpening.supportedBySpreadTops(hand, rival.points())) return true;
+    // 겹친 문양의 상위를 직접 막고 다른 문양에서 회수할 수 있는 개발형 노기루.
+    var nt = Trump.NO_TRUMP;
+    return java.util.Arrays.stream(Suit.values()).anyMatch(s -> rival.trump().matches(s)
+        && hand.ordinaryTopRunLength(s, nt) >= 2
+        && FlexibleNoTrumpOpening.ordinaryWins(hand) > hand.ordinaryTopRunLength(s, nt))
+        && NoTrumpBidEvaluator.assess(CandidateResources.from(hand, nt), List.of())
+            .ceilingPoints() >= rival.points();
   }
 
   static boolean supportsInitialSuitedSixteen(BiddingHand rival, Bid bid) {
@@ -758,6 +787,17 @@ public final class ContestedSuitAuction {
           continue;
         }
         var challenger = first == null ? bestChoice(totals) : bestFirstChoice(totals);
+        if (first != null && challenger == BidPass.INSTANCE && best instanceof BidOffer prior
+            && prior.bid().trump() == Trump.NO_TRUMP && pairs < NAMED_COUNTER_MIN_PAIRS
+            && !totals.get(best).risk.hasCollapsedBackRun()
+            && view.bidding().highestBid().filter(b -> b.action() instanceof BidOffer rival
+                && rival.bid().trump() != Trump.NO_TRUMP
+                && supportsRecoveryContest(BiddingHand.from(view.hand()), rival.bid())).isPresent()) continue;
+        // 고비딩은 기본 비교에서 입찰 유형별 표본을 맞췄다. 일부 배분의 후속 입찰로
+        // 그 결론을 먼저 뒤집으면 앞쪽 배분만 유리한 공약이 남는다.
+        if (first == null && pairs < completed.size()
+            && view.bidding().highestBid().filter(b -> b.action() instanceof BidOffer offer
+                && offer.bid().points() >= 17).isPresent()) continue;
         if (!challenger.equals(best)
             && !(guard && totals.get(challenger).risk.hasCollapsedBackRun())
             && totals.get(challenger).confirmsRaiseOver(totals.get(best))) {
