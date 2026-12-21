@@ -9,11 +9,16 @@ import mighty.model.*;
 
 /** Bounded candidate generation. Structure admits a route to replay, never credits a friend win. */
 final class NoTrumpMidToss {
+  static final String OPTION = "mighty.experimental.noTrumpMidToss";
   private static final Trump NT = Trump.NO_TRUMP;
   private static final StandardCard MIGHTY = Rules.mighty(NT);
   private static final int MIN_SELF_CONTROLLED_ROUNDS = 2;
 
   private NoTrumpMidToss() {}
+
+  static boolean isEnabled() {
+    return Boolean.parseBoolean(System.getProperty(OPTION, "true"));
+  }
 
   static Optional<PreparationPlan> candidate(DiscardView view) {
     int points = view.contract().points();

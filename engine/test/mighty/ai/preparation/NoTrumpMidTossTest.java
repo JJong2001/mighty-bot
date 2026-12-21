@@ -21,6 +21,23 @@ class NoTrumpMidTossTest {
     return Arrays.stream(codes.split(" ")).map(CardParser::parse).toList();
   }
 
+  @Test
+  @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+  void onlyTheDeclarerCandidateDefaultsToEnabledAndCanBeDisabled() {
+    var key = NoTrumpMidToss.OPTION;
+    var previous = System.getProperty(key);
+    try {
+      System.clearProperty(key);
+      assertTrue(NoTrumpMidToss.isEnabled());
+      System.setProperty(key, "false");
+      assertFalse(NoTrumpMidToss.isEnabled());
+      System.setProperty(key, "true");
+      assertTrue(NoTrumpMidToss.isEnabled());
+    } finally {
+      if (previous == null) System.clearProperty(key);
+      else System.setProperty(key, previous);
+    }
+  }
   @Test void discoversTheDelegatedSuitAndKeepsAnIndependentReturnEntry() {
     for (Suit side : List.of(Suit.CLUB, Suit.DIAMOND)) {
       String holding = side == Suit.CLUB

@@ -287,7 +287,7 @@ public final class PreparationPlanner {
 
   /** Same public plan selection in live preparation and the hypothetical award. */
   public PreparationPlan withMidToss(DiscardView view, List<Bid> history, PreparationPlan base, boolean quick) {
-    if (!Boolean.getBoolean("mighty.experimental.noTrumpMidToss") || !base.contract().equals(view.contract())
+    if (!NoTrumpMidToss.isEnabled() || !base.contract().equals(view.contract())
         || base.publicReturn().isPresent() || base.requestsNoTrumpSupportTrial()) return base;
     var frame = mighty.game.round.ChipEvaluation.current();
     if (frame != null && !frame.numbering().isEmpty()) return base;
