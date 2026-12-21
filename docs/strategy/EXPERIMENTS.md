@@ -81,3 +81,14 @@
 ## E03: 준비 평가 결과 재사용
 
 새 실전 전략 스위치 없음. E02가 켜진 같은 준비 요청 내부의 완결된 경량 재생만 재사용하고, E02는 계속 기본 OFF다. E02 구현과 비교하려면 검증 JVM에서 `mighty.verification.originalPreparationBank=true`, `mighty.verification.disablePreparationReuse=true`, `mighty.verification.disablePreparationDedup=true`를 함께 준다. [정확도·성능 자료](../testing/fifteen-fight/e03-preparation-replay.md).
+
+
+## E04: 운영 버림 보존과 준비 시계 실험
+
+E02가 이미 ON인 개인판의 5인 준비에서만 적용한다. 세 옵션 모두 기본 OFF. 실전 시계, 위험 승인 하한, 기존 입찰 경로 변경 없음. [E04 비교 자료](../testing/fifteen-fight/e04-burial-and-budget.md).
+
+| 옵션 | 범위 |
+|---|---|
+| `mighty.experimental.preserveOperationalBurials` | 주력과 호출을 지키는 의미 있는 사이드 버림 한 쌍을 E02에 추가 |
+| `mighty.experimental.cacheCompletedRiskProofs` | 같은 실행 조건과 같은 기준 운영으로 끝난 위험 증명만 요청 내부에서 재사용 |
+| `mighty.experimental.sharedPreparationDeadline` | 기존 준비 시계의 일부를 공동 확증에 예약; 불완전한 위험 증명으로 상향하지 않음 |

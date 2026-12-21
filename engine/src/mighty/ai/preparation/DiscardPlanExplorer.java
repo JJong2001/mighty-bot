@@ -193,11 +193,21 @@ final class DiscardPlanExplorer {
     return explore(view, awarded, sampled, null);
   }
 
+  List<Candidate> exploreWithBurials(DiscardView view,Bid awarded,List<Candidate> extra) {
+    return explore(view,awarded,false,null,extra);
+  }
+
   private List<Candidate> explore(DiscardView view, Bid awarded, boolean sampled, Trump targetTrump) {
+    return explore(view,awarded,sampled,targetTrump,null);
+  }
+
+  private List<Candidate> explore(DiscardView view, Bid awarded, boolean sampled, Trump targetTrump,
+      List<Candidate> extra) {
     var result = new LinkedHashMap<Purpose, Candidate>();
     var sideKeep = new LinkedHashMap<Purpose, Candidate>();
     var drawPlans = new ArrayList<Candidate>();
     var alternatives = new ContestedSideAlternatives(view, sampled || !contestedSideAlternatives);
+    if (extra!=null) alternatives.operational=new OperationalBurialAlternatives(preference(view));
     var seen = view.hand().stream().sorted(Comparator.comparing(Card::toCode)).toList();
     for (Trump trump : Trump.values()) {
       if (targetTrump != null && trump != targetTrump) continue;
@@ -332,6 +342,13 @@ final class DiscardPlanExplorer {
             .thenComparingInt(c -> c.plan().discarded().contains(Rules.gun(Trump.NO_TRUMP)) ? 0 : 1))
         .limit(2).forEach(c -> distinct.putIfAbsent(new Actions(c), c));
     alternatives.appendTo(distinct, preference(view));
+    if (extra!=null) {
+      var pair = alternatives.operational.pair(result,distinct.values()).stream()
+          .filter(c -> !prune || !c.plan().discarded().contains(Rules.gun(c.plan().contract().trump()))
+              || calls.stream().noneMatch(call -> preservesCall(call,c)))
+          .map(DiscardPlanExplorer::pressurePlan).toList();
+      if(pair.size()==2 && !new Actions(pair.get(0)).equals(new Actions(pair.get(1)))) extra.addAll(pair);
+    }
     if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
     if (distinct.values().stream().allMatch(c -> c.plan().publicReturn().isPresent())) {
       var fallback = emergency(view, awarded, seen);
@@ -624,6 +641,7 @@ final class DiscardPlanExplorer {
    * or force a discard. Ignore the fast structural picker and full contracts.
    */
   private static final class ContestedSideAlternatives {
+    private OperationalBurialAlternatives operational;
     private final Bid current;
     private final Suit contested;
     private final Set<StandardCard> ordinaryWinners;
@@ -648,6 +666,7 @@ final class DiscardPlanExplorer {
 
     void consider(Candidate candidate) {
       var plan = candidate.plan();
+      if (operational!=null && plan.contract().equals(current)) operational.consider(candidate);
       if (contested == null || !plan.contract().equals(current)
           || candidate.purpose().primary() == contested || candidate.purpose().side() == contested
           || !(plan.friend() instanceof CardFriend)

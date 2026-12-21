@@ -23,7 +23,41 @@ final class PreparationReplayMemo {
   private final boolean bypass = Boolean.getBoolean(BYPASS);
   private final boolean originalBank = Boolean.getBoolean(ORIGINAL_BANK);
   private final boolean traceSamples = Boolean.getBoolean(TRACE_SAMPLES);
+  static final String SHARED_RISK_DEADLINE="mighty.experimental.sharedPreparationDeadline";
+  static final String CACHE_RISK="mighty.experimental.cacheCompletedRiskProofs";
+  private final Map<ProofKey,PreparedRoundEvaluator.RebidConfirmation> proofs=new HashMap<>();
+  private final Map<mighty.ai.preparation.PreparationPlan,Set<mighty.ai.preparation.PreparationPlan>> riskApproved=new HashMap<>();
+  private java.util.function.LongSupplier riskClock;
+  private long riskDeadline;
+  private int proofHits;
+  private int riskTimeouts;
   private int hits;
+
+  record ProofKey(List<Card> own,List<Bid> history,List<PublicBid> auction,
+      mighty.ai.preparation.PreparationPlan stay,mighty.ai.preparation.PreparationPlan upgrade,
+      String seed,ChipEvaluation.Frame ledger,Map<String,String> options) {}
+
+  ProofKey proofKey(List<Card> own,List<Bid> history,List<PublicBid> auction,
+      mighty.ai.preparation.PreparationPlan stay,mighty.ai.preparation.PreparationPlan upgrade,String seed) {
+    return new ProofKey(List.copyOf(own),List.copyOf(history),List.copyOf(auction),stay,upgrade,seed,
+        ChipEvaluation.current(),managedOptions());
+  }
+  boolean cacheRisk(){return !bypass&&Boolean.getBoolean(CACHE_RISK);}
+  void shareRiskDeadline(java.util.function.LongSupplier clock,long deadline){riskClock=clock;riskDeadline=deadline;}
+  boolean riskExpired(){return riskClock!=null&&riskClock.getAsLong()>=riskDeadline;}
+  boolean sharedRisk(){return riskClock!=null;}
+  PreparedRoundEvaluator.RebidConfirmation riskProof(ProofKey p){
+    var found=proofs.get(p); if(found!=null)proofHits++; return found;
+  }
+  void completeRisk(ProofKey p,PreparedRoundEvaluator.RebidConfirmation out,
+      mighty.ai.preparation.PreparationPlan stay,mighty.ai.preparation.PreparationPlan plan){
+    if(!Double.isFinite(out.lowerBound())){riskTimeouts++;return;}
+    if(p!=null&&p.options().equals(managedOptions()))proofs.putIfAbsent(p,out);
+    if(out.accepted())riskApproved.computeIfAbsent(plan,ignored->new HashSet<>()).add(stay);
+  }
+  boolean verifiedRisk(mighty.ai.preparation.PreparationPlan p,mighty.ai.preparation.PreparationPlan stay){
+    return riskApproved.getOrDefault(p,Set.of()).contains(stay);
+  }
   private int misses;
   private int incomplete;
   private int legacyPairs;
@@ -97,6 +131,7 @@ final class PreparationReplayMemo {
     TRACE.fine(() -> "E03 memo replayHits="+hits+" executed="+misses+" incomplete="+incomplete
         +" legacyPairs="+legacyPairs+" riskPairs="+riskPairs+" uniformLoanReady="+uniformScreen.size()
         +" dedup="+duplicateArms+" legacyNs="+legacyNanos+" riskNs="+riskNanos+" trialPlayNs="+playNanos
-        +" attempted="+attempted+" bypass="+bypass+" originalBank="+originalBank);
+        +" attempted="+attempted+" bypass="+bypass+" originalBank="+originalBank
+        +" e04RiskProofHits="+proofHits+" e04RiskTimeouts="+riskTimeouts+" e04Shared="+sharedRisk());
   }
 }

@@ -1,0 +1,111 @@
+CONFIG	4507217291379	1432030971793	30	2	true
+TRACE	60	E03	E04 burialPair=[]
+TRACE	60	E03	E03 generationNs=103343000
+TRACE	60	E03	E02 shortlisted=2/7 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C8, S7, SQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[D5], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C8, S7, SQ], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	60	E03	E02 admitted=2/2 current=Bid[points=17, trump=NO_TRUMP] ns=1368700
+TRACE	60	E03	E03 screen source=legacy-uniform loan=4
+TRACE	60	E03	E02 screen pairs=4 [Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[CA]/Optional[D5] score=[-28, -4, 44, 32] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[H9]/Optional.empty score=[-20, -4, -12, 44] backrun=0]
+TRACE	60	E03	E02 timeout stage=confirm completed=1 fallback=legacy
+TRACE	60	E03	E03 memo replayHits=8 executed=56 incomplete=0 legacyPairs=8 riskPairs=0 uniformLoanReady=4 dedup=0 legacyNs=1331128500 riskNs=0 trialPlayNs=1295506700 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	60	RISK_CACHE	E04 burialPair=[]
+TRACE	60	RISK_CACHE	E03 generationNs=18134200
+TRACE	60	RISK_CACHE	E02 shortlisted=2/7 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C8, S7, SQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[D5], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C8, S7, SQ], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	60	RISK_CACHE	E02 admitted=2/2 current=Bid[points=17, trump=NO_TRUMP] ns=91600
+TRACE	60	RISK_CACHE	E03 screen source=legacy-uniform loan=4
+TRACE	60	RISK_CACHE	E02 screen pairs=4 [Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[CA]/Optional[D5] score=[-28, -4, 44, 32] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[H9]/Optional.empty score=[-20, -4, -12, 44] backrun=0]
+TRACE	60	RISK_CACHE	E02 timeout stage=confirm completed=2 fallback=legacy
+TRACE	60	RISK_CACHE	E03 memo replayHits=8 executed=56 incomplete=0 legacyPairs=8 riskPairs=0 uniformLoanReady=4 dedup=0 legacyNs=571260300 riskNs=0 trialPlayNs=561972500 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+WARMED	60
+TRACE	61	RISK_CACHE	E04 burialPair=[]
+TRACE	61	RISK_CACHE	E03 generationNs=5953000
+TRACE	61	RISK_CACHE	E02 shortlisted=2/2 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D6, D9, HK], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[D6, D9, HK], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	61	RISK_CACHE	E02 admitted=2/2 current=Bid[points=20, trump=NO_TRUMP] ns=327900
+TRACE	61	RISK_CACHE	E03 screen source=legacy-uniform loan=4
+TRACE	61	RISK_CACHE	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[S3]/Optional.empty score=[80, -8, 80, 80] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[S3]/Optional.empty score=[-4, -12, 56, -12] backrun=0]
+TRACE	61	RISK_CACHE	E02 selected pairs=8 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[S3]/Optional.empty score=[80, 80, 80, 80, 80, 80, 80, 80] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[S3]/Optional.empty score=[56, -12, 56, 56, -12, 56, 56, -8] backrun=0] chosen=PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D6, D9, HK], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] ns=830817600
+TRACE	61	RISK_CACHE	E03 memo replayHits=8 executed=16 incomplete=0 legacyPairs=8 riskPairs=0 uniformLoanReady=4 dedup=0 legacyNs=385920900 riskNs=0 trialPlayNs=377862800 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	61	E03	E04 burialPair=[]
+TRACE	61	E03	E03 generationNs=5514000
+TRACE	61	E03	E02 shortlisted=2/2 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D6, D9, HK], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[D6, D9, HK], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	61	E03	E02 admitted=2/2 current=Bid[points=20, trump=NO_TRUMP] ns=281000
+TRACE	61	E03	E03 screen source=legacy-uniform loan=4
+TRACE	61	E03	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[S3]/Optional.empty score=[80, -8, 80, 80] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[S3]/Optional.empty score=[-4, -12, 56, -12] backrun=0]
+TRACE	61	E03	E02 selected pairs=8 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[S3]/Optional.empty score=[80, 80, 80, 80, 80, 80, 80, 80] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[S3]/Optional.empty score=[56, -12, 56, 56, -12, 56, 56, -8] backrun=0] chosen=PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D6, D9, HK], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] ns=640780800
+TRACE	61	E03	E03 memo replayHits=8 executed=16 incomplete=0 legacyPairs=8 riskPairs=0 uniformLoanReady=4 dedup=0 legacyNs=173418800 riskNs=0 trialPlayNs=170910100 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+WARMED	61
+START	30	6-HQ-MIGHTY	17:NO_TRUMP	[]	H3,H4,S5,CA,JK,DA,HQ,H9,H6,HJ	D10,S8,H2
+TRACE	30	E03	E04 burialPair=[]
+TRACE	30	E03	E03 generationNs=6281600
+TRACE	30	E03	E02 shortlisted=7/7 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[CA, D10, S5], friend=CardFriend[card=SA], reason=VOID, openingLead=Optional[S8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	30	E03	E02 admitted=7/7 current=Bid[points=17, trump=NO_TRUMP] ns=390000
+TRACE	30	E03	E03 screen source=legacy-uniform loan=4
+TRACE	30	E03	E02 screen pairs=4 [Bid[points=20, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-28, -8, 56, 56] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[44, -60, 44, 44] backrun=1, Bid[points=19, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-12, -2, 26, 26] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[80, -120, 80, 80] backrun=1, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[48, -60, 48, 48] backrun=1, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[52, -60, 52, 52] backrun=1, Bid[points=19, trump=HEART]/CardFriend[card=SA]/Optional[S8]/Optional.empty score=[-2, -8, 26, 26] backrun=0]
+TRACE	30	E03	E02 timeout stage=confirm completed=1 fallback=legacy
+TRACE	30	E03	E03 memo replayHits=28 executed=56 incomplete=0 legacyPairs=8 riskPairs=0 uniformLoanReady=4 dedup=0 legacyNs=574806200 riskNs=0 trialPlayNs=567269600 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	30	RISK_CACHE	E04 burialPair=[]
+TRACE	30	RISK_CACHE	E03 generationNs=5014900
+TRACE	30	RISK_CACHE	E02 shortlisted=7/7 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[CA, D10, S5], friend=CardFriend[card=SA], reason=VOID, openingLead=Optional[S8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	30	RISK_CACHE	E02 admitted=7/7 current=Bid[points=17, trump=NO_TRUMP] ns=275100
+TRACE	30	RISK_CACHE	E03 screen source=legacy-uniform loan=4
+TRACE	30	RISK_CACHE	E02 screen pairs=4 [Bid[points=20, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-28, -8, 56, 56] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[44, -60, 44, 44] backrun=1, Bid[points=19, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-12, -2, 26, 26] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[80, -120, 80, 80] backrun=1, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[48, -60, 48, 48] backrun=1, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[52, -60, 52, 52] backrun=1, Bid[points=19, trump=HEART]/CardFriend[card=SA]/Optional[S8]/Optional.empty score=[-2, -8, 26, 26] backrun=0]
+TRACE	30	RISK_CACHE	E02 timeout stage=confirm completed=3 fallback=legacy
+TRACE	30	RISK_CACHE	E03 memo replayHits=28 executed=56 incomplete=0 legacyPairs=8 riskPairs=0 uniformLoanReady=4 dedup=0 legacyNs=463551500 riskNs=0 trialPlayNs=458784300 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+PLAN	30	E03	20:HEART	[Bid[points=20, trump=HEART]]	[]	CARD:SA	D10,S5,S8	DA	H2	Optional.empty	2088189800
+PLAN	30	RISK_CACHE	20:HEART	[Bid[points=20, trump=HEART]]	[]	CARD:SA	D10,S5,S8	DA	H2	Optional.empty	2144056300
+PREP_END	30	false
+START	31	6-CQ-JOKER	18:CLUB	[]	H9,H6,C5,CJ,CQ,C10,S10,H2,C4,DA	HA,SA,C9
+TRACE	31	RISK_CACHE	E04 burialPair=[]
+TRACE	31	RISK_CACHE	E03 generationNs=19739500
+TRACE	31	RISK_CACHE	E02 shortlisted=3/6 plans=[PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=No secure opening: retain Mighty and lead low with Joker friend., openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	31	RISK_CACHE	E04 risk result=lower-not-positive pairs=32 lower=-8.303943319263261
+TRACE	31	RISK_CACHE	E02 admitted=3/3 current=Bid[points=18, trump=CLUB] ns=302000
+TRACE	31	RISK_CACHE	E03 screen source=legacy-uniform loan=4
+TRACE	31	RISK_CACHE	E02 screen pairs=4 [Bid[points=18, trump=CLUB]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[24, 22, -2, 22] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[C4] score=[52, -8, -16, 52] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[52, -4, -32, 48] backrun=0]
+TRACE	31	RISK_CACHE	E02 timeout stage=confirm completed=0 fallback=legacy
+TRACE	31	RISK_CACHE	E03 memo replayHits=12 executed=112 incomplete=0 legacyPairs=8 riskPairs=32 uniformLoanReady=4 dedup=0 legacyNs=993570700 riskNs=568022500 trialPlayNs=964394700 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	31	E03	E04 burialPair=[]
+TRACE	31	E03	E03 generationNs=14140300
+TRACE	31	E03	E02 shortlisted=3/6 plans=[PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=No secure opening: retain Mighty and lead low with Joker friend., openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	31	E03	E04 risk result=lower-not-positive pairs=32 lower=-8.303943319263261
+TRACE	31	E03	E02 admitted=3/3 current=Bid[points=18, trump=CLUB] ns=92800
+TRACE	31	E03	E03 screen source=legacy-uniform loan=4
+TRACE	31	E03	E02 screen pairs=4 [Bid[points=18, trump=CLUB]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[24, 22, -2, 22] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[C4] score=[52, -8, -16, 52] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[52, -4, -32, 48] backrun=0]
+TRACE	31	E03	E02 timeout stage=confirm completed=1 fallback=legacy
+TRACE	31	E03	E03 memo replayHits=12 executed=112 incomplete=0 legacyPairs=8 riskPairs=32 uniformLoanReady=4 dedup=0 legacyNs=911153500 riskNs=520034800 trialPlayNs=899803200 attempted=true bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+PLAN	31	E03	18:CLUB	[]	[]	CARD:JK	H2,H6,S10	H9	-	Optional.empty	2228406400
+PLAN	31	RISK_CACHE	18:CLUB	[]	[]	CARD:JK	H2,H6,S10	H9	-	Optional.empty	2074809300
+PREP_END	31	false
+BOARD	30	0	E03	18	-8	-8	false	3	2	true	2	0	Optional[HEART]	true	0	3	1	0	0	30
+REUSED	30	0	E03	E02_OFF
+BOARD	30	0	RISK_CACHE	18	-8	-8	false	3	2	true	2	0	Optional[HEART]	true	0	3	1	0	0	30
+REUSED	30	0	RISK_CACHE	E02_OFF
+BOARD	30	1	E03	20	56	56	true	2	2	true	2	0	Optional[HEART]	true	0	3	0	0	0	15
+REUSED	30	1	E03	E02_OFF
+BOARD	30	1	RISK_CACHE	20	56	56	true	2	2	true	2	0	Optional[HEART]	true	0	3	0	0	0	15
+REUSED	30	1	RISK_CACHE	E02_OFF
+BOARD	30	2	E03	19	-4	-4	false	3	2	true	2	0	Optional[CLUB]	true	0	4	1	0	0	30
+REUSED	30	2	E03	E02_OFF
+BOARD	30	2	RISK_CACHE	19	-4	-4	false	3	2	true	2	0	Optional[CLUB]	true	0	4	1	0	0	30
+REUSED	30	2	RISK_CACHE	E02_OFF
+BOARD	30	3	E03	18	-8	-8	false	2	2	true	2	0	Optional[HEART]	false	0	6	2	0	0	30
+REUSED	30	3	E03	E02_OFF
+BOARD	30	3	RISK_CACHE	18	-8	-8	false	2	2	true	2	0	Optional[HEART]	false	0	6	2	0	0	30
+REUSED	30	3	RISK_CACHE	E02_OFF
+END	30	false
+BOARD	31	0	E03	18	20	20	true	1	2	false	3	0	Optional[DIAMOND]	true	2	0	1	1	0	30
+REUSED	31	0	E03	E02_OFF
+BOARD	31	0	RISK_CACHE	18	20	20	true	1	2	false	3	0	Optional[DIAMOND]	true	2	0	1	1	0	30
+REUSED	31	0	RISK_CACHE	E02_OFF
+BOARD	31	1	E03	15	-6	-6	false	2	2	false	0	0	Optional.empty	false	2	0	1	2	0	30
+REUSED	31	1	E03	E02_OFF
+BOARD	31	1	RISK_CACHE	15	-6	-6	false	2	2	false	0	0	Optional.empty	false	2	0	1	2	0	30
+REUSED	31	1	RISK_CACHE	E02_OFF
+BOARD	31	2	E03	16	-4	-4	false	4	2	true	1	1	Optional[CLUB]	false	3	0	2	0	0	45
+REUSED	31	2	E03	E02_OFF
+BOARD	31	2	RISK_CACHE	16	-4	-4	false	4	2	true	1	1	Optional[CLUB]	false	3	0	2	0	0	45
+REUSED	31	2	RISK_CACHE	E02_OFF
+BOARD	31	3	E03	19	22	22	true	2	3	true	3	0	Optional[CLUB]	true	4	0	1	1	0	25
+REUSED	31	3	E03	E02_OFF
+BOARD	31	3	RISK_CACHE	19	22	22	true	2	3	true	3	0	Optional[CLUB]	true	4	0	1	1	0	25
+REUSED	31	3	RISK_CACHE	E02_OFF
+END	31	false

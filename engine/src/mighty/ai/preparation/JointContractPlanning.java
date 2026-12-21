@@ -14,6 +14,11 @@ final class JointContractPlanning {
 
   static List<PreparationPlan> representatives(DiscardView view, List<Bid> history,
       List<PreparationPlan> ranked) {
+    return representatives(view,history,ranked,List.of());
+  }
+
+  static List<PreparationPlan> representatives(DiscardView view,List<Bid> history,
+      List<PreparationPlan> ranked,List<PreparationPlan> burialPair) {
     var unique = new LinkedHashMap<Key, PreparationPlan>();
     var current = ranked.stream().filter(p -> p.contract().equals(view.contract())).findFirst();
     if (current.isEmpty()) return List.of();
@@ -32,6 +37,7 @@ final class JointContractPlanning {
     if (Boolean.getBoolean(FriendEntryPlanning.OPTION)) {
       for (var p : FriendEntryPlanning.candidates(view, history, incumbent)) add(unique, p);
     }
+    for(var candidate:burialPair) add(unique,candidate);
     var byContract = new LinkedHashMap<Bid, List<PreparationPlan>>();
     for (var p : ranked) {
       var prepared = PromotionFriendComparison.preferLowOpening(view, p);

@@ -77,7 +77,9 @@ final class JointContractComparison {
       var loan = memo.loan(SCREEN);
       TRACE.fine(() -> "E03 screen source=" + (loan.isEmpty() ? "original" : "legacy-uniform")
           + " loan=" + loan.size());
+      long screenStart=System.nanoTime();
       var screen = context.pairs(viable, SCREEN, cheap, new Random(seed ^ 0x384dec7), false, loan, seenKey);
+      TRACE.fine(() -> "E04 stages jointScreenNs="+(System.nanoTime()-screenStart)+" pairs="+screen.count);
       if (screen.count < SCREEN) return timeout("screen", screen.count);
       var ranked = new ArrayList<>(viable);
       ranked.sort(Comparator.comparingDouble((Arm a) -> mean(screen.scores.get(a))).reversed());
@@ -92,7 +94,9 @@ final class JointContractComparison {
       TRACE.fine(() -> "E02 screen pairs=" + screen.count + " " + report(viable, screen));
       var list = List.copyOf(finalists);
       var confirmSeed = new Random(seed ^ 0x6ad43fd);
+      long confirmStart=System.nanoTime();
       var confirm = context.pairs(list, CONFIRM, live, confirmSeed, true,List.of(),seenKey);
+      TRACE.fine(() -> "E04 stages fullConfirmNs="+(System.nanoTime()-confirmStart)+" pairs="+confirm.count);
       if (confirm.count < CONFIRM) return timeout("confirm", confirm.count);
       var selected = winner(list, fallback, confirm);
       if (selected == fallback && list.stream().anyMatch(a ->

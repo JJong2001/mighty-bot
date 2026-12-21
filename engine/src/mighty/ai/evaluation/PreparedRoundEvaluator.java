@@ -64,10 +64,22 @@ public final class PreparedRoundEvaluator {
       java.util.function.UnaryOperator<PreparationPlan> finalizeLegacy) {
     long start = nanoTime.getAsLong();
     long deadline = start + CHOICE_BUDGET_NANOS;
-    // Decide the genuine OFF path first. A timed-out optional search must not
-    // rerun legacy on a shorter budget and silently change its recommendation.
+    // Decide the ordinary fallback first. By default it keeps the legacy
+    // budget; the explicit shared-budget experiment may stop it earlier.
     var memo = new PreparationReplayMemo();
-    var legacy = finalizeLegacy.apply(chooseDiscard(history, seen, ordinary, auction, ComparisonMode.LIVE, deadline, memo));
+    boolean shared = Boolean.getBoolean(PreparationReplayMemo.SHARED_RISK_DEADLINE);
+    // Reserve part of the *existing* 2s window. No risk threshold or required
+    // pair count is reduced, and a timed-out proof is never approval.
+    long screeningDeadline = shared ? start+CHOICE_BUDGET_NANOS*2/3 : deadline;
+    if (shared) memo.shareRiskDeadline(nanoTime,screeningDeadline);
+    var trace=java.util.logging.Logger.getLogger("mighty.ai.contract");
+    boolean profile=trace.isLoggable(java.util.logging.Level.FINE);
+    long legacyStart=profile?System.nanoTime():0L;
+    var original=chooseDiscard(history, seen, ordinary, auction, ComparisonMode.LIVE,screeningDeadline,memo);
+    long afterOrdinary=profile?System.nanoTime():0L;
+    var legacy=finalizeLegacy.apply(original);
+    if(profile)trace.fine("E04 stages ordinaryWithRiskNs="+(afterOrdinary-legacyStart)
+        +" finalizeNs="+(System.nanoTime()-afterOrdinary));
     long legacyNanos = nanoTime.getAsLong() - start;
     if (nanoTime.getAsLong() >= deadline) {
       memo.report(legacyNanos,false);
@@ -75,8 +87,15 @@ public final class PreparedRoundEvaluator {
           .fine("E02 timeout stage=before-screen completed=0 fallback=legacy");
       return new JointChoice(legacy, false);
     }
-    var joint = JointContractComparison.choose(history, seen, legacy, representatives, auction,
+    var qualified = shared ? representatives.stream().filter(p ->
+        !NoTrumpRebidRisk.requiresPreparedConfirmation(history.get(history.size()-1),seen,p)
+            || memo.verifiedRisk(p,legacy) || p.equals(legacy)).toList() : representatives;
+    if(shared)java.util.logging.Logger.getLogger("mighty.ai.contract").fine(() ->
+        "E04 shortlist approved="+qualified.size()+"/"+representatives.size()+" before joint screen");
+    long jointStart=profile?System.nanoTime():0L;
+    var joint = JointContractComparison.choose(history, seen, legacy, qualified, auction,
         CONTRACT_TRIAL_SERVICE, ROUND_SERVICE, nanoTime, deadline, memo);
+    if(profile)trace.fine("E04 stages jointNs="+(System.nanoTime()-jointStart)+" changed="+joint.isPresent());
     memo.report(legacyNanos,true);
     return joint.map(plan -> new JointChoice(plan, true)).orElseGet(() -> new JointChoice(legacy, false));
   }
@@ -392,7 +411,7 @@ public final class PreparedRoundEvaluator {
         || plan.requestsNoTrumpSupportTrial();
   }
 
-  private record RebidConfirmation(boolean accepted, int pairs, double lowerBound) {}
+  record RebidConfirmation(boolean accepted, int pairs, double lowerBound) {}
 
   private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
       List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
@@ -405,7 +424,14 @@ public final class PreparedRoundEvaluator {
       String key, PreparationReplayMemo memo) {
     long start=System.nanoTime();
     try {
-      return confirmRiskyWork(history,seen,unseen,auction,stay,upgrade,key,memo);
+      var proofKey=memo!=null&&memo.cacheRisk()?memo.proofKey(seen,history,auction,stay,upgrade,key):null;
+      if(proofKey!=null){
+        var saved=memo.riskProof(proofKey);
+        if(saved!=null)return saved;
+      }
+      var outcome=confirmRiskyWork(history,seen,unseen,auction,stay,upgrade,key,memo);
+      if(memo!=null)memo.completeRisk(proofKey,outcome,stay,upgrade);
+      return outcome;
     } finally {
       if(memo!=null)memo.riskTime(System.nanoTime()-start);
     }
@@ -433,7 +459,7 @@ public final class PreparedRoundEvaluator {
     try (var seats = ChipEvaluation.synthetic()) {
       for (int draw = 0; draw < requiredPairs; draw++) {
         if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-        if (System.nanoTime() - start > budget)
+        if (System.nanoTime() - start > budget || memo!=null&&memo.riskExpired())
           return new RebidConfirmation(false, oldPayments.size(), Double.NEGATIVE_INFINITY);
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, random);
@@ -441,7 +467,7 @@ public final class PreparedRoundEvaluator {
         try (var allocation = ChipEvaluation.withDraw(pool, key)) {
           for (int i = 0; i < plans.size(); i++) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-            if (System.nanoTime() - start > budget)
+            if (System.nanoTime() - start > budget || memo!=null&&memo.riskExpired())
               return new RebidConfirmation(false, oldPayments.size(), Double.NEGATIVE_INFINITY);
             var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
             for (int h = 1; h < history.size(); h++) {
@@ -466,6 +492,8 @@ public final class PreparedRoundEvaluator {
             }
           }
         }
+        if(memo!=null&&memo.sharedRisk()&&memo.riskExpired())
+          return new RebidConfirmation(false,oldPayments.size(),Double.NEGATIVE_INFINITY);
         oldPayments.add(payments[0]);
         newPayments.add(payments[1]);
         if(memo!=null)memo.riskPair();
@@ -484,6 +512,9 @@ public final class PreparedRoundEvaluator {
           + " topWithFriend:" + outside.stream().filter(TrumpInsuranceComparison.OutsideShape::topWithFriend).count()
           + " acceptableTail=" + acceptableTail);
     }
+    if(memo!=null)java.util.logging.Logger.getLogger("mighty.ai.contract").fine(() ->
+        "E04 risk result="+(!acceptableTail?"extra-tail":lower<=0?"lower-not-positive":"accepted")
+            +" pairs="+oldPayments.size()+" lower="+lower);
     return new RebidConfirmation(lower > 0 && acceptableTail,
         oldPayments.size(), lower);
   }

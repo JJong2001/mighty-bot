@@ -253,7 +253,13 @@ public final class PreparationPlanner {
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
     long generationStart = trace.isLoggable(java.util.logging.Level.FINE) && Boolean.getBoolean(JOINT_CONTRACT_PLANNING)
         ? System.nanoTime() : 0L;
-    var candidates = new DiscardPlanExplorer().explore(view, awarded);
+    boolean jointEnabled=Boolean.getBoolean(JOINT_CONTRACT_PLANNING) && view.mode()==GameMode.FIVE_PLAYER
+        && frame!=null && frame.table().active().size()==5 && frame.table().balances().size()==5;
+    var extra = new ArrayList<DiscardPlanExplorer.Candidate>();
+    var explorer = new DiscardPlanExplorer();
+    var candidates = jointEnabled && Boolean.getBoolean(OperationalBurialAlternatives.OPTION)
+        ? explorer.exploreWithBurials(view,awarded,extra) : explorer.explore(view,awarded);
+    long generationDone=generationStart!=0?System.nanoTime():0L;
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
       candidates.forEach(c -> trace.fine(c::describe));
     }
@@ -285,10 +291,16 @@ public final class PreparationPlanner {
     trace.fine(() -> "DISCARD rankings=" + plans.stream().map(PreparationPlan::contract).toList());
     var declarations = history.isEmpty() ? List.of(awarded, current) : history;
     var relativeAuction = DiscardCandidateComparison.relativeAuction(view.self(), view.auction());
-    if (Boolean.getBoolean(JOINT_CONTRACT_PLANNING) && view.mode() == GameMode.FIVE_PLAYER
-        && frame != null && frame.table().active().size() == 5 && frame.table().balances().size() == 5) {
-      var representatives = JointContractPlanning.representatives(view, declarations, plans);
-      if (generationStart != 0) trace.fine(() -> "E03 generationNs=" + (System.nanoTime()-generationStart));
+    if (jointEnabled) {
+      var burialPair=extra.stream().map(PreparationPlanner::executablePlan).toList();
+      trace.fine(() -> "E04 burialPair="+burialPair);
+      var representatives = JointContractPlanning.representatives(view, declarations, plans,burialPair);
+      if (generationStart != 0) {
+        long shortlistDone=System.nanoTime();
+        trace.fine(() -> "E03 generationNs=" +(shortlistDone-generationStart));
+        trace.fine(() -> "E04 stages exploreNs="+(generationDone-generationStart)
+            +" structuralShortlistNs="+(shortlistDone-generationDone));
+      }
       trace.fine(() -> "E02 shortlisted=" + representatives.size() + "/" + plans.size()
           + " plans=" + representatives);
       return preparedScores.chooseJointDiscard(declarations, view.hand(), plans, representatives, relativeAuction,
