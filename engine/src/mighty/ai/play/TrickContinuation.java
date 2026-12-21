@@ -412,7 +412,12 @@ public final class TrickContinuation {
       mighty.game.action.Action baseline,
       mighty.game.action.Action candidate,
       FinishEvidence evidence) {
+    if (evidence.worse) return;
     if (index == seats.size()) {
+      // 개별 위치가 가능해도 나머지 카드 전부가 묻힐 수 없으면 불가능한 배분이다.
+      var owners = new java.util.HashMap<mighty.model.Card, mighty.game.Seat>();
+      assignment.forEach((seat, card) -> owners.put(card, seat));
+      if (facts.locations().jointOwnership(owners).orElse(0) <= 0) return;
       evidence.compared++;
       int old = finalTeamPoints(baseline, assignment, false),
           next = finalTeamPoints(candidate, assignment, true);
@@ -420,7 +425,6 @@ public final class TrickContinuation {
       if (next > old) evidence.better = true;
       return;
     }
-    if (evidence.worse) return;
     var seat = seats.get(index);
     for (var card : facts.cards().outsideCards()) {
       if (used.contains(card) || !facts.locations().possibleHolders(card).contains(seat)) continue;
@@ -444,6 +448,7 @@ public final class TrickContinuation {
       compareFinalAssignments(seats, index + 1, assignment, used, baseline, candidate, evidence);
       assignment.remove(seat);
       used.remove(card);
+      if (evidence.worse) return;
     }
   }
 
