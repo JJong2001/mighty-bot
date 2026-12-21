@@ -29,6 +29,8 @@ import mighty.game.trick.PublicPlay;
 import mighty.model.Card;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 
@@ -60,10 +62,20 @@ class D08RMightyRotationTest {
     });
   }
 
-  @Test void d08rM01KeepsTheActualClubRotationThroughSettlement() {
-    for (boolean trial : List.of(false,true)) {
-      withRotation(false, () -> assertOutcome(trial,8,-32));
-      withRotation(true, () -> assertOutcome(trial,17,28));
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void d08rM01KeepsTheActualClubRotationThroughSettlement(boolean yield) {
+    var key = NoTrumpFriendWinnerYield.OPTION;
+    var previous = System.getProperty(key);
+    System.setProperty(key, Boolean.toString(yield));
+    try {
+      for (boolean trial : List.of(false, true)) {
+        withRotation(false, () -> assertOutcome(trial, 8, -32));
+        withRotation(true, () -> assertOutcome(trial, 17, 28));
+      }
+    } finally {
+      if (previous == null) System.clearProperty(key);
+      else System.setProperty(key, previous);
     }
   }
 

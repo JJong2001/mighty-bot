@@ -9,14 +9,17 @@ import mighty.game.bidding.Bid;
 import mighty.game.friend.CardFriend;
 import mighty.model.StandardCard;
 import mighty.model.Trump;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 class EvaluationOptionsTest {
-  @Test void preparedReplayDoesNotReuseAnOutcomeFromAnotherJokerPolicy() {
-    var key = "mighty.experimental.declarerJokerManagement";
+  @ParameterizedTest
+  @ValueSource(strings = {"mighty.experimental.declarerJokerManagement",
+      "mighty.experimental.declarerMightyRotation", "mighty.experimental.declarerFriendWinnerYield"})
+  void preparedReplayDoesNotReuseAnOutcomeFromAnotherPlayPolicy(String key) {
     var previous = System.getProperty(key);
     var contract = new Bid(16,Trump.NO_TRUMP);
     var seen = CardParser.parseList("SA SJ DA D8 HK H4 CQ CJ C10 C9 C8 C4 JK");

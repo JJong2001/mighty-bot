@@ -139,6 +139,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var yield = NoTrumpFriendWinnerYield.choose(view, facts, legal);
+    if (yield.isPresent()) return yield.orElseThrow();
     var unblock = FriendStrategy.unblock(view, facts, legal);
     if (unblock.isPresent()) return unblock.get();
     var draw = MightyDrawPlay.choose(view, facts, legal);
@@ -316,7 +318,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision fastDecision(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
-    return FriendStrategy.unblock(view, facts, legal)
+    return NoTrumpFriendWinnerYield.choose(view, facts, legal)
+        .or(() -> FriendStrategy.unblock(view, facts, legal))
         .or(() -> MightyDrawPlay.choose(view, facts, legal))
         .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
         .or(() -> NoTrumpMidTossPlay.choose(view, facts, legal))
