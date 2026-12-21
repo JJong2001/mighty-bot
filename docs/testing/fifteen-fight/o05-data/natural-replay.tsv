@@ -1,0 +1,15 @@
+O05N	210729692	A	20:NO_TRUMP	4	0	20	true	[40, -40, -40, -40, 80]	0	-	144583200
+O05N	210729692	B	20:NO_TRUMP	4	0	20	true	[40, -40, -40, -40, 80]	28	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=S2, call=false]	49312400
+O05N	210729692	C	20:NO_TRUMP	4	0	20	true	[40, -40, -40, -40, 80]	28	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=S2, call=false]	45338600
+O05N	210729692	D	20:NO_TRUMP	4	0	20	true	[40, -40, -40, -40, 80]	28	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=S2, call=false]	28985100
+O05N	210729692	E	20:NO_TRUMP	4	0	20	true	[40, -40, -40, -40, 80]	28	1:StandardPlay[card=H10, call=false] -> 1:StandardPlay[card=S2, call=false]	28996300
+O05N	210729696	A	20:NO_TRUMP	0	2	17	false	[-24, 12, -12, 12, 12]	0	-	49742500
+O05N	210729696	B	20:NO_TRUMP	0	2	17	false	[-24, 12, -12, 12, 12]	0	-	20019800
+O05N	210729696	C	20:NO_TRUMP	0	2	17	false	[-24, 12, -12, 12, 12]	0	-	22255600
+O05N	210729696	D	20:NO_TRUMP	0	2	17	false	[-24, 12, -12, 12, 12]	0	-	22238300
+O05N	210729696	E	20:NO_TRUMP	0	2	17	false	[-24, 12, -12, 12, 12]	0	-	23594300
+O05N	210729726	A	18:NO_TRUMP	4	2	17	false	[2, 2, -2, 2, -4]	0	-	2994742200
+O05N	210729726	B	18:NO_TRUMP	4	2	17	false	[2, 2, -2, 2, -4]	0	-	1854187600
+O05N	210729726	C	18:NO_TRUMP	4	2	17	false	[2, 2, -2, 2, -4]	0	-	1408275800
+O05N	210729726	D	18:NO_TRUMP	4	2	17	false	[2, 2, -2, 2, -4]	0	-	1564926800
+O05N	210729726	E	18:NO_TRUMP	4	2	17	false	[2, 2, -2, 2, -4]	0	-	1316584900
