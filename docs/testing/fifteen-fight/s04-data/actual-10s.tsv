@@ -1,0 +1,15 @@
+DECISION	19120920	16:NO_TRUMP	PASS	10008	1041	NORMAL	NORMAL	[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]	[INSTANCE=17.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=8.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=62.0/6]
+COVERAGE	19120920	10	false	5	5	27
+COVERAGE	19120920	10	true	6	6	310
+DECISION	19122250	17:DIAMOND	17:DIAMOND	3747	930	NORMAL	NORMAL	[INSTANCE=-14.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=56.0/3]	[INSTANCE=-16.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=176.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=140.0/6]
+COVERAGE	19122250	10	false	3	3	0
+COVERAGE	19122250	10	true	6	6	358
+DECISION	19409727	17:SPADE	16:NO_TRUMP	10005	476	HARD_LIMIT	NORMAL	[INSTANCE=8.0/1, BidOffer[bid=Bid[points=17, trump=SPADE]]=48.0/1, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=18.0/1, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=40.0/1]	[INSTANCE=-1.0/3, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=120.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=60.0/3]
+COVERAGE	19409727	10	false	1	0	1
+COVERAGE	19409727	10	true	3	3	252
+DECISION	17501482	PASS	PASS	1189	808	NORMAL	NORMAL	[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]	[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]
+COVERAGE	17501482	10	false	6	0	2
+COVERAGE	17501482	10	true	6	0	3
+DECISION	17720632	PASS	PASS	6377	498	NORMAL	NORMAL	[INSTANCE=14.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-22.0/5]	[INSTANCE=3.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=10.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=-2.0/6]
+COVERAGE	17720632	10	false	5	5	2
+COVERAGE	17720632	10	true	6	6	213
