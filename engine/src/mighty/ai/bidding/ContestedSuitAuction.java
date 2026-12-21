@@ -160,7 +160,8 @@ public final class ContestedSuitAuction {
       AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten,
       boolean noTrumpRebidPaths) {
     long budget = noTrumpRebidPaths ? 10_000_000_000L : FIRST_CONTEST_MAX_NANOS;
-    long stop = Math.min(deadline, System.nanoTime() + budget);
+    long stop = Boolean.getBoolean("mighty.verification.fixedAuctionSample") ? deadline
+        : Math.min(deadline, System.nanoTime() + budget);
     shorten.accept(stop);
     return evaluateStanding(view, standing, alternatives, fallback, stop, shorten, true);
   }
@@ -191,11 +192,12 @@ public final class ContestedSuitAuction {
         new ArrayList<>(DeckFactory.create().stream().filter(c -> !view.hand().contains(c)).toList());
     var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
     var completed = new ArrayList<CompletedDeal>();
-    var base = bid.points() <= 16
+    boolean revised = defense && NoTrumpRebidRevised.atDecision(view, standing).isPresent();
+    var base = bid.points() <= 16 || revised
         ? evaluateEarly(view, standing, alternatives, fallback, deadline, order, pool, random,
             completed, false, Optional.empty(), defense, namedKingCounter)
         : evaluateHigher(view, standing, alternatives, fallback, deadline, order, pool, random, completed);
-    if (namedKingCounter || (defense && BiddingHand.from(view.hand()).hasJoker())
+    if (namedKingCounter || revised || (defense && BiddingHand.from(view.hand()).hasJoker())
         || completed.size() < CONTEST_SCREEN_PER_PROFILE || deadline - System.nanoTime() <= 0) {
       return base;
     }
@@ -570,7 +572,17 @@ public final class ContestedSuitAuction {
         && view.bidding().history().stream()
             .filter(e -> e.seat().equals(rival) && e.action() instanceof BidOffer).count() == 1;
     boolean rebidPaths = defense && guard && NoTrumpRebidPaths.enabled();
-    var responses = jokerDefense || rebidPaths ? AuctionContinuation.lightPolicy(view.self()) : null;
+    var revised = defense && standing != null
+        ? NoTrumpRebidRevised.atDecision(view, standing) : Optional.<NoTrumpRebidRevised.Assessment>empty();
+    var responses = jokerDefense || rebidPaths || revised.isPresent()
+        ? AuctionContinuation.lightPolicy(view.self()) : null;
+    var ntAction = new BidOffer(NoTrumpRebidRevised.SIXTEEN);
+    var conversion = revised.filter(NoTrumpRebidRevised.Assessment::conversion)
+        .filter(plan -> totals.containsKey(ntAction))
+        .map(NoTrumpRebidRevised::conversion);
+    var converted = new Estimate();
+    boolean previousSelectionUsedConversion = false;
+    if (conversion.isPresent()) AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_CANDIDATES, 1);
     int targetPairs = namedKingCounter ? NAMED_COUNTER_MAX_PAIRS : CONTEST_MAX_PER_PROFILE;
     // The dedicated pressure/defense sampler already models this public response.
     // Do not replace its supported draws with a second, uncalibrated prior.
@@ -612,6 +624,11 @@ public final class ContestedSuitAuction {
       }
       AuctionDiagnostics.end(AuctionDiagnostics.Phase.DRAW, drawStart);
       // 입찰 확률로 채택한 배분만 끝까지 플레이하므로 정산에 같은 확률을 다시 곱하지 않습니다.
+      // Revised high contests must also fit the actual higher public offer, not
+      // only the earlier 16. The default opponent model is a hypothesis, not a hand read.
+      if (revised.isPresent() && bid.points() > 16 && !plausibleBid(sampledRival, bid.trump(), bid.points())) {
+        likelihood = 0.0;
+      }
       if (random.nextDouble() >= likelihood) {
         continue;
       }
@@ -624,7 +641,12 @@ public final class ContestedSuitAuction {
         if (deadline - System.nanoTime() <= 0) return new StandingComparison(best, byProfile);
         var auction = responses != null ? AuctionContinuation.finish(view, action, hands, responses)
             : AuctionContinuation.allPass(view, action);
-        settlements.put(action, playQuickAward(view, auction, order, hands, kitty, service));
+        boolean fixedStay = conversion.isPresent() && action.equals(ntAction)
+            && auction.award().declarer().equals(view.self())
+            && auction.award().contract().equals(NoTrumpRebidRevised.SIXTEEN);
+        settlements.put(action, fixedStay
+            ? playQuickAward(view, auction, order, hands, kitty, service, false, NoTrumpRebidRevised.SIXTEEN)
+            : playQuickAward(view, auction, order, hands, kitty, service));
       }
       var profile = plan != null && plan.disguise().filter(bid.trump()::equals).isPresent()
           ? BidProfile.HIDDEN_SUIT : BidProfile.GENUINE;
@@ -639,15 +661,57 @@ public final class ContestedSuitAuction {
       paired.add(new CompletedDeal(hands, kitty, Map.copyOf(settlements)));
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, 1);
       completed++;
+      BiddingAction prefix;
       if (sixteenResponse != null) {
-        best = confirmedSuitedFifteenResponse(totals, kittyDevelopment, completed, sixteenResponse, best);
+        prefix = confirmedSuitedFifteenResponse(totals, kittyDevelopment, completed, sixteenResponse, best);
       } else {
-        best = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
+        prefix = firstDeclaration ? bestScreenedChoice(totals, kittyDevelopment, completed) : bestChoice(totals);
       }
-      if (defense) best = confirmedDefense(totals, own, namedKingCounter);
-      if (guard && totals.get(best).risk.hasCollapsedBackRun()) best = BidPass.INSTANCE;
-      publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
-      if (!jokerDefense && completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
+      if (defense) prefix = confirmedDefense(totals, own, namedKingCounter);
+      if (guard && totals.get(prefix).risk.hasCollapsedBackRun()) prefix = BidPass.INSTANCE;
+      // The completed primary prefix is already valid without the optional before-kitty route.
+      // A timeout during that route must not suppress it. A prior fully checked choice
+      // attributable to conversion remains valid until the next complete expanded prefix.
+      if (!previousSelectionUsedConversion) {
+        best = prefix;
+        publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
+      }
+
+      Map<BiddingAction, Estimate> published = totals;
+      if (conversion.isPresent()) {
+        var stayOutcome = settlements.get(ntAction);
+        AuctionOutcome revisedConversion;
+        if (stayOutcome.auction().award().declarer().equals(view.self())
+            && stayOutcome.auction().award().contract().equals(NoTrumpRebidRevised.SIXTEEN)) {
+          if (deadline - System.nanoTime() <= 0) return new StandingComparison(best, byProfile);
+          revisedConversion = playQuickAward(view, stayOutcome.auction(), order, hands, kitty, service,
+              false, conversion.orElseThrow());
+        } else {
+          revisedConversion = stayOutcome; // Identical auction/outcome when no 16NT-before-kitty decision exists.
+          AuctionDiagnostics.count(AuctionDiagnostics.Counter.REUSED, 1);
+        }
+        var r = revisedConversion.result();
+        converted.add(revisedConversion, onDeclarerTeam(r, view.self()) == onDeclarerTeam(r, rival));
+        AuctionDiagnostics.count(AuctionDiagnostics.Counter.EXTRA_PAIRS, 1);
+        var stay = totals.get(ntAction);
+        if (!converted.risk.hasCollapsedBackRun() && converted.confirmsRaiseOver(stay)) {
+          published = new LinkedHashMap<>(totals);
+          published.put(ntAction, converted);
+        }
+        var diag = AuctionDiagnostics.active();
+        if (diag != null) diag.additional = "B08-R " + revised.orElseThrow()
+            + "; stay=" + stay.total() + "/" + stay.sampleSettlements.size()
+            + "; convert " + conversion.orElseThrow() + "=" + converted.total()
+            + "/" + converted.sampleSettlements.size()
+            + "; conversionRisk=" + converted.risk.hasCollapsedBackRun();
+        best = confirmedDefense(published, own, namedKingCounter);
+        if (guard && published.get(best).risk.hasCollapsedBackRun()) best = BidPass.INSTANCE;
+        previousSelectionUsedConversion = !best.equals(prefix);
+        publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, published);
+      } else if (revised.isPresent() && AuctionDiagnostics.active() != null) {
+        AuctionDiagnostics.active().additional = "B08-R " + revised.orElseThrow();
+      }
+      if (!jokerDefense && completed >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, published)) break;
     }
     return new StandingComparison(best, byProfile);
   }
@@ -1336,6 +1400,13 @@ public final class ContestedSuitAuction {
   private static AuctionOutcome playQuickAward(
       BiddingView view, AuctionContinuation.Outcome auction, PlayOrder order,
       Map<Seat, List<Card>> hands, List<Card> kitty, RoundService service, boolean holdContract) {
+    return playQuickAward(view, auction, order, hands, kitty, service, holdContract, null);
+  }
+
+  private static AuctionOutcome playQuickAward(
+      BiddingView view, AuctionContinuation.Outcome auction, PlayOrder order,
+      Map<Seat, List<Card>> hands, List<Card> kitty, RoundService service,
+      boolean holdContract, Bid studyBeforeKitty) {
     var award = auction.award();
     var history = auction.bidding().history();
     var round = RoundState.start(order, award, hands, kitty, history);
@@ -1343,7 +1414,7 @@ public final class ContestedSuitAuction {
     try {
       // 공개 전환은 열 장으로 정하고, 가상 바닥에서는 그 공약의 준비만 근사합니다.
       var offered = award.contract();
-      var before = holdContract ? offered
+      var before = studyBeforeKitty != null ? studyBeforeKitty : holdContract ? offered
           : award.declarer().equals(view.self()) && NoTrumpRebidPaths.enabled()
               && NoTrumpRebidPaths.matchesAward(offered, award.declarer(), history)
           ? quickBeforeKitty(hands.get(award.declarer()), offered, award.declarer(), history)
@@ -1517,13 +1588,22 @@ public final class ContestedSuitAuction {
     }
     var table = List.copyOf(seats);
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, table), seats);
-    var service = RoundService.strategic();
+    boolean revisedSignal = NoTrumpRebidRevised.rivalKingSupport(
+        BiddingHand.from(view.hand()), view.self(), view.auction(), view.contract(), view.discardedCards())
+        .filter(plan::equals).isPresent();
+    var service = revisedSignal ? trialService() : RoundService.strategic();
     var usualSettlements = new ArrayList<Integer>();
     var calledSettlements = new ArrayList<Integer>();
     for (int sample = 0; sample < FRIEND_DEALS; sample++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-      var pool =
-          draw(unseen, ((BidOffer) plan.signal().action()).bid(), random, true, Optional.of(plan));
+      var pool = new ArrayList<>(unseen);
+      if (revisedSignal && sample % 4 == 0) {
+        // Keep a no-signal sensitivity arm: the bidder is not guaranteed to own K.
+        Collections.shuffle(pool, random);
+      } else {
+        pool = new ArrayList<>(draw(unseen, ((BidOffer) plan.signal().action()).bid(),
+            random, true, Optional.of(plan)));
+      }
       var hands = dealHands(table, view.self(), view.hand(), plan.signal().seat(), pool);
       for (var friend : List.of(called, usual)) {
         // 버리기·프렌드를 고정하고 플레이부터 실행해야 평가 중 준비 결정을 재호출하지 않습니다.

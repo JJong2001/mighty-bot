@@ -67,6 +67,9 @@ public final class PreparationPlanner {
         .filter(
             bid -> ContractChangeRules.canChange(awarded, current, bid, GamePhase.BEFORE_KITTY));
     planned.ifPresent(candidates::add);
+    var revisedRoute = mighty.ai.bidding.NoTrumpRebidRevised.beforeKitty(hand, awarded, current, self, auction,
+        DiscardCandidateComparison.relativeAuction(self, auction));
+    if (revisedRoute.isPresent()) return revisedRoute.orElseThrow();
     var rebidRoute = NoTrumpRebidPaths.beforeKitty(hand, awarded, current, self, auction,
         DiscardCandidateComparison.relativeAuction(self, auction), planned);
     if (rebidRoute.isPresent()) return rebidRoute.orElseThrow();

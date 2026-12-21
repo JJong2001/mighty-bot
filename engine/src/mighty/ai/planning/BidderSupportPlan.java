@@ -90,7 +90,8 @@ public record BidderSupportPlan(PublicBid signal, Suit transfer, StandardCard ca
     if (contract.trump() != Trump.NO_TRUMP || contract.points() < 17 || contract.points() == 20) {
       return Optional.empty();
     }
-    return find(hand, self, bids, buried);
+    return find(hand, self, bids, buried).or(() ->
+        mighty.ai.bidding.NoTrumpRebidRevised.rivalKingSupport(hand, self, bids, contract, buried));
   }
 
   public boolean callsNextHonor() {

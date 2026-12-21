@@ -336,6 +336,19 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (legal.isEmpty()) return BidPass.INSTANCE;
     var standing = view.bidding().highestBid();
     Bid publicBid = standing.map(entry -> ((BidOffer) entry.action()).bid()).orElse(null);
+    var revision = standing.flatMap(top -> NoTrumpRebidRevised.atDecision(view, top));
+    if (revision.isPresent()) {
+      var pertinent = standing.orElseThrow();
+      var established = publicBid.points() == 16
+          ? defenseOffers(view, hand, EarlyAuctionPlan.assess(hand), legal)
+          : List.<BidOffer>of();
+      var options = NoTrumpRebidRevised.offers(revision.orElseThrow(), publicBid, legal, established);
+      if (!options.isEmpty()) {
+        logCandidates(options);
+        return ContestedSuitAuction.evaluateDefense(
+            view, pertinent, options, fallback, deadline, shorten, true).choice();
+      }
+    }
     if (NoTrumpRebidPaths.enabled() && standing.isPresent() && view.hand().size() == 10
         && view.bidding().participants().format() == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
         && defendingFifteenNoTrump(view, standing.get())) {

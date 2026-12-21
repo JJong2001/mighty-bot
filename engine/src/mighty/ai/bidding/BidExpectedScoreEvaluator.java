@@ -250,6 +250,8 @@ public final class BidExpectedScoreEvaluator {
     var weights = AuctionDealWeights.hybridFrom(key.auction(), DECLARER)
         .softenedWeights(deals).probabilities();
     var scores = new java.util.LinkedHashMap<Bid, List<Double>>();
+    var blocked = new java.util.HashSet<Bid>();
+    boolean revised = Boolean.parseBoolean(key.options().get(NoTrumpRebidRevised.PROPERTY));
     for (var route : key.routes()) {
       var samples = new ArrayList<Double>();
       for (int i = 0; i < allocations.size(); i++) {
@@ -266,6 +268,13 @@ public final class BidExpectedScoreEvaluator {
           var plan = PREPARATION_PLANNER.chooseSampled(view, round.contractHistory());
           plan = PREPARATION_PLANNER.withOptionalNoTrumpPlans(view, round.contractHistory(), plan, true);
           double score = PreparedRoundEvaluator.playPreparedConversionTrial(round, plan).settlement();
+          if (revised && !route.equals(key.awarded())) {
+            var result = round.result().orElseThrow();
+            if (result.teamPoints() <= result.contract().points() - 10
+                && mighty.ai.evaluation.MainSuitRisk.collapsed(result, round.history())) {
+              blocked.add(route);
+            }
+          }
           samples.add(score * weights.get(i) * allocations.size());
         }
       }
@@ -273,7 +282,8 @@ public final class BidExpectedScoreEvaluator {
     }
     Bid best = key.routes().get(0);
     for (var route : key.routes().subList(1, key.routes().size())) {
-      if (mighty.ai.evaluation.PairedSettlementComparison.hasClearGain(scores.get(best), scores.get(route))) {
+      if (!blocked.contains(route)
+          && mighty.ai.evaluation.PairedSettlementComparison.hasClearGain(scores.get(best), scores.get(route))) {
         best = route;
       }
     }
