@@ -1,7 +1,9 @@
 param(
     [string]$Results = 'engine/build/test-results/test',
     [string]$Output = 'engine/build/bid-comparison.csv',
-    [switch]$Partial
+    [switch]$Partial,
+    [ValidateSet('e3b52e4','4266031')]
+    [string]$Baseline = 'e3b52e4'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -17,9 +19,13 @@ function Get-IndexedCases($Rows) {
     return $index
 }
 
-$reference = Import-Csv "$PSScriptRoot/e3b52e4.csv" -Encoding UTF8
+$reference = Import-Csv "$PSScriptRoot/$Baseline.csv" -Encoding UTF8
 $before = Get-IndexedCases $reference
-if ($before.Count -ne 1923) { throw 'Invalid reference suite' }
+$expected = if ($Baseline -eq '4266031') { 1928 } else { 1923 }
+$passes = if ($Baseline -eq '4266031') { 1922 } else { 1913 }
+if ($before.Count -ne $expected -or @($reference | Where-Object Status -eq PASS).Count -ne $passes) {
+    throw 'Invalid reference suite'
+}
 $rows = foreach ($file in Get-ChildItem $Results -Filter 'TEST-*.xml') {
     $suite = [xml](Get-Content $file.FullName -Raw -Encoding UTF8)
     foreach ($case in $suite.testsuite.testcase) {
@@ -30,7 +36,8 @@ $rows = foreach ($file in Get-ChildItem $Results -Filter 'TEST-*.xml') {
 }
 if (!$rows) { throw 'No results' }
 # Only remap reviewed renames of previously failing tests. Never remap a pass.
-foreach ($rename in Import-Csv "$PSScriptRoot/renamed.csv" -Encoding UTF8) {
+$renames = if ($Baseline -eq 'e3b52e4') { Import-Csv "$PSScriptRoot/renamed.csv" -Encoding UTF8 }
+foreach ($rename in $renames) {
     $old = @($reference | Where-Object { $_.Class -ceq $rename.Class -and $_.Display -ceq $rename.Old })
     if ($old.Count -ne 1 -or $old[0].Status -ne 'FAIL') { throw 'Invalid rename' }
     $sameClass = @($rows | Where-Object Class -CEQ $rename.Class)
