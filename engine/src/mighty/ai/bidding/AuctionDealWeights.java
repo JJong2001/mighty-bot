@@ -23,7 +23,11 @@ public final class AuctionDealWeights {
   private static final double MAX_ABS_HAND_EVIDENCE = 0.65;
   private static final double MAX_ABS_DEAL_EVIDENCE = 0.90;
 
-  private record Signal(Seat seat, Bid offer) {}
+  private record Signal(PublicBid entry, PublicBid previous) {
+    Seat seat() { return entry.seat(); }
+    Bid offer() { return ((BidOffer) entry.action()).bid(); }
+    boolean pressured() { return sameSuitChallenge(previous, entry); }
+  }
 
   private final List<Signal> signals;
   private final boolean hybrid;
@@ -42,18 +46,18 @@ public final class AuctionDealWeights {
   }
 
   private static AuctionDealWeights from(List<PublicBid> auction, Seat observer, boolean hybrid) {
-    var bySeat = new TreeMap<Seat, Bid>(Comparator.comparingInt(Seat::index));
+    var bySeat = new TreeMap<Seat, Signal>(Comparator.comparingInt(Seat::index));
+    PublicBid standing = null;
     for (var entry : auction) {
       // Repeated offers from one player are correlated. Keep the last meaningful
       // denomination and height; passing itself does not prove a weak holding.
       if (!entry.seat().equals(observer) && entry.action() instanceof BidOffer offer
           && offer.bid().points() >= MIN_SIGNAL) {
-        bySeat.put(entry.seat(), offer.bid());
+        bySeat.put(entry.seat(), new Signal(entry, standing));
       }
+      if (entry.action() instanceof BidOffer) standing = entry;
     }
-    var signals = new ArrayList<Signal>();
-    bySeat.forEach((seat, bid) -> signals.add(new Signal(seat, bid)));
-    return new AuctionDealWeights(signals, hybrid);
+    return new AuctionDealWeights(new ArrayList<>(bySeat.values()), hybrid);
   }
 
   public boolean hasEvidence() {
@@ -68,7 +72,8 @@ public final class AuctionDealWeights {
       if (cards == null || cards.size() != 10) continue;
       var hand = BiddingHand.from(cards);
       var bid = signal.offer();
-      double evidence = bid.trump() == Trump.NO_TRUMP ? noTrump(hand, bid) : suited(hand, bid, hybrid);
+      double evidence = bid.trump() == Trump.NO_TRUMP ? noTrump(hand, bid)
+          : suited(hand, bid, hybrid, hybrid && contextualEnabled() && signal.pressured());
       logWeight += MAX_ABS_HAND_EVIDENCE * evidence;
     }
     return Math.exp(Math.max(-MAX_ABS_DEAL_EVIDENCE, Math.min(MAX_ABS_DEAL_EVIDENCE, logWeight)));
@@ -112,7 +117,44 @@ public final class AuctionDealWeights {
     }
   }
 
-  private static double suited(BiddingHand hand, Bid bid, boolean hybrid) {
+  static boolean contextualEnabled() {
+    return Boolean.parseBoolean(System.getProperty("mighty.experimental.contextualAuction", "true"));
+  }
+
+  static boolean suitedChallenge(PublicBid previous, PublicBid current) {
+    if (previous == null || previous.seat().equals(current.seat())
+        || !(previous.action() instanceof BidOffer before) || !(current.action() instanceof BidOffer after))
+      return false;
+    return before.bid().points() >= MIN_SIGNAL && after.bid().points() > before.bid().points()
+        && after.bid().trump() != Trump.NO_TRUMP;
+  }
+
+  static boolean sameSuitChallenge(PublicBid previous, PublicBid current) {
+    return suitedChallenge(previous, current)
+        && ((BidOffer) previous.action()).bid().trump() == ((BidOffer) current.action()).bid().trump();
+  }
+
+  static boolean contestedSuitControl(BiddingHand hand, Bid bid) {
+    var resources = CandidateResources.from(hand, bid.trump());
+    var assessment = SuitBidEvaluator.assess(resources);
+    if (!assessment.canCompete() || assessment.ceilingPoints() < bid.points()) return false;
+    // Another player showed this suit. Depth with reinforced ranks or a
+    // separate usable recovery route can explain challenging it.
+    return SuitBidEvaluator.hasSupplementalControl(resources)
+        || (resources.length() >= 5 && resources.pointsAtTop() >= 2
+            && (resources.hasSideOpening() || resources.mighty() || resources.joker()));
+  }
+
+  static double competitiveAcceptance(BiddingHand hand, Bid bid, boolean sameSuit) {
+    var assessment = SuitBidEvaluator.assess(CandidateResources.from(hand, bid.trump()));
+    boolean plausible = assessment.canCompete() && assessment.ceilingPoints() >= bid.points();
+    if (plausible && (!sameSuit || contestedSuitControl(hand, bid))) return 1.0;
+    // A rival can still have a different line or overstate the suit. This
+    // retains support without treating a weak bid as equally informative.
+    return Math.exp(-(plausible ? 2.0 : 4.0) * MAX_ABS_HAND_EVIDENCE);
+  }
+
+  private static double suited(BiddingHand hand, Bid bid, boolean hybrid, boolean pressured) {
     var r = CandidateResources.from(hand, bid.trump());
     var assessment = SuitBidEvaluator.assess(r);
     // Several joint paths can support a bid (length, higher trumps, side
@@ -127,8 +169,9 @@ public final class AuctionDealWeights {
     // The competitive suited screen treats this as a genuine bid if the
     // assessed ceiling supports it. Blend, rather than condition on that
     // screen: bluffs or a different real trump still have positive support.
-    double genuine = assessment.canCompete() && assessment.ceilingPoints() >= bid.points()
-        ? 1.0 : -.65;
+    boolean supported = pressured ? contestedSuitControl(hand, bid)
+        : assessment.canCompete() && assessment.ceilingPoints() >= bid.points();
+    double genuine = supported ? 1.0 : -.65;
     return .55 * soft + .45 * genuine;
   }
 

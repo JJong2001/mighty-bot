@@ -30,6 +30,7 @@ import mighty.model.*;
 final class DiscardPlanExplorer {
 
   private final boolean prune;
+  private final boolean contestedSideAlternatives;
 
   DiscardPlanExplorer() {
     this(true);
@@ -37,7 +38,12 @@ final class DiscardPlanExplorer {
 
   // 비교 실험에서 선별 전과 동일한 버림 대표안을 복원한다.
   DiscardPlanExplorer(boolean prune) {
+    this(prune, true);
+  }
+
+  DiscardPlanExplorer(boolean prune, boolean contestedSideAlternatives) {
     this.prune = prune;
+    this.contestedSideAlternatives = contestedSideAlternatives;
   }
 
   enum Route {
@@ -191,6 +197,7 @@ final class DiscardPlanExplorer {
     var result = new LinkedHashMap<Purpose, Candidate>();
     var sideKeep = new LinkedHashMap<Purpose, Candidate>();
     var drawPlans = new ArrayList<Candidate>();
+    var alternatives = new ContestedSideAlternatives(view, sampled || !contestedSideAlternatives);
     var seen = view.hand().stream().sorted(Comparator.comparing(Card::toCode)).toList();
     for (Trump trump : Trump.values()) {
       if (targetTrump != null && trump != targetTrump) continue;
@@ -253,7 +260,7 @@ final class DiscardPlanExplorer {
               // not as a blanket relaxation of the no-control NT gate.
               new Hand(view, List.of(bid), kept, buried, lines,
                   lines.stream().max(Comparator.comparingInt(DiscardLine::size)).orElseThrow(),
-                  result, sideKeep, sampled).generate();
+                  result, sideKeep, alternatives, sampled).generate();
             });
           }
           continue;
@@ -274,7 +281,7 @@ final class DiscardPlanExplorer {
               main)) {
             continue;
           }
-          new Hand(view, bids, kept, buried, lines, main, result, sideKeep, sampled).generate();
+          new Hand(view, bids, kept, buried, lines, main, result, sideKeep, alternatives, sampled).generate();
         }
       }
     }
@@ -324,6 +331,7 @@ final class DiscardPlanExplorer {
     drawPlans.stream().sorted(preference(view)
             .thenComparingInt(c -> c.plan().discarded().contains(Rules.gun(Trump.NO_TRUMP)) ? 0 : 1))
         .limit(2).forEach(c -> distinct.putIfAbsent(new Actions(c), c));
+    alternatives.appendTo(distinct, preference(view));
     if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
     if (distinct.values().stream().allMatch(c -> c.plan().publicReturn().isPresent())) {
       var fallback = emergency(view, awarded, seen);
@@ -610,6 +618,84 @@ final class DiscardPlanExplorer {
     return result;
   }
 
+  /**
+   * Retain a bounded alternative for settlement after ordinary route deduplication.
+   * A public bid is a reason to compare burials, not to assign the bidder a card
+   * or force a discard. Ignore the fast structural picker and full contracts.
+   */
+  private static final class ContestedSideAlternatives {
+    private final Bid current;
+    private final Suit contested;
+    private final Set<StandardCard> ordinaryWinners;
+    private final Map<Integer, Map<Actions, Candidate>> shortlist = new LinkedHashMap<>();
+
+    ContestedSideAlternatives(DiscardView view, boolean sampled) {
+      current = view.contract();
+      contested = sampled || current.trump() != Trump.NO_TRUMP
+              || current.points() == Bid.MAX_POINTS ? null
+          : view.auction().stream()
+              .filter(p -> !p.seat().equals(view.self()))
+              .filter(p -> p.action() instanceof BidOffer offer
+                  && offer.bid().points() >= 16 && offer.bid().trump() != Trump.NO_TRUMP)
+              .map(p -> ((BidOffer) p.action()).bid())
+              .reduce((a, b) -> a.points() > b.points() ? a : b)
+              .flatMap(bid -> PublicContractHistory.suitOf(bid.trump())).orElse(null);
+      ordinaryWinners = contested == null ? Set.of() : Arrays.stream(Suit.values())
+          .map(s -> DiscardLine.analyze(s, current.trump(), view.hand(), List.of()))
+          .flatMap(line -> line.held().stream().limit(line.tops()))
+          .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    void consider(Candidate candidate) {
+      var plan = candidate.plan();
+      if (contested == null || !plan.contract().equals(current)
+          || candidate.purpose().primary() == contested || candidate.purpose().side() == contested
+          || !(plan.friend() instanceof CardFriend)
+          || plan.openingLead().filter(card -> card.suit() == contested).isPresent()
+          || plan.secondLead().filter(card -> card.suit() == contested).isPresent()) return;
+      var side = candidate.lines().get(contested.ordinal());
+      var primary = main(candidate);
+      // These are two different exposures. A low single can be stripped or
+      // shed; a void need not follow. A contested top is not a loss card.
+      if (side.size() > 1 || side.size() == 1 && !side.hasWater()
+          || plan.discarded().stream().noneMatch(c -> c instanceof StandardCard card
+              && card.suit() == contested)
+          || plan.discarded().stream().anyMatch(ordinaryWinners::contains)
+          || candidate.recoveryTops() == 0 || primary.tops() == 0) return;
+      var candidates = shortlist.computeIfAbsent(side.size(), unused -> new LinkedHashMap<>());
+      var actions = new Actions(candidate);
+      if (candidates.containsKey(actions)) return;
+      candidates.put(actions, candidate);
+      // Retain a spare for the common case in which the best burial already
+      // survives ordinary route deduplication.
+      if (candidates.size() > 2) {
+        var worst = candidates.entrySet().stream()
+            .max(Map.Entry.comparingByValue(ORDER)).orElseThrow().getKey();
+        candidates.remove(worst);
+      }
+    }
+
+    private static final Comparator<Candidate> ORDER =
+        Comparator.comparingInt(Candidate::estimatedLosses)
+            .thenComparing(Comparator.comparingInt(Candidate::recoveryTops).reversed())
+            .thenComparing(Comparator.comparingInt(Candidate::buriedPoints).reversed());
+
+    void appendTo(Map<Actions, Candidate> distinct, Comparator<Candidate> preference) {
+      if (shortlist.isEmpty()) return;
+      var baseline = distinct.values().stream()
+          .filter(c -> c.plan().contract().equals(current) && c.plan().publicReturn().isEmpty())
+          .min(preference);
+      if (baseline.isEmpty()) return;
+      for (var candidates : shortlist.values()) {
+        candidates.values().stream().map(DiscardPlanExplorer::pressurePlan)
+            .filter(c -> !distinct.containsKey(new Actions(c)))
+            // No complete paired sample means the ordinary fallback stays in charge.
+            .filter(c -> preference.compare(c, baseline.orElseThrow()) >= 0)
+            .min(ORDER).ifPresent(c -> distinct.put(new Actions(c), c));
+      }
+    }
+  }
+
   private final class Hand {
 
     final DiscardView view;
@@ -619,6 +705,7 @@ final class DiscardPlanExplorer {
     final DiscardLine main;
     final Map<Purpose, Candidate> result;
     final Map<Purpose, Candidate> sideKeep;
+    final ContestedSideAlternatives alternatives;
     final boolean sampled;
     final boolean riskyNoTrump;
     final Trump trump;
@@ -629,7 +716,7 @@ final class DiscardPlanExplorer {
 
     Hand(DiscardView view, List<Bid> bids, List<Card> kept, List<Card> buried,
         List<DiscardLine> lines, DiscardLine main, Map<Purpose, Candidate> result,
-        Map<Purpose, Candidate> sideKeep, boolean sampled) {
+        Map<Purpose, Candidate> sideKeep, ContestedSideAlternatives alternatives, boolean sampled) {
       this.view = view;
       this.bids = bids;
       this.kept = kept;
@@ -638,6 +725,7 @@ final class DiscardPlanExplorer {
       this.main = main;
       this.result = result;
       this.sideKeep = sideKeep;
+      this.alternatives = alternatives;
       this.sampled = sampled;
       trump = bids.get(0).trump();
       nt = trump == Trump.NO_TRUMP;
@@ -1101,6 +1189,7 @@ final class DiscardPlanExplorer {
         var candidate = new Candidate(key, plan, call, lines, help, Math.max(pricedLosses, contestedFloor),
             buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
         result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
+        alternatives.consider(candidate);
         if (!sampled && !nt && bid.equals(view.contract())
             && (route == Route.SPECIAL || route == Route.LEAD_RUN || route == Route.DEVELOP)
             && protectedSideRun(candidate) >= 2) {

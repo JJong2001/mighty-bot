@@ -302,8 +302,13 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     var hand = BiddingHand.from(view.hand());
     var policy = new FirstBidPolicy(hand);
     if (own.size() != 1 || own.get(0).trump() == Trump.NO_TRUMP || own.get(0).points() < 15
-        || !policy.genuine(own.get(0)) || !FlexibleNoTrumpOpening.recoverableFirstTrickOrToss(view))
-      return List.of();
+        || !policy.genuine(own.get(0))) return List.of();
+    boolean canInviteRival = AuctionDealWeights.contextualEnabled()
+        && hand.hasMighty(Trump.NO_TRUMP) && !hand.hasJoker()
+        && FlexibleNoTrumpOpening.ordinaryWins(hand) >= 3
+        && java.util.Arrays.stream(Suit.values())
+            .filter(s -> hand.ordinaryTopRunLength(s, Trump.NO_TRUMP) > 0).count() >= 2;
+    if (!canInviteRival && !FlexibleNoTrumpOpening.recoverableFirstTrickOrToss(view)) return List.of();
     var counter = new BidOffer(new Bid(rival.bid().points(), Trump.NO_TRUMP));
     if (!legal.contains(counter)) return List.of();
     var offers = new java.util.ArrayList<BidOffer>();

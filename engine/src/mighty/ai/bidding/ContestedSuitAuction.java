@@ -305,7 +305,9 @@ public final class ContestedSuitAuction {
       totals.forEach((action, estimate) -> trace.fine("RECOVERY_REENTRY_REVIEW action=" + action
           + " mean=" + estimate.total() / pairs + " lowerVsPass="
           + PairedSettlementComparison.lowerGainBound(pass.sampleSettlements, estimate.sampleSettlements)
-          + " severe=" + estimate.risk.hasCollapsedBackRun()));
+          + " severe=" + estimate.risk.hasCollapsedBackRun()
+          + " allyBoards=" + estimate.bidderIsAlly().deals
+          + " opposingBoards=" + estimate.bidderIsOpponent().deals));
     }
     return completed < NAMED_COUNTER_MIN_PAIRS ? Optional.empty() : Optional.of(best);
   }
@@ -314,10 +316,13 @@ public final class ContestedSuitAuction {
     var early = EarlyAuctionPlan.assess(hand);
     boolean includedLatest = false;
     double likelihood = 1.0;
+    boolean contextual = observed.stream().anyMatch(e -> e.competitive() && e.offered().equals(latest));
     for (var entry : observed) {
+      if (contextual && !entry.offered().equals(latest)) continue;
       boolean latestEntry = entry.offered().equals(latest);
       includedLatest |= latestEntry;
-      double weight = early.likelihood(entry.previous(), entry.offered());
+      double weight = contextual && latestEntry ? AuctionDealWeights.competitiveAcceptance(hand, latest, entry.pressured())
+          : early.likelihood(entry.previous(), entry.offered());
       // Some natural jumps are not emitted by the early random model. Admit
       // real support for this suit/height, never an unconditioned rival hand.
       if (weight == 0 && latestEntry && genuinelySupportsReentryRival(hand, latest)) weight = 1;
@@ -446,18 +451,21 @@ public final class ContestedSuitAuction {
     return new StandingComparison(best, byProfile);
   }
 
-  private record ObservedBid(Bid previous, Bid offered) {}
+  private record ObservedBid(Bid previous, Bid offered, boolean competitive, boolean pressured) {}
 
   private static List<ObservedBid> modeledHistory(BiddingView view, PublicBid standing) {
     var observed = new ArrayList<ObservedBid>();
-    Bid previous = null;
+    PublicBid standingBefore = null;
     for (var entry : view.bidding().history()) {
       if (entry.action() instanceof BidOffer offer) {
         if (entry.seat().equals(standing.seat())
             && offer.bid().points() >= 15 && offer.bid().points() <= 16) {
-          observed.add(new ObservedBid(previous, offer.bid()));
+          Bid previous = standingBefore == null ? null : ((BidOffer) standingBefore.action()).bid();
+          observed.add(new ObservedBid(previous, offer.bid(), AuctionDealWeights.contextualEnabled()
+              && AuctionDealWeights.suitedChallenge(standingBefore, entry), AuctionDealWeights.contextualEnabled()
+              && AuctionDealWeights.sameSuitChallenge(standingBefore, entry)));
         }
-        previous = offer.bid();
+        standingBefore = entry;
       }
     }
     return observed;
@@ -555,18 +563,22 @@ public final class ContestedSuitAuction {
             .filter(e -> e.seat().equals(rival) && e.action() instanceof BidOffer).count() == 1;
     var responses = jokerDefense ? AuctionContinuation.lightPolicy(view.self()) : null;
     int targetPairs = namedKingCounter ? NAMED_COUNTER_MAX_PAIRS : CONTEST_MAX_PER_PROFILE;
+    boolean contextual = observed.stream().anyMatch(e -> e.competitive() && e.offered().equals(bid));
     for (int attempt = 0; attempt < CONTEST_DRAW_LIMIT && completed < targetPairs
         && deadline - System.nanoTime() > 0; attempt++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.DRAWS, 1);
       long drawStart = AuctionDiagnostics.start();
       Collections.shuffle(pool, random);
-      var plan = bid == null || bid.points() < 15
-          ? null : EarlyAuctionPlan.assess(BiddingHand.from(pool.subList(0, 10)));
+      var sampledRival = bid == null || bid.points() < 15 ? null : BiddingHand.from(pool.subList(0, 10));
+      var plan = sampledRival == null ? null : EarlyAuctionPlan.assess(sampledRival);
       if (firstDeclaration && attempt == DRAW_LIMIT && paired.isEmpty()) compatibility = true;
       double likelihood = 1.0;
       for (var entry : observed) {
-        double weight = plan.likelihood(entry.previous(), entry.offered());
+        if (contextual && !entry.offered().equals(bid)) continue;
+        double weight = contextual && entry.offered().equals(bid)
+            ? AuctionDealWeights.competitiveAcceptance(sampledRival, bid, entry.pressured())
+            : plan.likelihood(entry.previous(), entry.offered());
         if (modelPressure && weight == 0
             && plausiblePressure(BiddingHand.from(pool.subList(0, 10)), entry.previous(),
                 entry.offered(), jokerDefense)) {
