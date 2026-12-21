@@ -99,17 +99,13 @@ public final class ReturnStratifiedDeals {
     int samples = HAND - 1;
     int first = Math.max(0, samples - others);
     int last = Math.min(samples, successes);
-    double remaining = quantile * combinations(successes + others, samples);
+    double remaining = quantile * mighty.ai.analysis.Combinations.choose(successes + others, samples);
     for (int k = first; k < last; k++) {
-      remaining -= combinations(successes, k) * combinations(others, samples - k);
+      remaining -= mighty.ai.analysis.Combinations.choose(successes, k)
+          * mighty.ai.analysis.Combinations.choose(others, samples - k);
       if (remaining < 0) return k;
     }
     return last;
   }
 
-  private static double combinations(int n, int k) {
-    double result = 1;
-    for (int i = 1; i <= k; i++) result *= (double) (n - i + 1) / i;
-    return result;
-  }
 }

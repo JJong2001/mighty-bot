@@ -8,6 +8,19 @@ import org.junit.jupiter.api.Test;
 
 class DealSpaceTest {
   @Test
+  void everyDeckRowMatchesTheMultiplicativeIdentity() {
+    for (int n = 0; n <= 53; n++) {
+      long expected = 1;
+      for (int k = 0; k <= n; k++) {
+        assertEquals((double) expected, Combinations.choose(n, k));
+        expected = expected * (n - k) / (k + 1);
+      }
+    }
+    assertEquals(0, Combinations.choose(5, 6));
+    assertEquals(0, Combinations.choose(5, -1));
+  }
+
+  @Test
   void allSmallDomainsAgreeWithEnumerationIncludingBurial() {
     var cards = CardParser.parseList("SK SQ D3 JK");
     // 두 장, 한 장, 미확인 묻기 한 장. 전수 열거한 12개 물리 배분과 비교한다.
