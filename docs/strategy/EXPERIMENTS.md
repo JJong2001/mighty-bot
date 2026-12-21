@@ -92,3 +92,13 @@ E02가 이미 ON인 개인판의 5인 준비에서만 적용한다. 세 옵션 �
 | `mighty.experimental.preserveOperationalBurials` | 주력과 호출을 지키는 의미 있는 사이드 버림 한 쌍을 E02에 추가 |
 | `mighty.experimental.cacheCompletedRiskProofs` | 같은 실행 조건과 같은 기준 운영으로 끝난 위험 증명만 요청 내부에서 재사용 |
 | `mighty.experimental.sharedPreparationDeadline` | 기존 준비 시계의 일부를 공동 확증에 예약; 불완전한 위험 증명으로 상향하지 않음 |
+
+## D07: 조커 사용 기한 및 자원 관리
+
+| ID | JVM 설정 | 기본값 | 범위 |
+|---|---|---|---|
+| D07-A | `mighty.experimental.declarerJokerManagement` | OFF | 안전한 일반 회수와 조커의 후속 가치, 9·10구 쌍 비교 |
+| D07-B | `mighty.experimental.friendJokerManagement` | OFF | 확정 주공 승구 보존 및 공약 확정 가능한 마지막 조커 |
+| D07-C | `mighty.experimental.oppositionJokerManagement` | OFF | 9구 점수 투입과 조커 캡처의 실패선·마지막 구 비교 |
+
+실전과 경량 플레이 모두 같은 조건에서 작동한다. 기존 `trialJokerRecovery`를 제거하거나 활성화하지 않는다. [D07 감사와 재생 자료](../testing/fifteen-fight/d07-joker-management.md).

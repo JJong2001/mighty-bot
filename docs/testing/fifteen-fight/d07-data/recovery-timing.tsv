@@ -1,0 +1,4 @@
+TIMING	true	0	100	641.400	928.400	JokerFollow[]
+TIMING	true	1	100	725.400	1194.700	StandardPlay[card=HK, call=false]
+TIMING	false	0	100	438.800	738.300	StandardPlay[card=HK, call=false]
+TIMING	false	1	100	425.350	690.100	StandardPlay[card=HK, call=false]
