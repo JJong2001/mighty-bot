@@ -217,8 +217,40 @@ public final class RulePlayPolicy implements PlayPolicy {
   /**
    * 공약 비교용 대국에서 추가 가상 대국 없이 관측 기반 규칙으로 카드를 고릅니다.
    */
+  static final String TRIAL_JOKER_RECOVERY = "mighty.experimental.trialJokerRecovery";
+
   public Action chooseForContractTrial(View view) {
-    return usualDecision(view, false).action();
+    var baseline = usualDecision(view, false);
+    if (!Boolean.getBoolean(TRIAL_JOKER_RECOVERY) || baseline.action().card() != Joker.INSTANCE
+        || view.role() != Role.DECLARER || view.contract().trump() != Trump.NO_TRUMP
+        || view.trick().isEmpty() || view.context().history().isEmpty()) return baseline.action();
+    var facts = new PlayFacts(view, reuse);
+    return trialJokerRecovery(view, facts, policyCandidates(view, facts), baseline).action();
+  }
+
+  private static PlayDecision trialJokerRecovery(View view, PlayFacts facts, List<Action> legal,
+                                                PlayDecision baseline) {
+    var leader = view.trick().get(0).seat();
+    if (!facts.teams().isAlly(leader) || leader.equals(view.self())
+        || !view.hand().contains(Rules.mighty(Trump.NO_TRUMP))) return baseline;
+    var alternative = preserveSpecialControls(view, facts, legal, baseline);
+    if (alternative.action().equals(baseline.action())) return baseline;
+    var returnSuit = facts.conditions().leadSuit();
+    // An already safe ordinary cover leaves the immediate outcome unchanged.
+    // Preserve the Joker only with a separate suit where its choice of suit
+    // can advance a real run, and a distinct recovery card still available.
+    for (var suit : mighty.model.Suit.values()) {
+      if (suit == returnSuit) continue;
+      var held = view.hand().stream().filter(c -> c instanceof StandardCard card
+          && card.suit() == suit && !card.equals(Rules.mighty(Trump.NO_TRUMP)))
+          .map(StandardCard.class::cast).toList();
+      if (held.size() < 3) continue;
+      int high = held.stream().mapToInt(c -> c.rank().value()).max().orElseThrow();
+      long blockers = facts.cards().outsideCards(suit).stream()
+          .filter(c -> c.rank().value() > high).count();
+      if (blockers > 0 && blockers <= 2) return alternative;
+    }
+    return baseline;
   }
 
   PlayDecision usualDecision(View view) {
