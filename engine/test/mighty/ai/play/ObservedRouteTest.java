@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
 import mighty.game.Seat;
+import mighty.game.bidding.Bid;
 import mighty.game.friend.*;
 import mighty.model.*;
 import org.junit.jupiter.api.Test;
@@ -54,8 +55,11 @@ class ObservedRouteTest {
             new mighty.game.action.JokerLead(Suit.SPADE)), p(1, "S2"), p(2, "SA"), p(3, "S3"), p(4, "S5")),
         row(4, t, p(0, "S9"), p(1, "SK"), p(2, "S10"), p(3, "D2"), p(4, "D3")),
         row(5, t, p(1, "S8"), p(2, "D4"), p(3, "D5"), p(4, "D6"), p(0, "S7")));
-    var v = view(0, 0, t, 16, "SQ DA H6 H7 HJ", "C4 C6 DK",
-        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), history,
+    var bid = new Bid(16, t);
+    var hands = List.of("S4 S7 S9 SQ DA H5 H6 H7 HJ JK", "SJ C10 S2 SK S8 C3 S6 C2 C5 CK",
+        "H2 CJ SA S10 D4 C7 D7 D8 H8 H9", "H3 CQ S3 D2 D5 C8 D9 D10 H10 HQ",
+        "H4 CA S5 D3 D6 C9 DJ DQ HK HA");
+    var v = replay(bid, bid, SpecialFriend.FIRST_TRICK, hands, "C4 C6 DK", history,
         List.of(p(1, "C3"), p(2, "C7"), p(3, "C8"), p(4, "C9")));
     var facts = new PlayFacts(v);
     assertTrue(facts.locations().guaranteedInHand(new Seat(1), card("S6")));
@@ -65,11 +69,19 @@ class ObservedRouteTest {
     assertEquals(card("SQ"), policy.chooseForContractTrial(v).card());
     var next = new ArrayList<>(history);
     next.add(row(6, t, p(1, "C3"), p(2, "C7"), p(3, "C8"), p(4, "C9"), p(0, "SQ")));
-    var lead = view(0, 0, t, 16, "DA H6 H7 HJ", "C4 C6 DK",
-        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), next, List.of());
-    assertEquals(card("H6"), policy.choose(lead).card());
-    var spent = view(0, 0, t, 16, "DA H6 H7 HJ", "C4 C6 S6",
-        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), next, List.of());
+    var lead = replay(bid, bid, SpecialFriend.FIRST_TRICK, hands, "C4 C6 DK", next);
+    for (var play : List.of(policy.choose(lead), policy.chooseForContractTrial(lead))) {
+      assertTrue(play.card() instanceof StandardCard c && c.suit() == Suit.HEART
+          && c.points() == 0, play::toString);
+      var response = replay(bid, bid, SpecialFriend.FIRST_TRICK, hands, "C4 C6 DK", next,
+          List.of(new mighty.game.trick.PublicPlay(new Seat(0), play)));
+      assertEquals(new Seat(1), response.self());
+      assertTrue(new PlayFacts(response).winningActions().stream()
+          .anyMatch(a -> a.card().equals(card("S6"))));
+    }
+    var swapped = new ArrayList<>(hands);
+    swapped.set(1, hands.get(1).replace("S6", "DK"));
+    var spent = replay(bid, bid, SpecialFriend.FIRST_TRICK, swapped, "C4 C6 S6", next);
     var exhausted = new PlayFacts(spent);
     assertTrue(TrumpExchange.continueRuffs(spent, exhausted, exhausted.legalActions()).isEmpty());
   }
