@@ -1,0 +1,480 @@
+BOARD	fresh	0	20	5-SK-MIGHTY	0	1	36	-72	-36	36.000000	11	false	false	-1	0			[-72, 36, 36, 36, -36]	-
+BOARD	fresh	0	20	5-SK-MIGHTY	1	1	36	-72	-36	36.000000	11	false	false	-1	0	1	1	[-72, 36, 36, 36, -36]	-
+BOARD	fresh	0	20	5-SK-MIGHTY	2	1	36	-72	-36	36.000000	11	false	false	-1	0	123	123	[-72, 36, 36, 36, -36]	-
+BOARD	fresh	0	20	5-SK-MIGHTY	3	1	36	-72	-36	36.000000	11	false	false	-1	0	123	123	[-72, 36, 36, 36, -36]	-
+BOARD	fresh	0	20	5-SK-MIGHTY	4	1	36	-72	-36	36.000000	11	false	false	-1	0			[-72, 36, 36, 36, -36]	-
+BOARD	fresh	1	16	5-DA-JOKER	0	2	6	-12	-6	6.000000	13	false	false	-1	0			[-12, 6, 6, -6, 6]	-
+BOARD	fresh	1	16	5-DA-JOKER	1	2	6	-12	-6	6.000000	13	false	false	-1	0	2	2	[-12, 6, 6, -6, 6]	-
+BOARD	fresh	1	16	5-DA-JOKER	2	2	6	-12	-6	6.000000	13	false	false	-1	0	124	124	[-12, 6, 6, -6, 6]	-
+BOARD	fresh	1	16	5-DA-JOKER	3	2	6	-12	-6	6.000000	13	false	false	-1	0	124	124	[-12, 6, 6, -6, 6]	-
+BOARD	fresh	1	16	5-DA-JOKER	4	2	6	-12	-6	6.000000	13	false	false	-1	0			[-12, 6, 6, -6, 6]	-
+BOARD	fresh	2	20	5-HA-NAMED	0	3	16	-32	-16	16.000000	16	false	false	-1	0			[-32, 16, 16, 16, -16]	-
+BOARD	fresh	2	20	5-HA-NAMED	1	3	16	-32	-16	16.000000	16	false	false	-1	0	3	3	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	2	20	5-HA-NAMED	2	3	16	-32	-16	16.000000	16	false	false	-1	0	123	123	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	2	20	5-HA-NAMED	3	3	16	-32	-16	16.000000	16	false	false	-1	0	123	123	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	2	20	5-HA-NAMED	4	3	16	-32	-16	16.000000	16	false	false	-1	0			[-32, 16, 16, 16, -16]	-
+BOARD	fresh	3	17	5-CA-MIGHTY	0	2	8	-16	-8	8.000000	13	false	false	-1	0			[-16, -8, 8, 8, 8]	-
+BOARD	fresh	3	17	5-CA-MIGHTY	1	2	8	-16	-8	8.000000	13	false	false	-1	0	2	2	[-16, -8, 8, 8, 8]	-
+BOARD	fresh	3	17	5-CA-MIGHTY	2	2	8	-16	-8	8.000000	13	false	false	-1	0	234	234	[-16, -8, 8, 8, 8]	-
+BOARD	fresh	3	17	5-CA-MIGHTY	3	2	8	-16	-8	8.000000	13	false	false	-1	0	234	234	[-16, -8, 8, 8, 8]	-
+BOARD	fresh	3	17	5-CA-MIGHTY	4	2	8	-16	-8	8.000000	13	false	false	-1	0			[-16, -8, 8, 8, 8]	-
+BOARD	fresh	4	20	6-SK-JOKER	0	2	24	-48	-24	24.000000	14	false	false	-1	0			[-48, 24, 24, -24, 24]	-
+BOARD	fresh	4	20	6-SK-JOKER	1	2	24	-48	-24	24.000000	14	false	false	-1	0	2	2	[-48, 24, 24, -24, 24]	-
+BOARD	fresh	4	20	6-SK-JOKER	2	2	24	-48	-24	24.000000	14	false	false	-1	0	124	124	[-48, 24, 24, -24, 24]	-
+BOARD	fresh	4	20	6-SK-JOKER	3	2	24	-48	-24	24.000000	14	false	false	-1	0	124	124	[-48, 24, 24, -24, 24]	-
+BOARD	fresh	4	20	6-SK-JOKER	4	2	24	-48	-24	24.000000	14	false	false	-1	0			[-48, 24, 24, -24, 24]	-
+BOARD	fresh	5	18	6-DA-NAMED	0	4	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, -24, 24, -24]	-
+BOARD	fresh	5	18	6-DA-NAMED	1	4	-24	48	24	-24.000000	20	true	false	-1	0	4	4	[48, -24, -24, 24, -24]	-
+BOARD	fresh	5	18	6-DA-NAMED	2	4	-24	48	24	-24.000000	20	true	false	-1	0	124	124	[48, -24, -24, 24, -24]	-
+BOARD	fresh	5	18	6-DA-NAMED	3	4	-24	48	24	-24.000000	20	true	false	-1	0	124	124	[48, -24, -24, 24, -24]	-
+BOARD	fresh	5	18	6-DA-NAMED	4	4	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, -24, 24, -24]	-
+BOARD	fresh	6	20	6-HA-MIGHTY	0	2	16	-32	-16	16.000000	16	false	false	-1	0			[-32, -16, 16, 16, 16]	-
+BOARD	fresh	6	20	6-HA-MIGHTY	1	2	16	-32	-16	16.000000	16	false	false	-1	0	2	2	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	6	20	6-HA-MIGHTY	2	2	16	-32	-16	16.000000	16	false	false	34	1	234	234	[-32, -16, 16, 16, 16]	Frame[seat=4, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C5, call=false], guard=guard=DIAMOND] <- Frame[seat=4, trick=7, enabled=false, eligible=false, action=StandardPlay[card=D8, call=false], guard=]
+BOARD	fresh	6	20	6-HA-MIGHTY	3	2	16	-32	-16	16.000000	16	false	false	34	1	234	234	[-32, -16, 16, 16, 16]	Frame[seat=4, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C5, call=false], guard=guard=DIAMOND] <- Frame[seat=4, trick=7, enabled=false, eligible=false, action=StandardPlay[card=D8, call=false], guard=]
+BOARD	fresh	6	20	6-HA-MIGHTY	4	2	16	-32	-16	16.000000	16	false	false	-1	0			[-32, -16, 16, 16, 16]	-
+BOARD	fresh	7	19	6-CA-JOKER	0	2	10	-20	-10	10.000000	14	false	false	-1	0			[-20, 10, 10, -10, 10]	-
+BOARD	fresh	7	19	6-CA-JOKER	1	2	10	-20	-10	10.000000	14	false	false	-1	0	2	2	[-20, 10, 10, -10, 10]	-
+BOARD	fresh	7	19	6-CA-JOKER	2	2	10	-20	-10	10.000000	14	false	false	-1	0	124	124	[-20, 10, 10, -10, 10]	-
+BOARD	fresh	7	19	6-CA-JOKER	3	2	10	-20	-10	10.000000	14	false	false	-1	0	124	124	[-20, 10, 10, -10, 10]	-
+BOARD	fresh	7	19	6-CA-JOKER	4	2	10	-20	-10	10.000000	14	false	false	-1	0			[-20, 10, 10, -10, 10]	-
+BOARD	fresh	8	20	7-SK-NAMED	0	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	8	20	7-SK-NAMED	1	4	-40	80	40	-40.000000	20	true	false	-1	0	4	4	[80, 40, -40, -40, -40]	-
+BOARD	fresh	8	20	7-SK-NAMED	2	4	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	8	20	7-SK-NAMED	3	4	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	8	20	7-SK-NAMED	4	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	9	16	7-DA-MIGHTY	0	1	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	9	16	7-DA-MIGHTY	1	1	-20	40	20	-20.000000	20	true	false	-1	0	1	1	[40, -20, 20, -20, -20]	-
+BOARD	fresh	9	16	7-DA-MIGHTY	2	1	-20	40	20	-20.000000	20	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	9	16	7-DA-MIGHTY	3	1	-20	40	20	-20.000000	20	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	9	16	7-DA-MIGHTY	4	1	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	10	20	7-HA-JOKER	0	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	10	20	7-HA-JOKER	1	3	-40	80	40	-40.000000	20	true	false	-1	0	3	3	[80, 40, -40, -40, -40]	-
+BOARD	fresh	10	20	7-HA-JOKER	2	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	10	20	7-HA-JOKER	3	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	10	20	7-HA-JOKER	4	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	11	17	7-CA-NAMED	0	4	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, 22, -22, -22]	-
+BOARD	fresh	11	17	7-CA-NAMED	1	4	-22	44	22	-22.000000	20	true	false	-1	0	4	4	[44, -22, 22, -22, -22]	-
+BOARD	fresh	11	17	7-CA-NAMED	2	4	-22	44	22	-22.000000	20	true	false	-1	0	134	134	[44, -22, 22, -22, -22]	-
+BOARD	fresh	11	17	7-CA-NAMED	3	4	-22	44	22	-22.000000	20	true	false	-1	0	134	134	[44, -22, 22, -22, -22]	-
+BOARD	fresh	11	17	7-CA-NAMED	4	4	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, 22, -22, -22]	-
+BOARD	fresh	12	20	5-SK-MIGHTY	0	2	20	-40	-20	20.000000	15	false	false	-1	0			[-40, -20, 20, 20, 20]	-
+BOARD	fresh	12	20	5-SK-MIGHTY	1	2	20	-40	-20	20.000000	15	false	false	-1	0	2	2	[-40, -20, 20, 20, 20]	-
+BOARD	fresh	12	20	5-SK-MIGHTY	2	2	20	-40	-20	20.000000	15	false	false	-1	0	234	234	[-40, -20, 20, 20, 20]	-
+BOARD	fresh	12	20	5-SK-MIGHTY	3	2	20	-40	-20	20.000000	15	false	false	-1	0	234	234	[-40, -20, 20, 20, 20]	-
+BOARD	fresh	12	20	5-SK-MIGHTY	4	2	20	-40	-20	20.000000	15	false	false	-1	0			[-40, -20, 20, 20, 20]	-
+BOARD	fresh	13	18	5-DK-JOKER	0	2	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, -24, -24, 24]	-
+BOARD	fresh	13	18	5-DK-JOKER	1	2	-24	48	24	-24.000000	20	true	false	-1	0	2	2	[48, -24, -24, -24, 24]	-
+BOARD	fresh	13	18	5-DK-JOKER	2	2	-24	48	24	-24.000000	20	true	false	-1	0	123	123	[48, -24, -24, -24, 24]	-
+BOARD	fresh	13	18	5-DK-JOKER	3	2	-24	48	24	-24.000000	20	true	false	-1	0	123	123	[48, -24, -24, -24, 24]	-
+BOARD	fresh	13	18	5-DK-JOKER	4	2	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, -24, -24, 24]	-
+BOARD	fresh	14	20	5-HK-NAMED	0	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	14	20	5-HK-NAMED	1	4	-40	80	40	-40.000000	20	true	false	-1	0	4	4	[80, -40, 40, -40, -40]	-
+BOARD	fresh	14	20	5-HK-NAMED	2	4	-40	80	40	-40.000000	20	true	false	26	1	134	134	[80, -40, 40, -40, -40]	Frame[seat=1, trick=6, enabled=true, eligible=true, action=StandardPlay[card=D7, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S7, call=false], guard=]
+BOARD	fresh	14	20	5-HK-NAMED	3	4	-40	80	40	-40.000000	20	true	false	26	1	134	134	[80, -40, 40, -40, -40]	Frame[seat=1, trick=6, enabled=true, eligible=true, action=StandardPlay[card=D7, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S7, call=false], guard=]
+BOARD	fresh	14	20	5-HK-NAMED	4	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	15	19	5-CK-MIGHTY	0	1	6	-12	-6	6.000000	16	false	false	-1	0			[-12, 6, -6, 6, 6]	-
+BOARD	fresh	15	19	5-CK-MIGHTY	1	1	6	-12	-6	6.000000	16	false	false	-1	0	1	1	[-12, 6, -6, 6, 6]	-
+BOARD	fresh	15	19	5-CK-MIGHTY	2	1	6	-12	-6	6.000000	16	false	false	-1	0	134	134	[-12, 6, -6, 6, 6]	-
+BOARD	fresh	15	19	5-CK-MIGHTY	3	1	6	-12	-6	6.000000	16	false	false	-1	0	134	134	[-12, 6, -6, 6, 6]	-
+BOARD	fresh	15	19	5-CK-MIGHTY	4	1	6	-12	-6	6.000000	16	false	false	-1	0			[-12, 6, -6, 6, 6]	-
+BOARD	fresh	16	20	6-SK-JOKER	0	3	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 53, -40, 53, 54]	-
+BOARD	fresh	16	20	6-SK-JOKER	1	3	53	-120	-40	53.333333	10	false	true	-1	0	3	3	[-120, 53, -40, 53, 54]	-
+BOARD	fresh	16	20	6-SK-JOKER	2	3	53	-120	-40	53.333333	10	false	true	-1	0	134	134	[-120, 53, -40, 53, 54]	-
+BOARD	fresh	16	20	6-SK-JOKER	3	3	53	-120	-40	53.333333	10	false	true	-1	0	134	134	[-120, 53, -40, 53, 54]	-
+BOARD	fresh	16	20	6-SK-JOKER	4	3	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 53, -40, 53, 54]	-
+BOARD	fresh	17	16	6-DK-NAMED	0	4	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	17	16	6-DK-NAMED	1	4	-20	40	20	-20.000000	20	true	false	-1	0	4	4	[40, -20, 20, -20, -20]	-
+BOARD	fresh	17	16	6-DK-NAMED	2	4	-20	40	20	-20.000000	20	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	17	16	6-DK-NAMED	3	4	-20	40	20	-20.000000	20	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	17	16	6-DK-NAMED	4	4	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	18	20	6-HK-MIGHTY	0	1	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	18	20	6-HK-MIGHTY	1	1	-40	80	40	-40.000000	20	true	false	31	1	1	1	[80, -40, 40, -40, -40]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C8, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=SJ, call=false], guard=]
+BOARD	fresh	18	20	6-HK-MIGHTY	2	1	-40	80	40	-40.000000	20	true	false	31	1	134	134	[80, -40, 40, -40, -40]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C8, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=SJ, call=false], guard=]
+BOARD	fresh	18	20	6-HK-MIGHTY	3	1	-40	80	40	-40.000000	20	true	false	31	1	134	134	[80, -40, 40, -40, -40]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C8, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=SJ, call=false], guard=]
+BOARD	fresh	18	20	6-HK-MIGHTY	4	1	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	19	17	6-CK-JOKER	0	3	2	-4	-2	2.000000	16	false	false	-1	0			[-4, -2, 2, 2, 2]	-
+BOARD	fresh	19	17	6-CK-JOKER	1	3	2	-4	-2	2.000000	16	false	false	28	1	3	3	[-4, -2, 2, 2, 2]	Frame[seat=3, trick=6, enabled=true, eligible=true, action=StandardPlay[card=H6, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S8, call=false], guard=]
+BOARD	fresh	19	17	6-CK-JOKER	2	3	2	-4	-2	2.000000	16	false	false	28	1	234	234	[-4, -2, 2, 2, 2]	Frame[seat=3, trick=6, enabled=true, eligible=true, action=StandardPlay[card=H6, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S8, call=false], guard=]
+BOARD	fresh	19	17	6-CK-JOKER	3	3	2	-4	-2	2.000000	16	false	false	28	1	234	234	[-4, -2, 2, 2, 2]	Frame[seat=3, trick=6, enabled=true, eligible=true, action=StandardPlay[card=H6, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S8, call=false], guard=]
+BOARD	fresh	19	17	6-CK-JOKER	4	3	2	-4	-2	2.000000	16	false	false	-1	0			[-4, -2, 2, 2, 2]	-
+BOARD	fresh	20	20	7-SK-NAMED	0	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, 40, -40]	-
+BOARD	fresh	20	20	7-SK-NAMED	1	4	-40	80	40	-40.000000	20	true	false	-1	0	4	4	[80, -40, -40, 40, -40]	-
+BOARD	fresh	20	20	7-SK-NAMED	2	4	-40	80	40	-40.000000	20	true	false	-1	0	124	124	[80, -40, -40, 40, -40]	-
+BOARD	fresh	20	20	7-SK-NAMED	3	4	-40	80	40	-40.000000	20	true	false	-1	0	124	124	[80, -40, -40, 40, -40]	-
+BOARD	fresh	20	20	7-SK-NAMED	4	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, 40, -40]	-
+BOARD	fresh	21	18	7-DK-MIGHTY	0	2	-24	48	24	-24.000000	20	true	false	-1	0			[48, 24, -24, -24, -24]	-
+BOARD	fresh	21	18	7-DK-MIGHTY	1	2	-24	48	24	-24.000000	20	true	false	-1	0	2	2	[48, 24, -24, -24, -24]	-
+BOARD	fresh	21	18	7-DK-MIGHTY	2	2	-24	48	24	-24.000000	20	true	false	-1	0	234	234	[48, 24, -24, -24, -24]	-
+BOARD	fresh	21	18	7-DK-MIGHTY	3	2	-24	48	24	-24.000000	20	true	false	-1	0	234	234	[48, 24, -24, -24, -24]	-
+BOARD	fresh	21	18	7-DK-MIGHTY	4	2	-24	48	24	-24.000000	20	true	false	-1	0			[48, 24, -24, -24, -24]	-
+BOARD	fresh	22	20	7-HK-JOKER	0	2	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, 40, -40]	-
+BOARD	fresh	22	20	7-HK-JOKER	1	2	-40	80	40	-40.000000	20	true	false	-1	0	2	2	[80, -40, -40, 40, -40]	-
+BOARD	fresh	22	20	7-HK-JOKER	2	2	-40	80	40	-40.000000	20	true	false	-1	0	124	124	[80, -40, -40, 40, -40]	-
+BOARD	fresh	22	20	7-HK-JOKER	3	2	-40	80	40	-40.000000	20	true	false	-1	0	124	124	[80, -40, -40, 40, -40]	-
+BOARD	fresh	22	20	7-HK-JOKER	4	2	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, 40, -40]	-
+BOARD	fresh	23	19	7-CK-NAMED	0	4	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, -26, 26, -26]	-
+BOARD	fresh	23	19	7-CK-NAMED	1	4	-26	52	26	-26.000000	20	true	false	-1	0	4	4	[52, -26, -26, 26, -26]	-
+BOARD	fresh	23	19	7-CK-NAMED	2	4	-26	52	26	-26.000000	20	true	false	-1	0	124	124	[52, -26, -26, 26, -26]	-
+BOARD	fresh	23	19	7-CK-NAMED	3	4	-26	52	26	-26.000000	20	true	false	-1	0	124	124	[52, -26, -26, 26, -26]	-
+BOARD	fresh	23	19	7-CK-NAMED	4	4	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, -26, 26, -26]	-
+BOARD	fresh	24	20	5-SQ-MIGHTY	0	2	24	-48	-24	24.000000	14	false	false	-1	0			[-48, -24, 24, 24, 24]	-
+BOARD	fresh	24	20	5-SQ-MIGHTY	1	2	24	-48	-24	24.000000	14	false	false	-1	0	2	2	[-48, -24, 24, 24, 24]	-
+BOARD	fresh	24	20	5-SQ-MIGHTY	2	2	24	-48	-24	24.000000	14	false	false	-1	0	234	234	[-48, -24, 24, 24, 24]	-
+BOARD	fresh	24	20	5-SQ-MIGHTY	3	2	24	-48	-24	24.000000	14	false	false	-1	0	234	234	[-48, -24, 24, 24, 24]	-
+BOARD	fresh	24	20	5-SQ-MIGHTY	4	2	24	-48	-24	24.000000	14	false	false	-1	0			[-48, -24, 24, 24, 24]	-
+BOARD	fresh	25	16	5-DQ-JOKER	0	3	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, 14, -14, -14]	-
+BOARD	fresh	25	16	5-DQ-JOKER	1	3	-14	28	14	-14.000000	17	true	false	-1	0	3	3	[28, -14, 14, -14, -14]	-
+BOARD	fresh	25	16	5-DQ-JOKER	2	3	-14	28	14	-14.000000	17	true	false	-1	0	134	134	[28, -14, 14, -14, -14]	-
+BOARD	fresh	25	16	5-DQ-JOKER	3	3	-14	28	14	-14.000000	17	true	false	-1	0	134	134	[28, -14, 14, -14, -14]	-
+BOARD	fresh	25	16	5-DQ-JOKER	4	3	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, 14, -14, -14]	-
+BOARD	fresh	26	20	5-HQ-NAMED	0	4	16	-32	-16	16.000000	16	false	false	-1	0			[-32, -16, 16, 16, 16]	-
+BOARD	fresh	26	20	5-HQ-NAMED	1	4	16	-32	-16	16.000000	16	false	false	-1	0	4	4	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	26	20	5-HQ-NAMED	2	4	16	-32	-16	16.000000	16	false	false	-1	0	234	234	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	26	20	5-HQ-NAMED	3	4	16	-32	-16	16.000000	16	false	false	-1	0	234	234	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	26	20	5-HQ-NAMED	4	4	16	-32	-16	16.000000	16	false	false	-1	0			[-32, -16, 16, 16, 16]	-
+BOARD	fresh	27	17	5-CQ-MIGHTY	0	2	2	-4	-2	2.000000	16	false	false	-1	0			[-4, -2, 2, 2, 2]	-
+BOARD	fresh	27	17	5-CQ-MIGHTY	1	2	2	-4	-2	2.000000	16	false	false	-1	0	2	2	[-4, -2, 2, 2, 2]	-
+BOARD	fresh	27	17	5-CQ-MIGHTY	2	2	2	-4	-2	2.000000	16	false	false	-1	0	234	234	[-4, -2, 2, 2, 2]	-
+BOARD	fresh	27	17	5-CQ-MIGHTY	3	2	2	-4	-2	2.000000	16	false	false	-1	0	234	234	[-4, -2, 2, 2, 2]	-
+BOARD	fresh	27	17	5-CQ-MIGHTY	4	2	2	-4	-2	2.000000	16	false	false	-1	0			[-4, -2, 2, 2, 2]	-
+BOARD	fresh	28	20	6-SQ-JOKER	0	3	53	-120	-40	53.333333	7	false	true	-1	0			[-120, -40, 53, 53, 54]	-
+BOARD	fresh	28	20	6-SQ-JOKER	1	3	53	-120	-40	53.333333	7	false	true	-1	0	3	3	[-120, -40, 53, 53, 54]	-
+BOARD	fresh	28	20	6-SQ-JOKER	2	3	53	-120	-40	53.333333	7	false	true	-1	0	234	234	[-120, -40, 53, 53, 54]	-
+BOARD	fresh	28	20	6-SQ-JOKER	3	3	53	-120	-40	53.333333	7	false	true	-1	0	234	234	[-120, -40, 53, 53, 54]	-
+BOARD	fresh	28	20	6-SQ-JOKER	4	3	53	-120	-40	53.333333	7	false	true	-1	0			[-120, -40, 53, 53, 54]	-
+BOARD	fresh	29	18	6-DQ-NAMED	0	4	-24	48	24	-24.000000	20	true	false	-1	0			[48, 24, -24, -24, -24]	-
+BOARD	fresh	29	18	6-DQ-NAMED	1	4	-24	48	24	-24.000000	20	true	false	-1	0	4	4	[48, 24, -24, -24, -24]	-
+BOARD	fresh	29	18	6-DQ-NAMED	2	4	-24	48	24	-24.000000	20	true	false	-1	0	234	234	[48, 24, -24, -24, -24]	-
+BOARD	fresh	29	18	6-DQ-NAMED	3	4	-24	48	24	-24.000000	20	true	false	-1	0	234	234	[48, 24, -24, -24, -24]	-
+BOARD	fresh	29	18	6-DQ-NAMED	4	4	-24	48	24	-24.000000	20	true	false	-1	0			[48, 24, -24, -24, -24]	-
+BOARD	fresh	30	20	6-HQ-MIGHTY	0	2	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	30	20	6-HQ-MIGHTY	1	2	-40	80	40	-40.000000	20	true	false	-1	0	2	2	[80, 40, -40, -40, -40]	-
+BOARD	fresh	30	20	6-HQ-MIGHTY	2	2	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	30	20	6-HQ-MIGHTY	3	2	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	30	20	6-HQ-MIGHTY	4	2	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	31	19	6-CQ-JOKER	0	2	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, -26, 26, -26]	-
+BOARD	fresh	31	19	6-CQ-JOKER	1	2	-26	52	26	-26.000000	20	true	false	-1	0	2	2	[52, -26, -26, 26, -26]	-
+BOARD	fresh	31	19	6-CQ-JOKER	2	2	-26	52	26	-26.000000	20	true	false	-1	0	124	124	[52, -26, -26, 26, -26]	-
+BOARD	fresh	31	19	6-CQ-JOKER	3	2	-26	52	26	-26.000000	20	true	false	-1	0	124	124	[52, -26, -26, 26, -26]	-
+BOARD	fresh	31	19	6-CQ-JOKER	4	2	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, -26, 26, -26]	-
+BOARD	fresh	32	20	7-SQ-NAMED	0	4	28	-56	-28	28.000000	13	false	false	-1	0			[-56, 28, 28, -28, 28]	-
+BOARD	fresh	32	20	7-SQ-NAMED	1	4	28	-56	-28	28.000000	13	false	false	-1	0	4	4	[-56, 28, 28, -28, 28]	-
+BOARD	fresh	32	20	7-SQ-NAMED	2	4	28	-56	-28	28.000000	13	false	false	-1	0	124	124	[-56, 28, 28, -28, 28]	-
+BOARD	fresh	32	20	7-SQ-NAMED	3	4	28	-56	-28	28.000000	13	false	false	-1	0	124	124	[-56, 28, 28, -28, 28]	-
+BOARD	fresh	32	20	7-SQ-NAMED	4	4	28	-56	-28	28.000000	13	false	false	-1	0			[-56, 28, 28, -28, 28]	-
+BOARD	fresh	33	16	7-DQ-MIGHTY	0	1	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	33	16	7-DQ-MIGHTY	1	1	-20	40	20	-20.000000	20	true	false	-1	0	1	1	[40, -20, 20, -20, -20]	-
+BOARD	fresh	33	16	7-DQ-MIGHTY	2	1	-20	40	20	-20.000000	20	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	33	16	7-DQ-MIGHTY	3	1	-20	40	20	-20.000000	20	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	33	16	7-DQ-MIGHTY	4	1	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	34	20	7-HQ-JOKER	0	2	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, 12, 12, -12]	-
+BOARD	fresh	34	20	7-HQ-JOKER	1	2	12	-24	-12	12.000000	17	false	false	-1	0	2	2	[-24, 12, 12, 12, -12]	-
+BOARD	fresh	34	20	7-HQ-JOKER	2	2	8	-16	-8	8.000000	18	false	false	31	1	123	123	[-16, 8, 8, 8, -8]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=D8, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=S10, call=false], guard=]
+BOARD	fresh	34	20	7-HQ-JOKER	3	2	8	-16	-8	8.000000	18	false	false	31	1	123	123	[-16, 8, 8, 8, -8]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=D8, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=S10, call=false], guard=]
+BOARD	fresh	34	20	7-HQ-JOKER	4	2	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, 12, 12, -12]	-
+BOARD	fresh	35	17	7-CQ-NAMED	0	4	-20	40	20	-20.000000	19	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	35	17	7-CQ-NAMED	1	4	-20	40	20	-20.000000	19	true	false	-1	0	4	4	[40, -20, 20, -20, -20]	-
+BOARD	fresh	35	17	7-CQ-NAMED	2	4	-20	40	20	-20.000000	19	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	35	17	7-CQ-NAMED	3	4	-20	40	20	-20.000000	19	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	35	17	7-CQ-NAMED	4	4	-20	40	20	-20.000000	19	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	36	20	5-SJ-MIGHTY	0	1	32	-64	-32	32.000000	12	false	false	-1	0			[-64, 32, 32, 32, -32]	-
+BOARD	fresh	36	20	5-SJ-MIGHTY	1	1	32	-64	-32	32.000000	12	false	false	-1	0	1	1	[-64, 32, 32, 32, -32]	-
+BOARD	fresh	36	20	5-SJ-MIGHTY	2	1	32	-64	-32	32.000000	12	false	false	-1	0	123	123	[-64, 32, 32, 32, -32]	-
+BOARD	fresh	36	20	5-SJ-MIGHTY	3	1	32	-64	-32	32.000000	12	false	false	-1	0	123	123	[-64, 32, 32, 32, -32]	-
+BOARD	fresh	36	20	5-SJ-MIGHTY	4	1	32	-64	-32	32.000000	12	false	false	-1	0			[-64, 32, 32, 32, -32]	-
+BOARD	fresh	37	18	5-DJ-JOKER	0	2	2	-4	-2	2.000000	17	false	false	-1	0			[-4, 2, 2, -2, 2]	-
+BOARD	fresh	37	18	5-DJ-JOKER	1	2	2	-4	-2	2.000000	17	false	false	-1	0	2	2	[-4, 2, 2, -2, 2]	-
+BOARD	fresh	37	18	5-DJ-JOKER	2	2	-20	40	20	-20.000000	18	true	false	41	1	124	124	[40, -20, -20, 20, -20]	Frame[seat=1, trick=9, enabled=true, eligible=true, action=StandardPlay[card=CK, call=false], guard=guard=HEART] <- Frame[seat=1, trick=9, enabled=false, eligible=false, action=StandardPlay[card=H10, call=false], guard=]
+BOARD	fresh	37	18	5-DJ-JOKER	3	2	-20	40	20	-20.000000	18	true	false	41	1	124	124	[40, -20, -20, 20, -20]	Frame[seat=1, trick=9, enabled=true, eligible=true, action=StandardPlay[card=CK, call=false], guard=guard=HEART] <- Frame[seat=1, trick=9, enabled=false, eligible=false, action=StandardPlay[card=H10, call=false], guard=]
+BOARD	fresh	37	18	5-DJ-JOKER	4	2	2	-4	-2	2.000000	17	false	false	-1	0			[-4, 2, 2, -2, 2]	-
+BOARD	fresh	38	20	5-HJ-NAMED	0	4	16	-32	-16	16.000000	16	false	false	-1	0			[-32, 16, -16, 16, 16]	-
+BOARD	fresh	38	20	5-HJ-NAMED	1	4	16	-32	-16	16.000000	16	false	false	39	1	4	4	[-32, 16, -16, 16, 16]	Frame[seat=4, trick=8, enabled=true, eligible=true, action=StandardPlay[card=D10, call=false], guard=guard=CLUB] <- Frame[seat=4, trick=8, enabled=false, eligible=false, action=StandardPlay[card=CK, call=false], guard=]
+BOARD	fresh	38	20	5-HJ-NAMED	2	4	16	-32	-16	16.000000	16	false	false	39	1	134	134	[-32, 16, -16, 16, 16]	Frame[seat=4, trick=8, enabled=true, eligible=true, action=StandardPlay[card=D10, call=false], guard=guard=CLUB] <- Frame[seat=4, trick=8, enabled=false, eligible=false, action=StandardPlay[card=CK, call=false], guard=]
+BOARD	fresh	38	20	5-HJ-NAMED	3	4	16	-32	-16	16.000000	16	false	false	39	1	134	134	[-32, 16, -16, 16, 16]	Frame[seat=4, trick=8, enabled=true, eligible=true, action=StandardPlay[card=D10, call=false], guard=guard=CLUB] <- Frame[seat=4, trick=8, enabled=false, eligible=false, action=StandardPlay[card=CK, call=false], guard=]
+BOARD	fresh	38	20	5-HJ-NAMED	4	4	16	-32	-16	16.000000	16	false	false	-1	0			[-32, 16, -16, 16, 16]	-
+BOARD	fresh	39	19	5-CJ-MIGHTY	0	1	2	-4	-2	2.000000	18	false	false	-1	0			[-4, 2, -2, 2, 2]	-
+BOARD	fresh	39	19	5-CJ-MIGHTY	1	1	2	-4	-2	2.000000	18	false	false	-1	0	1	1	[-4, 2, -2, 2, 2]	-
+BOARD	fresh	39	19	5-CJ-MIGHTY	2	1	2	-4	-2	2.000000	18	false	false	-1	0	134	134	[-4, 2, -2, 2, 2]	-
+BOARD	fresh	39	19	5-CJ-MIGHTY	3	1	2	-4	-2	2.000000	18	false	false	-1	0	134	134	[-4, 2, -2, 2, 2]	-
+BOARD	fresh	39	19	5-CJ-MIGHTY	4	1	2	-4	-2	2.000000	18	false	false	-1	0			[-4, 2, -2, 2, 2]	-
+BOARD	fresh	40	20	6-SJ-JOKER	0	3	53	-120	-40	53.333333	6	false	true	-1	0			[-120, -40, 54, 53, 53]	-
+BOARD	fresh	40	20	6-SJ-JOKER	1	3	53	-120	-40	53.333333	6	false	true	-1	0	3	3	[-120, -40, 54, 53, 53]	-
+BOARD	fresh	40	20	6-SJ-JOKER	2	3	53	-120	-40	53.333333	6	false	true	-1	0	234	234	[-120, -40, 54, 53, 53]	-
+BOARD	fresh	40	20	6-SJ-JOKER	3	3	53	-120	-40	53.333333	6	false	true	-1	0	234	234	[-120, -40, 54, 53, 53]	-
+BOARD	fresh	40	20	6-SJ-JOKER	4	3	53	-120	-40	53.333333	6	false	true	-1	0			[-120, -40, 54, 53, 53]	-
+BOARD	fresh	41	16	6-DJ-NAMED	0	4	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, -14, 14, -14]	-
+BOARD	fresh	41	16	6-DJ-NAMED	1	4	-14	28	14	-14.000000	17	true	false	-1	0	4	4	[28, -14, -14, 14, -14]	-
+BOARD	fresh	41	16	6-DJ-NAMED	2	4	-14	28	14	-14.000000	17	true	false	-1	0	124	124	[28, -14, -14, 14, -14]	-
+BOARD	fresh	41	16	6-DJ-NAMED	3	4	-14	28	14	-14.000000	17	true	false	-1	0	124	124	[28, -14, -14, 14, -14]	-
+BOARD	fresh	41	16	6-DJ-NAMED	4	4	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, -14, 14, -14]	-
+BOARD	fresh	42	20	6-HJ-MIGHTY	0	1	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 53, -40, 54, 53]	-
+BOARD	fresh	42	20	6-HJ-MIGHTY	1	1	53	-120	-40	53.333333	10	false	true	-1	0	1	1	[-120, 53, -40, 54, 53]	-
+BOARD	fresh	42	20	6-HJ-MIGHTY	2	1	53	-120	-40	53.333333	10	false	true	-1	0	134	134	[-120, 53, -40, 54, 53]	-
+BOARD	fresh	42	20	6-HJ-MIGHTY	3	1	53	-120	-40	53.333333	10	false	true	-1	0	134	134	[-120, 53, -40, 54, 53]	-
+BOARD	fresh	42	20	6-HJ-MIGHTY	4	1	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 53, -40, 54, 53]	-
+BOARD	fresh	43	17	6-CJ-JOKER	0	2	-16	32	16	-16.000000	17	true	false	-1	0			[32, -16, -16, -16, 16]	-
+BOARD	fresh	43	17	6-CJ-JOKER	1	2	-16	32	16	-16.000000	17	true	false	-1	0	2	2	[32, -16, -16, -16, 16]	-
+BOARD	fresh	43	17	6-CJ-JOKER	2	2	-16	32	16	-16.000000	17	true	false	-1	0	123	123	[32, -16, -16, -16, 16]	-
+BOARD	fresh	43	17	6-CJ-JOKER	3	2	-16	32	16	-16.000000	17	true	false	-1	0	123	123	[32, -16, -16, -16, 16]	-
+BOARD	fresh	43	17	6-CJ-JOKER	4	2	-16	32	16	-16.000000	17	true	false	-1	0			[32, -16, -16, -16, 16]	-
+BOARD	fresh	44	20	7-SJ-NAMED	0	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	44	20	7-SJ-NAMED	1	4	-40	80	40	-40.000000	20	true	false	-1	0	4	4	[80, -40, 40, -40, -40]	-
+BOARD	fresh	44	20	7-SJ-NAMED	2	4	-40	80	40	-40.000000	20	true	false	-1	0	134	134	[80, -40, 40, -40, -40]	-
+BOARD	fresh	44	20	7-SJ-NAMED	3	4	-40	80	40	-40.000000	20	true	false	-1	0	134	134	[80, -40, 40, -40, -40]	-
+BOARD	fresh	44	20	7-SJ-NAMED	4	4	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	45	18	7-DJ-MIGHTY	0	1	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, 24, -24, -24]	-
+BOARD	fresh	45	18	7-DJ-MIGHTY	1	1	-24	48	24	-24.000000	20	true	false	-1	0	1	1	[48, -24, 24, -24, -24]	-
+BOARD	fresh	45	18	7-DJ-MIGHTY	2	1	-24	48	24	-24.000000	20	true	false	-1	0	134	134	[48, -24, 24, -24, -24]	-
+BOARD	fresh	45	18	7-DJ-MIGHTY	3	1	-24	48	24	-24.000000	20	true	false	-1	0	134	134	[48, -24, 24, -24, -24]	-
+BOARD	fresh	45	18	7-DJ-MIGHTY	4	1	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, 24, -24, -24]	-
+BOARD	fresh	46	20	7-HJ-JOKER	0	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	46	20	7-HJ-JOKER	1	3	-40	80	40	-40.000000	20	true	false	-1	0	3	3	[80, -40, 40, -40, -40]	-
+BOARD	fresh	46	20	7-HJ-JOKER	2	3	-40	80	40	-40.000000	20	true	false	-1	0	134	134	[80, -40, 40, -40, -40]	-
+BOARD	fresh	46	20	7-HJ-JOKER	3	3	-40	80	40	-40.000000	20	true	false	-1	0	134	134	[80, -40, 40, -40, -40]	-
+BOARD	fresh	46	20	7-HJ-JOKER	4	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, 40, -40, -40]	-
+BOARD	fresh	47	19	7-CJ-NAMED	0	3	4	-8	-4	4.000000	17	false	false	-1	0			[-8, 4, 4, 4, -4]	-
+BOARD	fresh	47	19	7-CJ-NAMED	1	3	4	-8	-4	4.000000	17	false	false	-1	0	3	3	[-8, 4, 4, 4, -4]	-
+BOARD	fresh	47	19	7-CJ-NAMED	2	3	4	-8	-4	4.000000	17	false	false	-1	0	123	123	[-8, 4, 4, 4, -4]	-
+BOARD	fresh	47	19	7-CJ-NAMED	3	3	4	-8	-4	4.000000	17	false	false	-1	0	123	123	[-8, 4, 4, 4, -4]	-
+BOARD	fresh	47	19	7-CJ-NAMED	4	3	4	-8	-4	4.000000	17	false	false	-1	0			[-8, 4, 4, 4, -4]	-
+BOARD	fresh	48	20	5-SK-JOKER	0	1	16	-32	-16	16.000000	16	false	false	-1	0			[-32, 16, 16, 16, -16]	-
+BOARD	fresh	48	20	5-SK-JOKER	1	1	16	-32	-16	16.000000	16	false	false	-1	0	1	1	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	48	20	5-SK-JOKER	2	1	16	-32	-16	16.000000	16	false	false	-1	0	123	123	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	48	20	5-SK-JOKER	3	1	16	-32	-16	16.000000	16	false	false	-1	0	123	123	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	48	20	5-SK-JOKER	4	1	16	-32	-16	16.000000	16	false	false	-1	0			[-32, 16, 16, 16, -16]	-
+BOARD	fresh	49	16	5-DA-NAMED	0	3	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, 14, -14, -14]	-
+BOARD	fresh	49	16	5-DA-NAMED	1	3	-14	28	14	-14.000000	17	true	false	-1	0	3	3	[28, -14, 14, -14, -14]	-
+BOARD	fresh	49	16	5-DA-NAMED	2	3	-14	28	14	-14.000000	17	true	false	-1	0	134	134	[28, -14, 14, -14, -14]	-
+BOARD	fresh	49	16	5-DA-NAMED	3	3	-14	28	14	-14.000000	17	true	false	-1	0	134	134	[28, -14, 14, -14, -14]	-
+BOARD	fresh	49	16	5-DA-NAMED	4	3	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, 14, -14, -14]	-
+BOARD	fresh	50	20	5-HA-MIGHTY	0	4	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, 12, -12, 12]	-
+BOARD	fresh	50	20	5-HA-MIGHTY	1	4	12	-24	-12	12.000000	17	false	false	-1	0	4	4	[-24, 12, 12, -12, 12]	-
+BOARD	fresh	50	20	5-HA-MIGHTY	2	4	12	-24	-12	12.000000	17	false	false	-1	0	124	124	[-24, 12, 12, -12, 12]	-
+BOARD	fresh	50	20	5-HA-MIGHTY	3	4	12	-24	-12	12.000000	17	false	false	-1	0	124	124	[-24, 12, 12, -12, 12]	-
+BOARD	fresh	50	20	5-HA-MIGHTY	4	4	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, 12, -12, 12]	-
+BOARD	fresh	51	17	5-CA-JOKER	0	1	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, -22, -22, 22]	-
+BOARD	fresh	51	17	5-CA-JOKER	1	1	-22	44	22	-22.000000	20	true	false	-1	0	1	1	[44, -22, -22, -22, 22]	-
+BOARD	fresh	51	17	5-CA-JOKER	2	1	-22	44	22	-22.000000	20	true	false	-1	0	123	123	[44, -22, -22, -22, 22]	-
+BOARD	fresh	51	17	5-CA-JOKER	3	1	-22	44	22	-22.000000	20	true	false	-1	0	123	123	[44, -22, -22, -22, 22]	-
+BOARD	fresh	51	17	5-CA-JOKER	4	1	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, -22, -22, 22]	-
+BOARD	fresh	52	20	6-SK-NAMED	0	2	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 54, 53, -40, 53]	-
+BOARD	fresh	52	20	6-SK-NAMED	1	2	53	-120	-40	53.333333	10	false	true	-1	0	2	2	[-120, 54, 53, -40, 53]	-
+BOARD	fresh	52	20	6-SK-NAMED	2	2	53	-120	-40	53.333333	10	false	true	-1	0	124	124	[-120, 54, 53, -40, 53]	-
+BOARD	fresh	52	20	6-SK-NAMED	3	2	53	-120	-40	53.333333	10	false	true	-1	0	124	124	[-120, 54, 53, -40, 53]	-
+BOARD	fresh	52	20	6-SK-NAMED	4	2	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 54, 53, -40, 53]	-
+BOARD	fresh	53	18	6-DA-MIGHTY	0	3	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, -24, -24, 24]	-
+BOARD	fresh	53	18	6-DA-MIGHTY	1	3	-24	48	24	-24.000000	20	true	false	-1	0	3	3	[48, -24, -24, -24, 24]	-
+BOARD	fresh	53	18	6-DA-MIGHTY	2	3	-24	48	24	-24.000000	20	true	false	32	1	123	123	[48, -24, -24, -24, 24]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C5, call=false], guard=guard=HEART] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=H9, call=false], guard=]
+BOARD	fresh	53	18	6-DA-MIGHTY	3	3	-24	48	24	-24.000000	20	true	false	32	1	123	123	[48, -24, -24, -24, 24]	Frame[seat=1, trick=7, enabled=true, eligible=true, action=StandardPlay[card=C5, call=false], guard=guard=HEART] <- Frame[seat=1, trick=7, enabled=false, eligible=false, action=StandardPlay[card=H9, call=false], guard=]
+BOARD	fresh	53	18	6-DA-MIGHTY	4	3	-24	48	24	-24.000000	20	true	false	-1	0			[48, -24, -24, -24, 24]	-
+BOARD	fresh	54	20	6-HA-JOKER	0	1	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, 40, -40]	-
+BOARD	fresh	54	20	6-HA-JOKER	1	1	-40	80	40	-40.000000	20	true	false	-1	0	1	1	[80, -40, -40, 40, -40]	-
+BOARD	fresh	54	20	6-HA-JOKER	2	1	-40	80	40	-40.000000	20	true	false	-1	0	124	124	[80, -40, -40, 40, -40]	-
+BOARD	fresh	54	20	6-HA-JOKER	3	1	-40	80	40	-40.000000	20	true	false	-1	0	124	124	[80, -40, -40, 40, -40]	-
+BOARD	fresh	54	20	6-HA-JOKER	4	1	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, 40, -40]	-
+BOARD	fresh	55	19	6-CA-NAMED	0	2	-24	48	24	-24.000000	19	true	false	-1	0			[48, -24, -24, -24, 24]	-
+BOARD	fresh	55	19	6-CA-NAMED	1	2	-24	48	24	-24.000000	19	true	false	-1	0	2	2	[48, -24, -24, -24, 24]	-
+BOARD	fresh	55	19	6-CA-NAMED	2	2	-24	48	24	-24.000000	19	true	false	-1	0	123	123	[48, -24, -24, -24, 24]	-
+BOARD	fresh	55	19	6-CA-NAMED	3	2	-24	48	24	-24.000000	19	true	false	-1	0	123	123	[48, -24, -24, -24, 24]	-
+BOARD	fresh	55	19	6-CA-NAMED	4	2	-24	48	24	-24.000000	19	true	false	-1	0			[48, -24, -24, -24, 24]	-
+BOARD	fresh	56	20	7-SK-MIGHTY	0	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, -40, 40]	-
+BOARD	fresh	56	20	7-SK-MIGHTY	1	3	-40	80	40	-40.000000	20	true	false	28	2	3	3	[80, -40, -40, -40, 40]	Frame[seat=3, trick=6, enabled=true, eligible=true, action=StandardPlay[card=HJ, call=false], guard=guard=DIAMOND] <- Frame[seat=3, trick=6, enabled=false, eligible=false, action=StandardPlay[card=D7, call=false], guard=]
+BOARD	fresh	56	20	7-SK-MIGHTY	2	3	-40	80	40	-40.000000	20	true	false	27	5	123	123	[80, -40, -40, -40, 40]	Frame[seat=2, trick=6, enabled=true, eligible=true, action=StandardPlay[card=D9, call=false], guard=guard=HEART] <- Frame[seat=2, trick=6, enabled=false, eligible=false, action=StandardPlay[card=H7, call=false], guard=]
+BOARD	fresh	56	20	7-SK-MIGHTY	3	3	-40	80	40	-40.000000	20	true	false	27	5	123	123	[80, -40, -40, -40, 40]	Frame[seat=2, trick=6, enabled=true, eligible=true, action=StandardPlay[card=D9, call=false], guard=guard=HEART] <- Frame[seat=2, trick=6, enabled=false, eligible=false, action=StandardPlay[card=H7, call=false], guard=]
+BOARD	fresh	56	20	7-SK-MIGHTY	4	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, -40, 40]	-
+BOARD	fresh	57	16	7-DA-JOKER	0	1	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, -14, -14, 14]	-
+BOARD	fresh	57	16	7-DA-JOKER	1	1	-14	28	14	-14.000000	17	true	false	-1	0	1	1	[28, -14, -14, -14, 14]	-
+BOARD	fresh	57	16	7-DA-JOKER	2	1	-14	28	14	-14.000000	17	true	false	-1	0	123	123	[28, -14, -14, -14, 14]	-
+BOARD	fresh	57	16	7-DA-JOKER	3	1	-14	28	14	-14.000000	17	true	false	-1	0	123	123	[28, -14, -14, -14, 14]	-
+BOARD	fresh	57	16	7-DA-JOKER	4	1	-14	28	14	-14.000000	17	true	false	-1	0			[28, -14, -14, -14, 14]	-
+BOARD	fresh	58	20	7-HA-NAMED	0	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	58	20	7-HA-NAMED	1	3	-40	80	40	-40.000000	20	true	false	-1	0	3	3	[80, 40, -40, -40, -40]	-
+BOARD	fresh	58	20	7-HA-NAMED	2	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	58	20	7-HA-NAMED	3	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	58	20	7-HA-NAMED	4	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	59	17	7-CA-MIGHTY	0	3	-16	32	16	-16.000000	17	true	false	-1	0			[32, -16, -16, -16, 16]	-
+BOARD	fresh	59	17	7-CA-MIGHTY	1	3	-16	32	16	-16.000000	17	true	false	-1	0	3	3	[32, -16, -16, -16, 16]	-
+BOARD	fresh	59	17	7-CA-MIGHTY	2	3	-16	32	16	-16.000000	17	true	false	-1	0	123	123	[32, -16, -16, -16, 16]	-
+BOARD	fresh	59	17	7-CA-MIGHTY	3	3	-16	32	16	-16.000000	17	true	false	-1	0	123	123	[32, -16, -16, -16, 16]	-
+BOARD	fresh	59	17	7-CA-MIGHTY	4	3	-16	32	16	-16.000000	17	true	false	-1	0			[32, -16, -16, -16, 16]	-
+BOARD	fresh	60	20	5-SK-JOKER	0	2	54	-120	-40	53.333333	10	false	true	-1	0			[-120, -40, 54, 53, 53]	-
+BOARD	fresh	60	20	5-SK-JOKER	1	2	54	-120	-40	53.333333	10	false	true	-1	0	2	2	[-120, -40, 54, 53, 53]	-
+BOARD	fresh	60	20	5-SK-JOKER	2	2	54	-120	-40	53.333333	10	false	true	-1	0	234	234	[-120, -40, 54, 53, 53]	-
+BOARD	fresh	60	20	5-SK-JOKER	3	2	54	-120	-40	53.333333	10	false	true	-1	0	234	234	[-120, -40, 54, 53, 53]	-
+BOARD	fresh	60	20	5-SK-JOKER	4	2	54	-120	-40	53.333333	10	false	true	-1	0			[-120, -40, 54, 53, 53]	-
+BOARD	fresh	61	18	5-DK-NAMED	0	2	2	-4	-2	2.000000	17	false	false	-1	0			[-4, 2, 2, 2, -2]	-
+BOARD	fresh	61	18	5-DK-NAMED	1	2	2	-4	-2	2.000000	17	false	false	-1	0	2	2	[-4, 2, 2, 2, -2]	-
+BOARD	fresh	61	18	5-DK-NAMED	2	2	2	-4	-2	2.000000	17	false	false	-1	0	123	123	[-4, 2, 2, 2, -2]	-
+BOARD	fresh	61	18	5-DK-NAMED	3	2	2	-4	-2	2.000000	17	false	false	-1	0	123	123	[-4, 2, 2, 2, -2]	-
+BOARD	fresh	61	18	5-DK-NAMED	4	2	2	-4	-2	2.000000	17	false	false	-1	0			[-4, 2, 2, 2, -2]	-
+BOARD	fresh	62	20	5-HK-MIGHTY	0	3	20	-40	-20	20.000000	15	false	false	-1	0			[-40, 20, 20, 20, -20]	-
+BOARD	fresh	62	20	5-HK-MIGHTY	1	3	20	-40	-20	20.000000	15	false	false	-1	0	3	3	[-40, 20, 20, 20, -20]	-
+BOARD	fresh	62	20	5-HK-MIGHTY	2	3	20	-40	-20	20.000000	15	false	false	-1	0	123	123	[-40, 20, 20, 20, -20]	-
+BOARD	fresh	62	20	5-HK-MIGHTY	3	3	20	-40	-20	20.000000	15	false	false	-1	0	123	123	[-40, 20, 20, 20, -20]	-
+BOARD	fresh	62	20	5-HK-MIGHTY	4	3	20	-40	-20	20.000000	15	false	false	-1	0			[-40, 20, 20, 20, -20]	-
+BOARD	fresh	63	19	5-CK-JOKER	0	2	10	-20	-10	10.000000	14	false	false	-1	0			[-20, -10, 10, 10, 10]	-
+BOARD	fresh	63	19	5-CK-JOKER	1	2	10	-20	-10	10.000000	14	false	false	-1	0	2	2	[-20, -10, 10, 10, 10]	-
+BOARD	fresh	63	19	5-CK-JOKER	2	2	10	-20	-10	10.000000	14	false	false	-1	0	234	234	[-20, -10, 10, 10, 10]	-
+BOARD	fresh	63	19	5-CK-JOKER	3	2	10	-20	-10	10.000000	14	false	false	-1	0	234	234	[-20, -10, 10, 10, 10]	-
+BOARD	fresh	63	19	5-CK-JOKER	4	2	10	-20	-10	10.000000	14	false	false	-1	0			[-20, -10, 10, 10, 10]	-
+BOARD	fresh	64	20	6-SK-NAMED	0	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	64	20	6-SK-NAMED	1	3	-40	80	40	-40.000000	20	true	false	-1	0	3	3	[80, 40, -40, -40, -40]	-
+BOARD	fresh	64	20	6-SK-NAMED	2	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	64	20	6-SK-NAMED	3	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	64	20	6-SK-NAMED	4	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	65	16	6-DK-MIGHTY	0	4	-20	40	20	-20.000000	20	true	false	-1	0			[40, 20, -20, -20, -20]	-
+BOARD	fresh	65	16	6-DK-MIGHTY	1	4	-20	40	20	-20.000000	20	true	false	-1	0	4	4	[40, 20, -20, -20, -20]	-
+BOARD	fresh	65	16	6-DK-MIGHTY	2	4	-20	40	20	-20.000000	20	true	false	-1	0	234	234	[40, 20, -20, -20, -20]	-
+BOARD	fresh	65	16	6-DK-MIGHTY	3	4	-20	40	20	-20.000000	20	true	false	-1	0	234	234	[40, 20, -20, -20, -20]	-
+BOARD	fresh	65	16	6-DK-MIGHTY	4	4	-20	40	20	-20.000000	20	true	false	-1	0			[40, 20, -20, -20, -20]	-
+BOARD	fresh	66	20	6-HK-JOKER	0	1	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, -12, 12, 12]	-
+BOARD	fresh	66	20	6-HK-JOKER	1	1	12	-24	-12	12.000000	17	false	false	-1	0	1	1	[-24, 12, -12, 12, 12]	-
+BOARD	fresh	66	20	6-HK-JOKER	2	1	12	-24	-12	12.000000	17	false	false	28	2	134	134	[-24, 12, -12, 12, 12]	Frame[seat=3, trick=6, enabled=true, eligible=true, action=StandardPlay[card=D5, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S8, call=false], guard=]
+BOARD	fresh	66	20	6-HK-JOKER	3	1	12	-24	-12	12.000000	17	false	false	28	2	134	134	[-24, 12, -12, 12, 12]	Frame[seat=3, trick=6, enabled=true, eligible=true, action=StandardPlay[card=D5, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=6, enabled=false, eligible=false, action=StandardPlay[card=S8, call=false], guard=]
+BOARD	fresh	66	20	6-HK-JOKER	4	1	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, -12, 12, 12]	-
+BOARD	fresh	67	17	6-CK-NAMED	0	3	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, 22, -22, -22]	-
+BOARD	fresh	67	17	6-CK-NAMED	1	3	-22	44	22	-22.000000	20	true	false	-1	0	3	3	[44, -22, 22, -22, -22]	-
+BOARD	fresh	67	17	6-CK-NAMED	2	3	-22	44	22	-22.000000	20	true	false	-1	0	134	134	[44, -22, 22, -22, -22]	-
+BOARD	fresh	67	17	6-CK-NAMED	3	3	-22	44	22	-22.000000	20	true	false	-1	0	134	134	[44, -22, 22, -22, -22]	-
+BOARD	fresh	67	17	6-CK-NAMED	4	3	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, 22, -22, -22]	-
+BOARD	fresh	68	20	7-SK-MIGHTY	0	3	36	-72	-36	36.000000	11	false	false	-1	0			[-72, 36, 36, 36, -36]	-
+BOARD	fresh	68	20	7-SK-MIGHTY	1	3	36	-72	-36	36.000000	11	false	false	-1	0	3	3	[-72, 36, 36, 36, -36]	-
+BOARD	fresh	68	20	7-SK-MIGHTY	2	3	36	-72	-36	36.000000	11	false	false	-1	0	123	123	[-72, 36, 36, 36, -36]	-
+BOARD	fresh	68	20	7-SK-MIGHTY	3	3	36	-72	-36	36.000000	11	false	false	-1	0	123	123	[-72, 36, 36, 36, -36]	-
+BOARD	fresh	68	20	7-SK-MIGHTY	4	3	36	-72	-36	36.000000	11	false	false	-1	0			[-72, 36, 36, 36, -36]	-
+BOARD	fresh	69	18	7-DK-JOKER	0	1	-20	40	20	-20.000000	18	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	69	18	7-DK-JOKER	1	1	-20	40	20	-20.000000	18	true	false	-1	0	1	1	[40, -20, 20, -20, -20]	-
+BOARD	fresh	69	18	7-DK-JOKER	2	1	-20	40	20	-20.000000	18	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	69	18	7-DK-JOKER	3	1	-20	40	20	-20.000000	18	true	false	-1	0	134	134	[40, -20, 20, -20, -20]	-
+BOARD	fresh	69	18	7-DK-JOKER	4	1	-20	40	20	-20.000000	18	true	false	-1	0			[40, -20, 20, -20, -20]	-
+BOARD	fresh	70	20	7-HK-NAMED	0	3	4	-8	-4	4.000000	19	false	false	-1	0			[-8, 4, -4, 4, 4]	-
+BOARD	fresh	70	20	7-HK-NAMED	1	3	4	-8	-4	4.000000	19	false	false	-1	0	3	3	[-8, 4, -4, 4, 4]	-
+BOARD	fresh	70	20	7-HK-NAMED	2	3	4	-8	-4	4.000000	19	false	false	-1	0	134	134	[-8, 4, -4, 4, 4]	-
+BOARD	fresh	70	20	7-HK-NAMED	3	3	4	-8	-4	4.000000	19	false	false	-1	0	134	134	[-8, 4, -4, 4, 4]	-
+BOARD	fresh	70	20	7-HK-NAMED	4	3	4	-8	-4	4.000000	19	false	false	-1	0			[-8, 4, -4, 4, 4]	-
+BOARD	fresh	71	19	7-CK-MIGHTY	0	4	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, -26, 26, -26]	-
+BOARD	fresh	71	19	7-CK-MIGHTY	1	4	-26	52	26	-26.000000	20	true	false	-1	0	4	4	[52, -26, -26, 26, -26]	-
+BOARD	fresh	71	19	7-CK-MIGHTY	2	4	-26	52	26	-26.000000	20	true	false	-1	0	124	124	[52, -26, -26, 26, -26]	-
+BOARD	fresh	71	19	7-CK-MIGHTY	3	4	-26	52	26	-26.000000	20	true	false	-1	0	124	124	[52, -26, -26, 26, -26]	-
+BOARD	fresh	71	19	7-CK-MIGHTY	4	4	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, -26, 26, -26]	-
+BOARD	fresh	72	20	5-SQ-JOKER	0	1	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 53, -40, 53, 54]	-
+BOARD	fresh	72	20	5-SQ-JOKER	1	1	53	-120	-40	53.333333	10	false	true	-1	0	1	1	[-120, 53, -40, 53, 54]	-
+BOARD	fresh	72	20	5-SQ-JOKER	2	1	53	-120	-40	53.333333	10	false	true	34	1	134	134	[-120, 53, -40, 53, 54]	Frame[seat=4, trick=7, enabled=true, eligible=true, action=StandardPlay[card=CJ, call=false], guard=guard=DIAMOND] <- Frame[seat=4, trick=7, enabled=false, eligible=false, action=StandardPlay[card=DA, call=false], guard=]
+BOARD	fresh	72	20	5-SQ-JOKER	3	1	53	-120	-40	53.333333	10	false	true	34	1	134	134	[-120, 53, -40, 53, 54]	Frame[seat=4, trick=7, enabled=true, eligible=true, action=StandardPlay[card=CJ, call=false], guard=guard=DIAMOND] <- Frame[seat=4, trick=7, enabled=false, eligible=false, action=StandardPlay[card=DA, call=false], guard=]
+BOARD	fresh	72	20	5-SQ-JOKER	4	1	53	-120	-40	53.333333	10	false	true	-1	0			[-120, 53, -40, 53, 54]	-
+BOARD	fresh	73	16	5-DQ-NAMED	0	2	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, -20, -20, 20]	-
+BOARD	fresh	73	16	5-DQ-NAMED	1	2	-20	40	20	-20.000000	20	true	false	-1	0	2	2	[40, -20, -20, -20, 20]	-
+BOARD	fresh	73	16	5-DQ-NAMED	2	2	-20	40	20	-20.000000	20	true	false	-1	0	123	123	[40, -20, -20, -20, 20]	-
+BOARD	fresh	73	16	5-DQ-NAMED	3	2	-20	40	20	-20.000000	20	true	false	-1	0	123	123	[40, -20, -20, -20, 20]	-
+BOARD	fresh	73	16	5-DQ-NAMED	4	2	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, -20, -20, 20]	-
+BOARD	fresh	74	20	5-HQ-MIGHTY	0	4	16	-32	-16	16.000000	16	false	false	-1	0			[-32, -16, 16, 16, 16]	-
+BOARD	fresh	74	20	5-HQ-MIGHTY	1	4	16	-32	-16	16.000000	16	false	false	-1	0	4	4	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	74	20	5-HQ-MIGHTY	2	4	16	-32	-16	16.000000	16	false	false	-1	0	234	234	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	74	20	5-HQ-MIGHTY	3	4	16	-32	-16	16.000000	16	false	false	-1	0	234	234	[-32, -16, 16, 16, 16]	-
+BOARD	fresh	74	20	5-HQ-MIGHTY	4	4	16	-32	-16	16.000000	16	false	false	-1	0			[-32, -16, 16, 16, 16]	-
+BOARD	fresh	75	17	5-CQ-JOKER	0	1	6	-12	-6	6.000000	14	false	false	-1	0			[-12, 6, -6, 6, 6]	-
+BOARD	fresh	75	17	5-CQ-JOKER	1	1	6	-12	-6	6.000000	14	false	false	-1	0	1	1	[-12, 6, -6, 6, 6]	-
+BOARD	fresh	75	17	5-CQ-JOKER	2	1	6	-12	-6	6.000000	14	false	false	-1	0	134	134	[-12, 6, -6, 6, 6]	-
+BOARD	fresh	75	17	5-CQ-JOKER	3	1	6	-12	-6	6.000000	14	false	false	-1	0	134	134	[-12, 6, -6, 6, 6]	-
+BOARD	fresh	75	17	5-CQ-JOKER	4	1	6	-12	-6	6.000000	14	false	false	-1	0			[-12, 6, -6, 6, 6]	-
+BOARD	fresh	76	20	6-SQ-NAMED	0	2	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, -40, 40]	-
+BOARD	fresh	76	20	6-SQ-NAMED	1	2	-40	80	40	-40.000000	20	true	false	-1	0	2	2	[80, -40, -40, -40, 40]	-
+BOARD	fresh	76	20	6-SQ-NAMED	2	2	-40	80	40	-40.000000	20	true	false	-1	0	123	123	[80, -40, -40, -40, 40]	-
+BOARD	fresh	76	20	6-SQ-NAMED	3	2	-40	80	40	-40.000000	20	true	false	-1	0	123	123	[80, -40, -40, -40, 40]	-
+BOARD	fresh	76	20	6-SQ-NAMED	4	2	-40	80	40	-40.000000	20	true	false	-1	0			[80, -40, -40, -40, 40]	-
+BOARD	fresh	77	18	6-DQ-MIGHTY	0	3	10	-20	-10	10.000000	13	false	false	-1	0			[-20, 10, 10, 10, -10]	-
+BOARD	fresh	77	18	6-DQ-MIGHTY	1	3	10	-20	-10	10.000000	13	false	false	-1	0	3	3	[-20, 10, 10, 10, -10]	-
+BOARD	fresh	77	18	6-DQ-MIGHTY	2	3	10	-20	-10	10.000000	13	false	false	-1	0	123	123	[-20, 10, 10, 10, -10]	-
+BOARD	fresh	77	18	6-DQ-MIGHTY	3	3	10	-20	-10	10.000000	13	false	false	-1	0	123	123	[-20, 10, 10, 10, -10]	-
+BOARD	fresh	77	18	6-DQ-MIGHTY	4	3	10	-20	-10	10.000000	13	false	false	-1	0			[-20, 10, 10, 10, -10]	-
+BOARD	fresh	78	20	6-HQ-JOKER	0	1	24	-48	-24	24.000000	14	false	false	-1	0			[-48, 24, 24, -24, 24]	-
+BOARD	fresh	78	20	6-HQ-JOKER	1	1	24	-48	-24	24.000000	14	false	false	-1	0	1	1	[-48, 24, 24, -24, 24]	-
+BOARD	fresh	78	20	6-HQ-JOKER	2	1	24	-48	-24	24.000000	14	false	false	-1	0	124	124	[-48, 24, 24, -24, 24]	-
+BOARD	fresh	78	20	6-HQ-JOKER	3	1	24	-48	-24	24.000000	14	false	false	-1	0	124	124	[-48, 24, 24, -24, 24]	-
+BOARD	fresh	78	20	6-HQ-JOKER	4	1	24	-48	-24	24.000000	14	false	false	-1	0			[-48, 24, 24, -24, 24]	-
+BOARD	fresh	79	19	6-CQ-NAMED	0	3	6	-12	-6	6.000000	16	false	false	-1	0			[-12, -6, 6, 6, 6]	-
+BOARD	fresh	79	19	6-CQ-NAMED	1	3	18	-36	-18	18.000000	10	false	false	23	1	3	3	[-36, -18, 18, 18, 18]	Frame[seat=3, trick=5, enabled=true, eligible=true, action=StandardPlay[card=D7, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=5, enabled=false, eligible=false, action=StandardPlay[card=S7, call=false], guard=]
+BOARD	fresh	79	19	6-CQ-NAMED	2	3	18	-36	-18	18.000000	10	false	false	23	1	234	234	[-36, -18, 18, 18, 18]	Frame[seat=3, trick=5, enabled=true, eligible=true, action=StandardPlay[card=D7, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=5, enabled=false, eligible=false, action=StandardPlay[card=S7, call=false], guard=]
+BOARD	fresh	79	19	6-CQ-NAMED	3	3	18	-36	-18	18.000000	10	false	false	23	1	234	234	[-36, -18, 18, 18, 18]	Frame[seat=3, trick=5, enabled=true, eligible=true, action=StandardPlay[card=D7, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=5, enabled=false, eligible=false, action=StandardPlay[card=S7, call=false], guard=]
+BOARD	fresh	79	19	6-CQ-NAMED	4	3	6	-12	-6	6.000000	16	false	false	-1	0			[-12, -6, 6, 6, 6]	-
+BOARD	fresh	80	20	7-SQ-MIGHTY	0	4	54	-120	-40	53.333333	8	false	true	-1	0			[-120, -40, 53, 53, 54]	-
+BOARD	fresh	80	20	7-SQ-MIGHTY	1	4	54	-120	-40	53.333333	8	false	true	-1	0	4	4	[-120, -40, 53, 53, 54]	-
+BOARD	fresh	80	20	7-SQ-MIGHTY	2	4	54	-120	-40	53.333333	8	false	true	-1	0	234	234	[-120, -40, 53, 53, 54]	-
+BOARD	fresh	80	20	7-SQ-MIGHTY	3	4	54	-120	-40	53.333333	8	false	true	-1	0	234	234	[-120, -40, 53, 53, 54]	-
+BOARD	fresh	80	20	7-SQ-MIGHTY	4	4	54	-120	-40	53.333333	8	false	true	-1	0			[-120, -40, 53, 53, 54]	-
+BOARD	fresh	81	16	7-DQ-JOKER	0	1	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, -20, 20, -20]	-
+BOARD	fresh	81	16	7-DQ-JOKER	1	1	-20	40	20	-20.000000	20	true	false	-1	0	1	1	[40, -20, -20, 20, -20]	-
+BOARD	fresh	81	16	7-DQ-JOKER	2	1	-20	40	20	-20.000000	20	true	false	-1	0	124	124	[40, -20, -20, 20, -20]	-
+BOARD	fresh	81	16	7-DQ-JOKER	3	1	-20	40	20	-20.000000	20	true	false	-1	0	124	124	[40, -20, -20, 20, -20]	-
+BOARD	fresh	81	16	7-DQ-JOKER	4	1	-20	40	20	-20.000000	20	true	false	-1	0			[40, -20, -20, 20, -20]	-
+BOARD	fresh	82	20	7-HQ-NAMED	0	3	24	-48	-24	24.000000	14	false	false	-1	0			[-48, 24, -24, 24, 24]	-
+BOARD	fresh	82	20	7-HQ-NAMED	1	3	24	-48	-24	24.000000	14	false	false	-1	0	3	3	[-48, 24, -24, 24, 24]	-
+BOARD	fresh	82	20	7-HQ-NAMED	2	3	24	-48	-24	24.000000	14	false	false	-1	0	134	134	[-48, 24, -24, 24, 24]	-
+BOARD	fresh	82	20	7-HQ-NAMED	3	3	24	-48	-24	24.000000	14	false	false	-1	0	134	134	[-48, 24, -24, 24, 24]	-
+BOARD	fresh	82	20	7-HQ-NAMED	4	3	24	-48	-24	24.000000	14	false	false	-1	0			[-48, 24, -24, 24, 24]	-
+BOARD	fresh	83	17	7-CQ-MIGHTY	0	4	-22	44	22	-22.000000	20	true	false	-1	0			[44, 22, -22, -22, -22]	-
+BOARD	fresh	83	17	7-CQ-MIGHTY	1	4	-22	44	22	-22.000000	20	true	false	-1	0	4	4	[44, 22, -22, -22, -22]	-
+BOARD	fresh	83	17	7-CQ-MIGHTY	2	4	-22	44	22	-22.000000	20	true	false	-1	0	234	234	[44, 22, -22, -22, -22]	-
+BOARD	fresh	83	17	7-CQ-MIGHTY	3	4	-22	44	22	-22.000000	20	true	false	-1	0	234	234	[44, 22, -22, -22, -22]	-
+BOARD	fresh	83	17	7-CQ-MIGHTY	4	4	-22	44	22	-22.000000	20	true	false	-1	0			[44, 22, -22, -22, -22]	-
+BOARD	fresh	84	20	5-SJ-JOKER	0	2	24	-48	-24	24.000000	14	false	false	-1	0			[-48, -24, 24, 24, 24]	-
+BOARD	fresh	84	20	5-SJ-JOKER	1	2	24	-48	-24	24.000000	14	false	false	-1	0	2	2	[-48, -24, 24, 24, 24]	-
+BOARD	fresh	84	20	5-SJ-JOKER	2	2	24	-48	-24	24.000000	14	false	false	-1	0	234	234	[-48, -24, 24, 24, 24]	-
+BOARD	fresh	84	20	5-SJ-JOKER	3	2	24	-48	-24	24.000000	14	false	false	-1	0	234	234	[-48, -24, 24, 24, 24]	-
+BOARD	fresh	84	20	5-SJ-JOKER	4	2	24	-48	-24	24.000000	14	false	false	-1	0			[-48, -24, 24, 24, 24]	-
+BOARD	fresh	85	18	5-DJ-NAMED	0	2	16	-32	-16	16.000000	10	false	false	-1	0			[-32, 16, 16, 16, -16]	-
+BOARD	fresh	85	18	5-DJ-NAMED	1	2	16	-32	-16	16.000000	10	false	false	-1	0	2	2	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	85	18	5-DJ-NAMED	2	2	16	-32	-16	16.000000	10	false	false	-1	0	123	123	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	85	18	5-DJ-NAMED	3	2	16	-32	-16	16.000000	10	false	false	-1	0	123	123	[-32, 16, 16, 16, -16]	-
+BOARD	fresh	85	18	5-DJ-NAMED	4	2	16	-32	-16	16.000000	10	false	false	-1	0			[-32, 16, 16, 16, -16]	-
+BOARD	fresh	86	20	5-HJ-MIGHTY	0	4	32	-64	-32	32.000000	12	false	false	-1	0			[-64, 32, -32, 32, 32]	-
+BOARD	fresh	86	20	5-HJ-MIGHTY	1	4	32	-64	-32	32.000000	12	false	false	-1	0	4	4	[-64, 32, -32, 32, 32]	-
+BOARD	fresh	86	20	5-HJ-MIGHTY	2	4	32	-64	-32	32.000000	12	false	false	-1	0	134	134	[-64, 32, -32, 32, 32]	-
+BOARD	fresh	86	20	5-HJ-MIGHTY	3	4	32	-64	-32	32.000000	12	false	false	-1	0	134	134	[-64, 32, -32, 32, 32]	-
+BOARD	fresh	86	20	5-HJ-MIGHTY	4	4	32	-64	-32	32.000000	12	false	false	-1	0			[-64, 32, -32, 32, 32]	-
+BOARD	fresh	87	19	5-CJ-JOKER	0	1	2	-4	-2	2.000000	18	false	false	-1	0			[-4, 2, 2, 2, -2]	-
+BOARD	fresh	87	19	5-CJ-JOKER	1	1	2	-4	-2	2.000000	18	false	false	-1	0	1	1	[-4, 2, 2, 2, -2]	-
+BOARD	fresh	87	19	5-CJ-JOKER	2	1	2	-4	-2	2.000000	18	false	false	-1	0	123	123	[-4, 2, 2, 2, -2]	-
+BOARD	fresh	87	19	5-CJ-JOKER	3	1	2	-4	-2	2.000000	18	false	false	-1	0	123	123	[-4, 2, 2, 2, -2]	-
+BOARD	fresh	87	19	5-CJ-JOKER	4	1	2	-4	-2	2.000000	18	false	false	-1	0			[-4, 2, 2, 2, -2]	-
+BOARD	fresh	88	20	6-SJ-NAMED	0	3	54	-120	-40	53.333333	8	false	true	-1	0			[-120, 53, -40, 54, 53]	-
+BOARD	fresh	88	20	6-SJ-NAMED	1	3	54	-120	-40	53.333333	8	false	true	-1	0	3	3	[-120, 53, -40, 54, 53]	-
+BOARD	fresh	88	20	6-SJ-NAMED	2	3	54	-120	-40	53.333333	8	false	true	-1	0	134	134	[-120, 53, -40, 54, 53]	-
+BOARD	fresh	88	20	6-SJ-NAMED	3	3	54	-120	-40	53.333333	8	false	true	-1	0	134	134	[-120, 53, -40, 54, 53]	-
+BOARD	fresh	88	20	6-SJ-NAMED	4	3	54	-120	-40	53.333333	8	false	true	-1	0			[-120, 53, -40, 54, 53]	-
+BOARD	fresh	89	16	6-DJ-MIGHTY	0	4	-20	40	20	-20.000000	20	true	false	-1	0			[40, 20, -20, -20, -20]	-
+BOARD	fresh	89	16	6-DJ-MIGHTY	1	4	-20	40	20	-20.000000	20	true	false	-1	0	4	4	[40, 20, -20, -20, -20]	-
+BOARD	fresh	89	16	6-DJ-MIGHTY	2	4	-20	40	20	-20.000000	20	true	false	-1	0	234	234	[40, 20, -20, -20, -20]	-
+BOARD	fresh	89	16	6-DJ-MIGHTY	3	4	-20	40	20	-20.000000	20	true	false	-1	0	234	234	[40, 20, -20, -20, -20]	-
+BOARD	fresh	89	16	6-DJ-MIGHTY	4	4	-20	40	20	-20.000000	20	true	false	-1	0			[40, 20, -20, -20, -20]	-
+BOARD	fresh	90	20	6-HJ-JOKER	0	1	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, 12, -12, 12]	-
+BOARD	fresh	90	20	6-HJ-JOKER	1	1	12	-24	-12	12.000000	17	false	false	-1	0	1	1	[-24, 12, 12, -12, 12]	-
+BOARD	fresh	90	20	6-HJ-JOKER	2	1	12	-24	-12	12.000000	17	false	false	-1	0	124	124	[-24, 12, 12, -12, 12]	-
+BOARD	fresh	90	20	6-HJ-JOKER	3	1	12	-24	-12	12.000000	17	false	false	-1	0	124	124	[-24, 12, 12, -12, 12]	-
+BOARD	fresh	90	20	6-HJ-JOKER	4	1	12	-24	-12	12.000000	17	false	false	-1	0			[-24, 12, 12, -12, 12]	-
+BOARD	fresh	91	17	6-CJ-NAMED	0	3	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, 22, -22, -22]	-
+BOARD	fresh	91	17	6-CJ-NAMED	1	3	-22	44	22	-22.000000	20	true	false	-1	0	3	3	[44, -22, 22, -22, -22]	-
+BOARD	fresh	91	17	6-CJ-NAMED	2	3	-22	44	22	-22.000000	20	true	false	-1	0	134	134	[44, -22, 22, -22, -22]	-
+BOARD	fresh	91	17	6-CJ-NAMED	3	3	-22	44	22	-22.000000	20	true	false	-1	0	134	134	[44, -22, 22, -22, -22]	-
+BOARD	fresh	91	17	6-CJ-NAMED	4	3	-22	44	22	-22.000000	20	true	false	-1	0			[44, -22, 22, -22, -22]	-
+BOARD	fresh	92	20	7-SJ-MIGHTY	0	3	54	-120	-40	53.333333	8	false	true	-1	0			[-120, 53, 53, 54, -40]	-
+BOARD	fresh	92	20	7-SJ-MIGHTY	1	3	54	-120	-40	53.333333	8	false	true	-1	0	3	3	[-120, 53, 53, 54, -40]	-
+BOARD	fresh	92	20	7-SJ-MIGHTY	2	3	54	-120	-40	53.333333	8	false	true	-1	0	123	123	[-120, 53, 53, 54, -40]	-
+BOARD	fresh	92	20	7-SJ-MIGHTY	3	3	54	-120	-40	53.333333	8	false	true	-1	0	123	123	[-120, 53, 53, 54, -40]	-
+BOARD	fresh	92	20	7-SJ-MIGHTY	4	3	54	-120	-40	53.333333	8	false	true	-1	0			[-120, 53, 53, 54, -40]	-
+BOARD	fresh	93	18	7-DJ-JOKER	0	2	2	-4	-2	2.000000	17	false	false	-1	0			[-4, -2, 2, 2, 2]	-
+BOARD	fresh	93	18	7-DJ-JOKER	1	2	2	-4	-2	2.000000	17	false	false	-1	0	2	2	[-4, -2, 2, 2, 2]	-
+BOARD	fresh	93	18	7-DJ-JOKER	2	2	2	-4	-2	2.000000	17	false	false	-1	0	234	234	[-4, -2, 2, 2, 2]	-
+BOARD	fresh	93	18	7-DJ-JOKER	3	2	2	-4	-2	2.000000	17	false	false	-1	0	234	234	[-4, -2, 2, 2, 2]	-
+BOARD	fresh	93	18	7-DJ-JOKER	4	2	2	-4	-2	2.000000	17	false	false	-1	0			[-4, -2, 2, 2, 2]	-
+BOARD	fresh	94	20	7-HJ-NAMED	0	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	94	20	7-HJ-NAMED	1	3	-40	80	40	-40.000000	20	true	false	-1	0	3	3	[80, 40, -40, -40, -40]	-
+BOARD	fresh	94	20	7-HJ-NAMED	2	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	94	20	7-HJ-NAMED	3	3	-40	80	40	-40.000000	20	true	false	-1	0	234	234	[80, 40, -40, -40, -40]	-
+BOARD	fresh	94	20	7-HJ-NAMED	4	3	-40	80	40	-40.000000	20	true	false	-1	0			[80, 40, -40, -40, -40]	-
+BOARD	fresh	95	19	7-CJ-MIGHTY	0	4	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, 26, -26, -26]	-
+BOARD	fresh	95	19	7-CJ-MIGHTY	1	4	-26	52	26	-26.000000	20	true	false	-1	0	4	4	[52, -26, 26, -26, -26]	-
+BOARD	fresh	95	19	7-CJ-MIGHTY	2	4	-26	52	26	-26.000000	20	true	false	16	2	134	134	[52, -26, 26, -26, -26]	Frame[seat=3, trick=4, enabled=true, eligible=true, action=StandardPlay[card=D6, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=4, enabled=false, eligible=false, action=StandardPlay[card=S4, call=false], guard=]
+BOARD	fresh	95	19	7-CJ-MIGHTY	3	4	-26	52	26	-26.000000	20	true	false	16	2	134	134	[52, -26, 26, -26, -26]	Frame[seat=3, trick=4, enabled=true, eligible=true, action=StandardPlay[card=D6, call=false], guard=guard=SPADE] <- Frame[seat=3, trick=4, enabled=false, eligible=false, action=StandardPlay[card=S4, call=false], guard=]
+BOARD	fresh	95	19	7-CJ-MIGHTY	4	4	-26	52	26	-26.000000	20	true	false	-1	0			[52, -26, 26, -26, -26]	-

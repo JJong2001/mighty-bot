@@ -1,0 +1,480 @@
+TRACE	0	0	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	0	0	1	false	false	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK, D3]	[0:DA]	StandardPlay[card=D3, call=false]	-
+TRACE	0	0	1	false	false	2	[S6, S10, D8, H8, S5, S7, C4, D9, D7, H2]	[0:DA, 1:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	0	0	1	false	false	3	[C8, D6, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:DA, 1:D3, 2:D7]	StandardPlay[card=D6, call=false]	-
+TRACE	0	0	1	false	false	4	[S4, CQ, C9, SA, H4, DQ, S2, H6, D2, S8]	[0:DA, 1:D3, 2:D7, 3:D6]	StandardPlay[card=DQ, call=false]	-
+TRACE	0	0	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	0	0	2	false	false	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK]	[0:C2]	StandardPlay[card=C10, call=false]	-
+TRACE	0	0	2	false	false	2	[S6, S10, D8, H8, S5, S7, C4, D9, H2]	[0:C2, 1:C10]	StandardPlay[card=C4, call=false]	-
+TRACE	0	0	2	false	false	3	[C8, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:C2, 1:C10, 2:C4]	StandardPlay[card=CA, call=false]	-
+TRACE	0	0	2	false	false	4	[S4, CQ, C9, SA, H4, S2, H6, D2, S8]	[0:C2, 1:C10, 2:C4, 3:CA]	StandardPlay[card=SA, call=false]	-
+TRACE	0	0	3	false	false	4	[S4, CQ, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	0	0	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	0	0	3	false	false	1	[DJ, D10, S3, H10, H9, S9, SK, HK]	[4:CQ, 0:C6]	StandardPlay[card=S3, call=false]	-
+TRACE	0	0	3	false	false	2	[S6, S10, D8, H8, S5, S7, D9, H2]	[4:CQ, 0:C6, 1:S3]	StandardPlay[card=H2, call=false]	-
+TRACE	0	0	3	false	false	3	[C8, H3, DK, HQ, C5, SQ, C3, SJ]	[4:CQ, 0:C6, 1:S3, 2:H2]	StandardPlay[card=C5, call=false]	-
+TRACE	0	0	4	false	false	4	[S4, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=C9, call=false]	-
+TRACE	0	0	4	false	false	0	[CK, HJ, HA, CJ, H7, C7, JK]	[4:C9]	StandardPlay[card=C7, call=false]	-
+TRACE	0	0	4	false	false	1	[DJ, D10, H10, H9, S9, SK, HK]	[4:C9, 0:C7]	StandardPlay[card=S9, call=false]	-
+TRACE	0	0	4	false	false	2	[S6, S10, D8, H8, S5, S7, D9]	[4:C9, 0:C7, 1:S9]	StandardPlay[card=D8, call=false]	-
+TRACE	0	0	4	false	false	3	[C8, H3, DK, HQ, SQ, C3, SJ]	[4:C9, 0:C7, 1:S9, 2:D8]	StandardPlay[card=C8, call=false]	-
+TRACE	0	0	5	false	false	4	[S4, H4, S2, H6, D2, S8]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	0	0	5	false	false	0	[CK, HJ, HA, CJ, H7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	0	0	5	false	false	1	[DJ, D10, H10, H9, SK, HK]	[4:D2, 0:JK]	StandardPlay[card=D10, call=false]	-
+TRACE	0	0	5	false	false	2	[S6, S10, H8, S5, S7, D9]	[4:D2, 0:JK, 1:D10]	StandardPlay[card=D9, call=false]	-
+TRACE	0	0	5	false	false	3	[H3, DK, HQ, SQ, C3, SJ]	[4:D2, 0:JK, 1:D10, 2:D9]	StandardPlay[card=DK, call=false]	-
+TRACE	0	0	6	false	false	0	[CK, HJ, HA, CJ, H7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	0	0	6	false	false	1	[DJ, H10, H9, SK, HK]	[0:CK]	StandardPlay[card=H9, call=false]	-
+TRACE	0	0	6	false	false	2	[S6, S10, H8, S5, S7]	[0:CK, 1:H9]	StandardPlay[card=H8, call=false]	-
+TRACE	0	0	6	false	false	3	[H3, HQ, SQ, C3, SJ]	[0:CK, 1:H9, 2:H8]	StandardPlay[card=C3, call=false]	-
+TRACE	0	0	6	false	false	4	[S4, H4, S2, H6, S8]	[0:CK, 1:H9, 2:H8, 3:C3]	StandardPlay[card=H4, call=false]	-
+TRACE	0	0	7	false	false	0	[HJ, HA, CJ, H7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	0	0	7	false	false	1	[DJ, H10, SK, HK]	[0:CJ]	StandardPlay[card=SK, call=false]	-
+TRACE	0	0	7	false	false	2	[S6, S10, S5, S7]	[0:CJ, 1:SK]	StandardPlay[card=S6, call=false]	-
+TRACE	0	0	7	false	false	3	[H3, HQ, SQ, SJ]	[0:CJ, 1:SK, 2:S6]	StandardPlay[card=H3, call=false]	-
+TRACE	0	0	7	false	false	4	[S4, S2, H6, S8]	[0:CJ, 1:SK, 2:S6, 3:H3]	StandardPlay[card=S2, call=false]	-
+TRACE	0	0	8	false	false	0	[HJ, HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	0	0	8	false	false	1	[DJ, H10, HK]	[0:HA]	StandardPlay[card=H10, call=false]	-
+TRACE	0	0	8	false	false	2	[S10, S5, S7]	[0:HA, 1:H10]	StandardPlay[card=S5, call=false]	-
+TRACE	0	0	8	false	false	3	[HQ, SQ, SJ]	[0:HA, 1:H10, 2:S5]	StandardPlay[card=HQ, call=false]	-
+TRACE	0	0	8	false	false	4	[S4, H6, S8]	[0:HA, 1:H10, 2:S5, 3:HQ]	StandardPlay[card=H6, call=false]	-
+TRACE	0	0	9	false	false	0	[HJ, H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	0	0	9	false	false	1	[DJ, HK]	[0:H7]	StandardPlay[card=HK, call=false]	-
+TRACE	0	0	9	false	false	2	[S10, S7]	[0:H7, 1:HK]	StandardPlay[card=S10, call=false]	-
+TRACE	0	0	9	false	false	3	[SQ, SJ]	[0:H7, 1:HK, 2:S10]	StandardPlay[card=SJ, call=false]	-
+TRACE	0	0	9	false	false	4	[S4, S8]	[0:H7, 1:HK, 2:S10, 3:SJ]	StandardPlay[card=S4, call=false]	-
+TRACE	0	0	10	false	false	1	[DJ]	[]	StandardPlay[card=DJ, call=false]	-
+TRACE	0	0	10	false	false	2	[S7]	[1:DJ]	StandardPlay[card=S7, call=false]	-
+TRACE	0	0	10	false	false	3	[SQ]	[1:DJ, 2:S7]	StandardPlay[card=SQ, call=false]	-
+TRACE	0	0	10	false	false	4	[S8]	[1:DJ, 2:S7, 3:SQ]	StandardPlay[card=S8, call=false]	-
+TRACE	0	0	10	false	false	0	[HJ]	[1:DJ, 2:S7, 3:SQ, 4:S8]	StandardPlay[card=HJ, call=false]	-
+TRACE	0	1	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	0	1	1	true	true	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK, D3]	[0:DA]	StandardPlay[card=D3, call=false]	-
+TRACE	0	1	1	false	false	2	[S6, S10, D8, H8, S5, S7, C4, D9, D7, H2]	[0:DA, 1:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	0	1	1	false	false	3	[C8, D6, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:DA, 1:D3, 2:D7]	StandardPlay[card=D6, call=false]	-
+TRACE	0	1	1	false	false	4	[S4, CQ, C9, SA, H4, DQ, S2, H6, D2, S8]	[0:DA, 1:D3, 2:D7, 3:D6]	StandardPlay[card=DQ, call=false]	-
+TRACE	0	1	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	0	1	2	true	true	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK]	[0:C2]	StandardPlay[card=C10, call=false]	-
+TRACE	0	1	2	false	false	2	[S6, S10, D8, H8, S5, S7, C4, D9, H2]	[0:C2, 1:C10]	StandardPlay[card=C4, call=false]	-
+TRACE	0	1	2	false	false	3	[C8, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:C2, 1:C10, 2:C4]	StandardPlay[card=CA, call=false]	-
+TRACE	0	1	2	false	false	4	[S4, CQ, C9, SA, H4, S2, H6, D2, S8]	[0:C2, 1:C10, 2:C4, 3:CA]	StandardPlay[card=SA, call=false]	-
+TRACE	0	1	3	false	false	4	[S4, CQ, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	0	1	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	0	1	3	true	true	1	[DJ, D10, S3, H10, H9, S9, SK, HK]	[4:CQ, 0:C6]	StandardPlay[card=S3, call=false]	-
+TRACE	0	1	3	false	false	2	[S6, S10, D8, H8, S5, S7, D9, H2]	[4:CQ, 0:C6, 1:S3]	StandardPlay[card=H2, call=false]	-
+TRACE	0	1	3	false	false	3	[C8, H3, DK, HQ, C5, SQ, C3, SJ]	[4:CQ, 0:C6, 1:S3, 2:H2]	StandardPlay[card=C5, call=false]	-
+TRACE	0	1	4	false	false	4	[S4, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=C9, call=false]	-
+TRACE	0	1	4	false	false	0	[CK, HJ, HA, CJ, H7, C7, JK]	[4:C9]	StandardPlay[card=C7, call=false]	-
+TRACE	0	1	4	true	true	1	[DJ, D10, H10, H9, S9, SK, HK]	[4:C9, 0:C7]	StandardPlay[card=H9, call=false]	guard=SPADE
+TRACE	0	1	4	false	false	2	[S6, S10, D8, H8, S5, S7, D9]	[4:C9, 0:C7, 1:H9]	StandardPlay[card=D8, call=false]	-
+TRACE	0	1	4	false	false	3	[C8, H3, DK, HQ, SQ, C3, SJ]	[4:C9, 0:C7, 1:H9, 2:D8]	StandardPlay[card=C8, call=false]	-
+TRACE	0	1	5	false	false	4	[S4, H4, S2, H6, D2, S8]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	0	1	5	false	false	0	[CK, HJ, HA, CJ, H7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	0	1	5	true	true	1	[DJ, D10, H10, S9, SK, HK]	[4:D2, 0:JK]	StandardPlay[card=D10, call=false]	-
+TRACE	0	1	5	false	false	2	[S6, S10, H8, S5, S7, D9]	[4:D2, 0:JK, 1:D10]	StandardPlay[card=D9, call=false]	-
+TRACE	0	1	5	false	false	3	[H3, DK, HQ, SQ, C3, SJ]	[4:D2, 0:JK, 1:D10, 2:D9]	StandardPlay[card=DK, call=false]	-
+TRACE	0	1	6	false	false	0	[CK, HJ, HA, CJ, H7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	0	1	6	true	true	1	[DJ, H10, S9, SK, HK]	[0:CK]	StandardPlay[card=S9, call=false]	-
+TRACE	0	1	6	false	false	2	[S6, S10, H8, S5, S7]	[0:CK, 1:S9]	StandardPlay[card=H8, call=false]	-
+TRACE	0	1	6	false	false	3	[H3, HQ, SQ, C3, SJ]	[0:CK, 1:S9, 2:H8]	StandardPlay[card=C3, call=false]	-
+TRACE	0	1	6	false	false	4	[S4, H4, S2, H6, S8]	[0:CK, 1:S9, 2:H8, 3:C3]	StandardPlay[card=H4, call=false]	-
+TRACE	0	1	7	false	false	0	[HJ, HA, CJ, H7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	0	1	7	true	true	1	[DJ, H10, SK, HK]	[0:CJ]	StandardPlay[card=H10, call=false]	guard=SPADE
+TRACE	0	1	7	false	false	2	[S6, S10, S5, S7]	[0:CJ, 1:H10]	StandardPlay[card=S5, call=false]	-
+TRACE	0	1	7	false	false	3	[H3, HQ, SQ, SJ]	[0:CJ, 1:H10, 2:S5]	StandardPlay[card=H3, call=false]	-
+TRACE	0	1	7	false	false	4	[S4, S2, H6, S8]	[0:CJ, 1:H10, 2:S5, 3:H3]	StandardPlay[card=S2, call=false]	-
+TRACE	0	1	8	false	false	0	[HJ, HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	0	1	8	true	true	1	[DJ, SK, HK]	[0:HA]	StandardPlay[card=HK, call=false]	-
+TRACE	0	1	8	false	false	2	[S6, S10, S7]	[0:HA, 1:HK]	StandardPlay[card=S6, call=false]	-
+TRACE	0	1	8	false	false	3	[HQ, SQ, SJ]	[0:HA, 1:HK, 2:S6]	StandardPlay[card=HQ, call=false]	-
+TRACE	0	1	8	false	false	4	[S4, H6, S8]	[0:HA, 1:HK, 2:S6, 3:HQ]	StandardPlay[card=H6, call=false]	-
+TRACE	0	2	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	0	2	1	true	true	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK, D3]	[0:DA]	StandardPlay[card=D3, call=false]	-
+TRACE	0	2	1	true	true	2	[S6, S10, D8, H8, S5, S7, C4, D9, D7, H2]	[0:DA, 1:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	0	2	1	true	true	3	[C8, D6, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:DA, 1:D3, 2:D7]	StandardPlay[card=D6, call=false]	-
+TRACE	0	2	1	false	false	4	[S4, CQ, C9, SA, H4, DQ, S2, H6, D2, S8]	[0:DA, 1:D3, 2:D7, 3:D6]	StandardPlay[card=DQ, call=false]	-
+TRACE	0	2	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	0	2	2	true	true	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK]	[0:C2]	StandardPlay[card=C10, call=false]	-
+TRACE	0	2	2	true	true	2	[S6, S10, D8, H8, S5, S7, C4, D9, H2]	[0:C2, 1:C10]	StandardPlay[card=C4, call=false]	-
+TRACE	0	2	2	true	true	3	[C8, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:C2, 1:C10, 2:C4]	StandardPlay[card=CA, call=false]	-
+TRACE	0	2	2	false	false	4	[S4, CQ, C9, SA, H4, S2, H6, D2, S8]	[0:C2, 1:C10, 2:C4, 3:CA]	StandardPlay[card=SA, call=false]	-
+TRACE	0	2	3	false	false	4	[S4, CQ, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	0	2	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	0	2	3	true	true	1	[DJ, D10, S3, H10, H9, S9, SK, HK]	[4:CQ, 0:C6]	StandardPlay[card=S3, call=false]	-
+TRACE	0	2	3	true	true	2	[S6, S10, D8, H8, S5, S7, D9, H2]	[4:CQ, 0:C6, 1:S3]	StandardPlay[card=H2, call=false]	-
+TRACE	0	2	3	true	true	3	[C8, H3, DK, HQ, C5, SQ, C3, SJ]	[4:CQ, 0:C6, 1:S3, 2:H2]	StandardPlay[card=C5, call=false]	-
+TRACE	0	2	4	false	false	4	[S4, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=C9, call=false]	-
+TRACE	0	2	4	false	false	0	[CK, HJ, HA, CJ, H7, C7, JK]	[4:C9]	StandardPlay[card=C7, call=false]	-
+TRACE	0	2	4	true	true	1	[DJ, D10, H10, H9, S9, SK, HK]	[4:C9, 0:C7]	StandardPlay[card=H9, call=false]	guard=SPADE
+TRACE	0	2	4	true	true	2	[S6, S10, D8, H8, S5, S7, D9]	[4:C9, 0:C7, 1:H9]	StandardPlay[card=D8, call=false]	-
+TRACE	0	2	4	true	true	3	[C8, H3, DK, HQ, SQ, C3, SJ]	[4:C9, 0:C7, 1:H9, 2:D8]	StandardPlay[card=C8, call=false]	-
+TRACE	0	2	5	false	false	4	[S4, H4, S2, H6, D2, S8]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	0	2	5	false	false	0	[CK, HJ, HA, CJ, H7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	0	2	5	true	true	1	[DJ, D10, H10, S9, SK, HK]	[4:D2, 0:JK]	StandardPlay[card=D10, call=false]	-
+TRACE	0	2	5	true	true	2	[S6, S10, H8, S5, S7, D9]	[4:D2, 0:JK, 1:D10]	StandardPlay[card=D9, call=false]	-
+TRACE	0	2	5	true	true	3	[H3, DK, HQ, SQ, C3, SJ]	[4:D2, 0:JK, 1:D10, 2:D9]	StandardPlay[card=DK, call=false]	-
+TRACE	0	2	6	false	false	0	[CK, HJ, HA, CJ, H7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	0	2	6	true	true	1	[DJ, H10, S9, SK, HK]	[0:CK]	StandardPlay[card=S9, call=false]	-
+TRACE	0	2	6	true	true	2	[S6, S10, H8, S5, S7]	[0:CK, 1:S9]	StandardPlay[card=H8, call=false]	-
+TRACE	0	2	6	true	true	3	[H3, HQ, SQ, C3, SJ]	[0:CK, 1:S9, 2:H8]	StandardPlay[card=C3, call=false]	-
+TRACE	0	2	6	false	false	4	[S4, H4, S2, H6, S8]	[0:CK, 1:S9, 2:H8, 3:C3]	StandardPlay[card=H4, call=false]	-
+TRACE	0	2	7	false	false	0	[HJ, HA, CJ, H7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	0	2	7	true	true	1	[DJ, H10, SK, HK]	[0:CJ]	StandardPlay[card=H10, call=false]	guard=SPADE
+TRACE	0	2	7	true	true	2	[S6, S10, S5, S7]	[0:CJ, 1:H10]	StandardPlay[card=S5, call=false]	-
+TRACE	0	2	7	true	true	3	[H3, HQ, SQ, SJ]	[0:CJ, 1:H10, 2:S5]	StandardPlay[card=H3, call=false]	-
+TRACE	0	2	7	false	false	4	[S4, S2, H6, S8]	[0:CJ, 1:H10, 2:S5, 3:H3]	StandardPlay[card=S2, call=false]	-
+TRACE	0	2	8	false	false	0	[HJ, HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	0	2	8	true	true	1	[DJ, SK, HK]	[0:HA]	StandardPlay[card=HK, call=false]	-
+TRACE	0	2	8	true	true	2	[S6, S10, S7]	[0:HA, 1:HK]	StandardPlay[card=S6, call=false]	-
+TRACE	0	2	8	true	true	3	[HQ, SQ, SJ]	[0:HA, 1:HK, 2:S6]	StandardPlay[card=HQ, call=false]	-
+TRACE	0	2	8	false	false	4	[S4, H6, S8]	[0:HA, 1:HK, 2:S6, 3:HQ]	StandardPlay[card=H6, call=false]	-
+TRACE	0	3	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	0	3	1	true	true	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK, D3]	[0:DA]	StandardPlay[card=D3, call=false]	-
+TRACE	0	3	1	true	true	2	[S6, S10, D8, H8, S5, S7, C4, D9, D7, H2]	[0:DA, 1:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	0	3	1	true	true	3	[C8, D6, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:DA, 1:D3, 2:D7]	StandardPlay[card=D6, call=false]	-
+TRACE	0	3	1	false	false	4	[S4, CQ, C9, SA, H4, DQ, S2, H6, D2, S8]	[0:DA, 1:D3, 2:D7, 3:D6]	StandardPlay[card=DQ, call=false]	-
+TRACE	0	3	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	0	3	2	true	true	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK]	[0:C2]	StandardPlay[card=C10, call=false]	-
+TRACE	0	3	2	true	true	2	[S6, S10, D8, H8, S5, S7, C4, D9, H2]	[0:C2, 1:C10]	StandardPlay[card=C4, call=false]	-
+TRACE	0	3	2	true	true	3	[C8, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:C2, 1:C10, 2:C4]	StandardPlay[card=CA, call=false]	-
+TRACE	0	3	2	false	false	4	[S4, CQ, C9, SA, H4, S2, H6, D2, S8]	[0:C2, 1:C10, 2:C4, 3:CA]	StandardPlay[card=SA, call=false]	-
+TRACE	0	3	3	false	false	4	[S4, CQ, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	0	3	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	0	3	3	true	true	1	[DJ, D10, S3, H10, H9, S9, SK, HK]	[4:CQ, 0:C6]	StandardPlay[card=S3, call=false]	-
+TRACE	0	3	3	true	true	2	[S6, S10, D8, H8, S5, S7, D9, H2]	[4:CQ, 0:C6, 1:S3]	StandardPlay[card=H2, call=false]	-
+TRACE	0	3	3	true	true	3	[C8, H3, DK, HQ, C5, SQ, C3, SJ]	[4:CQ, 0:C6, 1:S3, 2:H2]	StandardPlay[card=C5, call=false]	-
+TRACE	0	3	4	false	false	4	[S4, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=C9, call=false]	-
+TRACE	0	3	4	false	false	0	[CK, HJ, HA, CJ, H7, C7, JK]	[4:C9]	StandardPlay[card=C7, call=false]	-
+TRACE	0	3	4	true	true	1	[DJ, D10, H10, H9, S9, SK, HK]	[4:C9, 0:C7]	StandardPlay[card=H9, call=false]	guard=SPADE
+TRACE	0	3	4	true	true	2	[S6, S10, D8, H8, S5, S7, D9]	[4:C9, 0:C7, 1:H9]	StandardPlay[card=D8, call=false]	-
+TRACE	0	3	4	true	true	3	[C8, H3, DK, HQ, SQ, C3, SJ]	[4:C9, 0:C7, 1:H9, 2:D8]	StandardPlay[card=C8, call=false]	-
+TRACE	0	3	5	false	false	4	[S4, H4, S2, H6, D2, S8]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	0	3	5	false	false	0	[CK, HJ, HA, CJ, H7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	0	3	5	true	true	1	[DJ, D10, H10, S9, SK, HK]	[4:D2, 0:JK]	StandardPlay[card=D10, call=false]	-
+TRACE	0	3	5	true	true	2	[S6, S10, H8, S5, S7, D9]	[4:D2, 0:JK, 1:D10]	StandardPlay[card=D9, call=false]	-
+TRACE	0	3	5	true	true	3	[H3, DK, HQ, SQ, C3, SJ]	[4:D2, 0:JK, 1:D10, 2:D9]	StandardPlay[card=DK, call=false]	-
+TRACE	0	3	6	false	false	0	[CK, HJ, HA, CJ, H7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	0	3	6	true	true	1	[DJ, H10, S9, SK, HK]	[0:CK]	StandardPlay[card=S9, call=false]	-
+TRACE	0	3	6	true	true	2	[S6, S10, H8, S5, S7]	[0:CK, 1:S9]	StandardPlay[card=H8, call=false]	-
+TRACE	0	3	6	true	true	3	[H3, HQ, SQ, C3, SJ]	[0:CK, 1:S9, 2:H8]	StandardPlay[card=C3, call=false]	-
+TRACE	0	3	6	false	false	4	[S4, H4, S2, H6, S8]	[0:CK, 1:S9, 2:H8, 3:C3]	StandardPlay[card=H4, call=false]	-
+TRACE	0	3	7	false	false	0	[HJ, HA, CJ, H7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	0	3	7	true	true	1	[DJ, H10, SK, HK]	[0:CJ]	StandardPlay[card=H10, call=false]	guard=SPADE
+TRACE	0	3	7	true	true	2	[S6, S10, S5, S7]	[0:CJ, 1:H10]	StandardPlay[card=S5, call=false]	-
+TRACE	0	3	7	true	true	3	[H3, HQ, SQ, SJ]	[0:CJ, 1:H10, 2:S5]	StandardPlay[card=H3, call=false]	-
+TRACE	0	3	7	false	false	4	[S4, S2, H6, S8]	[0:CJ, 1:H10, 2:S5, 3:H3]	StandardPlay[card=S2, call=false]	-
+TRACE	0	3	8	false	false	0	[HJ, HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	0	3	8	true	true	1	[DJ, SK, HK]	[0:HA]	StandardPlay[card=HK, call=false]	-
+TRACE	0	3	8	true	true	2	[S6, S10, S7]	[0:HA, 1:HK]	StandardPlay[card=S6, call=false]	-
+TRACE	0	3	8	true	true	3	[HQ, SQ, SJ]	[0:HA, 1:HK, 2:S6]	StandardPlay[card=HQ, call=false]	-
+TRACE	0	3	8	false	false	4	[S4, H6, S8]	[0:HA, 1:HK, 2:S6, 3:HQ]	StandardPlay[card=H6, call=false]	-
+TRACE	0	4	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	0	4	1	false	false	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK, D3]	[0:DA]	StandardPlay[card=D3, call=false]	-
+TRACE	0	4	1	false	false	2	[S6, S10, D8, H8, S5, S7, C4, D9, D7, H2]	[0:DA, 1:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	0	4	1	false	false	3	[C8, D6, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:DA, 1:D3, 2:D7]	StandardPlay[card=D6, call=false]	-
+TRACE	0	4	1	false	false	4	[S4, CQ, C9, SA, H4, DQ, S2, H6, D2, S8]	[0:DA, 1:D3, 2:D7, 3:D6]	StandardPlay[card=DQ, call=false]	-
+TRACE	0	4	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	0	4	2	false	false	1	[DJ, D10, S3, H10, H9, S9, C10, SK, HK]	[0:C2]	StandardPlay[card=C10, call=false]	-
+TRACE	0	4	2	false	false	2	[S6, S10, D8, H8, S5, S7, C4, D9, H2]	[0:C2, 1:C10]	StandardPlay[card=C4, call=false]	-
+TRACE	0	4	2	false	false	3	[C8, H3, DK, CA, HQ, C5, SQ, C3, SJ]	[0:C2, 1:C10, 2:C4]	StandardPlay[card=CA, call=false]	-
+TRACE	0	4	2	false	false	4	[S4, CQ, C9, SA, H4, S2, H6, D2, S8]	[0:C2, 1:C10, 2:C4, 3:CA]	StandardPlay[card=SA, call=false]	-
+TRACE	0	4	3	false	false	4	[S4, CQ, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	0	4	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	0	4	3	false	false	1	[DJ, D10, S3, H10, H9, S9, SK, HK]	[4:CQ, 0:C6]	StandardPlay[card=S3, call=false]	-
+TRACE	0	4	3	false	false	2	[S6, S10, D8, H8, S5, S7, D9, H2]	[4:CQ, 0:C6, 1:S3]	StandardPlay[card=H2, call=false]	-
+TRACE	0	4	3	false	false	3	[C8, H3, DK, HQ, C5, SQ, C3, SJ]	[4:CQ, 0:C6, 1:S3, 2:H2]	StandardPlay[card=C5, call=false]	-
+TRACE	0	4	4	false	false	4	[S4, C9, H4, S2, H6, D2, S8]	[]	StandardPlay[card=C9, call=false]	-
+TRACE	0	4	4	false	false	0	[CK, HJ, HA, CJ, H7, C7, JK]	[4:C9]	StandardPlay[card=C7, call=false]	-
+TRACE	0	4	4	false	false	1	[DJ, D10, H10, H9, S9, SK, HK]	[4:C9, 0:C7]	StandardPlay[card=S9, call=false]	-
+TRACE	0	4	4	false	false	2	[S6, S10, D8, H8, S5, S7, D9]	[4:C9, 0:C7, 1:S9]	StandardPlay[card=D8, call=false]	-
+TRACE	0	4	4	false	false	3	[C8, H3, DK, HQ, SQ, C3, SJ]	[4:C9, 0:C7, 1:S9, 2:D8]	StandardPlay[card=C8, call=false]	-
+TRACE	0	4	5	false	false	4	[S4, H4, S2, H6, D2, S8]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	0	4	5	false	false	0	[CK, HJ, HA, CJ, H7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	0	4	5	false	false	1	[DJ, D10, H10, H9, SK, HK]	[4:D2, 0:JK]	StandardPlay[card=D10, call=false]	-
+TRACE	0	4	5	false	false	2	[S6, S10, H8, S5, S7, D9]	[4:D2, 0:JK, 1:D10]	StandardPlay[card=D9, call=false]	-
+TRACE	0	4	5	false	false	3	[H3, DK, HQ, SQ, C3, SJ]	[4:D2, 0:JK, 1:D10, 2:D9]	StandardPlay[card=DK, call=false]	-
+TRACE	0	4	6	false	false	0	[CK, HJ, HA, CJ, H7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	0	4	6	false	false	1	[DJ, H10, H9, SK, HK]	[0:CK]	StandardPlay[card=H9, call=false]	-
+TRACE	0	4	6	false	false	2	[S6, S10, H8, S5, S7]	[0:CK, 1:H9]	StandardPlay[card=H8, call=false]	-
+TRACE	0	4	6	false	false	3	[H3, HQ, SQ, C3, SJ]	[0:CK, 1:H9, 2:H8]	StandardPlay[card=C3, call=false]	-
+TRACE	0	4	6	false	false	4	[S4, H4, S2, H6, S8]	[0:CK, 1:H9, 2:H8, 3:C3]	StandardPlay[card=H4, call=false]	-
+TRACE	0	4	7	false	false	0	[HJ, HA, CJ, H7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	0	4	7	false	false	1	[DJ, H10, SK, HK]	[0:CJ]	StandardPlay[card=SK, call=false]	-
+TRACE	0	4	7	false	false	2	[S6, S10, S5, S7]	[0:CJ, 1:SK]	StandardPlay[card=S6, call=false]	-
+TRACE	0	4	7	false	false	3	[H3, HQ, SQ, SJ]	[0:CJ, 1:SK, 2:S6]	StandardPlay[card=H3, call=false]	-
+TRACE	0	4	7	false	false	4	[S4, S2, H6, S8]	[0:CJ, 1:SK, 2:S6, 3:H3]	StandardPlay[card=S2, call=false]	-
+TRACE	0	4	8	false	false	0	[HJ, HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	0	4	8	false	false	1	[DJ, H10, HK]	[0:HA]	StandardPlay[card=H10, call=false]	-
+TRACE	0	4	8	false	false	2	[S10, S5, S7]	[0:HA, 1:H10]	StandardPlay[card=S5, call=false]	-
+TRACE	0	4	8	false	false	3	[HQ, SQ, SJ]	[0:HA, 1:H10, 2:S5]	StandardPlay[card=HQ, call=false]	-
+TRACE	0	4	8	false	false	4	[S4, H6, S8]	[0:HA, 1:H10, 2:S5, 3:HQ]	StandardPlay[card=H6, call=false]	-
+TRACE	0	4	9	false	false	0	[HJ, H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	0	4	9	false	false	1	[DJ, HK]	[0:H7]	StandardPlay[card=HK, call=false]	-
+TRACE	0	4	9	false	false	2	[S10, S7]	[0:H7, 1:HK]	StandardPlay[card=S10, call=false]	-
+TRACE	0	4	9	false	false	3	[SQ, SJ]	[0:H7, 1:HK, 2:S10]	StandardPlay[card=SJ, call=false]	-
+TRACE	0	4	9	false	false	4	[S4, S8]	[0:H7, 1:HK, 2:S10, 3:SJ]	StandardPlay[card=S4, call=false]	-
+TRACE	0	4	10	false	false	1	[DJ]	[]	StandardPlay[card=DJ, call=false]	-
+TRACE	0	4	10	false	false	2	[S7]	[1:DJ]	StandardPlay[card=S7, call=false]	-
+TRACE	0	4	10	false	false	3	[SQ]	[1:DJ, 2:S7]	StandardPlay[card=SQ, call=false]	-
+TRACE	0	4	10	false	false	4	[S8]	[1:DJ, 2:S7, 3:SQ]	StandardPlay[card=S8, call=false]	-
+TRACE	0	4	10	false	false	0	[HJ]	[1:DJ, 2:S7, 3:SQ, 4:S8]	StandardPlay[card=HJ, call=false]	-
+BOARD	d08-15	0	17	historical	0	1	6	-12	-6	6.000000	14	false	false	-1	0			[-12, 6, 6, 6, -6]	-
+BOARD	d08-15	0	17	historical	1	1	-22	44	22	-22.000000	20	true	false	17	2	1	1	[44, -22, -22, -22, 22]	Frame[seat=1, trick=4, enabled=true, eligible=true, action=StandardPlay[card=H9, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=4, enabled=false, eligible=false, action=StandardPlay[card=S9, call=false], guard=]
+BOARD	d08-15	0	17	historical	2	1	-22	44	22	-22.000000	20	true	false	17	2	123	123	[44, -22, -22, -22, 22]	Frame[seat=1, trick=4, enabled=true, eligible=true, action=StandardPlay[card=H9, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=4, enabled=false, eligible=false, action=StandardPlay[card=S9, call=false], guard=]
+BOARD	d08-15	0	17	historical	3	1	-22	44	22	-22.000000	20	true	false	17	2	123	123	[44, -22, -22, -22, 22]	Frame[seat=1, trick=4, enabled=true, eligible=true, action=StandardPlay[card=H9, call=false], guard=guard=SPADE] <- Frame[seat=1, trick=4, enabled=false, eligible=false, action=StandardPlay[card=S9, call=false], guard=]
+BOARD	d08-15	0	17	historical	4	1	6	-12	-6	6.000000	14	false	false	-1	0			[-12, 6, 6, 6, -6]	-
+TRACE	1	0	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	1	0	1	false	false	1	[CA, S7, H6, DQ, C8, D8, C3, H10, S8, S6]	[0:DA]	StandardPlay[card=D8, call=false]	-
+TRACE	1	0	1	false	false	2	[HQ, D3, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:DA, 1:D8]	StandardPlay[card=D3, call=false]	-
+TRACE	1	0	1	false	false	3	[C9, S5, H9, SJ, D9, D10, H8, H2, D7, SK]	[0:DA, 1:D8, 2:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	1	0	1	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, DJ, S3]	[0:DA, 1:D8, 2:D3, 3:D7]	StandardPlay[card=DJ, call=false]	-
+TRACE	1	0	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	1	0	2	false	false	1	[CA, S7, H6, DQ, C8, C3, H10, S8, S6]	[0:C2]	StandardPlay[card=CA, call=false]	-
+TRACE	1	0	2	false	false	2	[HQ, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:C2, 1:CA]	StandardPlay[card=C4, call=false]	-
+TRACE	1	0	2	false	false	3	[C9, S5, H9, SJ, D9, D10, H8, H2, SK]	[0:C2, 1:CA, 2:C4]	StandardPlay[card=C9, call=false]	-
+TRACE	1	0	2	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, S3]	[0:C2, 1:CA, 2:C4, 3:C9]	StandardPlay[card=SA, call=false]	-
+TRACE	1	0	3	false	false	4	[H4, D2, S2, H3, DK, S9, CQ, S3]	[]	StandardPlay[card=DK, call=false]	-
+TRACE	1	0	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:DK]	StandardPlay[card=HJ, call=false]	-
+TRACE	1	0	3	false	false	1	[S7, H6, DQ, C8, C3, H10, S8, S6]	[4:DK, 0:HJ]	StandardPlay[card=DQ, call=false]	-
+TRACE	1	0	3	false	false	2	[HQ, D6, C10, S4, C5, SQ, S10, HK]	[4:DK, 0:HJ, 1:DQ]	StandardPlay[card=D6, call=false]	-
+TRACE	1	0	3	false	false	3	[S5, H9, SJ, D9, D10, H8, H2, SK]	[4:DK, 0:HJ, 1:DQ, 2:D6]	StandardPlay[card=D9, call=false]	-
+TRACE	1	0	4	false	false	4	[H4, D2, S2, H3, S9, CQ, S3]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	1	0	4	false	false	0	[CK, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	1	0	4	false	false	1	[S7, H6, C8, C3, H10, S8, S6]	[4:CQ, 0:C6]	StandardPlay[card=C8, call=false]	-
+TRACE	1	0	4	false	false	2	[HQ, C10, S4, C5, SQ, S10, HK]	[4:CQ, 0:C6, 1:C8]	StandardPlay[card=C5, call=false]	-
+TRACE	1	0	4	false	false	3	[S5, H9, SJ, D10, H8, H2, SK]	[4:CQ, 0:C6, 1:C8, 2:C5]	StandardPlay[card=H2, call=false]	-
+TRACE	1	0	5	false	false	4	[H4, D2, S2, H3, S9, S3]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	1	0	5	false	false	0	[CK, HA, CJ, H7, C7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	1	0	5	false	false	1	[S7, H6, C3, H10, S8, S6]	[4:D2, 0:JK]	StandardPlay[card=C3, call=false]	-
+TRACE	1	0	5	false	false	2	[HQ, C10, S4, SQ, S10, HK]	[4:D2, 0:JK, 1:C3]	StandardPlay[card=S4, call=false]	-
+TRACE	1	0	5	false	false	3	[S5, H9, SJ, D10, H8, SK]	[4:D2, 0:JK, 1:C3, 2:S4]	StandardPlay[card=D10, call=false]	-
+TRACE	1	0	6	false	false	0	[CK, HA, CJ, H7, C7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	1	0	6	false	false	1	[S7, H6, H10, S8, S6]	[0:CK]	StandardPlay[card=S6, call=false]	-
+TRACE	1	0	6	false	false	2	[HQ, C10, SQ, S10, HK]	[0:CK, 1:S6]	StandardPlay[card=C10, call=false]	-
+TRACE	1	0	6	false	false	3	[S5, H9, SJ, H8, SK]	[0:CK, 1:S6, 2:C10]	StandardPlay[card=H8, call=false]	-
+TRACE	1	0	6	false	false	4	[H4, S2, H3, S9, S3]	[0:CK, 1:S6, 2:C10, 3:H8]	StandardPlay[card=H3, call=false]	-
+TRACE	1	0	7	false	false	0	[HA, CJ, H7, C7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	1	0	7	false	false	1	[S7, H6, H10, S8]	[0:CJ]	StandardPlay[card=S7, call=false]	-
+TRACE	1	0	7	false	false	2	[HQ, SQ, S10, HK]	[0:CJ, 1:S7]	StandardPlay[card=S10, call=false]	-
+TRACE	1	0	7	false	false	3	[S5, H9, SJ, SK]	[0:CJ, 1:S7, 2:S10]	StandardPlay[card=H9, call=false]	-
+TRACE	1	0	7	false	false	4	[H4, S2, S9, S3]	[0:CJ, 1:S7, 2:S10, 3:H9]	StandardPlay[card=S2, call=false]	-
+TRACE	1	0	8	false	false	0	[HA, H7, C7]	[]	StandardPlay[card=C7, call=false]	-
+TRACE	1	0	8	false	false	1	[H6, H10, S8]	[0:C7]	StandardPlay[card=S8, call=false]	-
+TRACE	1	0	8	false	false	2	[HQ, SQ, HK]	[0:C7, 1:S8]	StandardPlay[card=SQ, call=false]	-
+TRACE	1	0	8	false	false	3	[S5, SJ, SK]	[0:C7, 1:S8, 2:SQ]	StandardPlay[card=S5, call=false]	-
+TRACE	1	0	8	false	false	4	[H4, S9, S3]	[0:C7, 1:S8, 2:SQ, 3:S5]	StandardPlay[card=S3, call=false]	-
+TRACE	1	0	9	false	false	0	[HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	1	0	9	false	false	1	[H6, H10]	[0:HA]	StandardPlay[card=H6, call=false]	-
+TRACE	1	0	9	false	false	2	[HQ, HK]	[0:HA, 1:H6]	StandardPlay[card=HQ, call=false]	-
+TRACE	1	0	9	false	false	3	[SJ, SK]	[0:HA, 1:H6, 2:HQ]	StandardPlay[card=SJ, call=false]	-
+TRACE	1	0	9	false	false	4	[H4, S9]	[0:HA, 1:H6, 2:HQ, 3:SJ]	StandardPlay[card=H4, call=false]	-
+TRACE	1	0	10	false	false	0	[H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	1	0	10	false	false	1	[H10]	[0:H7]	StandardPlay[card=H10, call=false]	-
+TRACE	1	0	10	false	false	2	[HK]	[0:H7, 1:H10]	StandardPlay[card=HK, call=false]	-
+TRACE	1	0	10	false	false	3	[SK]	[0:H7, 1:H10, 2:HK]	StandardPlay[card=SK, call=false]	-
+TRACE	1	0	10	false	false	4	[S9]	[0:H7, 1:H10, 2:HK, 3:SK]	StandardPlay[card=S9, call=false]	-
+TRACE	1	1	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	1	1	1	false	false	1	[CA, S7, H6, DQ, C8, D8, C3, H10, S8, S6]	[0:DA]	StandardPlay[card=D8, call=false]	-
+TRACE	1	1	1	true	true	2	[HQ, D3, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:DA, 1:D8]	StandardPlay[card=D3, call=false]	-
+TRACE	1	1	1	false	false	3	[C9, S5, H9, SJ, D9, D10, H8, H2, D7, SK]	[0:DA, 1:D8, 2:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	1	1	1	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, DJ, S3]	[0:DA, 1:D8, 2:D3, 3:D7]	StandardPlay[card=DJ, call=false]	-
+TRACE	1	1	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	1	1	2	false	false	1	[CA, S7, H6, DQ, C8, C3, H10, S8, S6]	[0:C2]	StandardPlay[card=CA, call=false]	-
+TRACE	1	1	2	true	true	2	[HQ, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:C2, 1:CA]	StandardPlay[card=C4, call=false]	-
+TRACE	1	1	2	false	false	3	[C9, S5, H9, SJ, D9, D10, H8, H2, SK]	[0:C2, 1:CA, 2:C4]	StandardPlay[card=C9, call=false]	-
+TRACE	1	1	2	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, S3]	[0:C2, 1:CA, 2:C4, 3:C9]	StandardPlay[card=SA, call=false]	-
+TRACE	1	1	3	false	false	4	[H4, D2, S2, H3, DK, S9, CQ, S3]	[]	StandardPlay[card=DK, call=false]	-
+TRACE	1	1	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:DK]	StandardPlay[card=HJ, call=false]	-
+TRACE	1	1	3	false	false	1	[S7, H6, DQ, C8, C3, H10, S8, S6]	[4:DK, 0:HJ]	StandardPlay[card=DQ, call=false]	-
+TRACE	1	1	3	true	true	2	[HQ, D6, C10, S4, C5, SQ, S10, HK]	[4:DK, 0:HJ, 1:DQ]	StandardPlay[card=D6, call=false]	-
+TRACE	1	1	3	false	false	3	[S5, H9, SJ, D9, D10, H8, H2, SK]	[4:DK, 0:HJ, 1:DQ, 2:D6]	StandardPlay[card=D9, call=false]	-
+TRACE	1	1	4	false	false	4	[H4, D2, S2, H3, S9, CQ, S3]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	1	1	4	false	false	0	[CK, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	1	1	4	false	false	1	[S7, H6, C8, C3, H10, S8, S6]	[4:CQ, 0:C6]	StandardPlay[card=C8, call=false]	-
+TRACE	1	1	4	true	true	2	[HQ, C10, S4, C5, SQ, S10, HK]	[4:CQ, 0:C6, 1:C8]	StandardPlay[card=C5, call=false]	-
+TRACE	1	1	4	false	false	3	[S5, H9, SJ, D10, H8, H2, SK]	[4:CQ, 0:C6, 1:C8, 2:C5]	StandardPlay[card=H2, call=false]	-
+TRACE	1	1	5	false	false	4	[H4, D2, S2, H3, S9, S3]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	1	1	5	false	false	0	[CK, HA, CJ, H7, C7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	1	1	5	false	false	1	[S7, H6, C3, H10, S8, S6]	[4:D2, 0:JK]	StandardPlay[card=C3, call=false]	-
+TRACE	1	1	5	true	true	2	[HQ, C10, S4, SQ, S10, HK]	[4:D2, 0:JK, 1:C3]	StandardPlay[card=S4, call=false]	-
+TRACE	1	1	5	false	false	3	[S5, H9, SJ, D10, H8, SK]	[4:D2, 0:JK, 1:C3, 2:S4]	StandardPlay[card=D10, call=false]	-
+TRACE	1	1	6	false	false	0	[CK, HA, CJ, H7, C7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	1	1	6	false	false	1	[S7, H6, H10, S8, S6]	[0:CK]	StandardPlay[card=S6, call=false]	-
+TRACE	1	1	6	true	true	2	[HQ, C10, SQ, S10, HK]	[0:CK, 1:S6]	StandardPlay[card=C10, call=false]	-
+TRACE	1	1	6	false	false	3	[S5, H9, SJ, H8, SK]	[0:CK, 1:S6, 2:C10]	StandardPlay[card=H8, call=false]	-
+TRACE	1	1	6	false	false	4	[H4, S2, H3, S9, S3]	[0:CK, 1:S6, 2:C10, 3:H8]	StandardPlay[card=H3, call=false]	-
+TRACE	1	1	7	false	false	0	[HA, CJ, H7, C7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	1	1	7	false	false	1	[S7, H6, H10, S8]	[0:CJ]	StandardPlay[card=S7, call=false]	-
+TRACE	1	1	7	true	true	2	[HQ, SQ, S10, HK]	[0:CJ, 1:S7]	StandardPlay[card=S10, call=false]	-
+TRACE	1	1	7	false	false	3	[S5, H9, SJ, SK]	[0:CJ, 1:S7, 2:S10]	StandardPlay[card=H9, call=false]	-
+TRACE	1	1	7	false	false	4	[H4, S2, S9, S3]	[0:CJ, 1:S7, 2:S10, 3:H9]	StandardPlay[card=S2, call=false]	-
+TRACE	1	1	8	false	false	0	[HA, H7, C7]	[]	StandardPlay[card=C7, call=false]	-
+TRACE	1	1	8	false	false	1	[H6, H10, S8]	[0:C7]	StandardPlay[card=S8, call=false]	-
+TRACE	1	1	8	true	true	2	[HQ, SQ, HK]	[0:C7, 1:S8]	StandardPlay[card=SQ, call=false]	-
+TRACE	1	1	8	false	false	3	[S5, SJ, SK]	[0:C7, 1:S8, 2:SQ]	StandardPlay[card=S5, call=false]	-
+TRACE	1	1	8	false	false	4	[H4, S9, S3]	[0:C7, 1:S8, 2:SQ, 3:S5]	StandardPlay[card=S3, call=false]	-
+TRACE	1	1	9	false	false	0	[HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	1	1	9	false	false	1	[H6, H10]	[0:HA]	StandardPlay[card=H6, call=false]	-
+TRACE	1	1	9	true	true	2	[HQ, HK]	[0:HA, 1:H6]	StandardPlay[card=HQ, call=false]	-
+TRACE	1	1	9	false	false	3	[SJ, SK]	[0:HA, 1:H6, 2:HQ]	StandardPlay[card=SJ, call=false]	-
+TRACE	1	1	9	false	false	4	[H4, S9]	[0:HA, 1:H6, 2:HQ, 3:SJ]	StandardPlay[card=H4, call=false]	-
+TRACE	1	1	10	false	false	0	[H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	1	1	10	false	false	1	[H10]	[0:H7]	StandardPlay[card=H10, call=false]	-
+TRACE	1	1	10	true	false	2	[HK]	[0:H7, 1:H10]	StandardPlay[card=HK, call=false]	-
+TRACE	1	1	10	false	false	3	[SK]	[0:H7, 1:H10, 2:HK]	StandardPlay[card=SK, call=false]	-
+TRACE	1	1	10	false	false	4	[S9]	[0:H7, 1:H10, 2:HK, 3:SK]	StandardPlay[card=S9, call=false]	-
+TRACE	1	2	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	1	2	1	true	true	1	[CA, S7, H6, DQ, C8, D8, C3, H10, S8, S6]	[0:DA]	StandardPlay[card=D8, call=false]	-
+TRACE	1	2	1	true	true	2	[HQ, D3, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:DA, 1:D8]	StandardPlay[card=D3, call=false]	-
+TRACE	1	2	1	true	true	3	[C9, S5, H9, SJ, D9, D10, H8, H2, D7, SK]	[0:DA, 1:D8, 2:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	1	2	1	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, DJ, S3]	[0:DA, 1:D8, 2:D3, 3:D7]	StandardPlay[card=DJ, call=false]	-
+TRACE	1	2	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	1	2	2	true	true	1	[CA, S7, H6, DQ, C8, C3, H10, S8, S6]	[0:C2]	StandardPlay[card=CA, call=false]	-
+TRACE	1	2	2	true	true	2	[HQ, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:C2, 1:CA]	StandardPlay[card=C4, call=false]	-
+TRACE	1	2	2	true	true	3	[C9, S5, H9, SJ, D9, D10, H8, H2, SK]	[0:C2, 1:CA, 2:C4]	StandardPlay[card=C9, call=false]	-
+TRACE	1	2	2	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, S3]	[0:C2, 1:CA, 2:C4, 3:C9]	StandardPlay[card=SA, call=false]	-
+TRACE	1	2	3	false	false	4	[H4, D2, S2, H3, DK, S9, CQ, S3]	[]	StandardPlay[card=DK, call=false]	-
+TRACE	1	2	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:DK]	StandardPlay[card=HJ, call=false]	-
+TRACE	1	2	3	true	true	1	[S7, H6, DQ, C8, C3, H10, S8, S6]	[4:DK, 0:HJ]	StandardPlay[card=DQ, call=false]	-
+TRACE	1	2	3	true	true	2	[HQ, D6, C10, S4, C5, SQ, S10, HK]	[4:DK, 0:HJ, 1:DQ]	StandardPlay[card=D6, call=false]	-
+TRACE	1	2	3	true	true	3	[S5, H9, SJ, D9, D10, H8, H2, SK]	[4:DK, 0:HJ, 1:DQ, 2:D6]	StandardPlay[card=D9, call=false]	-
+TRACE	1	2	4	false	false	4	[H4, D2, S2, H3, S9, CQ, S3]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	1	2	4	false	false	0	[CK, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	1	2	4	true	true	1	[S7, H6, C8, C3, H10, S8, S6]	[4:CQ, 0:C6]	StandardPlay[card=C8, call=false]	-
+TRACE	1	2	4	true	true	2	[HQ, C10, S4, C5, SQ, S10, HK]	[4:CQ, 0:C6, 1:C8]	StandardPlay[card=C5, call=false]	-
+TRACE	1	2	4	true	true	3	[S5, H9, SJ, D10, H8, H2, SK]	[4:CQ, 0:C6, 1:C8, 2:C5]	StandardPlay[card=H2, call=false]	-
+TRACE	1	2	5	false	false	4	[H4, D2, S2, H3, S9, S3]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	1	2	5	false	false	0	[CK, HA, CJ, H7, C7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	1	2	5	true	true	1	[S7, H6, C3, H10, S8, S6]	[4:D2, 0:JK]	StandardPlay[card=C3, call=false]	-
+TRACE	1	2	5	true	true	2	[HQ, C10, S4, SQ, S10, HK]	[4:D2, 0:JK, 1:C3]	StandardPlay[card=S4, call=false]	-
+TRACE	1	2	5	true	true	3	[S5, H9, SJ, D10, H8, SK]	[4:D2, 0:JK, 1:C3, 2:S4]	StandardPlay[card=D10, call=false]	-
+TRACE	1	2	6	false	false	0	[CK, HA, CJ, H7, C7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	1	2	6	true	true	1	[S7, H6, H10, S8, S6]	[0:CK]	StandardPlay[card=S6, call=false]	-
+TRACE	1	2	6	true	true	2	[HQ, C10, SQ, S10, HK]	[0:CK, 1:S6]	StandardPlay[card=C10, call=false]	-
+TRACE	1	2	6	true	true	3	[S5, H9, SJ, H8, SK]	[0:CK, 1:S6, 2:C10]	StandardPlay[card=H8, call=false]	-
+TRACE	1	2	6	false	false	4	[H4, S2, H3, S9, S3]	[0:CK, 1:S6, 2:C10, 3:H8]	StandardPlay[card=H3, call=false]	-
+TRACE	1	2	7	false	false	0	[HA, CJ, H7, C7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	1	2	7	true	true	1	[S7, H6, H10, S8]	[0:CJ]	StandardPlay[card=S7, call=false]	-
+TRACE	1	2	7	true	true	2	[HQ, SQ, S10, HK]	[0:CJ, 1:S7]	StandardPlay[card=S10, call=false]	-
+TRACE	1	2	7	true	true	3	[S5, H9, SJ, SK]	[0:CJ, 1:S7, 2:S10]	StandardPlay[card=H9, call=false]	-
+TRACE	1	2	7	false	false	4	[H4, S2, S9, S3]	[0:CJ, 1:S7, 2:S10, 3:H9]	StandardPlay[card=S2, call=false]	-
+TRACE	1	2	8	false	false	0	[HA, H7, C7]	[]	StandardPlay[card=C7, call=false]	-
+TRACE	1	2	8	true	true	1	[H6, H10, S8]	[0:C7]	StandardPlay[card=S8, call=false]	-
+TRACE	1	2	8	true	true	2	[HQ, SQ, HK]	[0:C7, 1:S8]	StandardPlay[card=SQ, call=false]	-
+TRACE	1	2	8	true	true	3	[S5, SJ, SK]	[0:C7, 1:S8, 2:SQ]	StandardPlay[card=S5, call=false]	-
+TRACE	1	2	8	false	false	4	[H4, S9, S3]	[0:C7, 1:S8, 2:SQ, 3:S5]	StandardPlay[card=S3, call=false]	-
+TRACE	1	2	9	false	false	0	[HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	1	2	9	true	true	1	[H6, H10]	[0:HA]	StandardPlay[card=H6, call=false]	-
+TRACE	1	2	9	true	true	2	[HQ, HK]	[0:HA, 1:H6]	StandardPlay[card=HQ, call=false]	-
+TRACE	1	2	9	true	true	3	[SJ, SK]	[0:HA, 1:H6, 2:HQ]	StandardPlay[card=SJ, call=false]	-
+TRACE	1	2	9	false	false	4	[H4, S9]	[0:HA, 1:H6, 2:HQ, 3:SJ]	StandardPlay[card=H4, call=false]	-
+TRACE	1	2	10	false	false	0	[H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	1	2	10	true	false	1	[H10]	[0:H7]	StandardPlay[card=H10, call=false]	-
+TRACE	1	2	10	true	false	2	[HK]	[0:H7, 1:H10]	StandardPlay[card=HK, call=false]	-
+TRACE	1	2	10	true	false	3	[SK]	[0:H7, 1:H10, 2:HK]	StandardPlay[card=SK, call=false]	-
+TRACE	1	2	10	false	false	4	[S9]	[0:H7, 1:H10, 2:HK, 3:SK]	StandardPlay[card=S9, call=false]	-
+TRACE	1	3	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	1	3	1	true	true	1	[CA, S7, H6, DQ, C8, D8, C3, H10, S8, S6]	[0:DA]	StandardPlay[card=D8, call=false]	-
+TRACE	1	3	1	true	true	2	[HQ, D3, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:DA, 1:D8]	StandardPlay[card=D3, call=false]	-
+TRACE	1	3	1	true	true	3	[C9, S5, H9, SJ, D9, D10, H8, H2, D7, SK]	[0:DA, 1:D8, 2:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	1	3	1	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, DJ, S3]	[0:DA, 1:D8, 2:D3, 3:D7]	StandardPlay[card=DJ, call=false]	-
+TRACE	1	3	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	1	3	2	true	true	1	[CA, S7, H6, DQ, C8, C3, H10, S8, S6]	[0:C2]	StandardPlay[card=CA, call=false]	-
+TRACE	1	3	2	true	true	2	[HQ, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:C2, 1:CA]	StandardPlay[card=C4, call=false]	-
+TRACE	1	3	2	true	true	3	[C9, S5, H9, SJ, D9, D10, H8, H2, SK]	[0:C2, 1:CA, 2:C4]	StandardPlay[card=C9, call=false]	-
+TRACE	1	3	2	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, S3]	[0:C2, 1:CA, 2:C4, 3:C9]	StandardPlay[card=SA, call=false]	-
+TRACE	1	3	3	false	false	4	[H4, D2, S2, H3, DK, S9, CQ, S3]	[]	StandardPlay[card=DK, call=false]	-
+TRACE	1	3	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:DK]	StandardPlay[card=HJ, call=false]	-
+TRACE	1	3	3	true	true	1	[S7, H6, DQ, C8, C3, H10, S8, S6]	[4:DK, 0:HJ]	StandardPlay[card=DQ, call=false]	-
+TRACE	1	3	3	true	true	2	[HQ, D6, C10, S4, C5, SQ, S10, HK]	[4:DK, 0:HJ, 1:DQ]	StandardPlay[card=D6, call=false]	-
+TRACE	1	3	3	true	true	3	[S5, H9, SJ, D9, D10, H8, H2, SK]	[4:DK, 0:HJ, 1:DQ, 2:D6]	StandardPlay[card=D9, call=false]	-
+TRACE	1	3	4	false	false	4	[H4, D2, S2, H3, S9, CQ, S3]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	1	3	4	false	false	0	[CK, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	1	3	4	true	true	1	[S7, H6, C8, C3, H10, S8, S6]	[4:CQ, 0:C6]	StandardPlay[card=C8, call=false]	-
+TRACE	1	3	4	true	true	2	[HQ, C10, S4, C5, SQ, S10, HK]	[4:CQ, 0:C6, 1:C8]	StandardPlay[card=C5, call=false]	-
+TRACE	1	3	4	true	true	3	[S5, H9, SJ, D10, H8, H2, SK]	[4:CQ, 0:C6, 1:C8, 2:C5]	StandardPlay[card=H2, call=false]	-
+TRACE	1	3	5	false	false	4	[H4, D2, S2, H3, S9, S3]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	1	3	5	false	false	0	[CK, HA, CJ, H7, C7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	1	3	5	true	true	1	[S7, H6, C3, H10, S8, S6]	[4:D2, 0:JK]	StandardPlay[card=C3, call=false]	-
+TRACE	1	3	5	true	true	2	[HQ, C10, S4, SQ, S10, HK]	[4:D2, 0:JK, 1:C3]	StandardPlay[card=S4, call=false]	-
+TRACE	1	3	5	true	true	3	[S5, H9, SJ, D10, H8, SK]	[4:D2, 0:JK, 1:C3, 2:S4]	StandardPlay[card=D10, call=false]	-
+TRACE	1	3	6	false	false	0	[CK, HA, CJ, H7, C7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	1	3	6	true	true	1	[S7, H6, H10, S8, S6]	[0:CK]	StandardPlay[card=S6, call=false]	-
+TRACE	1	3	6	true	true	2	[HQ, C10, SQ, S10, HK]	[0:CK, 1:S6]	StandardPlay[card=C10, call=false]	-
+TRACE	1	3	6	true	true	3	[S5, H9, SJ, H8, SK]	[0:CK, 1:S6, 2:C10]	StandardPlay[card=H8, call=false]	-
+TRACE	1	3	6	false	false	4	[H4, S2, H3, S9, S3]	[0:CK, 1:S6, 2:C10, 3:H8]	StandardPlay[card=H3, call=false]	-
+TRACE	1	3	7	false	false	0	[HA, CJ, H7, C7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	1	3	7	true	true	1	[S7, H6, H10, S8]	[0:CJ]	StandardPlay[card=S7, call=false]	-
+TRACE	1	3	7	true	true	2	[HQ, SQ, S10, HK]	[0:CJ, 1:S7]	StandardPlay[card=S10, call=false]	-
+TRACE	1	3	7	true	true	3	[S5, H9, SJ, SK]	[0:CJ, 1:S7, 2:S10]	StandardPlay[card=H9, call=false]	-
+TRACE	1	3	7	false	false	4	[H4, S2, S9, S3]	[0:CJ, 1:S7, 2:S10, 3:H9]	StandardPlay[card=S2, call=false]	-
+TRACE	1	3	8	false	false	0	[HA, H7, C7]	[]	StandardPlay[card=C7, call=false]	-
+TRACE	1	3	8	true	true	1	[H6, H10, S8]	[0:C7]	StandardPlay[card=S8, call=false]	-
+TRACE	1	3	8	true	true	2	[HQ, SQ, HK]	[0:C7, 1:S8]	StandardPlay[card=SQ, call=false]	-
+TRACE	1	3	8	true	true	3	[S5, SJ, SK]	[0:C7, 1:S8, 2:SQ]	StandardPlay[card=S5, call=false]	-
+TRACE	1	3	8	false	false	4	[H4, S9, S3]	[0:C7, 1:S8, 2:SQ, 3:S5]	StandardPlay[card=S3, call=false]	-
+TRACE	1	3	9	false	false	0	[HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	1	3	9	true	true	1	[H6, H10]	[0:HA]	StandardPlay[card=H6, call=false]	-
+TRACE	1	3	9	true	true	2	[HQ, HK]	[0:HA, 1:H6]	StandardPlay[card=HQ, call=false]	-
+TRACE	1	3	9	true	true	3	[SJ, SK]	[0:HA, 1:H6, 2:HQ]	StandardPlay[card=SJ, call=false]	-
+TRACE	1	3	9	false	false	4	[H4, S9]	[0:HA, 1:H6, 2:HQ, 3:SJ]	StandardPlay[card=H4, call=false]	-
+TRACE	1	3	10	false	false	0	[H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	1	3	10	true	false	1	[H10]	[0:H7]	StandardPlay[card=H10, call=false]	-
+TRACE	1	3	10	true	false	2	[HK]	[0:H7, 1:H10]	StandardPlay[card=HK, call=false]	-
+TRACE	1	3	10	true	false	3	[SK]	[0:H7, 1:H10, 2:HK]	StandardPlay[card=SK, call=false]	-
+TRACE	1	3	10	false	false	4	[S9]	[0:H7, 1:H10, 2:HK, 3:SK]	StandardPlay[card=S9, call=false]	-
+TRACE	1	4	1	false	false	0	[CK, HJ, DA, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=DA, call=false]	-
+TRACE	1	4	1	false	false	1	[CA, S7, H6, DQ, C8, D8, C3, H10, S8, S6]	[0:DA]	StandardPlay[card=D8, call=false]	-
+TRACE	1	4	1	false	false	2	[HQ, D3, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:DA, 1:D8]	StandardPlay[card=D3, call=false]	-
+TRACE	1	4	1	false	false	3	[C9, S5, H9, SJ, D9, D10, H8, H2, D7, SK]	[0:DA, 1:D8, 2:D3]	StandardPlay[card=D7, call=false]	-
+TRACE	1	4	1	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, DJ, S3]	[0:DA, 1:D8, 2:D3, 3:D7]	StandardPlay[card=DJ, call=false]	-
+TRACE	1	4	2	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, C2, JK]	[]	StandardPlay[card=C2, call=false]	-
+TRACE	1	4	2	false	false	1	[CA, S7, H6, DQ, C8, C3, H10, S8, S6]	[0:C2]	StandardPlay[card=CA, call=false]	-
+TRACE	1	4	2	false	false	2	[HQ, D6, C10, C4, S4, C5, SQ, S10, HK]	[0:C2, 1:CA]	StandardPlay[card=C4, call=false]	-
+TRACE	1	4	2	false	false	3	[C9, S5, H9, SJ, D9, D10, H8, H2, SK]	[0:C2, 1:CA, 2:C4]	StandardPlay[card=C9, call=false]	-
+TRACE	1	4	2	false	false	4	[H4, D2, S2, H3, SA, DK, S9, CQ, S3]	[0:C2, 1:CA, 2:C4, 3:C9]	StandardPlay[card=SA, call=false]	-
+TRACE	1	4	3	false	false	4	[H4, D2, S2, H3, DK, S9, CQ, S3]	[]	StandardPlay[card=DK, call=false]	-
+TRACE	1	4	3	false	false	0	[CK, HJ, HA, CJ, H7, C7, C6, JK]	[4:DK]	StandardPlay[card=HJ, call=false]	-
+TRACE	1	4	3	false	false	1	[S7, H6, DQ, C8, C3, H10, S8, S6]	[4:DK, 0:HJ]	StandardPlay[card=DQ, call=false]	-
+TRACE	1	4	3	false	false	2	[HQ, D6, C10, S4, C5, SQ, S10, HK]	[4:DK, 0:HJ, 1:DQ]	StandardPlay[card=D6, call=false]	-
+TRACE	1	4	3	false	false	3	[S5, H9, SJ, D9, D10, H8, H2, SK]	[4:DK, 0:HJ, 1:DQ, 2:D6]	StandardPlay[card=D9, call=false]	-
+TRACE	1	4	4	false	false	4	[H4, D2, S2, H3, S9, CQ, S3]	[]	StandardPlay[card=CQ, call=false]	-
+TRACE	1	4	4	false	false	0	[CK, HA, CJ, H7, C7, C6, JK]	[4:CQ]	StandardPlay[card=C6, call=false]	-
+TRACE	1	4	4	false	false	1	[S7, H6, C8, C3, H10, S8, S6]	[4:CQ, 0:C6]	StandardPlay[card=C8, call=false]	-
+TRACE	1	4	4	false	false	2	[HQ, C10, S4, C5, SQ, S10, HK]	[4:CQ, 0:C6, 1:C8]	StandardPlay[card=C5, call=false]	-
+TRACE	1	4	4	false	false	3	[S5, H9, SJ, D10, H8, H2, SK]	[4:CQ, 0:C6, 1:C8, 2:C5]	StandardPlay[card=H2, call=false]	-
+TRACE	1	4	5	false	false	4	[H4, D2, S2, H3, S9, S3]	[]	StandardPlay[card=D2, call=false]	-
+TRACE	1	4	5	false	false	0	[CK, HA, CJ, H7, C7, JK]	[4:D2]	JokerFollow[]	-
+TRACE	1	4	5	false	false	1	[S7, H6, C3, H10, S8, S6]	[4:D2, 0:JK]	StandardPlay[card=C3, call=false]	-
+TRACE	1	4	5	false	false	2	[HQ, C10, S4, SQ, S10, HK]	[4:D2, 0:JK, 1:C3]	StandardPlay[card=S4, call=false]	-
+TRACE	1	4	5	false	false	3	[S5, H9, SJ, D10, H8, SK]	[4:D2, 0:JK, 1:C3, 2:S4]	StandardPlay[card=D10, call=false]	-
+TRACE	1	4	6	false	false	0	[CK, HA, CJ, H7, C7]	[]	StandardPlay[card=CK, call=false]	-
+TRACE	1	4	6	false	false	1	[S7, H6, H10, S8, S6]	[0:CK]	StandardPlay[card=S6, call=false]	-
+TRACE	1	4	6	false	false	2	[HQ, C10, SQ, S10, HK]	[0:CK, 1:S6]	StandardPlay[card=C10, call=false]	-
+TRACE	1	4	6	false	false	3	[S5, H9, SJ, H8, SK]	[0:CK, 1:S6, 2:C10]	StandardPlay[card=H8, call=false]	-
+TRACE	1	4	6	false	false	4	[H4, S2, H3, S9, S3]	[0:CK, 1:S6, 2:C10, 3:H8]	StandardPlay[card=H3, call=false]	-
+TRACE	1	4	7	false	false	0	[HA, CJ, H7, C7]	[]	StandardPlay[card=CJ, call=false]	-
+TRACE	1	4	7	false	false	1	[S7, H6, H10, S8]	[0:CJ]	StandardPlay[card=S7, call=false]	-
+TRACE	1	4	7	false	false	2	[HQ, SQ, S10, HK]	[0:CJ, 1:S7]	StandardPlay[card=S10, call=false]	-
+TRACE	1	4	7	false	false	3	[S5, H9, SJ, SK]	[0:CJ, 1:S7, 2:S10]	StandardPlay[card=H9, call=false]	-
+TRACE	1	4	7	false	false	4	[H4, S2, S9, S3]	[0:CJ, 1:S7, 2:S10, 3:H9]	StandardPlay[card=S2, call=false]	-
+TRACE	1	4	8	false	false	0	[HA, H7, C7]	[]	StandardPlay[card=C7, call=false]	-
+TRACE	1	4	8	false	false	1	[H6, H10, S8]	[0:C7]	StandardPlay[card=S8, call=false]	-
+TRACE	1	4	8	false	false	2	[HQ, SQ, HK]	[0:C7, 1:S8]	StandardPlay[card=SQ, call=false]	-
+TRACE	1	4	8	false	false	3	[S5, SJ, SK]	[0:C7, 1:S8, 2:SQ]	StandardPlay[card=S5, call=false]	-
+TRACE	1	4	8	false	false	4	[H4, S9, S3]	[0:C7, 1:S8, 2:SQ, 3:S5]	StandardPlay[card=S3, call=false]	-
+TRACE	1	4	9	false	false	0	[HA, H7]	[]	StandardPlay[card=HA, call=false]	-
+TRACE	1	4	9	false	false	1	[H6, H10]	[0:HA]	StandardPlay[card=H6, call=false]	-
+TRACE	1	4	9	false	false	2	[HQ, HK]	[0:HA, 1:H6]	StandardPlay[card=HQ, call=false]	-
+TRACE	1	4	9	false	false	3	[SJ, SK]	[0:HA, 1:H6, 2:HQ]	StandardPlay[card=SJ, call=false]	-
+TRACE	1	4	9	false	false	4	[H4, S9]	[0:HA, 1:H6, 2:HQ, 3:SJ]	StandardPlay[card=H4, call=false]	-
+TRACE	1	4	10	false	false	0	[H7]	[]	StandardPlay[card=H7, call=false]	-
+TRACE	1	4	10	false	false	1	[H10]	[0:H7]	StandardPlay[card=H10, call=false]	-
+TRACE	1	4	10	false	false	2	[HK]	[0:H7, 1:H10]	StandardPlay[card=HK, call=false]	-
+TRACE	1	4	10	false	false	3	[SK]	[0:H7, 1:H10, 2:HK]	StandardPlay[card=SK, call=false]	-
+TRACE	1	4	10	false	false	4	[S9]	[0:H7, 1:H10, 2:HK, 3:SK]	StandardPlay[card=S9, call=false]	-
+BOARD	d08-15	1	17	historical	0	2	-16	32	16	-16.000000	17	true	false	-1	0			[32, -16, -16, -16, 16]	-
+BOARD	d08-15	1	17	historical	1	2	-16	32	16	-16.000000	17	true	false	-1	0	2	2	[32, -16, -16, -16, 16]	-
+BOARD	d08-15	1	17	historical	2	2	-16	32	16	-16.000000	17	true	false	-1	0	123	123	[32, -16, -16, -16, 16]	-
+BOARD	d08-15	1	17	historical	3	2	-16	32	16	-16.000000	17	true	false	-1	0	123	123	[32, -16, -16, -16, 16]	-
+BOARD	d08-15	1	17	historical	4	2	-16	32	16	-16.000000	17	true	false	-1	0			[32, -16, -16, -16, 16]	-
