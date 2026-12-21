@@ -288,10 +288,7 @@ public final class FollowStrategy {
               .toList();
       if (!points.isEmpty()) {
         return new PlayDecision(
-            points.stream()
-                .min(
-                    Comparator.<Action>comparingInt(action -> supportPriority(action, view, facts)))
-                .orElseThrow(),
+            points.stream().min(supportOrder(view, facts)).orElseThrow(),
             reason + " 살리기 어려운 짧은 문양 점수부터 처리합니다.");
       }
     }
@@ -321,7 +318,7 @@ public final class FollowStrategy {
               .min(
                   Comparator.<Action>comparingInt(
                           action -> resources.retentionPriority(action.card()))
-                      .thenComparingInt(action -> discardPriority(action, view, facts)))
+                      .thenComparing(discardOrder(view)))
               .orElseThrow(),
           reason);
     }
@@ -417,30 +414,26 @@ public final class FollowStrategy {
   }
 
   /** 일반 탑카를 보존하고 짧아서 살아남기 어려운 점수부터 안전하게 지원합니다. */
-  private static int supportPriority(Action action, View view, PlayFacts facts) {
-    StandardCard card = (StandardCard) action.card();
-    long length =
-        view.hand().stream()
-            .filter(held -> held instanceof StandardCard standard && standard.suit() == card.suit())
-            .count();
-    return (facts.isSuitTop(card) ? 100 : 0) + (int) length * 10 + card.rank().value();
+  private static Comparator<Action> supportOrder(View view, PlayFacts facts) {
+    return Comparator.comparing((Action a) -> facts.isSuitTop(a.card()))
+        .thenComparingLong(a -> length(view, (StandardCard) a.card()))
+        .thenComparingInt(a -> ((StandardCard) a.card()).rank().value());
   }
 
-  /** 노기루 수비에서는 긴 문양을 보존하고 짧은 비점수 문양부터 비웁니다. */
-  private static int discardPriority(Action action, View view, PlayFacts facts) {
-    StandardCard card = (StandardCard) action.card();
-    long length =
-        view.hand().stream()
-            .filter(held -> held instanceof StandardCard standard && standard.suit() == card.suit())
-            .count();
-    int gun = card.equals(Rules.gun(view.contract().trump())) ? 15 : 0;
-    int coverage = mighty.ai.play.friend.FriendReturnReserve.protects(view, card) ? 80 : 0;
-    return coverage
-        + (int) length * 20
-        + card.rank().value()
-        + gun
-        + (view.contract().trump() != Trump.NO_TRUMP && view.contract().trump().matches(card.suit())
-            ? 50
-            : 0);
+  private static long length(View view, StandardCard card) {
+    return view.hand().stream()
+        .filter(c -> c instanceof StandardCard standard && standard.suit() == card.suit())
+        .count();
+  }
+
+  private static Comparator<Action> discardOrder(View view) {
+    var trump = view.contract().trump();
+    return Comparator.comparing(
+            (Action a) -> mighty.ai.play.friend.FriendReturnReserve.protects(view, a.card()))
+        // 먼저 짧은 문양을 비운다. 간 기회를 잃는 후보는 공통 수비 검토에서 걸러낸다.
+        .thenComparingLong(a -> length(view, (StandardCard) a.card()))
+        .thenComparing(a -> trump.matches(((StandardCard) a.card()).suit()))
+        .thenComparing(a -> a.card().equals(Rules.gun(trump)))
+        .thenComparingInt(a -> ((StandardCard) a.card()).rank().value());
   }
 }

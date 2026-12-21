@@ -143,7 +143,7 @@ final class FriendRiskSupport {
     var resources = new FriendResources(view, facts);
     return PlaySupport.ordinary(legal, view).stream()
         .filter(action -> action.card().points() == 0)
-        .min(Comparator.comparingInt(action -> resources.discardCost((StandardCard) action.card())))
+        .min(resources.discardOrder())
         .map(action -> new PlayDecision(action, "빵이 안전하고 뒤가 무기루라 조커를 더 높은 기루에 남깁니다."));
   }
 
@@ -167,7 +167,7 @@ final class FriendRiskSupport {
     }
     FriendResources resources = new FriendResources(view, facts);
     return passing.stream()
-        .min(Comparator.comparingInt(a -> resources.discardCost((StandardCard) a.card())))
+        .min(resources.discardOrder())
         .map(a -> new PlayDecision(a, "뒤 상위에 질 점수를 추가하지 않고 점수의 보호 물패와 주공 운영 문양을 구분해 따릅니다."));
   }
 }

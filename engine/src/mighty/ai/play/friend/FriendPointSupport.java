@@ -34,7 +34,7 @@ final class FriendPointSupport {
         .filter(a -> !view.contract().trump().matches(((StandardCard) a.card()).suit()))
         .filter(a -> Rules.strength(a.card(), facts.conditions()) <= strength)
         .filter(a -> !resources.preserve((StandardCard) a.card()))
-        .min(Comparator.comparingInt(a -> resources.supportCost((StandardCard) a.card())))
-        .map(a -> new PlayDecision(a, "물패가 적어 강제로 점수가 실릴 문양부터 지원하고 주공의 연결 문양은 보존합니다."));
+        .min(resources.supportOrder())
+        .map(a -> new PlayDecision(a, "강제 추종이 가까운 문양부터 지원하고 주공의 연결 문양은 보존합니다."));
   }
 }

@@ -300,7 +300,7 @@ final class FriendFollowStrategy {
           passing.stream()
               .filter(a -> a.card().points() > 0)
               .filter(a -> !resources.preserve((StandardCard) a.card()))
-              .min(Comparator.comparingInt(a -> resources.supportCost((StandardCard) a.card())));
+              .min(resources.supportOrder());
       if (points.isPresent()) {
         return Optional.of(
             new PlayDecision(points.get(), "공개된 주력 순회에 점수를 미리 지원해 마지막 구의 강제 점수 제출을 막습니다."));
@@ -310,8 +310,7 @@ final class FriendFollowStrategy {
             new PlayDecision(
                 passing.stream()
                     .min(
-                        Comparator.comparingInt(
-                            a -> resources.discardCost((StandardCard) a.card())))
+                        resources.discardOrder())
                     .orElseThrow(),
                 "공개된 주력 승리 순회를 새 호출로 오해하지 않고 조커를 사이드 요청에 남깁니다."));
       }

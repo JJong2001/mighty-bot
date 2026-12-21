@@ -3,6 +3,7 @@ package mighty.ai.play.friend;
 import java.util.Comparator;
 import java.util.List;
 import mighty.ai.play.*;
+import mighty.game.action.Action;
 import mighty.game.observation.View;
 import mighty.game.rule.Rules;
 import mighty.model.*;
@@ -84,24 +85,33 @@ final class FriendResources {
                     && other.rank().value() < highest.rank().value());
   }
 
-  int supportCost(StandardCard card) {
-    var held = holding(card.suit());
-    long water = held.stream().filter(c -> c.points() == 0).count();
-    long points = held.stream().filter(c -> c.points() > 0).count();
-    return (preserve(card) ? 1000 : 0)
-        + (facts.isSuitTop(card) ? 200 : 0)
-        + (int) (100 * water / Math.max(1, points))
-        + card.rank().value();
+  private long water(StandardCard card) {
+    return holding(card.suit()).stream().filter(c -> c.points() == 0).count();
   }
 
-  int discardCost(StandardCard card) {
-    var held = holding(card.suit());
-    long water = held.stream().filter(c -> c.points() == 0).count();
-    long points = held.stream().filter(c -> c.points() > 0).count();
-    int coverage = FriendReturnReserve.protects(view, card) ? 80 : 0;
-    return coverage
-        + (preserve(card) ? 1000 : 0)
-        + (points > 0 ? (int) (100 * points / Math.max(1, water)) : 0)
-        + card.rank().value();
+  private long points(StandardCard card) {
+    return holding(card.suit()).stream().filter(c -> c.points() > 0).count();
+  }
+
+  private static StandardCard standard(Action action) {
+    return (StandardCard) action.card();
+  }
+
+  Comparator<Action> supportOrder() {
+    // 점수를 실을 때는 이후 더 빨리 강제 추종하게 될 문양부터 쓴다.
+    return Comparator.comparing(FriendResources::standard,
+        Comparator.comparing(this::preserve)
+            .thenComparing(facts::isSuitTop)
+            .thenComparingLong(this::water)
+            .thenComparing(Comparator.comparingLong(this::points).reversed())
+            .thenComparingInt(card -> card.rank().value()));
+  }
+
+  Comparator<Action> discardOrder() {
+    return Comparator.comparing(FriendResources::standard,
+        Comparator.comparing(this::preserve)
+            .thenComparing(card -> FriendReturnReserve.protects(view, card))
+            .thenComparingLong(this::points)
+            .thenComparingInt(card -> card.rank().value()));
   }
 }
