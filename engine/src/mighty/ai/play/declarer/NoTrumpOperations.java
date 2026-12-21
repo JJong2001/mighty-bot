@@ -7,6 +7,7 @@ import mighty.ai.play.FollowStrategy;
 import mighty.ai.play.FriendSupportIntent;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
+import mighty.ai.play.NoTrumpOpeningHonorSignal;
 import mighty.ai.play.SpecialCardPlan;
 import mighty.game.action.*;
 import mighty.game.bidding.Bid;
@@ -177,7 +178,7 @@ final class NoTrumpOperations {
                       action, "사이드 K로 초구를 잡으며 주력 반환이 없을 때 받을 A 문양을 알립니다."));
     }
     var history = view.context().history();
-    if (!history.get(0).cards().get(0).action().card().equals(opening.get())
+    if (!NoTrumpOpeningHonorSignal.matches(view, opening.get(), history.get(0).cards().get(0).action().card())
         || !history.get(0).winner().equals(view.self())) {
       return Optional.empty();
     }
@@ -286,7 +287,8 @@ final class NoTrumpOperations {
     var facts = position.facts();
     if (opening.isEmpty()
         || !longSuitJokerWasFound(position)
-        || !view.context().history().get(0).cards().get(0).action().card().equals(opening.get())
+        || !NoTrumpOpeningHonorSignal.matches(view, opening.get(),
+            view.context().history().get(0).cards().get(0).action().card())
         || !facts.teams().friendSeat().filter(view.trick().get(0).seat()::equals).isPresent()) {
       return Optional.empty();
     }

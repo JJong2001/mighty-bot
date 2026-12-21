@@ -79,6 +79,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
                                            boolean traced) {
     var baseline = compareScoreOpportunity(view, facts, legal);
+    baseline = TurnTrace.changed(view, "D09 declarer opening signal", baseline,
+        NoTrumpOpeningHonorSignal.prefer(view, legal, baseline));
     if (Boolean.parseBoolean(System.getProperty(NoTrumpJokerFriendTiming.EXPERIMENT, "true"))) {
       baseline = TurnTrace.changed(view, "declarer:joker-friend-timing", baseline,
           NoTrumpJokerFriendTiming.prefer(view, facts, legal, baseline));
@@ -263,6 +265,7 @@ public final class RulePlayPolicy implements PlayPolicy {
           && !view.trick().isEmpty() && !view.context().history().isEmpty()) {
         baseline = trialJokerRecovery(view, facts, legal, baseline);
       }
+      baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, baseline);
       return validate(facts, manageJoker(view, facts, legal, baseline)).action();
     }
     var baseline = usualDecision(view, false);
@@ -306,7 +309,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return fastDecision(view, facts, legal, planOpposition);
+    var decision = fastDecision(view, facts, legal, planOpposition);
+    return planOpposition ? decision : NoTrumpOpeningHonorSignal.prefer(view, legal, decision);
   }
 
   private PlayDecision fastDecision(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
@@ -573,7 +577,8 @@ public final class RulePlayPolicy implements PlayPolicy {
         || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend)) {
       var first = view.context().history().get(0);
       if (first.leader().equals(view.self()) && first.winner().equals(view.self())
-          && info.openingLead().filter(first.cards().get(0).action().card()::equals).isPresent()) {
+          && info.openingLead().filter(opening -> NoTrumpOpeningHonorSignal.matches(
+              view, opening, first.cards().get(0).action().card())).isPresent()) {
         return info.secondLead().map(card -> new StandardPlay(card, plannedCall))
             .filter(legal::contains)
             .map(action -> new PlayDecision(action, plannedCall

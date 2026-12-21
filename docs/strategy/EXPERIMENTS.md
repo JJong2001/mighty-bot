@@ -106,3 +106,15 @@ E02가 이미 ON인 개인판의 5인 준비에서만 적용한다. 세 옵션 �
 ## D08: 마이티 선 회수와 통합 교차 검증
 
 D08은 신규 전략 옵션을 추가하지 않는다. 별도의 연구용 조합에서 기존 실험들을 켜고 검증하며, 전역 평가 캐시를 설정별로 분리한다. [D08 현황과 대응 자료](../testing/fifteen-fight/d08-mighty-audit.md).
+
+## B08-R 및 D09: 재입찰 경로, 초구와 반환 신호
+
+| ID | JVM 옵션 | 기본값 | 적용 범위 |
+|---|---|---|---|
+| B08-R | `mighty.experimental.noTrumpRebidRevised` | OFF | 내가 15노를 먼저 부른 뒤 상대가 16기루로 높인 경쟁. 유지·바닥 전 전환·직접 선점을 구별하며 기존 B08을 보존 |
+| D09 주공 | `mighty.experimental.noTrumpOpeningHonorSignal` | OFF | 노기루 초구에서 조커프에 연속 탑의 하단을, 마이티프에 확정 승구를 전달하려는 후보 |
+| D09 프렌드 | `mighty.experimental.noTrumpJokerReturnSignal` | OFF | 노기루 조커프의 반환 신호 해석. 실제로 낼 수 있는 반환 문양과 이후 소진 여부를 우선 확인 |
+
+B08-R의 자격은 후보 생성의 근거이지 채택 보증이 아니다. 바닥 전 비교에는 가상 공통 배분만 사용한다. 상대의 높은 입찰을 통해 일반 K 프렌드를 검토하더라도 실제 보유자 추정을 확정하지 않는다. D09의 초구 신호도 공개 정보의 가설이지 숨은 카드 보유에 대한 증명이 아니다.
+
+재현 도구와 코호트는 [fifteen-fight](../testing/fifteen-fight/)의 B08RReplay, B08RSummary, D09Replay에 보존한다. 실행기 기본값이나 일반 실전 시간 한도를 바꾸지 않는다.

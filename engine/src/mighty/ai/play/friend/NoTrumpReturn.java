@@ -24,6 +24,92 @@ final class NoTrumpReturn {
 
   private NoTrumpReturn() {}
 
+  static final String HONOR_RETURN_EXPERIMENT = "mighty.experimental.noTrumpJokerReturnSignal";
+
+  /** A successful ordinary opening is weaker evidence than an explicit, usable return. */
+  static Optional<PlayDecision> afterOpeningHonorSignal(
+      View view, PlayFacts facts, List<Action> ordinary) {
+    if (!Boolean.getBoolean(HONOR_RETURN_EXPERIMENT)
+        || view.contract().trump() != Trump.NO_TRUMP || !isJokerFriend(view)) {
+      return Optional.empty();
+    }
+    var history = view.context().history();
+    var declarer = view.context().declarer();
+    if (history.size() < 2) return Optional.empty();
+    int callIndex = history.size() - 1;
+    while (callIndex > 0 && history.get(callIndex).leader().equals(view.self())
+        && history.get(callIndex).winner().equals(view.self())) callIndex--;
+    if (callIndex == 0) return Optional.empty();
+    var call = history.get(callIndex);
+    if (!call.leader().equals(declarer) || !call.winner().equals(view.self())
+        || !(call.cards().get(0).action() instanceof StandardPlay request)
+        || request.call() || request.card().points() != 0
+        || call.cards().stream().noneMatch(p ->
+            p.seat().equals(view.self()) && p.action().card() instanceof Joker))
+      return Optional.empty();
+
+    var opening = history.get(0);
+    if (!opening.leader().equals(declarer) || !opening.winner().equals(declarer)
+        || !(opening.cards().get(0).action() instanceof StandardPlay opener)
+        || opener.call() || opener.card().points() == 0
+        || opener.card().rank().value() >= (opener.card().suit() == Rules.mighty(Trump.NO_TRUMP).suit()
+            ? Rank.KING.value() : Rank.ACE.value())
+        || opener.card().suit() == request.card().suit()) return Optional.empty();
+
+    var announced = PlaySupport.announcedReturnSuit(view)
+        .filter(suit -> suit == request.card().suit()
+            || !NoTrumpExtraSupport.cashedAnnouncedRun(view, call, suit));
+    var primary = announced.orElse(request.card().suit());
+    var openingSuit = opener.card().suit();
+    if (history.stream().skip(callIndex + 1L)
+        .anyMatch(t -> Rules.conditionsFor(Trump.NO_TRUMP, t.number(), t.cards().get(0).action())
+            .leadSuit() == primary
+            || Rules.conditionsFor(Trump.NO_TRUMP, t.number(), t.cards().get(0).action())
+                .leadSuit() == openingSuit)) return Optional.empty();
+
+    var requested = returningWhenUsable(view, facts, ordinary, primary)
+        .or(() -> returningWhenUsable(view, facts, ordinary, request.card().suit()));
+    if (requested.isPresent()) {
+      var target = ((StandardCard) requested.orElseThrow().action().card()).suit();
+      return FriendSideCash.choose(view, facts, ordinary.stream()
+          .filter(a -> ((StandardCard) a.card()).suit() != target).toList()).or(() -> requested);
+    }
+
+    if (facts.cards().isVoid(declarer, openingSuit)) return Optional.empty();
+    var mightyCard = Rules.mighty(Trump.NO_TRUMP);
+    var possibleBetterHonors = facts.behavior().holdingHints().stream()
+        .filter(h -> h.seat().equals(declarer)
+            && h.evidence() == mighty.ai.play.PublicBehaviorInference.HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR)
+        .map(h -> (StandardCard) h.card())
+        .filter(card -> card.suit() == openingSuit && card.rank().value() > opener.card().rank().value())
+        .filter(card -> !facts.cards().publicHistory().hasBeenPlayed(card))
+        .toList();
+    // Do not infer hidden honors when publicly contradicted. A possible holder is not a known holder.
+    if (possibleBetterHonors.isEmpty() || possibleBetterHonors.stream()
+        .anyMatch(card -> !facts.locations().possibleHolders(card).contains(declarer))) {
+      return Optional.empty();
+    }
+    boolean outsideMightyHere = mightyCard.suit() == openingSuit
+        && facts.cards().outsideCards().contains(mightyCard);
+    if (outsideMightyHere && (view.contract().points() == Bid.MAX_POINTS
+        || !facts.locations().possibleHolders(mightyCard).contains(declarer))) return Optional.empty();
+    var answer = returning(ordinary, openingSuit);
+    if (answer.isEmpty()) return Optional.empty();
+    return FriendSideCash.choose(view, facts, ordinary.stream()
+        .filter(a -> ((StandardCard) a.card()).suit() != openingSuit).toList())
+        .or(() -> answer.map(decision -> new PlayDecision(decision.action(),
+            "요청 문양을 돌릴 수 없어 초구 신호가 남은 문양을 차선으로 검토합니다.", true)));
+  }
+
+  private static Optional<PlayDecision> returningWhenUsable(
+      View view, PlayFacts facts, List<Action> ordinary, Suit suit) {
+    return !facts.cards().isVoid(view.context().declarer(), suit)
+        && FriendReturnSafety.allows(suit, view, facts)
+        ? returning(ordinary, suit) : Optional.empty();
+  }
+
+
+
   /** After taking the opening lead, return the public main suit before a side continuation. */
   static Optional<PlayDecision> afterFirstFriendNonMainOpening(
       View view, PlayFacts facts, List<Action> ordinary) {

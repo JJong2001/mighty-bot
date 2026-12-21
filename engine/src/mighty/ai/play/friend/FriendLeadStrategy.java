@@ -22,6 +22,8 @@ final class FriendLeadStrategy {
         PlaySupport.ordinary(legal, view).stream().filter(a -> !((StandardPlay) a).call()).toList();
     var midToss = NoTrumpMidTossFriend.choose(view, facts, ordinary);
     if (midToss.isPresent()) return midToss.get();
+    var openingHonorReturn = NoTrumpReturn.afterOpeningHonorSignal(view, facts, ordinary);
+    if (openingHonorReturn.isPresent()) return openingHonorReturn.get();
     var extraSupport = NoTrumpReturn.afterExtraSupportCall(view, facts, ordinary);
     if (extraSupport.isPresent()) {
       return extraSupport.get();
