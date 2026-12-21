@@ -1,0 +1,9 @@
+DECISION	NATURAL17	74251017	10	A	16:NO_TRUMP	5573	NORMAL	BASELINE	[2, 2, 10, 3, 3, 6, 6, 3, 3]	[INSTANCE=-15.0/3, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=114.0/3]	[INSTANCE=-15.0/3, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=114.0/3]
+DECISION	NATURAL17	74251017	10	C	PASS	749	NORMAL	BASELINE	[3, 1, 47, 6, 12, 24, 0, 6, 6]	[INSTANCE=-19.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=8.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=66.0/6]	B08-R Assessment[main=Main[suit=SPADE, length=4, topRun=1, exteriorAboveBest=0, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=0], mighty=true, joker=false, eligible=true, noTrumpControl=false, conversion=true, preemption=true, continuedCompetition=false, rivalSupportCandidate=false]; stay=8.0/6; convert Bid[points=17, trump=SPADE]=66.0/6; conversionRisk=false
+DEAL	74251017	74251017	s05-natural	[C8, H9, S7]
+RESULT	74251017	74251017	A	16:NO_TRUMP	1	16:NO_TRUMP	17:SPADE	17:SPADE	15	-4	-4	4
+PATH	74251017	74251017	A	[Bid[points=16, trump=NO_TRUMP], Bid[points=17, trump=SPADE]]	false	false
+ROLE	74251017	74251017	A	DECLARER	CardFriend[card=JK]	D9
+RESULT	74251017	74251017	C	PASS	0	16:CLUB	16:CLUB	16:CLUB	15	-1	-1	1
+PATH	74251017	74251017	C	[Bid[points=16, trump=CLUB]]	false	false
+ROLE	74251017	74251017	C	FRIEND	CardFriend[card=SA]	DJ
