@@ -1363,7 +1363,7 @@ public final class ContestedSuitAuction {
             ? SAMPLED_PREPARATION.chooseSampledKeeping(round.discardView(award.declarer()))
             : SAMPLED_PREPARATION.chooseSampled(round.discardView(award.declarer()), round.contractHistory());
         if (award.declarer().equals(view.self())) {
-          plan = SAMPLED_PREPARATION.withMidToss(round.discardView(award.declarer()),
+          plan = SAMPLED_PREPARATION.withOptionalNoTrumpPlans(round.discardView(award.declarer()),
               round.contractHistory(), plan, true);
         }
         mighty.ai.evaluation.PreparedRoundEvaluator.applyPreparation(round, plan);

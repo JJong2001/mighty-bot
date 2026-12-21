@@ -213,7 +213,7 @@ public final class BidExpectedScoreEvaluator {
 
   private static final int REBID_CONVERSION_PAIRS = 6;
   private record ConversionKey(List<Card> hand, Bid awarded, List<Bid> routes,
-      List<PublicBid> auction, ChipEvaluation.Frame ledger, boolean contextual) {}
+      List<PublicBid> auction, ChipEvaluation.Frame ledger, boolean contextual, boolean friendEntry) {}
   private static final Map<ConversionKey, Bid> CONVERSION_CACHE = new ConcurrentHashMap<>();
 
   static Bid bestRebidConversion(BiddingHand hand, Bid awarded, List<Bid> routes,
@@ -223,7 +223,8 @@ public final class BidExpectedScoreEvaluator {
     if (existing != null && existing.table().active().size() != 5) return routes.get(0);
     try (var roundOnly = ChipEvaluation.roundOnly()) {
       var key = new ConversionKey(own, awarded, List.copyOf(routes), List.copyOf(auction),
-          ChipEvaluation.cacheKey(), AuctionDealWeights.contextualEnabled());
+          ChipEvaluation.cacheKey(), AuctionDealWeights.contextualEnabled(),
+          Boolean.getBoolean(mighty.ai.preparation.PreparationPlanner.FRIEND_ENTRY_PLANNING));
       if (CONVERSION_CACHE.size() > 256) CONVERSION_CACHE.clear();
       return CONVERSION_CACHE.computeIfAbsent(key, BidExpectedScoreEvaluator::compareConversions);
     }
@@ -263,7 +264,7 @@ public final class BidExpectedScoreEvaluator {
           round.takeKitty(DECLARER);
           var view = round.discardView(DECLARER);
           var plan = PREPARATION_PLANNER.chooseSampled(view, round.contractHistory());
-          plan = PREPARATION_PLANNER.withMidToss(view, round.contractHistory(), plan, true);
+          plan = PREPARATION_PLANNER.withOptionalNoTrumpPlans(view, round.contractHistory(), plan, true);
           double score = PreparedRoundEvaluator.playPreparedConversionTrial(round, plan).settlement();
           samples.add(score * weights.get(i) * allocations.size());
         }

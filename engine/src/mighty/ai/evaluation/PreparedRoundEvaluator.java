@@ -574,6 +574,102 @@ public final class PreparedRoundEvaluator {
     return selected;
   }
 
+  private static final Map<FriendEntryKey, PreparationPlan> FRIEND_ENTRY_CACHE = new ConcurrentHashMap<>();
+
+  /** Compare ordinary entry plans only at the chosen contract; an incomplete trial keeps base. */
+  public PreparationPlan compareFriendEntries(List<Bid> history, List<Card> seen, List<PublicBid> auction,
+      PreparationPlan base, List<PreparationPlan> alternatives, boolean quick) {
+    if (alternatives.isEmpty()) return base;
+    var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    var key = new FriendEntryKey(List.copyOf(history), List.copyOf(seen), List.copyOf(auction),
+        base, List.copyOf(alternatives), ChipEvaluation.cacheKey(), quick,
+        Boolean.getBoolean("mighty.experimental.oppositionSuitSharing"),
+        Boolean.getBoolean("mighty.experimental.oppositionDefenseDeadline"),
+        Boolean.getBoolean("mighty.experimental.oppositionResidualSuit"),
+        Boolean.getBoolean("mighty.experimental.trialJokerRecovery"));
+    var cached = FRIEND_ENTRY_CACHE.get(key);
+    if (cached != null) return cached;
+    if (FRIEND_ENTRY_CACHE.size() > 256) FRIEND_ENTRY_CACHE.clear();
+    long deadline = nanoTime.getAsLong() + (quick ? 120_000_000L : CHOICE_BUDGET_NANOS);
+    var plans = new ArrayList<PreparationPlan>();
+    plans.add(base);
+    plans.addAll(alternatives);
+    var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
+    var rng = new Random(0x31a36L ^ seen.stream().map(Card::toCode).sorted().toList().hashCode());
+    List<List<Integer>> scores = plans.stream().map(p -> (List<Integer>) new ArrayList<Integer>()).toList();
+    int[] backruns = new int[plans.size()];
+    var resolved = new ResolvedPreparation[plans.size()];
+    int finalist = -1;
+    try (var roundOnly = ChipEvaluation.roundOnly(); var synthetic = ChipEvaluation.synthetic()) {
+      for (int sample = 0; sample < 12; sample++) {
+        if (sample == 4) {
+          for (int i = 1; i < scores.size(); i++) {
+            int a = scores.get(i).stream().mapToInt(Integer::intValue).sum();
+            int b = scores.get(0).stream().mapToInt(Integer::intValue).sum();
+            if (a > b && backruns[i] <= backruns[0]
+                && (finalist < 0 || a > scores.get(finalist).stream().mapToInt(Integer::intValue).sum())) {
+              finalist = i;
+            }
+          }
+          if (finalist < 0) {
+            trace.fine(() -> "D06 screen kept base; paired scores=" + scores);
+            FRIEND_ENTRY_CACHE.putIfAbsent(key, base);
+            return base;
+          }
+          for (var score : scores) score.clear();
+          Arrays.fill(backruns, 0);
+        }
+        var pool = new ArrayList<>(unseen);
+        Collections.shuffle(pool, rng);
+        try (var draw = ChipEvaluation.withDraw(pool, sample)) {
+          for (int i = 0; i < plans.size(); i++) {
+            if (sample >= 4 && i != 0 && i != finalist) continue;
+            if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+            if (nanoTime.getAsLong() >= deadline) {
+              trace.fine(() -> "D06 incomplete comparison; keeping existing plan");
+              return base;
+            }
+            var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
+            for (int h = 1; h < history.size(); h++) {
+              if (!history.get(h).equals(round.contract())) round.reviseContract(DECLARER, history.get(h));
+            }
+            round.takeKitty(DECLARER);
+            if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
+            else applyPreparation(round, resolved[i]);
+            // Confirmation uses the live service, including the unchanged friend decisions.
+            var service = sample < 4 ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE;
+            while (round.phase() != GamePhase.FINISHED) {
+              if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+              if (nanoTime.getAsLong() >= deadline) {
+                trace.fine(() -> "D06 incomplete comparison; keeping existing plan");
+                return base;
+              }
+              service.advance(round);
+            }
+            var result = round.result().orElseThrow();
+            scores.get(i).add(ChipEvaluation.score(result, plans.get(i).friend() == SpecialFriend.NONE, DECLARER));
+            if (result.teamPoints() <= result.contract().points() - 10) backruns[i]++;
+          }
+        }
+      }
+    }
+    if (nanoTime.getAsLong() >= deadline) {
+      trace.fine(() -> "D06 comparison exceeded its limit; keeping existing plan");
+      return base;
+    }
+    var decision = backruns[finalist] <= backruns[0]
+        && PairedSettlementComparison.hasClearGain(scores.get(0), scores.get(finalist))
+        && Collections.min(scores.get(finalist)) >= Collections.min(scores.get(0))
+        ? plans.get(finalist) : base;
+    trace.fine(() -> "D06 confirmed " + (decision == base ? "baseline" : "challenger")
+        + "; paired scores=" + scores + " backruns=" + Arrays.toString(backruns));
+    FRIEND_ENTRY_CACHE.putIfAbsent(key, decision);
+    return decision;
+  }
+
+  private record FriendEntryKey(List<Bid> history, List<Card> seen, List<PublicBid> auction,
+      PreparationPlan baseline, List<PreparationPlan> alternatives, ChipEvaluation.Frame ledger,
+      boolean quick, boolean sharing, boolean deadline, boolean residual, boolean trialRecovery) {}
   private record MidTossKey(List<Bid> history, List<Card> seen, List<PublicBid> auction,
       PreparationPlan base, PreparationPlan challenger, ChipEvaluation.Frame scoring, boolean friendExperiment) {}
 

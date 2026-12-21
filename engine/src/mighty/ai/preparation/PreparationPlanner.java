@@ -27,6 +27,7 @@ import mighty.model.*;
  * 합법 공약별로 남길 패를 탐색하고, 실제 지불할 공약 안에서만 변경을 제안합니다.
  */
 public final class PreparationPlanner {
+  public static final String FRIEND_ENTRY_PLANNING = FriendEntryPlanning.OPTION;
 
   private static final Bid FIFTEEN_NO_TRUMP = new Bid(15, Trump.NO_TRUMP);
   private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -285,7 +286,23 @@ public final class PreparationPlanner {
     var refined = PromotionFriendComparison.refine(view, selected,
         declarations.stream().distinct().count() == 1);
     trace.fine(() -> "FINAL_PREPARATION " + refined);
-    return withMidToss(view, declarations, refined, false);
+    return withOptionalNoTrumpPlans(view, declarations, refined, false);
+  }
+
+  public PreparationPlan withOptionalNoTrumpPlans(DiscardView view, List<Bid> history,
+      PreparationPlan base, boolean quick) {
+    var selected = withMidToss(view, history, base, quick);
+    if (!Boolean.getBoolean(FRIEND_ENTRY_PLANNING) || history.isEmpty()) return selected;
+    var frame = mighty.game.round.ChipEvaluation.current();
+    if (frame != null && (frame.table().active().size() != 5
+        || !frame.numbering().isEmpty() || !frame.declarer().equals(view.self()))) return selected;
+    if (selected.requestsMidToss() || selected.requestsNoTrumpSupportTrial()) return selected;
+    var entries = FriendEntryPlanning.candidates(view, history, selected);
+    var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    trace.fine(() -> "D06 candidates=" + entries.size() + " contract=" + selected.contract()
+        + " quick=" + quick);
+    return preparedScores.compareFriendEntries(history, view.hand(),
+        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), selected, entries, quick);
   }
 
   /** Same public plan selection in live preparation and the hypothetical award. */
