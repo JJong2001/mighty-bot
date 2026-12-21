@@ -107,6 +107,14 @@ public final class RoundService {
 
   /** 현재 단계부터 10구 종료까지 진행하고 카드 득점 결과를 반환합니다. */
   public RoundResult playToEnd(RoundState round) {
+    try (var event = new mighty.diagnostics.RoundEvaluation("round")) {
+      var result = complete(round);
+      event.completed = true;
+      return result;
+    }
+  }
+
+  private RoundResult complete(RoundState round) {
     Objects.requireNonNull(round, "진행할 판이 필요합니다.");
     int maximumSteps = 3 + GameMode.PLAYING_PLAYER_COUNT * TrickNumber.LAST;
     for (int step = 0; round.phase() != GamePhase.FINISHED; step++) {

@@ -668,6 +668,16 @@ final class HonorGambleTrial {
   private static Outcome finish(
       RoundState round, View view, Action action, Function<View, PlayDecision> policy,
       boolean useChipLedger) {
+    try (var event = new mighty.diagnostics.RoundEvaluation("play")) {
+      var result = simulate(round, view, action, policy, useChipLedger);
+      event.completed = true;
+      return result;
+    }
+  }
+
+  private static Outcome simulate(
+      RoundState round, View view, Action action, Function<View, PlayDecision> policy,
+      boolean useChipLedger) {
     round.play(new PublicPlay(view.self(), action));
     while (round.phase() == GamePhase.PLAY) {
       var actor = round.currentView();
