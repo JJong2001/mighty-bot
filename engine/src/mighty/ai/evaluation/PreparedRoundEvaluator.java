@@ -267,6 +267,22 @@ public final class PreparedRoundEvaluator {
         trace.fine(reason + " draws=" + completed + " plan=" + plans.get(i));
       }
     }
+    // 같은 물패를 지금 내는 초구프와 사이드 승리 뒤 내는 지정프는 같은 인계 지점이다.
+    // 초구와 프렌드가 모두 다르다는 이유로 정밀 비교에서 누락하지 않는다.
+    if (history.stream().distinct().count() == 1 && selected.contract().equals(activeContract)
+        && selected.friend() == SpecialFriend.FIRST_TRICK && selected.openingLead().isPresent()
+        && activeContract.trump() == Trump.NO_TRUMP) {
+      for (var other : plans) {
+        if (other.friend() instanceof CardFriend
+            && other.contract().equals(activeContract)
+            && other.secondLead().equals(selected.openingLead())
+            && other.discarded().equals(selected.discarded())
+            && other.publicReturn().equals(selected.publicReturn())
+            && compareContracts(activeContract, seen, other, selected, auction) > 0) {
+          return other;
+        }
+      }
+    }
     // 명목 정산의 기존 확인 표본은 낙찰 후 바닥 전 변경이 없는 경우에만 재사용할 수 있다.
     if (ChipEvaluation.current() != null || history.stream().distinct().count() != 1
         || completed < 2) return selected;
