@@ -202,7 +202,7 @@ public final class RoundState {
   public DiscardView discardView(Seat viewer) {
     requirePhase(GamePhase.DISCARD);
     requireDeclarer(viewer);
-    return new DiscardView(declarer, contract, hands.get(declarer), publicBids);
+    return new DiscardView(declarer, contract, hands.get(declarer), publicBids, playOrder.mode());
   }
 
   /** 손패에 있는 서로 다른 세 장을 버리고 프렌드 지정 단계로 이동합니다. */

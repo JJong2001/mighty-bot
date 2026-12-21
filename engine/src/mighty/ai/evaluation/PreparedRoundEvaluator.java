@@ -56,6 +56,27 @@ public final class PreparedRoundEvaluator {
     return chooseDiscard(history, seen, plans, auction, ComparisonMode.LIVE, nanoTime.getAsLong() + CHOICE_BUDGET_NANOS);
   }
 
+  public record JointChoice(PreparationPlan plan, boolean joint) {}
+
+  /** Share the existing live screening deadline with the optional comparison and its fallback. */
+  public JointChoice chooseJointDiscard(List<Bid> history, List<Card> seen, List<PreparationPlan> ordinary,
+      List<PreparationPlan> representatives, List<PublicBid> auction,
+      java.util.function.UnaryOperator<PreparationPlan> finalizeLegacy) {
+    long start = nanoTime.getAsLong();
+    long deadline = start + CHOICE_BUDGET_NANOS;
+    // Decide the genuine OFF path first. A timed-out optional search must not
+    // rerun legacy on a shorter budget and silently change its recommendation.
+    var legacy = finalizeLegacy.apply(chooseDiscard(history, seen, ordinary, auction, ComparisonMode.LIVE, deadline));
+    if (nanoTime.getAsLong() >= deadline) {
+      java.util.logging.Logger.getLogger("mighty.ai.contract")
+          .fine("E02 timeout stage=before-screen completed=0 fallback=legacy");
+      return new JointChoice(legacy, false);
+    }
+    var joint = JointContractComparison.choose(history, seen, legacy, representatives, auction,
+        CONTRACT_TRIAL_SERVICE, ROUND_SERVICE, nanoTime, deadline);
+    return joint.map(plan -> new JointChoice(plan, true)).orElseGet(() -> new JointChoice(legacy, false));
+  }
+
   public PreparationPlan compareSampledFinalists(List<Bid> history, List<Card> seen,
       List<PreparationPlan> finalists, Optional<PreparationPlan> alternateDenomination,
       List<PublicBid> auction, boolean confirmed) {
@@ -910,7 +931,7 @@ public final class PreparedRoundEvaluator {
     int first = round.contractHistory().size();
     discard(round, preparation);
     int middle = round.contractHistory().size();
-    if (preparation.openingLead().isPresent()
+    if (preparation.exactFriend() || preparation.openingLead().isPresent()
         || preparation.contract().trump() == Trump.NO_TRUMP) {
       for (var declaration : PreparationDeclarations.declarationSequence(
           round.friendView(DECLARER), round.contractHistory().get(0), round.contractHistory(), preparation)) {

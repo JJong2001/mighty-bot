@@ -1,0 +1,700 @@
+CONFIG	4037423991	82204084013	4	0	32
+START	0	5-SK-MIGHTY	20:SPADE	[Bid[points=20, trump=NO_TRUMP]]	SK,SQ,S10,CA,S7,C7,D2,S9,SJ,S2	JK,S5,D10
+TRACE	0	ON	E02 shortlisted=3/3 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C7, D10, D2], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[S2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C7, D10, D2], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[SK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, D2, S2], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[C7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	0	ON	E02 admitted=3/3 current=Bid[points=20, trump=NO_TRUMP] ns=4310800
+TRACE	0	ON	E02 timeout stage=screen completed=3 fallback=legacy
+TRACE	0	JOINT_D06	E02 shortlisted=4/3 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C7, D10, D2], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[S2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C7, CA, D2], friend=CardFriend[card=DA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[D10], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C7, D10, D2], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[SK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, D2, S2], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[C7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	0	JOINT_D06	E02 admitted=4/4 current=Bid[points=20, trump=NO_TRUMP] ns=2524400
+TRACE	0	JOINT_D06	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[C7]/Optional.empty score=[80, 80, 80, 80] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[CA]/Optional[S2] score=[80, 80, 80, 80] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=DA]/Optional[D10]/Optional.empty score=[-32, -24, -32, 80] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[CA]/Optional[SK] score=[-8, -8, -8, 56] backrun=0]
+TRACE	0	JOINT_D06	E02 timeout stage=confirm completed=0 fallback=legacy
+PLAN	0	OFF	20:NO_TRUMP	[]	[]	CARD:SA	C7,D10,D2	CA	S2	Optional.empty	2693855200
+PLAN	0	ON	20:NO_TRUMP	[]	[]	CARD:SA	D10,D2,S2	C7	-	Optional.empty	2131701200
+PLAN	0	D06	20:NO_TRUMP	[]	[]	CARD:SA	D10,D2,S2	C7	-	Optional.empty	1343013300
+PLAN	0	JOINT_D06	20:NO_TRUMP	[]	[]	CARD:SA	D10,D2,S2	C7	-	Optional.empty	3192781800
+PLAN	0	O04	20:NO_TRUMP	[]	[]	CARD:SA	C7,D10,D2	CA	S2	Optional.empty	0
+PLAN	0	JOINT_O04	20:NO_TRUMP	[]	[]	CARD:SA	D10,D2,S2	C7	-	Optional.empty	0
+BOARD	0	0	OFF	20	80	112	true	1	2	true	2	1	Optional[SPADE]	false	0	4	0	0	109584700	20
+BOARD	0	0	ON	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	3910935000	45
+BOARD	0	0	D06	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	0	45
+BOARD	0	0	JOINT_D06	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	0	45
+BOARD	0	0	O04	20	80	112	true	1	2	true	2	1	Optional[SPADE]	false	0	4	0	0	17135800	20
+BOARD	0	0	JOINT_O04	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	2355127300	45
+BOARD	0	1	OFF	20	80	112	true	2	2	true	2	2	Optional[DIAMOND]	false	0	5	0	0	11403700	25
+BOARD	0	1	ON	20	80	112	true	2	1	true	1	2	Optional[DIAMOND]	false	0	9	4	0	22440500	45
+BOARD	0	1	D06	20	80	112	true	2	1	true	1	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	0	1	JOINT_D06	20	80	112	true	2	1	true	1	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	0	1	O04	20	80	112	true	2	2	true	2	2	Optional[DIAMOND]	false	0	5	0	0	9723900	25
+BOARD	0	1	JOINT_O04	20	80	112	true	2	1	true	1	2	Optional[DIAMOND]	false	0	9	4	0	24875700	45
+BOARD	0	2	OFF	20	80	112	true	1	2	true	2	0	Optional[SPADE]	true	0	9	6	0	25981100	45
+BOARD	0	2	ON	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	19762200	45
+BOARD	0	2	D06	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	0	45
+BOARD	0	2	JOINT_D06	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	0	45
+BOARD	0	2	O04	20	80	112	true	1	2	true	2	0	Optional[SPADE]	true	0	9	6	0	23915900	45
+BOARD	0	2	JOINT_O04	20	80	112	true	1	1	true	1	0	Optional[SPADE]	true	0	9	7	0	30079000	45
+BOARD	0	3	OFF	20	80	112	true	2	2	true	2	0	Optional[CLUB]	true	0	3	2	0	8909500	25
+BOARD	0	3	ON	20	80	112	true	2	1	true	1	0	Optional[CLUB]	true	0	9	6	0	1482051300	45
+BOARD	0	3	D06	20	80	112	true	2	1	true	1	0	Optional[CLUB]	true	0	9	6	0	0	45
+BOARD	0	3	JOINT_D06	20	80	112	true	2	1	true	1	0	Optional[CLUB]	true	0	9	6	0	0	45
+BOARD	0	3	O04	20	80	112	true	2	2	true	2	0	Optional[CLUB]	true	0	3	2	0	8369000	25
+BOARD	0	3	JOINT_O04	20	80	112	true	2	1	true	1	0	Optional[CLUB]	true	0	9	6	0	1490986800	45
+END	0	true	true
+START	1	5-DA-JOKER	20:DIAMOND	[]	HA,C9,D10,DA,H8,CA,D3,SA,DJ,CQ	D5,C7,D4
+TRACE	1	ON	E02 shortlisted=4/8 plans=[PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[C7, CQ, H8], friend=CardFriend[card=JK], reason=No secure opening: retain Mighty and lead low with Joker friend., openingLead=Optional[C9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C7, C9, H8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D3, D4, H8], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[C7, C9, CQ], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	1	ON	E02 timeout stage=before-screen completed=0 fallback=legacy
+TRACE	1	JOINT_D06	E02 shortlisted=4/8 plans=[PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[C7, CQ, H8], friend=CardFriend[card=JK], reason=No secure opening: retain Mighty and lead low with Joker friend., openingLead=Optional[C9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C7, C9, H8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D3, D4, H8], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[C7, C9, CQ], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	1	JOINT_D06	E02 admitted=4/4 current=Bid[points=20, trump=DIAMOND] ns=401200
+TRACE	1	JOINT_D06	E02 screen pairs=4 [Bid[points=20, trump=CLUB]/FIRST_TRICK/Optional[D5]/Optional.empty score=[-12, -24, -20, -24] backrun=0, Bid[points=20, trump=DIAMOND]/CardFriend[card=JK]/Optional[C9]/Optional.empty score=[-8, -16, -4, -4] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D3] score=[80, -72, -16, -32] backrun=0, Bid[points=20, trump=DIAMOND]/CardFriend[card=JK]/Optional[H8]/Optional.empty score=[-4, -16, -16, 56] backrun=0]
+TRACE	1	JOINT_D06	E02 timeout stage=confirm completed=0 fallback=legacy
+PLAN	1	OFF	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	FIRST_TRICK	D3,D4,H8	D5	-	Optional.empty	1473137400
+PLAN	1	ON	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	FIRST_TRICK	D3,D4,H8	D5	-	Optional.empty	2066829700
+PLAN	1	D06	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	FIRST_TRICK	D3,D4,H8	D5	-	Optional.empty	790266600
+PLAN	1	JOINT_D06	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	FIRST_TRICK	D3,D4,H8	D5	-	Optional.empty	2450734400
+PLAN	1	O04	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	FIRST_TRICK	D3,D4,H8	D5	-	Optional.empty	0
+PLAN	1	JOINT_O04	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	FIRST_TRICK	D3,D4,H8	D5	-	Optional.empty	0
+BOARD	1	0	OFF	20	56	56	true	3	0	false	1	1	Optional[CLUB]	false	3	0	1	0	9839700	30
+BOARD	1	0	ON	20	56	56	true	3	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	30
+BOARD	1	0	D06	20	56	56	true	3	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	30
+BOARD	1	0	JOINT_D06	20	56	56	true	3	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	30
+BOARD	1	0	O04	20	56	56	true	3	0	false	1	1	Optional[CLUB]	false	3	0	1	0	9136600	30
+BOARD	1	0	JOINT_O04	20	56	56	true	3	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	30
+BOARD	1	1	OFF	20	56	56	true	3	0	false	1	0	Optional[CLUB]	true	2	0	3	0	9824100	40
+BOARD	1	1	ON	20	56	56	true	3	0	false	1	0	Optional[CLUB]	true	2	0	3	0	0	40
+BOARD	1	1	D06	20	56	56	true	3	0	false	1	0	Optional[CLUB]	true	2	0	3	0	0	40
+BOARD	1	1	JOINT_D06	20	56	56	true	3	0	false	1	0	Optional[CLUB]	true	2	0	3	0	0	40
+BOARD	1	1	O04	20	56	56	true	3	0	false	1	0	Optional[CLUB]	true	2	0	3	0	9043500	40
+BOARD	1	1	JOINT_O04	20	56	56	true	3	0	false	1	0	Optional[CLUB]	true	2	0	3	0	0	40
+BOARD	1	2	OFF	18	-8	-8	false	4	0	false	1	1	Optional[CLUB]	false	3	0	1	0	69167800	40
+BOARD	1	2	ON	18	-8	-8	false	4	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	40
+BOARD	1	2	D06	18	-8	-8	false	4	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	40
+BOARD	1	2	JOINT_D06	18	-8	-8	false	4	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	40
+BOARD	1	2	O04	18	-8	-8	false	4	0	false	1	1	Optional[CLUB]	false	3	0	1	0	74326300	40
+BOARD	1	2	JOINT_O04	18	-8	-8	false	4	0	false	1	1	Optional[CLUB]	false	3	0	1	0	0	40
+BOARD	1	3	OFF	14	-24	-24	false	3	0	false	1	1	Optional[CLUB]	true	2	0	0	4	217037700	45
+BOARD	1	3	ON	14	-24	-24	false	3	0	false	1	1	Optional[CLUB]	true	2	0	0	4	0	45
+BOARD	1	3	D06	14	-24	-24	false	3	0	false	1	1	Optional[CLUB]	true	2	0	0	4	0	45
+BOARD	1	3	JOINT_D06	14	-24	-24	false	3	0	false	1	1	Optional[CLUB]	true	2	0	0	4	0	45
+BOARD	1	3	O04	14	-24	-24	false	3	0	false	1	1	Optional[CLUB]	true	2	0	0	4	254783700	45
+BOARD	1	3	JOINT_O04	14	-24	-24	false	3	0	false	1	1	Optional[CLUB]	true	2	0	0	4	0	45
+END	1	false	true
+START	2	5-HA-NAMED	16:NO_TRUMP	[]	H5,HK,D10,H3,CA,H8,SA,JK,H9,H7	HA,DA,H6
+TRACE	2	ON	E02 shortlisted=9/10 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	2	ON	E02 admitted=9/9 current=Bid[points=16, trump=NO_TRUMP] ns=267300
+TRACE	2	ON	E02 screen pairs=4 [Bid[points=16, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=16, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[40, 40, 40, 40] backrun=0, Bid[points=17, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[44, 44, 44, 44] backrun=0, Bid[points=18, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[48, 48, 48, 48] backrun=0, Bid[points=19, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[52, 52, 52, 52] backrun=0]
+TRACE	2	ON	E02 selected pairs=8 [Bid[points=16, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0] chosen=PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] ns=571626600
+TRACE	2	JOINT_D06	E02 shortlisted=9/10 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[CA, D10, DA], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	2	JOINT_D06	E02 admitted=9/9 current=Bid[points=16, trump=NO_TRUMP] ns=326300
+TRACE	2	JOINT_D06	E02 screen pairs=4 [Bid[points=16, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=16, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[40, 40, 40, 40] backrun=0, Bid[points=17, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[44, 44, 44, 44] backrun=0, Bid[points=18, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[48, 48, 48, 48] backrun=0, Bid[points=19, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[52, 52, 52, 52] backrun=0]
+TRACE	2	JOINT_D06	E02 selected pairs=8 [Bid[points=16, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[HA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0] chosen=PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D10, H3, H5], friend=NONE, reason=RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] ns=558027200
+PLAN	2	OFF	16:NO_TRUMP	[]	[]	NONE	D10,H3,H5	HA	-	Optional.empty	1095755500
+PLAN	2	ON	16:NO_TRUMP	[]	[]	NONE	D10,H3,H5	HA	-	Optional.empty	1550141100
+PLAN	2	D06	16:NO_TRUMP	[]	[]	NONE	D10,H3,H5	HA	-	Optional.empty	793976100
+PLAN	2	JOINT_D06	16:NO_TRUMP	[]	[]	NONE	D10,H3,H5	HA	-	Optional.empty	1354779100
+PLAN	2	O04	16:NO_TRUMP	[]	[]	NONE	D10,H3,H5	HA	-	Optional.empty	0
+PLAN	2	JOINT_O04	16:NO_TRUMP	[]	[]	NONE	D10,H3,H5	HA	-	Optional.empty	0
+BOARD	2	0	OFF	20	160	160	true	-1	0	false	0	0	Optional.empty	false	7	9	6	0	12354600	45
+BOARD	2	0	ON	20	160	160	true	-1	0	false	0	0	Optional.empty	false	7	9	6	0	0	45
+BOARD	2	0	D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	7	9	6	0	0	45
+BOARD	2	0	JOINT_D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	7	9	6	0	0	45
+BOARD	2	0	O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	7	9	6	0	16144800	45
+BOARD	2	0	JOINT_O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	7	9	6	0	0	45
+BOARD	2	1	OFF	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	10346500	45
+BOARD	2	1	ON	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	1	D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	1	JOINT_D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	1	O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	10273400	45
+BOARD	2	1	JOINT_O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	2	OFF	20	160	160	true	-1	0	false	0	0	Optional.empty	false	8	9	6	0	14260000	45
+BOARD	2	2	ON	20	160	160	true	-1	0	false	0	0	Optional.empty	false	8	9	6	0	0	45
+BOARD	2	2	D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	8	9	6	0	0	45
+BOARD	2	2	JOINT_D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	8	9	6	0	0	45
+BOARD	2	2	O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	8	9	6	0	16184700	45
+BOARD	2	2	JOINT_O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	8	9	6	0	0	45
+BOARD	2	3	OFF	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	13785700	45
+BOARD	2	3	ON	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	3	D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	3	JOINT_D06	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+BOARD	2	3	O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	14282800	45
+BOARD	2	3	JOINT_O04	20	160	160	true	-1	0	false	0	0	Optional.empty	false	0	9	6	0	0	45
+END	2	false	true
+START	3	5-CA-MIGHTY	15:NO_TRUMP	[]	C9,S6,C4,H9,JK,HA,CA,DQ,D8,H6	CQ,CJ,DA
+TRACE	3	ON	E02 shortlisted=9/86 plans=[PreparationPlan[contract=Bid[points=15, trump=NO_TRUMP], discarded=[C4, C9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=HEART], discarded=[C4, D8, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=CLUB], discarded=[D8, H6, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=DIAMOND], discarded=[H6, H9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D8], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[H6, H9, S6], friend=CardFriend[card=SA], reason=LEAD_RUN, openingLead=Optional[DA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C4, C9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C4, C9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=HEART], discarded=[C4, D8, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, H6, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	3	ON	E02 timeout stage=before-screen completed=0 fallback=legacy
+TRACE	3	JOINT_D06	E02 shortlisted=9/86 plans=[PreparationPlan[contract=Bid[points=15, trump=NO_TRUMP], discarded=[C4, C9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=HEART], discarded=[C4, D8, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=CLUB], discarded=[D8, H6, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=DIAMOND], discarded=[H6, H9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D8], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[H6, H9, S6], friend=CardFriend[card=SA], reason=LEAD_RUN, openingLead=Optional[DA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C4, C9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C4, C9, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=HEART], discarded=[C4, D8, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, H6, S6], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	3	JOINT_D06	E02 timeout stage=before-screen completed=0 fallback=legacy
+PLAN	3	OFF	15:NO_TRUMP	[]	[]	CARD:SA	C4,CJ,CQ	H6	-	Optional.empty	2054195000
+PLAN	3	ON	15:NO_TRUMP	[]	[]	CARD:SA	C4,CJ,CQ	H6	-	Optional.empty	2045182500
+PLAN	3	D06	15:NO_TRUMP	[]	[]	CARD:SA	C4,CJ,CQ	H6	-	Optional.empty	2030233000
+PLAN	3	JOINT_D06	15:NO_TRUMP	[]	[]	CARD:SA	C4,CJ,CQ	H6	-	Optional.empty	2039648800
+PLAN	3	O04	15:NO_TRUMP	[]	[]	CARD:SA	C4,CJ,CQ	H6	-	Optional.empty	0
+PLAN	3	JOINT_O04	15:NO_TRUMP	[]	[]	CARD:SA	C4,CJ,CQ	H6	-	Optional.empty	0
+BOARD	3	0	OFF	12	-12	-12	false	3	3	true	3	1	Optional[SPADE]	false	0	9	2	8	10533982400	50
+BOARD	3	0	ON	12	-12	-12	false	3	3	true	3	1	Optional[SPADE]	false	0	9	2	8	0	50
+BOARD	3	0	D06	12	-12	-12	false	3	3	true	3	1	Optional[SPADE]	false	0	9	2	8	0	50
+BOARD	3	0	JOINT_D06	12	-12	-12	false	3	3	true	3	1	Optional[SPADE]	false	0	9	2	8	0	50
+BOARD	3	0	O04	14	-4	-4	false	3	3	true	3	1	Optional[SPADE]	false	0	9	2	6	7621618700	50
+BOARD	3	0	JOINT_O04	14	-4	-4	false	3	3	true	3	1	Optional[SPADE]	false	0	9	2	6	0	50
+BOARD	3	1	OFF	14	-4	-4	false	2	3	true	1	1	Optional[HEART]	true	0	9	2	6	6905593000	50
+BOARD	3	1	ON	14	-4	-4	false	2	3	true	1	1	Optional[HEART]	true	0	9	2	6	0	50
+BOARD	3	1	D06	14	-4	-4	false	2	3	true	1	1	Optional[HEART]	true	0	9	2	6	0	50
+BOARD	3	1	JOINT_D06	14	-4	-4	false	2	3	true	1	1	Optional[HEART]	true	0	9	2	6	0	50
+BOARD	3	1	O04	14	-4	-4	false	2	3	true	1	1	Optional[HEART]	true	0	9	2	6	6598482600	50
+BOARD	3	1	JOINT_O04	14	-4	-4	false	2	3	true	1	1	Optional[HEART]	true	0	9	2	6	0	50
+BOARD	3	2	OFF	18	28	28	true	3	1	true	1	1	Optional[HEART]	false	0	8	3	2	8857300	50
+BOARD	3	2	ON	18	28	28	true	3	1	true	1	1	Optional[HEART]	false	0	8	3	2	0	50
+BOARD	3	2	D06	18	28	28	true	3	1	true	1	1	Optional[HEART]	false	0	8	3	2	0	50
+BOARD	3	2	JOINT_D06	18	28	28	true	3	1	true	1	1	Optional[HEART]	false	0	8	3	2	0	50
+BOARD	3	2	O04	18	28	28	true	3	1	true	1	1	Optional[HEART]	false	0	8	3	2	8874200	50
+BOARD	3	2	JOINT_O04	18	28	28	true	3	1	true	1	1	Optional[HEART]	false	0	8	3	2	0	50
+BOARD	3	3	OFF	20	36	36	true	1	1	true	1	3	Optional[SPADE]	false	0	7	3	0	9086400	50
+BOARD	3	3	ON	20	36	36	true	1	1	true	1	3	Optional[SPADE]	false	0	7	3	0	0	50
+BOARD	3	3	D06	20	36	36	true	1	1	true	1	3	Optional[SPADE]	false	0	7	3	0	0	50
+BOARD	3	3	JOINT_D06	20	36	36	true	1	1	true	1	3	Optional[SPADE]	false	0	7	3	0	0	50
+BOARD	3	3	O04	20	36	36	true	1	1	true	1	3	Optional[SPADE]	false	0	7	3	0	8931100	50
+BOARD	3	3	JOINT_O04	20	36	36	true	1	1	true	1	3	Optional[SPADE]	false	0	7	3	0	0	50
+END	3	false	true
+START	4	6-SK-JOKER	16:NO_TRUMP	[]	DJ,SK,SJ,S8,H7,S9,C8,DQ,HA,SQ	D5,S6,SA
+TRACE	4	ON	E02 shortlisted=9/31 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[C8, H7, HA], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[D5], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[C8, DJ, H7], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C8, D5, H7], friend=CardFriend[card=DA], reason=LEAD_RUN, openingLead=Optional[DQ], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=DIAMOND], discarded=[C8, H7, HA], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[D5], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C8, DJ, H7], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	4	ON	E02 admitted=9/9 current=Bid[points=16, trump=NO_TRUMP] ns=101300
+TRACE	4	ON	E02 timeout stage=screen completed=3 fallback=legacy
+TRACE	4	JOINT_D06	E02 shortlisted=9/31 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=CA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=CA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[HA], secondLead=Optional[C8], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[C8, H7, HA], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[D5], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[C8, DJ, H7], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C8, D5, H7], friend=CardFriend[card=DA], reason=LEAD_RUN, openingLead=Optional[DQ], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=DIAMOND], discarded=[C8, H7, HA], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[D5], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C8, DJ, H7], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D5, DJ, DQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S6], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	4	JOINT_D06	E02 admitted=9/9 current=Bid[points=16, trump=NO_TRUMP] ns=144400
+TRACE	4	JOINT_D06	E02 timeout stage=screen completed=2 fallback=legacy
+PLAN	4	OFF	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:JK	D5,DJ,DQ	HA	S6	Optional.empty	1941804200
+PLAN	4	ON	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:JK	D5,DJ,DQ	HA	S6	Optional.empty	2004441200
+PLAN	4	D06	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:JK	D5,DJ,DQ	HA	S6	Optional.empty	1886651500
+PLAN	4	JOINT_D06	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:JK	D5,DJ,DQ	HA	S6	Optional.empty	2005675400
+PLAN	4	O04	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:JK	D5,DJ,DQ	HA	S6	Optional.empty	0
+PLAN	4	JOINT_O04	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:JK	D5,DJ,DQ	HA	S6	Optional.empty	0
+BOARD	4	0	OFF	15	-8	-8	false	2	2	true	2	0	Optional[SPADE]	true	3	0	5	5	203555600	50
+BOARD	4	0	ON	15	-8	-8	false	2	2	true	2	0	Optional[SPADE]	true	3	0	5	5	0	50
+BOARD	4	0	D06	15	-8	-8	false	2	2	true	2	0	Optional[SPADE]	true	3	0	5	5	0	50
+BOARD	4	0	JOINT_D06	15	-8	-8	false	2	2	true	2	0	Optional[SPADE]	true	3	0	5	5	0	50
+BOARD	4	0	O04	15	-8	-8	false	2	2	true	2	0	Optional[SPADE]	true	3	0	5	5	197504900	50
+BOARD	4	0	JOINT_O04	15	-8	-8	false	2	2	true	2	0	Optional[SPADE]	true	3	0	5	5	0	50
+BOARD	4	1	OFF	20	44	44	true	2	2	true	2	2	Optional[HEART]	false	0	0	1	0	5875000	25
+BOARD	4	1	ON	20	44	44	true	2	2	true	2	2	Optional[HEART]	false	0	0	1	0	0	25
+BOARD	4	1	D06	20	44	44	true	2	2	true	2	2	Optional[HEART]	false	0	0	1	0	0	25
+BOARD	4	1	JOINT_D06	20	44	44	true	2	2	true	2	2	Optional[HEART]	false	0	0	1	0	0	25
+BOARD	4	1	O04	20	44	44	true	2	2	true	2	2	Optional[HEART]	false	0	0	1	0	4761600	25
+BOARD	4	1	JOINT_O04	20	44	44	true	2	2	true	2	2	Optional[HEART]	false	0	0	1	0	0	25
+BOARD	4	2	OFF	17	32	32	true	2	2	true	2	1	Optional[CLUB]	false	4	0	5	3	8444800	50
+BOARD	4	2	ON	17	32	32	true	2	2	true	2	1	Optional[CLUB]	false	4	0	5	3	0	50
+BOARD	4	2	D06	17	32	32	true	2	2	true	2	1	Optional[CLUB]	false	4	0	5	3	0	50
+BOARD	4	2	JOINT_D06	17	32	32	true	2	2	true	2	1	Optional[CLUB]	false	4	0	5	3	0	50
+BOARD	4	2	O04	17	32	32	true	2	2	true	2	1	Optional[CLUB]	false	4	0	5	3	9736500	50
+BOARD	4	2	JOINT_O04	17	32	32	true	2	2	true	2	1	Optional[CLUB]	false	4	0	5	3	0	50
+BOARD	4	3	OFF	20	44	44	true	4	5	true	2	3	Optional[HEART]	false	7	0	1	0	8262100	35
+BOARD	4	3	ON	20	44	44	true	4	5	true	2	3	Optional[HEART]	false	7	0	1	0	0	35
+BOARD	4	3	D06	20	44	44	true	4	5	true	2	3	Optional[HEART]	false	7	0	1	0	0	35
+BOARD	4	3	JOINT_D06	20	44	44	true	4	5	true	2	3	Optional[HEART]	false	7	0	1	0	0	35
+BOARD	4	3	O04	20	44	44	true	4	5	true	2	3	Optional[HEART]	false	7	0	1	0	5389100	35
+BOARD	4	3	JOINT_O04	20	44	44	true	4	5	true	2	3	Optional[HEART]	false	7	0	1	0	0	35
+END	4	false	true
+START	5	6-DA-NAMED	18:DIAMOND	[]	SA,HA,DA,S9,CA,D7,S3,D10,DQ,HQ	D2,H9,D4
+TRACE	5	ON	E02 shortlisted=7/16 plans=[PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[HQ, S3, S9], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[HQ, S3, S9], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=LEAD_RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[H9, HQ, S3], friend=CardFriend[card=JK], reason=VOID, openingLead=Optional[S9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	5	ON	E02 admitted=8/8 current=Bid[points=18, trump=DIAMOND] ns=188500
+TRACE	5	ON	E02 screen pairs=4 [Bid[points=20, trump=DIAMOND]/FIRST_TRICK/Optional[H9]/Optional.empty score=[-12, -16, -8, -32] backrun=0, Bid[points=18, trump=DIAMOND]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[20, 24, -6, -6] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[-4, -60, -16, -32] backrun=1, Bid[points=20, trump=DIAMOND]/CardFriend[card=JK]/Optional[HA]/Optional.empty score=[-16, -16, 56, -24] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D2] score=[-32, -32, 80, -24] backrun=0, Bid[points=18, trump=DIAMOND]/CardFriend[card=JK]/Optional[S9]/Optional.empty score=[20, -4, 22, -4] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D2] score=[-12, -12, 52, -8] backrun=0, Bid[points=20, trump=DIAMOND]/CardFriend[card=JK]/Optional[HA]/Optional[D2] score=[-16, -16, 56, -24] backrun=0]
+TRACE	5	ON	E02 timeout stage=confirm completed=0 fallback=legacy
+TRACE	5	JOINT_D06	E02 shortlisted=7/16 plans=[PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[HQ, S3, S9], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[HQ, S3, S9], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=LEAD_RUN, openingLead=Optional[HA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[H9, HQ, S3], friend=CardFriend[card=JK], reason=VOID, openingLead=Optional[S9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[H9, S3, S9], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	5	JOINT_D06	E02 admitted=8/8 current=Bid[points=18, trump=DIAMOND] ns=159800
+TRACE	5	JOINT_D06	E02 screen pairs=4 [Bid[points=20, trump=DIAMOND]/FIRST_TRICK/Optional[H9]/Optional.empty score=[-12, -16, -8, -32] backrun=0, Bid[points=18, trump=DIAMOND]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[20, 24, -6, -6] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[-4, -60, -16, -32] backrun=1, Bid[points=20, trump=DIAMOND]/CardFriend[card=JK]/Optional[HA]/Optional.empty score=[-16, -16, 56, -24] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D2] score=[-32, -32, 80, -24] backrun=0, Bid[points=18, trump=DIAMOND]/CardFriend[card=JK]/Optional[S9]/Optional.empty score=[20, -4, 22, -4] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D2] score=[-12, -12, 52, -8] backrun=0, Bid[points=20, trump=DIAMOND]/CardFriend[card=JK]/Optional[HA]/Optional[D2] score=[-16, -16, 56, -24] backrun=0]
+TRACE	5	JOINT_D06	E02 timeout stage=confirm completed=0 fallback=legacy
+PLAN	5	OFF	20:DIAMOND	[Bid[points=20, trump=DIAMOND]]	[]	FIRST_TRICK	CA,S3,S9	H9	-	Optional.empty	941574600
+PLAN	5	ON	20:DIAMOND	[Bid[points=20, trump=DIAMOND]]	[]	FIRST_TRICK	CA,S3,S9	H9	-	Optional.empty	2114194500
+PLAN	5	D06	20:DIAMOND	[Bid[points=20, trump=DIAMOND]]	[]	FIRST_TRICK	CA,S3,S9	H9	-	Optional.empty	929065000
+PLAN	5	JOINT_D06	20:DIAMOND	[Bid[points=20, trump=DIAMOND]]	[]	FIRST_TRICK	CA,S3,S9	H9	-	Optional.empty	2038582100
+PLAN	5	O04	20:DIAMOND	[Bid[points=20, trump=DIAMOND]]	[]	FIRST_TRICK	CA,S3,S9	H9	-	Optional.empty	0
+PLAN	5	JOINT_O04	20:DIAMOND	[Bid[points=20, trump=DIAMOND]]	[]	FIRST_TRICK	CA,S3,S9	H9	-	Optional.empty	0
+BOARD	5	0	OFF	19	-4	-4	false	2	0	false	1	1	Optional[DIAMOND]	true	2	0	2	0	104894900	30
+BOARD	5	0	ON	19	-4	-4	false	2	0	false	1	1	Optional[DIAMOND]	true	2	0	2	0	0	30
+BOARD	5	0	D06	19	-4	-4	false	2	0	false	1	1	Optional[DIAMOND]	true	2	0	2	0	0	30
+BOARD	5	0	JOINT_D06	19	-4	-4	false	2	0	false	1	1	Optional[DIAMOND]	true	2	0	2	0	0	30
+BOARD	5	0	O04	19	-4	-4	false	2	0	false	1	1	Optional[DIAMOND]	true	2	0	2	0	107631400	30
+BOARD	5	0	JOINT_O04	19	-4	-4	false	2	0	false	1	1	Optional[DIAMOND]	true	2	0	2	0	0	30
+BOARD	5	1	OFF	15	-20	-20	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	3	213027100	30
+BOARD	5	1	ON	15	-20	-20	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	3	0	30
+BOARD	5	1	D06	15	-20	-20	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	3	0	30
+BOARD	5	1	JOINT_D06	15	-20	-20	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	3	0	30
+BOARD	5	1	O04	15	-20	-20	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	3	228918500	30
+BOARD	5	1	JOINT_O04	15	-20	-20	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	3	0	30
+BOARD	5	2	OFF	18	-8	-8	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	0	48118400	35
+BOARD	5	2	ON	18	-8	-8	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	0	0	35
+BOARD	5	2	D06	18	-8	-8	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	0	0	35
+BOARD	5	2	JOINT_D06	18	-8	-8	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	0	0	35
+BOARD	5	2	O04	18	-8	-8	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	0	61021000	35
+BOARD	5	2	JOINT_O04	18	-8	-8	false	4	0	false	1	0	Optional[DIAMOND]	true	2	0	2	0	0	35
+BOARD	5	3	OFF	16	-16	-16	false	3	0	false	1	2	Optional[DIAMOND]	true	2	0	1	0	416089600	35
+BOARD	5	3	ON	16	-16	-16	false	3	0	false	1	2	Optional[DIAMOND]	true	2	0	1	0	0	35
+BOARD	5	3	D06	16	-16	-16	false	3	0	false	1	2	Optional[DIAMOND]	true	2	0	1	0	0	35
+BOARD	5	3	JOINT_D06	16	-16	-16	false	3	0	false	1	2	Optional[DIAMOND]	true	2	0	1	0	0	35
+BOARD	5	3	O04	16	-16	-16	false	3	0	false	1	2	Optional[DIAMOND]	true	2	0	1	0	393345100	35
+BOARD	5	3	JOINT_O04	16	-16	-16	false	3	0	false	1	2	Optional[DIAMOND]	true	2	0	1	0	0	35
+END	5	false	true
+START	6	6-HA-MIGHTY	15:NO_TRUMP	[]	D3,HQ,CJ,C3,HA,CA,H8,HJ,DA,H9	C6,JK,H2
+TRACE	6	ON	E02 shortlisted=9/58 plans=[PreparationPlan[contract=Bid[points=15, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=CLUB], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=HEART], discarded=[C3, CJ, D3], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=HEART], discarded=[C3, CJ, D3], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	6	ON	E02 timeout stage=before-screen completed=0 fallback=legacy
+TRACE	6	JOINT_D06	E02 shortlisted=9/58 plans=[PreparationPlan[contract=Bid[points=15, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=CLUB], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=HEART], discarded=[C3, CJ, D3], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=HEART], discarded=[C3, CJ, D3], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D3, HJ, HQ], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	6	JOINT_D06	E02 timeout stage=before-screen completed=0 fallback=legacy
+PLAN	6	OFF	19:NO_TRUMP	[Bid[points=19, trump=NO_TRUMP]]	[]	CARD:SA	C3,CJ,D3	DA	H2	Optional.empty	2011306600
+PLAN	6	ON	19:NO_TRUMP	[Bid[points=19, trump=NO_TRUMP]]	[]	CARD:SA	C3,CJ,D3	DA	H2	Optional.empty	2009314900
+PLAN	6	D06	19:NO_TRUMP	[Bid[points=19, trump=NO_TRUMP]]	[]	CARD:SA	C3,CJ,D3	DA	H2	Optional.empty	2009870700
+PLAN	6	JOINT_D06	19:NO_TRUMP	[Bid[points=19, trump=NO_TRUMP]]	[]	CARD:SA	C3,CJ,D3	DA	H2	Optional.empty	2007097500
+PLAN	6	O04	19:NO_TRUMP	[Bid[points=19, trump=NO_TRUMP]]	[]	CARD:SA	C3,CJ,D3	DA	H2	Optional.empty	0
+PLAN	6	JOINT_O04	19:NO_TRUMP	[Bid[points=19, trump=NO_TRUMP]]	[]	CARD:SA	C3,CJ,D3	DA	H2	Optional.empty	0
+BOARD	6	0	OFF	20	52	52	true	3	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	8041700	45
+BOARD	6	0	ON	20	52	52	true	3	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	6	0	D06	20	52	52	true	3	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	6	0	JOINT_D06	20	52	52	true	3	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	6	0	O04	20	52	52	true	3	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	7794000	45
+BOARD	6	0	JOINT_O04	20	52	52	true	3	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	6	1	OFF	20	52	52	true	3	2	true	2	1	Optional[DIAMOND]	false	0	9	5	0	8108500	45
+BOARD	6	1	ON	20	52	52	true	3	2	true	2	1	Optional[DIAMOND]	false	0	9	5	0	0	45
+BOARD	6	1	D06	20	52	52	true	3	2	true	2	1	Optional[DIAMOND]	false	0	9	5	0	0	45
+BOARD	6	1	JOINT_D06	20	52	52	true	3	2	true	2	1	Optional[DIAMOND]	false	0	9	5	0	0	45
+BOARD	6	1	O04	20	52	52	true	3	2	true	2	1	Optional[DIAMOND]	false	0	9	5	0	9637500	45
+BOARD	6	1	JOINT_O04	20	52	52	true	3	2	true	2	1	Optional[DIAMOND]	false	0	9	5	0	0	45
+BOARD	6	2	OFF	20	52	52	true	3	2	true	2	1	Optional[SPADE]	false	0	9	5	0	262905000	45
+BOARD	6	2	ON	20	52	52	true	3	2	true	2	1	Optional[SPADE]	false	0	9	5	0	0	45
+BOARD	6	2	D06	20	52	52	true	3	2	true	2	1	Optional[SPADE]	false	0	9	5	0	0	45
+BOARD	6	2	JOINT_D06	20	52	52	true	3	2	true	2	1	Optional[SPADE]	false	0	9	5	0	0	45
+BOARD	6	2	O04	20	52	52	true	3	2	true	2	1	Optional[SPADE]	false	0	9	5	0	267005900	45
+BOARD	6	2	JOINT_O04	20	52	52	true	3	2	true	2	1	Optional[SPADE]	false	0	9	5	0	0	45
+BOARD	6	3	OFF	17	-8	-8	false	2	2	true	2	1	Optional[HEART]	false	0	4	4	3	540010900	50
+BOARD	6	3	ON	17	-8	-8	false	2	2	true	2	1	Optional[HEART]	false	0	4	4	3	0	50
+BOARD	6	3	D06	17	-8	-8	false	2	2	true	2	1	Optional[HEART]	false	0	4	4	3	0	50
+BOARD	6	3	JOINT_D06	17	-8	-8	false	2	2	true	2	1	Optional[HEART]	false	0	4	4	3	0	50
+BOARD	6	3	O04	17	-8	-8	false	2	2	true	2	1	Optional[HEART]	false	0	4	4	3	544567300	50
+BOARD	6	3	JOINT_O04	17	-8	-8	false	2	2	true	2	1	Optional[HEART]	false	0	4	4	3	0	50
+END	6	false	true
+START	7	6-CA-JOKER	20:CLUB	[Bid[points=20, trump=NO_TRUMP]]	CK,H10,CA,S8,S4,CQ,SA,HA,C4,C10	C7,H7,DA
+TRACE	7	ON	E02 shortlisted=2/2 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H10, S4, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H10, S4, S8], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	7	ON	E02 admitted=2/2 current=Bid[points=20, trump=NO_TRUMP] ns=218000
+TRACE	7	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[C4] score=[80, 80, -24, 80] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H7]/Optional.empty score=[-8, -8, -8, 80] backrun=0]
+TRACE	7	ON	E02 timeout stage=confirm completed=4 fallback=legacy
+TRACE	7	JOINT_D06	E02 shortlisted=2/2 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H10, S4, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H10, S4, S8], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	7	JOINT_D06	E02 admitted=2/2 current=Bid[points=20, trump=NO_TRUMP] ns=261500
+TRACE	7	JOINT_D06	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[C4] score=[80, 80, -24, 80] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H7]/Optional.empty score=[-8, -8, -8, 80] backrun=0]
+TRACE	7	JOINT_D06	E02 timeout stage=confirm completed=4 fallback=legacy
+PLAN	7	OFF	20:NO_TRUMP	[]	[]	CARD:JK	H10,S4,S8	DA	C4	Optional.empty	144542600
+PLAN	7	ON	20:NO_TRUMP	[]	[]	CARD:JK	H10,S4,S8	DA	C4	Optional.empty	2177029800
+PLAN	7	D06	20:NO_TRUMP	[]	[]	CARD:JK	H10,S4,S8	DA	C4	Optional.empty	149804600
+PLAN	7	JOINT_D06	20:NO_TRUMP	[]	[]	CARD:JK	H10,S4,S8	DA	C4	Optional.empty	2256310900
+PLAN	7	O04	20:NO_TRUMP	[]	[]	CARD:JK	H10,S4,S8	DA	C4	Optional.empty	0
+PLAN	7	JOINT_O04	20:NO_TRUMP	[]	[]	CARD:JK	H10,S4,S8	DA	C4	Optional.empty	0
+BOARD	7	0	OFF	17	-24	-24	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	3	10698500	50
+BOARD	7	0	ON	17	-24	-24	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	3	0	50
+BOARD	7	0	D06	17	-24	-24	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	3	0	50
+BOARD	7	0	JOINT_D06	17	-24	-24	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	3	0	50
+BOARD	7	0	O04	17	-24	-24	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	3	11746800	50
+BOARD	7	0	JOINT_O04	17	-24	-24	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	3	0	50
+BOARD	7	1	OFF	20	80	112	true	3	2	true	2	1	Optional[CLUB]	true	10	0	5	0	367838200	50
+BOARD	7	1	ON	20	80	112	true	3	2	true	2	1	Optional[CLUB]	true	10	0	5	0	0	50
+BOARD	7	1	D06	20	80	112	true	3	2	true	2	1	Optional[CLUB]	true	10	0	5	0	0	50
+BOARD	7	1	JOINT_D06	20	80	112	true	3	2	true	2	1	Optional[CLUB]	true	10	0	5	0	0	50
+BOARD	7	1	O04	20	80	112	true	3	2	true	2	1	Optional[CLUB]	true	10	0	5	0	326422800	50
+BOARD	7	1	JOINT_O04	20	80	112	true	3	2	true	2	1	Optional[CLUB]	true	10	0	5	0	0	50
+BOARD	7	2	OFF	20	80	112	true	3	2	true	2	1	Optional[DIAMOND]	false	0	0	2	0	336236000	25
+BOARD	7	2	ON	20	80	112	true	3	2	true	2	1	Optional[DIAMOND]	false	0	0	2	0	0	25
+BOARD	7	2	D06	20	80	112	true	3	2	true	2	1	Optional[DIAMOND]	false	0	0	2	0	0	25
+BOARD	7	2	JOINT_D06	20	80	112	true	3	2	true	2	1	Optional[DIAMOND]	false	0	0	2	0	0	25
+BOARD	7	2	O04	20	80	112	true	3	2	true	2	1	Optional[DIAMOND]	false	0	0	2	0	317988100	25
+BOARD	7	2	JOINT_O04	20	80	112	true	3	2	true	2	1	Optional[DIAMOND]	false	0	0	2	0	0	25
+BOARD	7	3	OFF	18	-16	-16	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	2	272388900	50
+BOARD	7	3	ON	18	-16	-16	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	2	0	50
+BOARD	7	3	D06	18	-16	-16	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	2	0	50
+BOARD	7	3	JOINT_D06	18	-16	-16	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	2	0	50
+BOARD	7	3	O04	18	-16	-16	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	2	284814400	50
+BOARD	7	3	JOINT_O04	18	-16	-16	false	2	2	true	2	0	Optional[CLUB]	true	10	0	5	2	0	50
+END	7	false	true
+START	8	7-SK-NAMED	17:NO_TRUMP	[]	C3,S6,H6,C10,SQ,JK,S4,SA,S10,SJ	S5,S8,SK
+TRACE	8	ON	E02 shortlisted=9/11 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C10, C3, H6], friend=NONE, reason=RUN, openingLead=Optional[SK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C10, C3, H6], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[S4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C10, C3, H6], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[S4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C10, C3, H6], friend=NONE, reason=RUN, openingLead=Optional[SK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C10, C3, H6], friend=NONE, reason=RUN, openingLead=Optional[SK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C10, C3, H6], friend=NONE, reason=RUN, openingLead=Optional[SK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C10, H6, S4], friend=NONE, reason=CONCEDE, openingLead=Optional[C3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C10, H6, S4], friend=NONE, reason=CONCEDE, openingLead=Optional[C3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C10, C3, S4], friend=CardFriend[card=DA], reason=VOID, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	8	ON	E02 admitted=9/9 current=Bid[points=17, trump=NO_TRUMP] ns=185700
+TRACE	8	ON	E02 screen pairs=4 [Bid[points=17, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=19, trump=SPADE]/CardFriend[card=DA]/Optional[S4]/Optional.empty score=[26, 26, 26, 26] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[S4]/Optional.empty score=[56, 56, 56, 56] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[C3]/Optional.empty score=[144, 144, 128, 128] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[C3]/Optional.empty score=[160, 160, -16, -16] backrun=0, Bid[points=19, trump=SPADE]/CardFriend[card=DA]/Optional[H6]/Optional.empty score=[26, 26, -2, 26] backrun=0]
+TRACE	8	ON	E02 selected pairs=8 [Bid[points=17, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[SK]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0] chosen=PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C10, C3, H6], friend=NONE, reason=RUN, openingLead=Optional[SK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] ns=549393100
+PLAN	8	OFF	17:NO_TRUMP	[]	[]	NONE	C10,C3,H6	SK	-	Optional.empty	705868300
+PLAN	8	ON	17:NO_TRUMP	[]	[]	NONE	C10,C3,H6	SK	-	Optional.empty	1246410700
+BOARD	8	0	OFF	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	10901800	45
+BOARD	8	0	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	0	45
+BOARD	8	1	OFF	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	11256200	45
+BOARD	8	1	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	0	45
+BOARD	8	2	OFF	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	10429700	45
+BOARD	8	2	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	0	45
+BOARD	8	3	OFF	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	10396600	45
+BOARD	8	3	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	0	9	8	0	0	45
+END	8	false	false
+START	9	7-DA-MIGHTY	16:NO_TRUMP	[]	D9,CA,DA,C7,HA,D8,D5,D4,S5,H6	DJ,D10,JK
+TRACE	9	ON	E02 shortlisted=9/22 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=DIAMOND], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C7, H6, S5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C7, CA, S5], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	9	ON	E02 admitted=9/9 current=Bid[points=16, trump=NO_TRUMP] ns=294800
+TRACE	9	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[80, 80, 80, 80] backrun=0, Bid[points=16, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[40, 40, 40, 40] backrun=0, Bid[points=18, trump=DIAMOND]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[24, 24, 24, 24] backrun=0, Bid[points=20, trump=DIAMOND]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[56, 56, 56, 56] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[44, 44, 44, 44] backrun=0, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[48, 48, 48, 48] backrun=0, Bid[points=19, trump=DIAMOND]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[26, 26, 26, 26] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HA]/Optional[D4] score=[52, 52, 52, 52] backrun=0, Bid[points=16, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[H6]/Optional.empty score=[40, -28, 24, -24] backrun=0]
+TRACE	9	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	9	OFF	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[Bid[points=20, trump=DIAMOND], Bid[points=20, trump=NO_TRUMP]]	CARD:SA	C7,H6,S5	HA	D4	Optional.empty	1760378000
+PLAN	9	ON	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[Bid[points=20, trump=DIAMOND], Bid[points=20, trump=NO_TRUMP]]	CARD:SA	C7,H6,S5	HA	D4	Optional.empty	2240796900
+BOARD	9	0	OFF	18	-16	-16	false	3	2	true	2	0	Optional[HEART]	true	0	3	1	0	341709500	30
+BOARD	9	0	ON	18	-16	-16	false	3	2	true	2	0	Optional[HEART]	true	0	3	1	0	0	30
+BOARD	9	1	OFF	20	80	112	true	4	2	true	2	1	Optional[SPADE]	false	0	5	1	0	323973200	25
+BOARD	9	1	ON	20	80	112	true	4	2	true	2	1	Optional[SPADE]	false	0	5	1	0	0	25
+BOARD	9	2	OFF	9	-120	-120	false	2	2	true	2	1	Optional[SPADE]	true	0	3	1	7	27719800	50
+BOARD	9	2	ON	9	-120	-120	false	2	2	true	2	1	Optional[SPADE]	true	0	3	1	7	0	50
+BOARD	9	3	OFF	18	-16	-16	false	4	4	true	2	2	Optional[SPADE]	true	0	3	0	2	7874100	35
+BOARD	9	3	ON	18	-16	-16	false	4	4	true	2	2	Optional[SPADE]	true	0	3	0	2	0	35
+END	9	false	false
+START	10	7-HA-JOKER	20:HEART	[Bid[points=20, trump=NO_TRUMP]]	H10,H4,H7,HA,SA,CA,DA,HJ,D4,H8	HK,SQ,H5
+TRACE	10	ON	E02 shortlisted=3/3 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[CA, H10, SQ], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[D4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[CA, D4, SQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[CA, D4, SQ], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	10	ON	E02 admitted=3/3 current=Bid[points=20, trump=NO_TRUMP] ns=334300
+TRACE	10	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[H4] score=[80, 80, 80, 80] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[D4]/Optional.empty score=[80, 80, -8, -16] backrun=0, Bid[points=20, trump=HEART]/CardFriend[card=JK]/Optional[DA]/Optional[H4] score=[56, -12, 56, 56] backrun=0]
+TRACE	10	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	10	OFF	20:NO_TRUMP	[]	[]	CARD:JK	CA,D4,SQ	DA	H4	Optional.empty	262679900
+PLAN	10	ON	20:NO_TRUMP	[]	[]	CARD:JK	CA,D4,SQ	DA	H4	Optional.empty	2128638600
+BOARD	10	0	OFF	20	80	112	true	3	2	true	2	1	Optional[HEART]	false	0	0	1	0	268706700	20
+BOARD	10	0	ON	20	80	112	true	3	2	true	2	1	Optional[HEART]	false	0	0	1	0	0	20
+BOARD	10	1	OFF	20	80	112	true	2	2	true	2	0	Optional[DIAMOND]	true	3	0	0	0	4440200	15
+BOARD	10	1	ON	20	80	112	true	2	2	true	2	0	Optional[DIAMOND]	true	3	0	0	0	0	15
+BOARD	10	2	OFF	20	80	112	true	2	2	true	2	1	Optional[HEART]	false	4	0	0	0	288153100	20
+BOARD	10	2	ON	20	80	112	true	2	2	true	2	1	Optional[HEART]	false	4	0	0	0	0	20
+BOARD	10	3	OFF	20	80	112	true	2	2	true	2	1	Optional[DIAMOND]	false	4	0	0	0	399464100	20
+BOARD	10	3	ON	20	80	112	true	2	2	true	2	1	Optional[DIAMOND]	false	4	0	0	0	0	20
+END	10	false	false
+START	11	7-CA-NAMED	17:NO_TRUMP	[]	C10,C4,DJ,SA,CA,D10,JK,CK,C6,HA	S6,CJ,C7
+TRACE	11	ON	E02 shortlisted=9/12 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D10, DJ, HA], friend=NONE, reason=CONCEDE, openingLead=Optional[S6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	11	ON	E02 admitted=10/10 current=Bid[points=17, trump=NO_TRUMP] ns=396000
+TRACE	11	ON	E02 screen pairs=4 [Bid[points=17, trump=NO_TRUMP]/NONE/Optional[S6]/Optional.empty score=[144, 144, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[44, 44, 44, 44] backrun=0, Bid[points=19, trump=CLUB]/NONE/Optional[S6]/Optional.empty score=[-16, -8, -8, 96] backrun=0, Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[80, 80, 80, 80] backrun=0, Bid[points=18, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[48, 48, 48, 48] backrun=0, Bid[points=19, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[52, 52, 52, 52] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=20, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0]
+TRACE	11	ON	E02 selected pairs=8 [Bid[points=17, trump=NO_TRUMP]/NONE/Optional[S6]/Optional.empty score=[128, -32, -16, 128, 160, 144, -16, 144] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0] chosen=PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=true] ns=555532700
+TRACE	11	JOINT_D06	E02 shortlisted=9/12 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[HA, DJ, S6], friend=CardFriend[card=DA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[D10], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D10, DJ, HA], friend=NONE, reason=CONCEDE, openingLead=Optional[S6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	11	JOINT_D06	E02 admitted=10/10 current=Bid[points=17, trump=NO_TRUMP] ns=313900
+TRACE	11	JOINT_D06	E02 screen pairs=4 [Bid[points=17, trump=NO_TRUMP]/NONE/Optional[S6]/Optional.empty score=[144, 144, 160, 160] backrun=0, Bid[points=17, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[44, 44, 44, 44] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=DA]/Optional[D10]/Optional.empty score=[44, 44, 44, 44] backrun=0, Bid[points=19, trump=CLUB]/NONE/Optional[S6]/Optional.empty score=[-16, -8, -8, 96] backrun=0, Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[80, 80, 80, 80] backrun=0, Bid[points=18, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[48, 48, 48, 48] backrun=0, Bid[points=19, trump=NO_TRUMP]/FIRST_TRICK/Optional[C4]/Optional.empty score=[52, 52, 52, 52] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160] backrun=0]
+TRACE	11	JOINT_D06	E02 selected pairs=8 [Bid[points=17, trump=NO_TRUMP]/NONE/Optional[S6]/Optional.empty score=[128, -32, -16, 128, 160, 144, -16, 144] backrun=0, Bid[points=17, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=18, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0, Bid[points=19, trump=NO_TRUMP]/NONE/Optional[CA]/Optional.empty score=[160, 160, 160, 160, 160, 160, 160, 160] backrun=0] chosen=PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, DJ, S6], friend=NONE, reason=RUN, openingLead=Optional[CA], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=true] ns=534082400
+PLAN	11	OFF	17:NO_TRUMP	[]	[]	NONE	D10,DJ,HA	S6	-	Optional.empty	827650200
+PLAN	11	ON	17:NO_TRUMP	[]	[]	NONE	D10,DJ,S6	CA	-	Optional.empty	1548548800
+PLAN	11	D06	17:NO_TRUMP	[]	[]	NONE	D10,DJ,HA	S6	-	Optional.empty	841971100
+PLAN	11	JOINT_D06	17:NO_TRUMP	[]	[]	NONE	D10,DJ,S6	CA	-	Optional.empty	1366002700
+PLAN	11	O04	17:NO_TRUMP	[]	[]	NONE	D10,DJ,HA	S6	-	Optional.empty	0
+PLAN	11	JOINT_O04	17:NO_TRUMP	[]	[]	NONE	D10,DJ,S6	CA	-	Optional.empty	0
+BOARD	11	0	OFF	18	144	144	true	-1	0	false	0	0	Optional.empty	false	2	9	6	2	7875600	45
+BOARD	11	0	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	7160000	45
+BOARD	11	0	D06	18	144	144	true	-1	0	false	0	0	Optional.empty	false	2	9	6	2	0	45
+BOARD	11	0	JOINT_D06	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	0	45
+BOARD	11	0	O04	18	144	144	true	-1	0	false	0	0	Optional.empty	false	2	9	6	2	8928800	45
+BOARD	11	0	JOINT_O04	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	8220900	45
+BOARD	11	1	OFF	17	128	128	true	-1	0	false	0	0	Optional.empty	false	0	9	7	3	12998400	45
+BOARD	11	1	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	8972500	45
+BOARD	11	1	D06	17	128	128	true	-1	0	false	0	0	Optional.empty	false	0	9	7	3	0	45
+BOARD	11	1	JOINT_D06	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	0	45
+BOARD	11	1	O04	17	128	128	true	-1	0	false	0	0	Optional.empty	false	0	9	7	3	8145500	45
+BOARD	11	1	JOINT_O04	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	11942000	45
+BOARD	11	2	OFF	18	144	144	true	-1	0	false	0	0	Optional.empty	false	0	9	7	2	12022400	45
+BOARD	11	2	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	8080100	45
+BOARD	11	2	D06	18	144	144	true	-1	0	false	0	0	Optional.empty	false	0	9	7	2	0	45
+BOARD	11	2	JOINT_D06	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	0	45
+BOARD	11	2	O04	18	144	144	true	-1	0	false	0	0	Optional.empty	false	0	9	7	2	9668800	45
+BOARD	11	2	JOINT_O04	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	11586300	45
+BOARD	11	3	OFF	18	144	144	true	-1	0	false	0	0	Optional.empty	false	2	9	6	2	9479600	45
+BOARD	11	3	ON	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	12570100	45
+BOARD	11	3	D06	18	144	144	true	-1	0	false	0	0	Optional.empty	false	2	9	6	2	0	45
+BOARD	11	3	JOINT_D06	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	0	45
+BOARD	11	3	O04	18	144	144	true	-1	0	false	0	0	Optional.empty	false	2	9	6	2	10570000	45
+BOARD	11	3	JOINT_O04	20	160	176	true	-1	0	false	0	0	Optional.empty	false	8	9	7	0	12853200	45
+END	11	true	true
+START	12	5-SK-MIGHTY	16:NO_TRUMP	[]	DK,C4,JK,C5,S6,SK,S5,H9,S3,SQ	SJ,CQ,S8
+TRACE	12	ON	E02 shortlisted=9/14 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C4, CQ, DK], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[C4, C5, CQ], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[DK], secondLead=Optional[SK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C4, C5, CQ], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[DK], secondLead=Optional[SK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C4, CQ, DK], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C4, CQ, DK], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C4, CQ, DK], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[S3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[DK, H9, S3], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[C4, CQ, H9], friend=CardFriend[card=DA], reason=VOID, openingLead=Optional[DK], secondLead=Optional[SK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C4, CQ, H9], friend=CardFriend[card=DA], reason=VOID, openingLead=Optional[DK], secondLead=Optional[SK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	12	ON	E02 admitted=10/10 current=Bid[points=16, trump=NO_TRUMP] ns=128500
+TRACE	12	ON	E02 screen pairs=4 [Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[C4]/Optional.empty score=[32, -28, -60, -24] backrun=1, Bid[points=16, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[S3]/Optional.empty score=[40, 32, -8, -8] backrun=0, Bid[points=18, trump=SPADE]/CardFriend[card=DA]/Optional[DK]/Optional[SK] score=[24, 22, 20, -6] backrun=0, Bid[points=19, trump=SPADE]/CardFriend[card=DA]/Optional[DK]/Optional[SK] score=[26, 24, -2, -8] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[S3]/Optional.empty score=[44, 36, -12, -12] backrun=0, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[S3]/Optional.empty score=[48, 40, -16, -16] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[S3]/Optional.empty score=[52, -4, -20, -20] backrun=0, Bid[points=16, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[C4]/Optional.empty score=[28, -24, -36, -20] backrun=0, Bid[points=18, trump=SPADE]/CardFriend[card=DA]/Optional[DK]/Optional[SK] score=[24, 22, 20, -8] backrun=0, Bid[points=19, trump=SPADE]/CardFriend[card=DA]/Optional[DK]/Optional[SK] score=[26, 26, -2, -10] backrun=0]
+TRACE	12	ON	E02 timeout stage=confirm completed=0 fallback=legacy
+PLAN	12	OFF	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:SA	DK,H9,S3	C4	-	Optional.empty	1204771900
+PLAN	12	ON	17:NO_TRUMP	[Bid[points=17, trump=NO_TRUMP]]	[]	CARD:SA	DK,H9,S3	C4	-	Optional.empty	2166268500
+BOARD	12	0	OFF	20	44	44	true	4	1	true	1	0	Optional[CLUB]	true	0	9	6	0	12055800	45
+BOARD	12	0	ON	20	44	44	true	4	1	true	1	0	Optional[CLUB]	true	0	9	6	0	0	45
+BOARD	12	1	OFF	20	44	44	true	4	1	true	1	1	Optional[CLUB]	false	0	9	5	0	363403500	45
+BOARD	12	1	ON	20	44	44	true	4	1	true	1	1	Optional[CLUB]	false	0	9	5	0	0	45
+BOARD	12	2	OFF	20	44	44	true	2	1	true	1	0	Optional[CLUB]	true	0	2	6	0	410489400	40
+BOARD	12	2	ON	20	44	44	true	2	1	true	1	0	Optional[CLUB]	true	0	2	6	0	0	40
+BOARD	12	3	OFF	17	32	32	true	3	1	true	1	1	Optional[HEART]	false	0	9	5	3	6953114200	50
+BOARD	12	3	ON	17	32	32	true	3	1	true	1	1	Optional[HEART]	false	0	9	5	3	0	50
+END	12	false	false
+START	13	5-DK-JOKER	20:DIAMOND	[Bid[points=20, trump=NO_TRUMP]]	DQ,D8,HA,DK,S10,CA,SA,HJ,C9,D7	C6,D9,C10
+TRACE	13	ON	E02 shortlisted=1/1 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C10, S10, HJ], friend=CardFriend[card=JK], reason=HANDOFF, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+PLAN	13	OFF	20:NO_TRUMP	[]	[]	CARD:JK	C10,S10,HJ	C6	-	Optional.empty	6727300
+PLAN	13	ON	20:NO_TRUMP	[]	[]	CARD:JK	C10,S10,HJ	C6	-	Optional.empty	9806100
+BOARD	13	0	OFF	19	-8	-8	false	3	2	true	2	0	Optional[DIAMOND]	true	3	0	1	1	525264400	20
+BOARD	13	0	ON	19	-8	-8	false	3	2	true	2	0	Optional[DIAMOND]	true	3	0	1	1	0	20
+BOARD	13	1	OFF	13	-56	-56	false	2	3	true	3	1	Optional[CLUB]	false	2	0	0	4	476854600	45
+BOARD	13	1	ON	13	-56	-56	false	2	3	true	3	1	Optional[CLUB]	false	2	0	0	4	0	45
+BOARD	13	2	OFF	17	-24	-24	false	1	2	true	2	0	Optional[DIAMOND]	true	7	0	1	1	433899900	35
+BOARD	13	2	ON	17	-24	-24	false	1	2	true	2	0	Optional[DIAMOND]	true	7	0	1	1	0	35
+BOARD	13	3	OFF	15	-40	-40	false	4	2	false	0	0	Optional.empty	false	2	0	4	3	283604500	50
+BOARD	13	3	ON	15	-40	-40	false	4	2	false	0	0	Optional.empty	false	2	0	4	3	0	50
+END	13	false	false
+START	14	5-HK-NAMED	20:HEART	[]	H8,C10,HQ,H10,H9,H5,H3,DA,JK,S6	SA,HK,CA
+TRACE	14	ON	E02 shortlisted=3/3 plans=[PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[C10, CA, S6], friend=FIRST_TRICK, reason=HANDOFF, openingLead=Optional.empty, secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C10, H10, H3], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C10, CA, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	14	ON	E02 admitted=3/3 current=Bid[points=20, trump=HEART] ns=244400
+TRACE	14	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[80, 80, 80, 80] backrun=0, Bid[points=20, trump=HEART]/FIRST_TRICK/Optional.empty/Optional.empty score=[112, -48, 112, -56] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=HA]/Optional[H5]/Optional.empty score=[-24, -32, 80, 80] backrun=0]
+TRACE	14	ON	E02 selected pairs=8 [Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[H3]/Optional.empty score=[80, 80, 80, 80, 80, 80, 80, 80] backrun=0, Bid[points=20, trump=HEART]/FIRST_TRICK/Optional.empty/Optional.empty score=[-32, 112, -16, -8, -24, -32, -56, 56] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=HA]/Optional[H5]/Optional.empty score=[80, -24, -24, 80, 80, -16, 80, -24] backrun=0] chosen=PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C10, CA, S6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] ns=341857900
+PLAN	14	OFF	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[]	FIRST_TRICK	C10,CA,S6	H3	-	Optional.empty	369848900
+PLAN	14	ON	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[]	FIRST_TRICK	C10,CA,S6	H3	-	Optional.empty	660316700
+BOARD	14	0	OFF	20	80	112	true	1	0	false	1	0	Optional[HEART]	true	8	9	6	0	10316400	45
+BOARD	14	0	ON	20	80	112	true	1	0	false	1	0	Optional[HEART]	true	8	9	6	0	0	45
+BOARD	14	1	OFF	20	80	112	true	2	0	false	1	0	Optional[HEART]	true	6	9	5	0	8195800	45
+BOARD	14	1	ON	20	80	112	true	2	0	false	1	0	Optional[HEART]	true	6	9	5	0	0	45
+BOARD	14	2	OFF	20	80	112	true	4	0	false	1	2	Optional[HEART]	false	8	9	4	0	9676500	45
+BOARD	14	2	ON	20	80	112	true	4	0	false	1	2	Optional[HEART]	false	8	9	4	0	0	45
+BOARD	14	3	OFF	20	80	112	true	3	0	false	1	0	Optional[CLUB]	true	0	2	1	0	3785300	15
+BOARD	14	3	ON	20	80	112	true	3	0	false	1	0	Optional[CLUB]	true	0	2	1	0	0	15
+END	14	false	false
+START	15	5-CK-MIGHTY	17:NO_TRUMP	[]	CK,HJ,D4,D5,DA,HA,CJ,H7,C7,H5	C6,C2,JK
+TRACE	15	ON	E02 shortlisted=8/27 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D4, D5, H5], friend=CardFriend[card=SA], reason=DEVELOP, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	15	ON	E02 timeout stage=before-screen completed=0 fallback=legacy
+PLAN	15	OFF	17:NO_TRUMP	[]	[]	CARD:SA	D4,D5,H5	DA	C2	Optional.empty	2030068800
+PLAN	15	ON	17:NO_TRUMP	[]	[]	CARD:SA	D4,D5,H5	DA	C2	Optional.empty	2018680300
+BOARD	15	0	OFF	14	-12	-12	false	4	2	true	2	2	Optional[CLUB]	false	0	5	2	6	20202200	50
+BOARD	15	0	ON	14	-12	-12	false	4	2	true	2	2	Optional[CLUB]	false	0	5	2	6	0	50
+BOARD	15	1	OFF	17	32	32	true	4	2	true	2	2	Optional[DIAMOND]	false	0	5	3	3	494914700	50
+BOARD	15	1	ON	17	32	32	true	4	2	true	2	2	Optional[DIAMOND]	false	0	5	3	3	0	50
+BOARD	15	2	OFF	20	44	44	true	4	2	true	2	0	Optional[CLUB]	true	0	5	4	0	12488700	40
+BOARD	15	2	ON	20	44	44	true	4	2	true	2	0	Optional[CLUB]	true	0	5	4	0	0	40
+BOARD	15	3	OFF	20	44	44	true	1	2	true	2	4	Optional[DIAMOND]	false	0	8	1	0	10061100	40
+BOARD	15	3	ON	20	44	44	true	1	2	true	2	4	Optional[DIAMOND]	false	0	8	1	0	0	40
+END	15	false	false
+START	16	6-SK-JOKER	20:SPADE	[Bid[points=20, trump=NO_TRUMP]]	D6,SQ,SA,S10,S2,S5,D4,C10,SK,H4	S9,S7,S4
+TRACE	16	ON	E02 shortlisted=1/1 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C10, D4, H4], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+PLAN	16	OFF	20:NO_TRUMP	[]	[]	CARD:JK	C10,D4,H4	S2	-	Optional.empty	5424200
+PLAN	16	ON	20:NO_TRUMP	[]	[]	CARD:JK	C10,D4,H4	S2	-	Optional.empty	3959700
+BOARD	16	0	OFF	16	-32	-32	false	4	2	false	0	0	Optional.empty	false	2	0	7	3	15256000	50
+BOARD	16	0	ON	16	-32	-32	false	4	2	false	0	0	Optional.empty	false	2	0	7	3	0	50
+BOARD	16	1	OFF	19	-8	-8	false	3	2	true	2	0	Optional[CLUB]	true	3	0	1	0	188231100	20
+BOARD	16	1	ON	19	-8	-8	false	3	2	true	2	0	Optional[CLUB]	true	3	0	1	0	0	20
+BOARD	16	2	OFF	19	-8	-8	false	4	2	true	2	0	Optional[DIAMOND]	true	3	0	1	0	517149400	20
+BOARD	16	2	ON	19	-8	-8	false	4	2	true	2	0	Optional[DIAMOND]	true	3	0	1	0	0	20
+BOARD	16	3	OFF	19	-8	-8	false	3	2	true	2	0	Optional[DIAMOND]	true	3	0	1	0	23936500	20
+BOARD	16	3	ON	19	-8	-8	false	3	2	true	2	0	Optional[DIAMOND]	true	3	0	1	0	0	20
+END	16	false	false
+START	17	6-DK-NAMED	16:NO_TRUMP	[]	D9,HA,D2,D5,S8,JK,H10,H9,CA,DK	SA,DJ,D8
+TRACE	17	ON	E02 shortlisted=9/25 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, H10, S8], friend=CardFriend[card=DA], reason=CALL_TOP, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[CA, H10, S8], friend=CardFriend[card=HK], reason=NAMED_KING_ENTRY, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D2, H10, S8], friend=CardFriend[card=DA], reason=CALL_TOP, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[CA, H10, S8], friend=CardFriend[card=HK], reason=NAMED_KING_ENTRY, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, H10, S8], friend=CardFriend[card=DA], reason=CALL_TOP, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D2, H10, S8], friend=CardFriend[card=DA], reason=CALL_TOP, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D2, H10, S8], friend=CardFriend[card=DA], reason=CALL_TOP, openingLead=Optional[D5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=DIAMOND], discarded=[CA, H10, S8], friend=CardFriend[card=HK], reason=NAMED_KING_ENTRY, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H10, H9, S8], friend=CardFriend[card=DA], reason=SIDE_ENTRY, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	17	ON	E02 timeout stage=before-screen completed=0 fallback=legacy
+PLAN	17	OFF	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[Bid[points=20, trump=DIAMOND], Bid[points=20, trump=NO_TRUMP]]	FIRST_TRICK	H10,H9,S8	D2	-	Optional.empty	2012160500
+PLAN	17	ON	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[Bid[points=20, trump=DIAMOND], Bid[points=20, trump=NO_TRUMP]]	FIRST_TRICK	H10,H9,S8	D2	-	Optional.empty	2018070500
+BOARD	17	0	OFF	20	80	112	true	2	0	false	1	2	Optional[DIAMOND]	false	7	9	2	0	9525900	45
+BOARD	17	0	ON	20	80	112	true	2	0	false	1	2	Optional[DIAMOND]	false	7	9	2	0	0	45
+BOARD	17	1	OFF	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	8	9	5	0	8107800	45
+BOARD	17	1	ON	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	8	9	5	0	0	45
+BOARD	17	2	OFF	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	5	9	4	0	10460900	45
+BOARD	17	2	ON	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	5	9	4	0	0	45
+BOARD	17	3	OFF	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	8	9	5	0	8457600	45
+BOARD	17	3	ON	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	8	9	5	0	0	45
+END	17	false	false
+START	18	6-HK-MIGHTY	18:HEART	[]	H6,H10,H4,HK,S7,CA,C5,D9,JK,SQ	DA,HQ,H8
+TRACE	18	ON	E02 shortlisted=4/7 plans=[PreparationPlan[contract=Bid[points=18, trump=HEART], discarded=[D9, S7, SQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[HK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D9, S7, SQ], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=HEART], discarded=[C5, S7, SQ], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[CA], secondLead=Optional[HK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C5, S7, SQ], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[HK], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	18	ON	E02 admitted=4/4 current=Bid[points=18, trump=HEART] ns=83300
+TRACE	18	ON	E02 screen pairs=4 [Bid[points=18, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[HK] score=[24, -2, -2, 24] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HK]/Optional.empty score=[-4, -20, -8, -12] backrun=0, Bid[points=18, trump=HEART]/CardFriend[card=SA]/Optional[CA]/Optional[HK] score=[24, -2, -2, 24] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[HK]/Optional.empty score=[52, -20, -8, 52] backrun=0]
+TRACE	18	ON	E02 timeout stage=confirm completed=2 fallback=legacy
+PLAN	18	OFF	18:HEART	[]	[]	CARD:SA	D9,S7,SQ	DA	HK	Optional.empty	521609300
+PLAN	18	ON	18:HEART	[]	[]	CARD:SA	D9,S7,SQ	DA	HK	Optional.empty	2038728400
+BOARD	18	0	OFF	18	20	20	true	3	7	true	4	1	Optional[CLUB]	false	0	9	3	2	20757900	45
+BOARD	18	0	ON	18	20	20	true	3	7	true	4	1	Optional[CLUB]	false	0	9	3	2	0	45
+BOARD	18	1	OFF	20	24	24	true	1	7	true	4	1	Optional[DIAMOND]	true	0	5	3	0	6826200	40
+BOARD	18	1	ON	20	24	24	true	1	7	true	4	1	Optional[DIAMOND]	true	0	5	3	0	0	40
+BOARD	18	2	OFF	13	-10	-10	false	1	8	true	8	0	Optional[SPADE]	true	0	7	3	3	8685500	45
+BOARD	18	2	ON	13	-10	-10	false	1	8	true	8	0	Optional[SPADE]	true	0	7	3	3	0	45
+BOARD	18	3	OFF	18	20	20	true	2	3	true	3	2	Optional[HEART]	false	0	9	2	0	72601100	45
+BOARD	18	3	ON	18	20	20	true	2	3	true	3	2	Optional[HEART]	false	0	9	2	0	0	45
+END	18	false	false
+START	19	6-CK-JOKER	17:NO_TRUMP	[]	CK,DA,HA,SK,S2,C4,D3,S6,C8,C2	SA,C10,C3
+TRACE	19	ON	E02 shortlisted=9/29 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[C10, C2, C3], friend=CardFriend[card=JK], reason=DEVELOP, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[C2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D3, DA, S2], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[S6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D3, S2, S6], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[SK], secondLead=Optional[CK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	19	ON	E02 timeout stage=before-screen completed=0 fallback=legacy
+PLAN	19	OFF	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	CARD:JK	D3,S2,S6	SK	CK	Optional.empty	1725268800
+PLAN	19	ON	20:CLUB	[Bid[points=20, trump=CLUB]]	[]	CARD:JK	D3,S2,S6	SK	CK	Optional.empty	2024172100
+BOARD	19	0	OFF	18	-8	-8	false	2	2	true	2	1	Optional[CLUB]	false	0	0	1	0	6847000	30
+BOARD	19	0	ON	18	-8	-8	false	2	2	true	2	1	Optional[CLUB]	false	0	0	1	0	0	30
+BOARD	19	1	OFF	17	-12	-12	false	1	5	true	5	0	Optional[DIAMOND]	true	0	0	1	0	80573200	30
+BOARD	19	1	ON	17	-12	-12	false	1	5	true	5	0	Optional[DIAMOND]	true	0	0	1	0	0	30
+BOARD	19	2	OFF	20	56	56	true	1	9	true	2	1	Optional[CLUB]	true	3	0	4	0	10683400	50
+BOARD	19	2	ON	20	56	56	true	1	9	true	2	1	Optional[CLUB]	true	3	0	4	0	0	50
+BOARD	19	3	OFF	15	-20	-20	false	4	2	true	2	1	Optional[CLUB]	true	3	0	1	2	304857500	30
+BOARD	19	3	ON	15	-20	-20	false	4	2	true	2	1	Optional[CLUB]	true	3	0	1	2	0	30
+END	19	false	false
+START	20	7-SK-NAMED	20:SPADE	[]	S8,H3,S2,C2,SA,S4,C8,SJ,S9,S6	S7,SK,SQ
+TRACE	20	ON	E02 shortlisted=3/4 plans=[PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C2, C8, H3], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C2, C8, H3], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=SPADE], discarded=[C2, C8, S2], friend=CardFriend[card=DA], reason=VOID, openingLead=Optional[H3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	20	ON	E02 admitted=3/3 current=Bid[points=20, trump=SPADE] ns=139000
+TRACE	20	ON	E02 screen pairs=4 [Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[H3]/Optional.empty score=[56, 56, -4, -8] backrun=0, Bid[points=20, trump=SPADE]/CardFriend[card=DA]/Optional[S2]/Optional.empty score=[56, 56, -4, -8] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[S2]/Optional.empty score=[-8, 80, -16, -8] backrun=0]
+TRACE	20	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	20	OFF	20:SPADE	[]	[]	CARD:DA	C2,C8,S2	H3	-	Optional.empty	282958900
+PLAN	20	ON	20:SPADE	[]	[]	CARD:DA	C2,C8,S2	H3	-	Optional.empty	2234922700
+BOARD	20	0	OFF	20	56	56	true	1	3	true	1	2	Optional[SPADE]	true	0	0	7	0	15742900	50
+BOARD	20	0	ON	20	56	56	true	1	3	true	1	2	Optional[SPADE]	true	0	0	7	0	0	50
+BOARD	20	1	OFF	20	56	56	true	4	3	true	1	1	Optional[DIAMOND]	true	0	0	4	0	6795100	30
+BOARD	20	1	ON	20	56	56	true	4	3	true	1	1	Optional[DIAMOND]	true	0	0	4	0	0	30
+BOARD	20	2	OFF	18	-8	-8	false	2	1	true	1	0	Optional[SPADE]	false	0	0	1	0	855394900	15
+BOARD	20	2	ON	18	-8	-8	false	2	1	true	1	0	Optional[SPADE]	false	0	0	1	0	0	15
+BOARD	20	3	OFF	19	-4	-4	false	1	1	true	1	0	Optional[SPADE]	false	0	0	1	0	837190200	15
+BOARD	20	3	ON	19	-4	-4	false	1	1	true	1	0	Optional[SPADE]	false	0	0	1	0	0	15
+END	20	false	false
+START	21	7-DK-MIGHTY	16:NO_TRUMP	[]	D7,HA,JK,H10,D2,D3,CJ,DJ,D5,CA	D10,C9,DK
+TRACE	21	ON	E02 shortlisted=9/27 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=DIAMOND], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=DIAMOND], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C9, CJ, H10], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[CJ, H10, HA], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[C9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	21	ON	E02 admitted=9/9 current=Bid[points=16, trump=NO_TRUMP] ns=294900
+TRACE	21	ON	E02 timeout stage=screen completed=2 fallback=legacy
+PLAN	21	OFF	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[Bid[points=20, trump=DIAMOND], Bid[points=20, trump=NO_TRUMP]]	CARD:SA	C9,CJ,H10	HA	D2	Optional.empty	1741154600
+PLAN	21	ON	20:NO_TRUMP	[Bid[points=20, trump=NO_TRUMP]]	[Bid[points=20, trump=DIAMOND], Bid[points=20, trump=NO_TRUMP]]	CARD:SA	C9,CJ,H10	HA	D2	Optional.empty	2007561900
+BOARD	21	0	OFF	20	80	112	true	2	2	true	2	3	Optional[DIAMOND]	false	0	6	0	0	5560300	30
+BOARD	21	0	ON	20	80	112	true	2	2	true	2	3	Optional[DIAMOND]	false	0	6	0	0	0	30
+BOARD	21	1	OFF	20	80	112	true	1	2	true	2	3	Optional[SPADE]	false	0	6	0	0	5323200	30
+BOARD	21	1	ON	20	80	112	true	1	2	true	2	3	Optional[SPADE]	false	0	6	0	0	0	30
+BOARD	21	2	OFF	20	80	112	true	4	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	7590400	45
+BOARD	21	2	ON	20	80	112	true	4	2	true	2	2	Optional[DIAMOND]	false	0	9	4	0	0	45
+BOARD	21	3	OFF	20	80	112	true	4	10	true	2	3	Optional[DIAMOND]	true	0	3	3	0	316263000	50
+BOARD	21	3	ON	20	80	112	true	4	10	true	2	3	Optional[DIAMOND]	true	0	3	3	0	0	50
+END	21	false	false
+START	22	7-HK-JOKER	17:NO_TRUMP	[]	S10,HQ,H5,H7,SA,DA,S7,HK,HJ,H3	S8,CA,H10
+TRACE	22	ON	E02 shortlisted=9/14 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[H3, H5, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[S10, S7, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[HK], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=SPADE], discarded=[H10, H3, H5], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[S7], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	22	ON	E02 admitted=10/10 current=Bid[points=17, trump=NO_TRUMP] ns=149200
+TRACE	22	ON	E02 screen pairs=4 [Bid[points=20, trump=HEART]/CardFriend[card=JK]/Optional[DA]/Optional[HK] score=[-8, 56, 56, -8] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[H3] score=[-20, 36, 40, 44] backrun=0, Bid[points=19, trump=HEART]/CardFriend[card=JK]/Optional[DA]/Optional[H3] score=[-2, -2, 24, 26] backrun=0, Bid[points=19, trump=SPADE]/FIRST_TRICK/Optional[H7]/Optional.empty score=[-4, -16, -12, -12] backrun=0, Bid[points=20, trump=HEART]/CardFriend[card=JK]/Optional[DA]/Optional[H3] score=[-8, -8, -4, 56] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[H3] score=[-48, -16, -8, 80] backrun=0, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[H3] score=[-24, 40, 44, 48] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[H3] score=[-28, -4, 48, 52] backrun=0, Bid[points=19, trump=HEART]/CardFriend[card=JK]/Optional[DA]/Optional[HK] score=[-2, 26, 26, -2] backrun=0, Bid[points=19, trump=SPADE]/CardFriend[card=JK]/Optional[CA]/Optional[S7] score=[-2, -18, -12, 24] backrun=0]
+TRACE	22	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	22	OFF	20:HEART	[Bid[points=20, trump=HEART]]	[]	CARD:JK	S10,S7,S8	DA	HK	Optional.empty	927337500
+PLAN	22	ON	20:HEART	[Bid[points=20, trump=HEART]]	[]	CARD:JK	S10,S7,S8	DA	HK	Optional.empty	2230433200
+BOARD	22	0	OFF	18	-8	-8	false	2	7	true	7	0	Optional[CLUB]	true	0	0	4	0	6825800	40
+BOARD	22	0	ON	18	-8	-8	false	2	7	true	7	0	Optional[CLUB]	true	0	0	4	0	0	40
+BOARD	22	1	OFF	18	-8	-8	false	2	7	true	7	0	Optional[CLUB]	true	8	0	3	0	7051500	40
+BOARD	22	1	ON	18	-8	-8	false	2	7	true	7	0	Optional[CLUB]	true	8	0	3	0	0	40
+BOARD	22	2	OFF	18	-8	-8	false	3	7	true	7	0	Optional[DIAMOND]	true	8	0	3	0	11452500	40
+BOARD	22	2	ON	18	-8	-8	false	3	7	true	7	0	Optional[DIAMOND]	true	8	0	3	0	0	40
+BOARD	22	3	OFF	18	-8	-8	false	2	3	false	0	0	Optional.empty	false	0	0	2	0	105125700	25
+BOARD	22	3	ON	18	-8	-8	false	2	3	false	0	0	Optional.empty	false	0	0	2	0	0	25
+END	22	false	false
+START	23	7-CK-NAMED	20:CLUB	[Bid[points=20, trump=NO_TRUMP]]	H4,CQ,C5,C7,CK,JK,CJ,SA,DA,D6	D7,C6,C9
+TRACE	23	ON	E02 shortlisted=3/3 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C5, D6, H4], friend=CardFriend[card=CA], reason=CALL_TOP, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[CJ, D6, H4], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D6, D7, H4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	23	ON	E02 admitted=3/3 current=Bid[points=20, trump=NO_TRUMP] ns=270000
+TRACE	23	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[C5]/Optional.empty score=[80, 80, 80, 80] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=CA]/Optional[C6]/Optional.empty score=[-24, 80, 80, 80] backrun=0, Bid[points=20, trump=CLUB]/CardFriend[card=DK]/Optional[D7]/Optional.empty score=[-8, -16, -8, 56] backrun=0]
+TRACE	23	ON	E02 timeout stage=confirm completed=4 fallback=legacy
+PLAN	23	OFF	20:NO_TRUMP	[]	[]	FIRST_TRICK	D6,D7,H4	C5	-	Optional.empty	192773300
+PLAN	23	ON	20:NO_TRUMP	[]	[]	FIRST_TRICK	D6,D7,H4	C5	-	Optional.empty	2102536100
+BOARD	23	0	OFF	20	80	112	true	3	0	false	1	0	Optional[DIAMOND]	true	3	9	5	0	295897200	45
+BOARD	23	0	ON	20	80	112	true	3	0	false	1	0	Optional[DIAMOND]	true	3	9	5	0	0	45
+BOARD	23	1	OFF	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	3	9	5	0	300157000	45
+BOARD	23	1	ON	20	80	112	true	2	0	false	1	0	Optional[DIAMOND]	true	3	9	5	0	0	45
+BOARD	23	2	OFF	20	80	112	true	1	0	false	1	0	Optional[CLUB]	true	3	9	5	0	6638800	45
+BOARD	23	2	ON	20	80	112	true	1	0	false	1	0	Optional[CLUB]	true	3	9	5	0	0	45
+BOARD	23	3	OFF	20	80	112	true	2	0	false	1	1	Optional[CLUB]	false	0	3	0	0	76528500	15
+BOARD	23	3	ON	20	80	112	true	2	0	false	1	1	Optional[CLUB]	false	0	3	0	0	0	15
+END	23	false	false
+START	24	5-SQ-MIGHTY	18:SPADE	[]	DQ,D4,C5,S9,H10,SJ,D3,S8,S10,C8	JK,SQ,C7
+TRACE	24	ON	E02 shortlisted=2/3 plans=[PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[C5, D3, H10], friend=CardFriend[card=DA], reason=DEVELOP, openingLead=Optional[D4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[D3, DQ, H10], friend=CardFriend[card=DA], reason=VOID, openingLead=Optional[D4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	24	ON	E02 admitted=3/3 current=Bid[points=18, trump=SPADE] ns=69500
+TRACE	24	ON	E02 screen pairs=4 [Bid[points=18, trump=SPADE]/CardFriend[card=DA]/Optional[C8]/Optional.empty score=[20, -2, -4, -6] backrun=0, Bid[points=18, trump=SPADE]/CardFriend[card=DA]/Optional[D4]/Optional.empty score=[-6, -2, -2, -8] backrun=0, Bid[points=18, trump=SPADE]/CardFriend[card=DA]/Optional[D4]/Optional.empty score=[-6, -2, -6, -6] backrun=0]
+TRACE	24	ON	E02 timeout stage=confirm completed=0 fallback=legacy
+PLAN	24	OFF	18:SPADE	[]	[]	CARD:DA	C5,C7,H10	C8	-	Optional.empty	192859300
+PLAN	24	ON	18:SPADE	[]	[]	CARD:DA	C5,C7,H10	C8	-	Optional.empty	2094836700
+BOARD	24	0	OFF	20	24	24	true	1	10	true	1	4	Optional[SPADE]	false	0	5	3	0	7987500	50
+BOARD	24	0	ON	20	24	24	true	1	10	true	1	4	Optional[SPADE]	false	0	5	3	0	0	50
+BOARD	24	1	OFF	16	-4	-4	false	4	7	true	1	1	Optional[HEART]	false	0	4	3	4	52345200	45
+BOARD	24	1	ON	16	-4	-4	false	4	7	true	1	1	Optional[HEART]	false	0	4	3	4	0	45
+BOARD	24	2	OFF	15	-6	-6	false	3	1	true	1	2	Optional[DIAMOND]	false	0	6	1	5	7989000	35
+BOARD	24	2	ON	15	-6	-6	false	3	1	true	1	2	Optional[DIAMOND]	false	0	6	1	5	0	35
+BOARD	24	3	OFF	19	22	22	true	2	1	true	1	2	Optional[HEART]	false	0	3	2	0	72053100	40
+BOARD	24	3	ON	19	22	22	true	2	1	true	1	2	Optional[HEART]	false	0	3	2	0	0	40
+END	24	false	false
+START	25	5-DQ-JOKER	18:NO_TRUMP	[]	S8,DQ,SA,C3,S6,H9,D4,D8,D3,DJ	HA,CA,D9
+TRACE	25	ON	E02 shortlisted=4/4 plans=[PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[H9, S6, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H9, S6, S8], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[D3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C3, S6, S8], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C3, S6, S8], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	25	ON	E02 admitted=4/4 current=Bid[points=18, trump=NO_TRUMP] ns=69200
+TRACE	25	ON	E02 screen pairs=4 [Bid[points=18, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D3] score=[-12, -4, -60, -4] backrun=1, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[HA]/Optional[D3] score=[-16, -4, -60, -8] backrun=1, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[-24, -32, 40, 44] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[-28, -36, -4, 48] backrun=0]
+TRACE	25	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	25	OFF	18:NO_TRUMP	[]	[]	CARD:JK	H9,S6,S8	HA	D3	Optional.empty	219737900
+PLAN	25	ON	18:NO_TRUMP	[]	[]	CARD:JK	H9,S6,S8	HA	D3	Optional.empty	2223437400
+BOARD	25	0	OFF	17	-4	-4	false	3	2	true	2	1	Optional[DIAMOND]	false	10	0	4	3	282436800	50
+BOARD	25	0	ON	17	-4	-4	false	3	2	true	2	1	Optional[DIAMOND]	false	10	0	4	3	0	50
+BOARD	25	1	OFF	20	48	48	true	2	2	true	2	0	Optional[DIAMOND]	true	3	0	5	0	569775100	45
+BOARD	25	1	ON	20	48	48	true	2	2	true	2	0	Optional[DIAMOND]	true	3	0	5	0	0	45
+BOARD	25	2	OFF	4	-60	-60	false	2	2	true	2	0	Optional[DIAMOND]	true	3	0	0	9	9739700	50
+BOARD	25	2	ON	4	-60	-60	false	2	2	true	2	0	Optional[DIAMOND]	true	3	0	0	9	0	50
+BOARD	25	3	OFF	18	40	40	true	4	2	true	2	0	Optional[DIAMOND]	false	4	0	4	0	7756600	45
+BOARD	25	3	ON	18	40	40	true	4	2	true	2	0	Optional[DIAMOND]	false	4	0	4	0	0	45
+END	25	false	false
+START	26	5-HQ-NAMED	20:HEART	[Bid[points=20, trump=NO_TRUMP]]	JK,H2,CA,SA,H3,DA,HQ,CK,H6,S10	H5,D2,H8
+TRACE	26	ON	E02 shortlisted=2/2 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[CK, D2, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[CA, CK, S10], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	26	ON	E02 admitted=2/2 current=Bid[points=20, trump=NO_TRUMP] ns=205400
+TRACE	26	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[H2]/Optional.empty score=[80, 80, -24, 80] backrun=0, Bid[points=20, trump=HEART]/CardFriend[card=DK]/Optional[D2]/Optional.empty score=[-12, 56, -4, -8] backrun=0]
+TRACE	26	ON	E02 timeout stage=confirm completed=5 fallback=legacy
+PLAN	26	OFF	20:NO_TRUMP	[]	[]	FIRST_TRICK	CK,D2,S10	H2	-	Optional.empty	125617700
+PLAN	26	ON	20:NO_TRUMP	[]	[]	FIRST_TRICK	CK,D2,S10	H2	-	Optional.empty	2207355200
+BOARD	26	0	OFF	20	80	112	true	4	0	false	1	0	Optional[HEART]	true	2	9	4	0	9183800	45
+BOARD	26	0	ON	20	80	112	true	4	0	false	1	0	Optional[HEART]	true	2	9	4	0	0	45
+BOARD	26	1	OFF	20	80	112	true	1	0	false	1	0	Optional[HEART]	true	0	3	1	0	2382300	15
+BOARD	26	1	ON	20	80	112	true	1	0	false	1	0	Optional[HEART]	true	0	3	1	0	0	15
+BOARD	26	2	OFF	20	80	112	true	2	0	false	1	0	Optional[HEART]	true	0	3	1	0	3138900	15
+BOARD	26	2	ON	20	80	112	true	2	0	false	1	0	Optional[HEART]	true	0	3	1	0	0	15
+BOARD	26	3	OFF	17	-24	-24	false	2	0	false	1	0	Optional[HEART]	true	6	2	0	0	7954500	30
+BOARD	26	3	ON	17	-24	-24	false	2	0	false	1	0	Optional[HEART]	true	6	2	0	0	0	30
+END	26	false	false
+START	27	5-CQ-MIGHTY	20:CLUB	[]	DA,C3,H5,C4,S7,CQ,JK,C7,C2,D3	DQ,H7,HA
+TRACE	27	ON	E02 shortlisted=1/1 plans=[PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[DQ, D3, H5], friend=CardFriend[card=SA], reason=HANDOFF, openingLead=Optional.empty, secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+PLAN	27	OFF	20:CLUB	[]	[]	CARD:SA	DQ,D3,H5	-	-	Optional.empty	3807400
+PLAN	27	ON	20:CLUB	[]	[]	CARD:SA	DQ,D3,H5	-	-	Optional.empty	5670900
+BOARD	27	0	OFF	12	-32	-32	false	4	1	true	1	1	Optional[CLUB]	false	0	5	3	3	8260000	50
+BOARD	27	0	ON	12	-32	-32	false	4	1	true	1	1	Optional[CLUB]	false	0	5	3	3	0	50
+BOARD	27	1	OFF	17	-12	-12	false	3	2	true	2	2	Optional[CLUB]	true	0	3	2	0	302942500	45
+BOARD	27	1	ON	17	-12	-12	false	3	2	true	2	2	Optional[CLUB]	true	0	3	2	0	0	45
+BOARD	27	2	OFF	20	56	56	true	1	2	true	2	4	Optional[CLUB]	false	0	6	1	0	8041600	45
+BOARD	27	2	ON	20	56	56	true	1	2	true	2	4	Optional[CLUB]	false	0	6	1	0	0	45
+BOARD	27	3	OFF	17	-12	-12	false	3	2	true	2	1	Optional[CLUB]	false	0	4	1	3	254645500	35
+BOARD	27	3	ON	17	-12	-12	false	3	2	true	2	1	Optional[CLUB]	false	0	4	1	3	0	35
+END	27	false	false
+START	28	6-SQ-JOKER	18:NO_TRUMP	[]	C10,S2,D5,S5,CA,S9,H7,SA,S6,S3	C4,C7,SQ
+TRACE	28	ON	E02 shortlisted=4/12 plans=[PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C10, C4, D5], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[S2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C10, C4, D5], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[CA], secondLead=Optional[S2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C10, C4, D5], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[C7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[C10, C4, D5], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[C7], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	28	ON	E02 admitted=5/5 current=Bid[points=18, trump=NO_TRUMP] ns=66200
+TRACE	28	ON	E02 screen pairs=4 [Bid[points=18, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[CA]/Optional[S2] score=[-16, -24, -4, -36] backrun=0, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[CA]/Optional[S2] score=[-16, -16, -12, -36] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[CA]/Optional[S2] score=[-20, -20, -16, -60] backrun=1, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[C7]/Optional.empty score=[-36, -32, -32, -32] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[C7]/Optional.empty score=[-60, -36, -36, -36] backrun=1]
+TRACE	28	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	28	OFF	18:NO_TRUMP	[]	[]	CARD:JK	C10,D5,H7	CA	S2	Optional.empty	648085000
+PLAN	28	ON	18:NO_TRUMP	[]	[]	CARD:JK	C10,D5,H7	CA	S2	Optional.empty	2145527200
+BOARD	28	0	OFF	12	-24	-24	false	3	2	true	2	2	Optional[DIAMOND]	false	4	0	1	6	292631700	50
+BOARD	28	0	ON	12	-24	-24	false	3	2	true	2	2	Optional[DIAMOND]	false	4	0	1	6	0	50
+BOARD	28	1	OFF	8	-60	-60	false	2	2	true	2	1	Optional[CLUB]	true	3	0	0	12	289813500	50
+BOARD	28	1	ON	8	-60	-60	false	2	2	true	2	1	Optional[CLUB]	true	3	0	0	12	0	50
+BOARD	28	2	OFF	10	-32	-32	false	1	2	true	2	1	Optional[HEART]	false	6	0	1	8	3175089800	50
+BOARD	28	2	ON	10	-32	-32	false	1	2	true	2	1	Optional[HEART]	false	6	0	1	8	0	50
+BOARD	28	3	OFF	17	-4	-4	false	3	2	true	2	1	Optional[CLUB]	false	5	0	4	0	263609900	45
+BOARD	28	3	ON	17	-4	-4	false	3	2	true	2	1	Optional[CLUB]	false	5	0	4	0	0	45
+END	28	false	false
+START	29	6-DQ-NAMED	20:DIAMOND	[Bid[points=20, trump=NO_TRUMP]]	CJ,SA,D8,HA,D2,CA,DQ,JK,S7,H4	D7,D6,D3
+TRACE	29	ON	E02 shortlisted=2/2 plans=[PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[CJ, H4, S7], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[D2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=DIAMOND], discarded=[CA, CJ, S7], friend=CardFriend[card=HK], reason=NAMED_KING_ENTRY, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	29	ON	E02 admitted=2/2 current=Bid[points=20, trump=NO_TRUMP] ns=104600
+TRACE	29	ON	E02 screen pairs=4 [Bid[points=20, trump=NO_TRUMP]/FIRST_TRICK/Optional[D2]/Optional.empty score=[80, 80, -24, 80] backrun=0, Bid[points=20, trump=DIAMOND]/CardFriend[card=HK]/Optional[H4]/Optional.empty score=[56, 56, -12, 56] backrun=0]
+TRACE	29	ON	E02 timeout stage=confirm completed=4 fallback=legacy
+PLAN	29	OFF	20:NO_TRUMP	[]	[]	FIRST_TRICK	CJ,H4,S7	D2	-	Optional.empty	112832600
+PLAN	29	ON	20:NO_TRUMP	[]	[]	FIRST_TRICK	CJ,H4,S7	D2	-	Optional.empty	2056154600
+BOARD	29	0	OFF	9	-120	-120	false	3	0	false	1	0	Optional[CLUB]	true	6	4	0	6	259104100	50
+BOARD	29	0	ON	9	-120	-120	false	3	0	false	1	0	Optional[CLUB]	true	6	4	0	6	0	50
+BOARD	29	1	OFF	20	80	112	true	4	0	false	1	0	Optional[DIAMOND]	true	2	9	4	0	6938000	45
+BOARD	29	1	ON	20	80	112	true	4	0	false	1	0	Optional[DIAMOND]	true	2	9	4	0	0	45
+BOARD	29	2	OFF	20	80	112	true	4	0	false	1	0	Optional[DIAMOND]	true	2	9	4	0	7317200	45
+BOARD	29	2	ON	20	80	112	true	4	0	false	1	0	Optional[DIAMOND]	true	2	9	4	0	0	45
+BOARD	29	3	OFF	20	80	112	true	3	0	false	1	1	Optional[DIAMOND]	false	6	9	3	0	228261600	45
+BOARD	29	3	ON	20	80	112	true	3	0	false	1	1	Optional[DIAMOND]	false	6	9	3	0	0	45
+END	29	false	false
+START	30	6-HQ-MIGHTY	17:NO_TRUMP	[]	H3,H4,S5,CA,JK,DA,HQ,H9,H6,HJ	D10,S8,H2
+TRACE	30	ON	E02 shortlisted=7/7 plans=[PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=HEART], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D10, S5, S8], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[H2], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=HEART], discarded=[CA, D10, S5], friend=CardFriend[card=SA], reason=VOID, openingLead=Optional[S8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	30	ON	E02 admitted=7/7 current=Bid[points=17, trump=NO_TRUMP] ns=170700
+TRACE	30	ON	E02 screen pairs=4 [Bid[points=20, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-8, 56, 56, 56] backrun=0, Bid[points=17, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-28, 44, 44, 44] backrun=0, Bid[points=19, trump=HEART]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-2, 26, 26, 26] backrun=0, Bid[points=20, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-120, 80, 80, 80] backrun=1, Bid[points=18, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-32, 48, 48, 48] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=SA]/Optional[DA]/Optional[H2] score=[-36, 52, 52, 52] backrun=0, Bid[points=19, trump=HEART]/CardFriend[card=SA]/Optional[S8]/Optional.empty score=[-8, -2, -4, -4] backrun=0]
+TRACE	30	ON	E02 timeout stage=confirm completed=3 fallback=legacy
+PLAN	30	OFF	20:HEART	[Bid[points=20, trump=HEART]]	[]	CARD:SA	D10,S5,S8	DA	H2	Optional.empty	386942400
+PLAN	30	ON	20:HEART	[Bid[points=20, trump=HEART]]	[]	CARD:SA	D10,S5,S8	DA	H2	Optional.empty	2180836000
+BOARD	30	0	OFF	18	-8	-8	false	3	2	true	2	0	Optional[HEART]	true	0	3	1	0	278432300	30
+BOARD	30	0	ON	18	-8	-8	false	3	2	true	2	0	Optional[HEART]	true	0	3	1	0	0	30
+BOARD	30	1	OFF	20	56	56	true	2	2	true	2	0	Optional[HEART]	true	0	3	0	0	2888100	15
+BOARD	30	1	ON	20	56	56	true	2	2	true	2	0	Optional[HEART]	true	0	3	0	0	0	15
+BOARD	30	2	OFF	19	-4	-4	false	3	2	true	2	0	Optional[CLUB]	true	0	4	1	0	548597800	30
+BOARD	30	2	ON	19	-4	-4	false	3	2	true	2	0	Optional[CLUB]	true	0	4	1	0	0	30
+BOARD	30	3	OFF	18	-8	-8	false	2	2	true	2	0	Optional[HEART]	false	0	6	2	0	408131400	30
+BOARD	30	3	ON	18	-8	-8	false	2	2	true	2	0	Optional[HEART]	false	0	6	2	0	0	30
+END	30	false	false
+START	31	6-CQ-JOKER	18:CLUB	[]	H9,H6,C5,CJ,CQ,C10,S10,H2,C4,DA	HA,SA,C9
+TRACE	31	ON	E02 shortlisted=3/6 plans=[PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=No secure opening: retain Mighty and lead low with Joker friend., openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=SPECIAL, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H2, H6, S10], friend=CardFriend[card=JK], reason=RECOVER, openingLead=Optional[H9], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	31	ON	E02 admitted=4/4 current=Bid[points=18, trump=CLUB] ns=79900
+TRACE	31	ON	E02 screen pairs=4 [Bid[points=18, trump=CLUB]/CardFriend[card=JK]/Optional[DA]/Optional[C4] score=[20, 20, -2, 22] backrun=0, Bid[points=18, trump=CLUB]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[-14, -2, -6, 20] backrun=0, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[DA]/Optional[C4] score=[-20, 52, -8, -60] backrun=1, Bid[points=19, trump=NO_TRUMP]/CardFriend[card=JK]/Optional[H9]/Optional.empty score=[-28, -8, -60, 48] backrun=1]
+TRACE	31	ON	E02 timeout stage=confirm completed=1 fallback=legacy
+PLAN	31	OFF	18:CLUB	[]	[]	CARD:JK	H2,H6,S10	H9	-	Optional.empty	839760900
+PLAN	31	ON	18:CLUB	[]	[]	CARD:JK	H2,H6,S10	H9	-	Optional.empty	2203333300
+BOARD	31	0	OFF	18	20	20	true	1	2	false	3	0	Optional[DIAMOND]	true	2	0	1	1	686282300	30
+BOARD	31	0	ON	18	20	20	true	1	2	false	3	0	Optional[DIAMOND]	true	2	0	1	1	0	30
+BOARD	31	1	OFF	15	-6	-6	false	2	2	false	0	0	Optional.empty	false	2	0	1	2	585370400	30
+BOARD	31	1	ON	15	-6	-6	false	2	2	false	0	0	Optional.empty	false	2	0	1	2	0	30
+BOARD	31	2	OFF	16	-4	-4	false	4	2	true	1	1	Optional[CLUB]	false	3	0	2	0	54984800	45
+BOARD	31	2	ON	16	-4	-4	false	4	2	true	1	1	Optional[CLUB]	false	3	0	2	0	0	45
+BOARD	31	3	OFF	19	22	22	true	2	3	true	3	0	Optional[CLUB]	true	4	0	1	1	342677700	25
+BOARD	31	3	ON	19	22	22	true	2	3	true	3	0	Optional[CLUB]	true	4	0	1	1	0	25
+END	31	false	false

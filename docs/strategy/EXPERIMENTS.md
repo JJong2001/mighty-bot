@@ -69,3 +69,10 @@
 | ID | JVM 설정 | 기본값 | 적용 범위 |
 |---|---|---|---|
 | D06 | `mighty.experimental.friendEntryPlanning` | OFF | 노기루의 동일 공약 준비와 실제 첫 두 선출. [D06 검증](../testing/fifteen-fight/d06-friend-entry-planning.md). |
+
+
+## E02: 공약 및 운영 계획 통합 평가
+
+| 플래그 | 기본값 | 범위 |
+|---|---|---|
+| `mighty.experimental.jointContractPlanning` | OFF | 5인·공개 잔고·바닥 확인 뒤 공약/버림/프렌드/초구 비교. 입찰용 중첩 없음. [E02 검증](../testing/fifteen-fight/e02-joint-contract-planning.md) |

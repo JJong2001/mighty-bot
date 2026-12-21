@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import mighty.ai.preparation.ContractResolution;
 import mighty.ai.preparation.PreparationPlan;
+import mighty.ai.preparation.PreparationDeclarations;
 import mighty.ai.preparation.PreparationPlanner;
 import mighty.game.GamePhase;
 import mighty.game.Seat;
@@ -40,7 +41,10 @@ final class BridgePreparationPlans {
     kept.removeAll(plan.discarded());
     var plannedView = new FriendView(
         view.self(), target, kept, plan.discarded(), published, view.auction());
-    if (plan.publicReturn().isEmpty()) {
+    if (plan.exactFriend()) {
+      append(published, PreparationDeclarations.declarationSequence(
+          plannedView, published.get(0), published, plan));
+    } else if (plan.publicReturn().isEmpty()) {
       append(published, planner.resolvePreparedContract(
           plannedView, published.get(0), published, target).declarations());
     }
@@ -68,7 +72,7 @@ final class BridgePreparationPlans {
       pending = plans.get(key("", order, view.self(), seen, view.auction()));
     }
     if (pending == null || System.nanoTime() - pending.created() > RETENTION_NANOS
-        || pending.plan().openingLead().isEmpty()
+        || (pending.plan().openingLead().isEmpty() && !pending.plan().exactFriend())
         || !pending.contract().equals(view.contract())
         || !pending.discarded().equals(Set.copyOf(view.discardedCards()))
         || !pending.history().equals(view.contractHistory())

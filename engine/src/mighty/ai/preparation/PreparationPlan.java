@@ -12,8 +12,21 @@ import mighty.model.Suit;
 public record PreparationPlan(
     Bid contract, List<Card> discarded, FriendSelection friend, String reason,
     Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn,
-    Optional<Suit> midTossRecovery) {
+    Optional<Suit> midTossRecovery, boolean exactFriend) {
   static final String MID_TOSS = "NO_TRUMP_MID_TOSS";
+
+  public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
+      Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn,
+      Optional<Suit> midTossRecovery) {
+    this(contract, discarded, friend, reason, openingLead, secondLead, publicReturn, midTossRecovery, false);
+  }
+
+  /** Execute the friend selection that was priced with this preparation. */
+  public PreparationPlan withExactFriend() {
+    return new PreparationPlan(contract, discarded, friend, reason, openingLead, secondLead,
+        publicReturn, midTossRecovery, true);
+  }
+
 
   public PreparationPlan(Bid contract, List<Card> discarded, FriendSelection friend, String reason,
       Optional<StandardCard> openingLead, Optional<StandardCard> secondLead, Optional<Suit> publicReturn) {

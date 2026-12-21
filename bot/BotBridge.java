@@ -285,7 +285,8 @@ public final class BotBridge {
       case "discard" -> {
         List<Bid> declarations = contractHistory(req);
         out.put("type", "discard");
-        var view = new DiscardView(self, contract(req.get("contract")), hand, auction(req, order));
+        var view = new DiscardView(self, contract(req.get("contract")), hand, auction(req, order),
+            order.size() == 6 ? GameMode.SIX_PLAYER : GameMode.FIVE_PLAYER);
         var plan = POLICIES.preparation().choose(view, declarations.get(0), declarations);
         var beforeDiscard =
             PreparationDeclarations.discardDeclarations(view, declarations.get(0), declarations, plan);

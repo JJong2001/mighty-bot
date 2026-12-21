@@ -1,0 +1,336 @@
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=18, trump=SPADE]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=19, trump=SPADE]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=20, trump=SPADE]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=18, trump=DIAMOND]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=19, trump=DIAMOND]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=20, trump=DIAMOND]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=18, trump=HEART]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=19, trump=HEART]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=20, trump=HEART]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=CLUB], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=CLUB], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=CLUB], primary=CLUB, route=NAMED_KING_ENTRY, side=DIAMOND, friend=CardFriend[card=DK], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=CLUB], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=CLUB], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=CLUB], primary=CLUB, route=NAMED_KING_ENTRY, side=DIAMOND, friend=CardFriend[card=DK], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=CLUB], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=CLUB], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=CLUB], primary=CLUB, route=NAMED_KING_ENTRY, side=DIAMOND, friend=CardFriend[card=DK], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=17, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=17, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=17, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[H4, HK, SJ], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=1 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[H4, HK, SJ], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=1 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[H4, HK, SJ], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=1 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner choose
+미세: AFTER_KITTY current=Bid[points=16, trump=NO_TRUMP] denominations=[CLUB, NO_TRUMP]
+12월 21, 2026 9:03:02 오후 mighty.ai.preparation.PreparationPlanner choose
+미세: DISCARD rankings=[Bid[points=16, trump=NO_TRUMP], Bid[points=16, trump=NO_TRUMP], Bid[points=16, trump=NO_TRUMP], Bid[points=17, trump=NO_TRUMP], Bid[points=17, trump=NO_TRUMP], Bid[points=17, trump=NO_TRUMP], Bid[points=18, trump=NO_TRUMP], Bid[points=18, trump=CLUB], Bid[points=18, trump=CLUB], Bid[points=18, trump=NO_TRUMP], Bid[points=18, trump=NO_TRUMP], Bid[points=19, trump=NO_TRUMP], Bid[points=19, trump=CLUB], Bid[points=19, trump=CLUB], Bid[points=19, trump=NO_TRUMP], Bid[points=19, trump=NO_TRUMP], Bid[points=20, trump=NO_TRUMP], Bid[points=20, trump=CLUB], Bid[points=20, trump=CLUB], Bid[points=20, trump=NO_TRUMP], Bid[points=18, trump=CLUB], Bid[points=19, trump=CLUB], Bid[points=20, trump=CLUB]]
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=64 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=72 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=44 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=44 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=44 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=44 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=56 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=48 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=48 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=64 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=48 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=52 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+12월 21, 2026 9:03:04 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=112 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+12월 21, 2026 9:03:05 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-20.799810962788428 accepted=false
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner choose
+미세: FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=18, trump=SPADE]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=19, trump=SPADE]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=20, trump=SPADE]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=18, trump=DIAMOND]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=19, trump=DIAMOND]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=20, trump=DIAMOND]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=18, trump=HEART]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=19, trump=HEART]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: NO_OPERATING_PLAN Bid[points=20, trump=HEART]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=CLUB], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=CLUB], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=CLUB], primary=CLUB, route=NAMED_KING_ENTRY, side=DIAMOND, friend=CardFriend[card=DK], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=CLUB], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=CLUB], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=CLUB], primary=CLUB, route=NAMED_KING_ENTRY, side=DIAMOND, friend=CardFriend[card=DK], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=CLUB], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=CLUB], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=CLUB], primary=CLUB, route=NAMED_KING_ENTRY, side=DIAMOND, friend=CardFriend[card=DK], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=17, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=17, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=17, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=18, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=HEART, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=19, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=NO_TRUMP], primary=CLUB, route=CALL_TOP, side=HEART, friend=CardFriend[card=HA], cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.DiscardPlanExplorer explore
+미세: SHORTLISTED Purpose[contract=Bid[points=20, trump=NO_TRUMP], primary=CLUB, route=FIRST_TRICK, side=null, friend=FIRST_TRICK, cleared=[]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[H4, HK, SJ], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=1 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[H4, HK, SJ], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=1 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[H4, HK, SJ], friend=CardFriend[card=DK], reason=NAMED_KING_ENTRY, openingLead=Optional[D8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=1 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0 rounds=0 SuitExposure[threats=[CA, CK], possibleSurvival=0.951417004048583, noReturn=0.13235864629053484] rounds=1 SuitExposure[threats=[CA, CK], possibleSurvival=0.8584633507234126, noReturn=0.13235864629053484] rounds=2 SuitExposure[threats=[CA, CK], possibleSurvival=0.5170906409296502, noReturn=0.13235864629053484]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner lambda$choose$20
+미세: PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] estimatedLosses=0
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner choose
+미세: AFTER_KITTY current=Bid[points=16, trump=NO_TRUMP] denominations=[CLUB, NO_TRUMP]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner choose
+미세: DISCARD rankings=[Bid[points=16, trump=NO_TRUMP], Bid[points=16, trump=NO_TRUMP], Bid[points=16, trump=NO_TRUMP], Bid[points=17, trump=NO_TRUMP], Bid[points=17, trump=NO_TRUMP], Bid[points=17, trump=NO_TRUMP], Bid[points=18, trump=NO_TRUMP], Bid[points=18, trump=CLUB], Bid[points=18, trump=CLUB], Bid[points=18, trump=NO_TRUMP], Bid[points=18, trump=NO_TRUMP], Bid[points=19, trump=NO_TRUMP], Bid[points=19, trump=CLUB], Bid[points=19, trump=CLUB], Bid[points=19, trump=NO_TRUMP], Bid[points=19, trump=NO_TRUMP], Bid[points=20, trump=NO_TRUMP], Bid[points=20, trump=CLUB], Bid[points=20, trump=CLUB], Bid[points=20, trump=NO_TRUMP], Bid[points=18, trump=CLUB], Bid[points=19, trump=CLUB], Bid[points=20, trump=CLUB]]
+12월 21, 2026 9:03:05 오후 mighty.ai.preparation.PreparationPlanner choose
+미세: E02 shortlisted=9/23 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=128 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=32 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=40 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=144 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=32 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=40 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=88 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=88 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=86 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=32 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=44 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=88 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=72 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=46 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-16 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-4 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=112 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=40 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=36 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:07 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=24 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+12월 21, 2026 9:03:08 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=68 samples=4 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+12월 21, 2026 9:03:08 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=72 samples=4 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+12월 21, 2026 9:03:08 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=152 samples=4 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+12월 21, 2026 9:03:08 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseDiscard
+미세: PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-20.799810962788428 accepted=false
+12월 21, 2026 9:03:09 오후 mighty.ai.evaluation.PreparedRoundEvaluator alternateNamedEntry
+미세: EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-25.958518095878173 accepted=false
+12월 21, 2026 9:03:10 오후 mighty.ai.evaluation.PreparedRoundEvaluator alternateNamedEntry
+미세: EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-19.968384338878618 accepted=false
+12월 21, 2026 9:03:10 오후 mighty.ai.evaluation.PreparedRoundEvaluator chooseJointDiscard
+미세: E02 timeout stage=before-screen completed=0 fallback=legacy
+E02PREP	false	Plan[beforeDiscard=[], afterDiscard=[], buried=[H4, HK, SJ], friend=FIRST_TRICK, opening=Optional[C4], second=Optional.empty, toss=Optional.empty, finalBid=Bid[points=16, trump=NO_TRUMP], nanos=3337484900]
+E02PREP	true	Plan[beforeDiscard=[], afterDiscard=[], buried=[H4, HK, SJ], friend=FIRST_TRICK, opening=Optional[C4], second=Optional.empty, toss=Optional.empty, finalBid=Bid[points=16, trump=NO_TRUMP], nanos=4129522500]

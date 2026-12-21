@@ -75,7 +75,7 @@ public final class RoundPreparation {
       if (!plan.contract().equals(view.contract())) {
         // 버림 이후 합법적으로 바뀐 공약에는 이전 프렌드와 선출 계획을 쓰지 않는다.
         applyFriendDeclarations(round, List.of(), revise, submit);
-      } else if (plan.openingLead().isPresent() || plan.contract().trump() == mighty.model.Trump.NO_TRUMP) {
+      } else if (plan.exactFriend() || plan.openingLead().isPresent() || plan.contract().trump() == mighty.model.Trump.NO_TRUMP) {
         var declarations = PreparationDeclarations.declarationSequence(
             view, history.get(0), history, plan);
         for (var bid : declarations) revise.apply(bid);

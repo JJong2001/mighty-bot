@@ -28,6 +28,7 @@ import mighty.model.*;
  */
 public final class PreparationPlanner {
   public static final String FRIEND_ENTRY_PLANNING = FriendEntryPlanning.OPTION;
+  public static final String JOINT_CONTRACT_PLANNING = JointContractPlanning.OPTION;
 
   private static final Bid FIFTEEN_NO_TRUMP = new Bid(15, Trump.NO_TRUMP);
   private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -281,8 +282,17 @@ public final class PreparationPlanner {
         + plans.stream().map(p -> p.contract().trump()).distinct().sorted().toList());
     trace.fine(() -> "DISCARD rankings=" + plans.stream().map(PreparationPlan::contract).toList());
     var declarations = history.isEmpty() ? List.of(awarded, current) : history;
-    var selected = preparedScores.chooseDiscard(declarations, view.hand(), plans,
-        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()));
+    var relativeAuction = DiscardCandidateComparison.relativeAuction(view.self(), view.auction());
+    if (Boolean.getBoolean(JOINT_CONTRACT_PLANNING) && view.mode() == GameMode.FIVE_PLAYER
+        && frame != null && frame.table().active().size() == 5 && frame.table().balances().size() == 5) {
+      var representatives = JointContractPlanning.representatives(view, declarations, plans);
+      trace.fine(() -> "E02 shortlisted=" + representatives.size() + "/" + plans.size()
+          + " plans=" + representatives);
+      return preparedScores.chooseJointDiscard(declarations, view.hand(), plans, representatives, relativeAuction,
+          plan -> withOptionalNoTrumpPlans(view, declarations, PromotionFriendComparison.refine(view, plan,
+              declarations.stream().distinct().count() == 1), false)).plan();
+    }
+    var selected = preparedScores.chooseDiscard(declarations, view.hand(), plans, relativeAuction);
     var refined = PromotionFriendComparison.refine(view, selected,
         declarations.stream().distinct().count() == 1);
     trace.fine(() -> "FINAL_PREPARATION " + refined);

@@ -7,8 +7,10 @@ import java.util.Set;
 public class PlayOrder {
 
   private final List<Seat> seats;
+  private final GameMode mode;
 
-  private PlayOrder(List<Seat> seats) {
+  private PlayOrder(List<Seat> seats, GameMode mode) {
+    this.mode = mode;
     this.seats = List.copyOf(seats);
   }
 
@@ -22,8 +24,10 @@ public class PlayOrder {
       table.requireSeat(seat);
     }
     List<Seat> orderedSeats = table.seats().stream().filter(active::contains).toList();
-    return new PlayOrder(orderedSeats);
+    return new PlayOrder(orderedSeats, table.mode());
   }
+
+  public GameMode mode() { return mode; }
 
   public List<Seat> seats() {
     return seats;
