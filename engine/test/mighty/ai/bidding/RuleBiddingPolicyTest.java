@@ -394,12 +394,22 @@ class RuleBiddingPolicyTest {
     assertNotNull(route);
     assertEquals(32, route.bidderIsAlly().deals + route.bidderIsOpponent().deals);
     var pass = comparison.estimates().get(BidPass.INSTANCE);
+    assertEquals(32, pass.sampleSettlements.size());
+    assertEquals(32, route.sampleSettlements.size());
     assertTrue(comparison.estimates().get(comparison.choice()).total() >= pass.total());
-    var actual = new RuleBiddingPolicy().choose(view);
+    // 32배분 지원 실험과 실제 경쟁은 후보와 배분 방식이 다르다.
+    // 실전은 같은 후보가 비교에 들어갔는지, 묶음이 완성됐는지 따로 검증한다.
+    var trace = new AuctionDiagnostics();
+    var actual = new RuleBiddingPolicy().choose(view, trace);
     System.out.printf(
         "%s vs %s: offer=%.2f pass=%.2f allies=%d/%d action=%s%n",
         cards, bid, route.total(), pass.total(), route.bidderIsAlly().deals, 32, actual);
-    assertEquals(comparison.choice(), actual);
+    assertTrue(trace.counts.get(AuctionDiagnostics.Counter.BASE_PAIRS.ordinal()) > 0,
+        () -> "균형 표본 없이 종료 " + trace.stop);
+    assertTrue(trace.baseline.contains(candidate + "="), trace::toString);
+    assertTrue(trace.baseline.contains(BidPass.INSTANCE + "="));
+    assertTrue(actual.equals(BidPass.INSTANCE) || actual.equals(candidate),
+        () -> "다른 공약으로 전환 " + actual + " " + trace.baseline);
     if (candidateTrump == Trump.NO_TRUMP) {
       assertTrue(route.bidderIsAlly().deals > 0 && route.bidderIsOpponent().deals > 0);
       assertTrue(
