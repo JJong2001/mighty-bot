@@ -1856,6 +1856,14 @@ class OperatingPlanTest {
             List.of(),
             List.of(p(0, "CA")));
     assertEquals(card("H2"), policy.choose(v).card());
+    // 같은 초구라도 남은 자리가 한 곳으로 줄면 A로 점수를 챙긴다.
+    var plays = List.of(p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"));
+    for (int seat = 2; seat <= 4; seat++) {
+      var later = view(seat, 0, Trump.HEART, 16, "HA H2 S2 S3 S4 S5 D2 D3 D4 D5", "",
+          new CardFriend(card("SA")), mighty.game.friend.UnrevealedFriend.INSTANCE,
+          List.of(), plays.subList(0, seat));
+      assertEquals(card(seat == 2 ? "H2" : "HA"), policy.choose(later).card(), "seat " + seat);
+    }
   }
 
   @Test

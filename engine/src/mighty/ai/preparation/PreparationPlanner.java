@@ -339,6 +339,21 @@ public final class PreparationPlanner {
         }
       }
     }
+    // 풀노에서 주력 과반과 연속 탑을 확보하면 먼저 주력 분포를 확인한다.
+    // 유일한 사이드 진입과 회수 탑은 조커프를 찾을 때까지 함께 남긴다.
+    if (plan.contract().trump() == Trump.NO_TRUMP && plan.contract().points() == Bid.MAX_POINTS
+        && plan.friend().equals(new CardFriend(Joker.INSTANCE))
+        && !plan.discarded().contains(Rules.mighty(Trump.NO_TRUMP))
+        && plan.publicReturn().isEmpty()) {
+      var main = candidate.lines().get(candidate.purpose().primary().ordinal());
+      var sides = candidate.lines().stream().filter(l -> l != main && l.size() > 0).toList();
+      if (main.size() > main.outside().size() && main.tops() > main.loose()
+          && sides.size() == 1 && sides.get(0).loose() > 0 && sides.get(0).tops() > 0
+          && plan.openingLead().filter(c -> c.suit() == sides.get(0).suit()).isPresent()) {
+        return new PreparationPlan(plan.contract(), plan.discarded(), plan.friend(), plan.reason(),
+            Optional.of(main.high()));
+      }
+    }
     // 승격이나 반환을 계획하지 못한 기루라면 임의의 최저 카드를 초구로 고정하지 않는다.
     if (candidate.purpose().route() == DiscardPlanExplorer.Route.HANDOFF
         && plan.contract().trump() != Trump.NO_TRUMP) {

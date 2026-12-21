@@ -854,7 +854,13 @@ final class DiscardPlanExplorer {
         }
       }
       if (nt && !joker) {
-        offer(Route.CALL_JOKER, null, SpecialFriend.NONE, sideTop, gun, true);
+        // 총에 조커가 빠져도 다른 문양의 미승격 카드를 동시에 정리할 수는 없다.
+        // 마이티 한 번으로 남은 위험을 덮을 수 있는 경우에만 솔을 비교한다.
+        var call = lines.get(gun.suit().ordinal());
+        int exposed = lines.stream().mapToInt(DiscardLine::loose).sum()
+            - (call.held().stream().skip(call.tops()).anyMatch(gun::equals) ? 1 : 0);
+        if (sampled || exposed <= 1)
+          offer(Route.CALL_JOKER, null, SpecialFriend.NONE, sideTop, gun, true);
         // 주력의 A를 먼저 쓰고 조커를 제거한 뒤 외부 상위 한 장을 프렌드로 연결한다.
         if (main.tops() > 0 && main.high().rank() == Rank.ACE
             && main.suit() != gun.suit() && main.runAfterSupport() > main.tops()
