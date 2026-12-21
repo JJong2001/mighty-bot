@@ -28,6 +28,26 @@ public final class CardLocationInference {
   private final PublicBehaviorInference behavior;
   private final Set<Seat> jokerCallNonHolders;
   private DealConstraints distribution;
+  private mighty.ai.analysis.DealSpace space;
+
+  /** 비공개 묻기를 포함해 외부 카드들이 동시에 해당 자리에 있을 기본 확률. */
+  public OptionalDouble jointOwnership(Map<Card, Seat> owners) {
+    var d = distribution();
+    if (!d.valid) return OptionalDouble.empty();
+    Map<Card, Integer> allowed = new HashMap<>();
+    for (var entry : owners.entrySet()) {
+      int row = d.seats.indexOf(entry.getValue());
+      if (row < 0) return OptionalDouble.empty();
+      allowed.put(entry.getKey(), 1 << row);
+    }
+    return space().probability(allowed);
+  }
+
+  private mighty.ai.analysis.DealSpace space() {
+    var d = distribution();
+    if (space == null) space = new mighty.ai.analysis.DealSpace(d.capacity, d.domains);
+    return space;
+  }
 
   public CardLocationInference(View view, CardKnowledge cards) {
     this(view, cards, new PublicBehaviorInference(view));
