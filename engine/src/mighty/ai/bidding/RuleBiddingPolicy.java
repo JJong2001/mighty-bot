@@ -344,7 +344,7 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
         var options = NoTrumpRebidPaths.offers(hand, legal, established);
         logCandidates(options);
         return ContestedSuitAuction.evaluateDefense(
-            view, standing.get(), options, fallback, deadline, shorten).choice();
+            view, standing.get(), options, fallback, deadline, shorten, true).choice();
       }
     }
     if (publicBid != null && publicBid.points() >= 15

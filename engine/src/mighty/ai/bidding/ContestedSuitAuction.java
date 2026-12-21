@@ -152,7 +152,15 @@ public final class ContestedSuitAuction {
   static StandingComparison evaluateDefense(
       BiddingView view, PublicBid standing, List<BidOffer> alternatives,
       AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten) {
-    long stop = Math.min(deadline, System.nanoTime() + FIRST_CONTEST_MAX_NANOS);
+    return evaluateDefense(view, standing, alternatives, fallback, deadline, shorten, false);
+  }
+
+  static StandingComparison evaluateDefense(
+      BiddingView view, PublicBid standing, List<BidOffer> alternatives,
+      AtomicReference<BiddingAction> fallback, long deadline, LongConsumer shorten,
+      boolean noTrumpRebidPaths) {
+    long budget = noTrumpRebidPaths ? 10_000_000_000L : FIRST_CONTEST_MAX_NANOS;
+    long stop = Math.min(deadline, System.nanoTime() + budget);
     shorten.accept(stop);
     return evaluateStanding(view, standing, alternatives, fallback, stop, shorten, true);
   }
