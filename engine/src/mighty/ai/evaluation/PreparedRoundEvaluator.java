@@ -551,7 +551,13 @@ public final class PreparedRoundEvaluator {
             applyPreparation(round, plan);
             // Screen with the bounded contract policy. Only if worth pursuing,
             // require an independent batch using actual play, not the cheap trial.
-            var result = (i < 4 ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE).playToEnd(round);
+            var service = i < 4 ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE;
+            while (round.phase() != GamePhase.FINISHED) {
+              if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+              if (nanoTime.getAsLong() >= deadline) return base;
+              service.advance(round);
+            }
+            var result = round.result().orElseThrow();
             var value = ChipEvaluation.score(result, plan.friend() == SpecialFriend.NONE, DECLARER);
             boolean backrun = result.teamPoints() <= result.contract().points() - 10;
             if (plan == base) { old.add(value); if (backrun) oldBackruns++; }
