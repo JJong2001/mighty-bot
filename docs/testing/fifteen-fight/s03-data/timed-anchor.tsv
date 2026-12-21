@@ -1,0 +1,308 @@
+CONFIG	timed	anchor	0	1	2	[0, 1, 2, 3, 4, 12, 7, 15]
+START	timed	anchor	0	16NT E01 Q6 anchor	Bid[points=16, trump=NO_TRUMP]	SJ,CQ,DA,JK,C9,HK,H4,C4,SA,C8	C10,D8,CJ
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=36 samples=1 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-12 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-12 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=40 samples=1 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-16 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-16 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=48 samples=1 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=20 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=20 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-20 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-20 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=52 samples=1 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=-2 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=-2 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-24 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-24 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=80 samples=1 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=-8 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=-8 samples=1 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=-16 samples=1 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=24 samples=1 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=26 samples=1 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	0	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=56 samples=1 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	0	INSUFFICIENT_PAIRED_EVIDENCE draws=1
+TRACE	timed	anchor	0	0	FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+WALL	timed	anchor	0	0	2282742500	2279369299	3373201
+PLAN	timed	anchor	0	0	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], FIRST_TRICK, H4,HK,SJ, C4, -, Optional.empty]	2282742500
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=64 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=60 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=68 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=72 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=44 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=44 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=44 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=44 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=44 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=44 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=24 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=56 samples=2 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=48 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=48 samples=2 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=64 samples=2 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=48 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=52 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	1	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=112 samples=2 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	1	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-20.799810962788428 accepted=false
+TRACE	timed	anchor	0	1	FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+WALL	timed	anchor	0	1	3014944700	3014855500	89200
+PLAN	timed	anchor	0	1	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], FIRST_TRICK, H4,HK,SJ, C4, -, Optional.empty]	3014944700
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=128 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=32 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=40 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=144 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=32 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=40 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=88 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=88 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=86 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=32 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=44 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=88 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=72 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=46 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-16 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-4 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=112 samples=4 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=40 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=36 samples=4 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=24 samples=4 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=68 samples=4 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=72 samples=4 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	2	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=152 samples=4 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	2	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-20.799810962788428 accepted=false
+TRACE	timed	anchor	0	2	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-25.958518095878173 accepted=false
+TRACE	timed	anchor	0	2	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-19.968384338878618 accepted=false
+TRACE	timed	anchor	0	2	FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+TRACE	timed	anchor	0	2	D06 candidates=4 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	timed	anchor	0	2	D06 incomplete comparison; keeping existing plan
+WALL	timed	anchor	0	2	6113948899	6113891699	57200
+PLAN	timed	anchor	0	2	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], FIRST_TRICK, H4,HK,SJ, C4, -, Optional.empty]	6113948899
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=156 samples=5 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=164 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=0 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=8 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=184 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=176 samples=5 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-4 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=4 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=84 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=84 samples=5 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=112 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=110 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-28 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-16 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=80 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=80 samples=5 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=98 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=72 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-76 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-64 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=88 samples=5 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=96 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=92 samples=5 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=104 samples=5 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=92 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=98 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	3	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=208 samples=5 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	3	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-22.0310215314991 accepted=false
+TRACE	timed	anchor	0	3	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-27.21586085434166 accepted=false
+TRACE	timed	anchor	0	3	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-21.284702325270374 accepted=false
+TRACE	timed	anchor	0	3	FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=SIDE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+TRACE	timed	anchor	0	3	D06 candidates=3 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	timed	anchor	0	3	D06 screen kept base; paired scores=[[36, 40, 32, 40], [-8, 40, -28, -24], [-4, 40, -4, -24], [36, 40, 28, 40]]
+WALL	timed	anchor	0	3	3938361900	3938331600	30300
+PLAN	timed	anchor	0	3	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], CARD:CA, H4,HK,SJ, DA, C4, Optional.empty]	3938361900
+TRACE	timed	anchor	0	4	E04 burialPair=[]
+TRACE	timed	anchor	0	4	E03 generationNs=12741599
+TRACE	timed	anchor	0	4	E04 stages exploreNs=7652500 structuralShortlistNs=5089099
+TRACE	timed	anchor	0	4	E02 shortlisted=9/23 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=92 samples=8 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-20 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-16 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=112 samples=8 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-28 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-24 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-40 samples=8 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=120 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=118 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-96 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-108 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-48 samples=8 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=80 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=54 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-176 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-164 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=-176 samples=8 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=48 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=44 samples=8 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=-80 samples=8 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=76 samples=8 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=76 samples=8 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	4	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=152 samples=8 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	4	E04 risk result=lower-not-positive pairs=24 lower=-20.799810962788428
+TRACE	timed	anchor	0	4	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-20.799810962788428 accepted=false
+TRACE	timed	anchor	0	4	E04 risk result=lower-not-positive pairs=24 lower=-19.968384338878618
+TRACE	timed	anchor	0	4	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-19.968384338878618 accepted=false
+TRACE	timed	anchor	0	4	E04 risk result=lower-not-positive pairs=24 lower=-25.958518095878173
+TRACE	timed	anchor	0	4	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-25.958518095878173 accepted=false
+TRACE	timed	anchor	0	4	E04 stages ordinaryWithRiskNs=3200199800 finalizeNs=45600
+TRACE	timed	anchor	0	4	E03 memo replayHits=48 executed=280 incomplete=0 legacyPairs=8 riskPairs=72 uniformLoanReady=0 dedup=0 legacyNs=3201389800 riskNs=1205906401 trialPlayNs=3136999614 attempted=false bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	timed	anchor	0	4	E02 timeout stage=before-screen completed=0 fallback=legacy
+WALL	timed	anchor	0	4	3233872601	3233829601	43000
+PLAN	timed	anchor	0	4	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], FIRST_TRICK, H4,HK,SJ, C4, -, Optional.empty]	3233872601
+TRACE	timed	anchor	0	12	E04 burialPair=[]
+TRACE	timed	anchor	0	12	E03 generationNs=30673301
+TRACE	timed	anchor	0	12	E04 stages exploreNs=28690301 structuralShortlistNs=1983000
+TRACE	timed	anchor	0	12	E02 shortlisted=9/23 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=19, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=64 samples=7 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=0 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=4 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=80 samples=7 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-4 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=0 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-36 samples=7 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=130 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=128 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-68 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-80 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-40 samples=7 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=92 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=66 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-144 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-132 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=-152 samples=7 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=76 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=72 samples=7 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=40 samples=7 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=82 samples=7 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=84 samples=7 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	12	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=172 samples=7 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	12	E04 risk result=lower-not-positive pairs=24 lower=-20.799810962788428
+TRACE	timed	anchor	0	12	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-20.799810962788428 accepted=false
+TRACE	timed	anchor	0	12	E04 risk result=lower-not-positive pairs=24 lower=-25.958518095878173
+TRACE	timed	anchor	0	12	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-25.958518095878173 accepted=false
+TRACE	timed	anchor	0	12	E04 risk result=lower-not-positive pairs=24 lower=-19.968384338878618
+TRACE	timed	anchor	0	12	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-19.968384338878618 accepted=false
+TRACE	timed	anchor	0	12	E04 stages ordinaryWithRiskNs=3201923999 finalizeNs=49501
+TRACE	timed	anchor	0	12	E03 memo replayHits=48 executed=260 incomplete=0 legacyPairs=7 riskPairs=72 uniformLoanReady=0 dedup=0 legacyNs=3202035400 riskNs=1198926601 trialPlayNs=3161189109 attempted=false bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	timed	anchor	0	12	E02 timeout stage=before-screen completed=0 fallback=legacy
+WALL	timed	anchor	0	12	3233097299	3233066599	30700
+PLAN	timed	anchor	0	12	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], FIRST_TRICK, H4,HK,SJ, C4, -, Optional.empty]	3233097299
+TRACE	timed	anchor	0	7	E04 burialPair=[]
+TRACE	timed	anchor	0	7	E03 generationNs=9395000
+TRACE	timed	anchor	0	7	E04 stages exploreNs=8004801 structuralShortlistNs=1390199
+TRACE	timed	anchor	0	7	E02 shortlisted=9/27 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, HK, SJ], friend=CardFriend[card=HA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, HK, SJ], friend=CardFriend[card=HA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[DA], secondLead=Optional[H4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=SIDE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=124 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=132 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=28 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=36 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=148 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=140 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=28 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=36 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=132 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=130 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-32 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-20 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=20 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=20 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=96 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=70 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-84 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-72 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=-32 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=88 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=84 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=64 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=88 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=92 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	7	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=192 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	7	E04 risk result=lower-not-positive pairs=24 lower=-22.0310215314991
+TRACE	timed	anchor	0	7	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-22.0310215314991 accepted=false
+TRACE	timed	anchor	0	7	E04 risk result=lower-not-positive pairs=24 lower=-27.21586085434166
+TRACE	timed	anchor	0	7	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-27.21586085434166 accepted=false
+TRACE	timed	anchor	0	7	E04 risk result=lower-not-positive pairs=24 lower=-21.284702325270374
+TRACE	timed	anchor	0	7	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-21.284702325270374 accepted=false
+TRACE	timed	anchor	0	7	D06 candidates=3 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	timed	anchor	0	7	D06 screen kept base; paired scores=[[36, 40, 32, 40], [-8, 40, -28, -24], [-4, 40, -4, -24], [36, 40, 28, 40]]
+TRACE	timed	anchor	0	7	E04 stages ordinaryWithRiskNs=3333542700 finalizeNs=207459900
+TRACE	timed	anchor	0	7	E03 memo replayHits=48 executed=270 incomplete=0 legacyPairs=6 riskPairs=72 uniformLoanReady=0 dedup=0 legacyNs=3541070800 riskNs=1329663499 trialPlayNs=3291722082 attempted=false bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	timed	anchor	0	7	E02 timeout stage=before-screen completed=0 fallback=legacy
+WALL	timed	anchor	0	7	3550881300	3550840000	41300
+PLAN	timed	anchor	0	7	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], CARD:CA, H4,HK,SJ, DA, C4, Optional.empty]	3550881300
+TRACE	timed	anchor	0	15	E04 burialPair=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=SIDE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, H4, SJ], friend=CardFriend[card=CA], reason=SIDE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	timed	anchor	0	15	E03 generationNs=16445500
+TRACE	timed	anchor	0	15	E04 stages exploreNs=14285599 structuralShortlistNs=2159901
+TRACE	timed	anchor	0	15	E02 shortlisted=9/27 plans=[PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, HK, SJ], friend=CardFriend[card=HA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, HK, SJ], friend=CardFriend[card=HA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[DA], secondLead=Optional[H4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=CardFriend[card=CA], reason=NO_TRUMP_NAMED_ACE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D8, H4, SJ], friend=CardFriend[card=CA], reason=SIDE_ENTRY, openingLead=Optional[DA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[H4, HK, SJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false], PreparationPlan[contract=Bid[points=20, trump=CLUB], discarded=[D8, DA, SJ], friend=CardFriend[card=HA], reason=CALL_TOP, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]]
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=124 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=132 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=28 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=36 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=148 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=140 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=28 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=36 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=24 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=132 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=130 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-32 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-20 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=20 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=CA] opening=Optional[DA] second=Optional[C4]
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=20 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=96 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=70 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-84 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-72 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=-32 samples=6 discarded=[H4, HK, SJ] friend=FIRST_TRICK opening=Optional[C4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=88 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=84 samples=6 discarded=[D8, DA, SJ] friend=FIRST_TRICK opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=20, trump=NO_TRUMP] total=64 samples=6 discarded=[D8, DA, SJ] friend=CardFriend[card=HA] opening=Optional[H4] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=88 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=92 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	15	FINAL_SETTLEMENT candidate=Bid[points=20, trump=CLUB] total=192 samples=6 discarded=[H4, HK, SJ] friend=CardFriend[card=DK] opening=Optional[D8] second=Optional.empty
+TRACE	timed	anchor	0	15	E04 risk result=lower-not-positive pairs=24 lower=-22.0310215314991
+TRACE	timed	anchor	0	15	PREPARED_UPGRADE_CONFIRM contract=Bid[points=20, trump=CLUB] pairs=24 lowerGain=-22.0310215314991 accepted=false
+TRACE	timed	anchor	0	15	E04 risk result=lower-not-positive pairs=24 lower=-27.21586085434166
+TRACE	timed	anchor	0	15	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=19, trump=CLUB] pairs=24 lowerGain=-27.21586085434166 accepted=false
+TRACE	timed	anchor	0	15	E04 risk result=lower-not-positive pairs=24 lower=-21.284702325270374
+TRACE	timed	anchor	0	15	EXPLICIT_FRIEND_ALTERNATIVE route=NAMED_KING_ENTRY contract=Bid[points=18, trump=CLUB] pairs=24 lowerGain=-21.284702325270374 accepted=false
+TRACE	timed	anchor	0	15	D06 candidates=3 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	timed	anchor	0	15	D06 screen kept base; paired scores=[[36, 40, 32, 40], [-8, 40, -28, -24], [-4, 40, -4, -24], [36, 40, 28, 40]]
+TRACE	timed	anchor	0	15	E04 stages ordinaryWithRiskNs=3124756300 finalizeNs=182147100
+TRACE	timed	anchor	0	15	E03 memo replayHits=48 executed=268 incomplete=0 legacyPairs=6 riskPairs=72 uniformLoanReady=0 dedup=0 legacyNs=3306966799 riskNs=1119803600 trialPlayNs=3085433587 attempted=false bypass=false originalBank=false e04RiskProofHits=0 e04RiskTimeouts=0 e04Shared=false
+TRACE	timed	anchor	0	15	E02 timeout stage=before-screen completed=0 fallback=legacy
+WALL	timed	anchor	0	15	3323882800	3323816100	66700
+PLAN	timed	anchor	0	15	Bid[points=16, trump=NO_TRUMP]	[16:NO_TRUMP, [], [], CARD:CA, H4,HK,SJ, DA, C4, Optional.empty]	3323882800
+PREP_DONE	timed	anchor	0
+BOARD	timed	anchor	0	0	0	40	40	20	true	false	1	1	46
+BOARD	timed	anchor	0	0	1	40	40	20	true	false	1	1	46
+BOARD	timed	anchor	0	0	2	40	40	20	true	false	1	1	46
+BOARD	timed	anchor	0	0	3	40	40	20	true	false	0	1	46
+BOARD	timed	anchor	0	0	4	40	40	20	true	false	1	1	46
+BOARD	timed	anchor	0	0	12	40	40	20	true	false	1	1	46
+BOARD	timed	anchor	0	0	7	40	40	20	true	false	0	1	46
+BOARD	timed	anchor	0	0	15	40	40	20	true	false	0	1	46
+BOARD	timed	anchor	0	1	0	28	28	17	true	false	4	0	50
+BOARD	timed	anchor	0	1	1	28	28	17	true	false	4	0	50
+BOARD	timed	anchor	0	1	2	28	28	17	true	false	4	0	50
+BOARD	timed	anchor	0	1	3	28	28	17	true	false	0	4	50
+BOARD	timed	anchor	0	1	4	28	28	17	true	false	4	0	50
+BOARD	timed	anchor	0	1	12	28	28	17	true	false	4	0	50
+BOARD	timed	anchor	0	1	7	28	28	17	true	false	0	4	50
+BOARD	timed	anchor	0	1	15	28	28	17	true	false	0	4	50
+END	timed	anchor	0

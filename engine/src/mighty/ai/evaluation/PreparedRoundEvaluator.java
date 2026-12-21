@@ -39,13 +39,25 @@ public final class PreparedRoundEvaluator {
       new RoundPreparation(new PreparationPlanner(), new RuleFriendPolicy());
 
   private final java.util.function.LongSupplier nanoTime;
+  private final java.util.function.LongSupplier riskClock;
 
   public PreparedRoundEvaluator() {
     this(System::nanoTime);
   }
 
   public PreparedRoundEvaluator(java.util.function.LongSupplier nanoTime) {
+    this(nanoTime, System::nanoTime);
+  }
+
+  private PreparedRoundEvaluator(java.util.function.LongSupplier nanoTime,
+      java.util.function.LongSupplier riskClock) {
     this.nanoTime = Objects.requireNonNull(nanoTime);
+    this.riskClock = Objects.requireNonNull(riskClock);
+  }
+
+  /** Research-only sample clock. Pair counts and approval criteria remain unchanged. */
+  public static PreparedRoundEvaluator withResearchClock(java.util.function.LongSupplier clock) {
+    return new PreparedRoundEvaluator(clock, clock);
   }
 
   public record Score(double mean, int wins) {}
@@ -374,7 +386,7 @@ public final class PreparedRoundEvaluator {
 
   // The small screen orders explicit friend/lead alternatives, but must not
   // veto all of them before a paired confirmation against the current bid.
-  private static Optional<PreparationPlan> alternateNamedEntry(List<Bid> history,
+  private Optional<PreparationPlan> alternateNamedEntry(List<Bid> history,
       List<Card> seen, List<Card> unseen, List<PublicBid> auction, List<PreparationPlan> plans,
       int[] totals, int completed, int stay, int rejected, String key, PreparationReplayMemo memo) {
     if (completed < 3 || plans.stream().noneMatch(PreparedRoundEvaluator::explicitFriendAlternative))
@@ -413,13 +425,13 @@ public final class PreparedRoundEvaluator {
 
   record RebidConfirmation(boolean accepted, int pairs, double lowerBound) {}
 
-  private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
+  private RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
       List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
       String key) {
     return confirmRiskyUpgrade(history,seen,unseen,auction,stay,upgrade,key,null);
   }
 
-  private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
+  private RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
       List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
       String key, PreparationReplayMemo memo) {
     long start=System.nanoTime();
@@ -437,14 +449,14 @@ public final class PreparedRoundEvaluator {
     }
   }
 
-  private static RebidConfirmation confirmRiskyWork(List<Bid> history, List<Card> seen,
+  private RebidConfirmation confirmRiskyWork(List<Bid> history, List<Card> seen,
       List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
       String key, PreparationReplayMemo memo) {
     var insured = TrumpInsuranceComparison.mainForConfirmation(
         history.get(history.size() - 1), seen, upgrade);
     final int requiredPairs = insured.isPresent() && upgrade.contract().points() == 19 ? 32 : 24;
     final long budget = 2_000_000_000L;
-    long start = System.nanoTime();
+    long start = riskClock.getAsLong();
     var oldPayments = new ArrayList<Integer>();
     var newPayments = new ArrayList<Integer>();
     var stayRisk = new MainSuitRisk();
@@ -459,7 +471,7 @@ public final class PreparedRoundEvaluator {
     try (var seats = ChipEvaluation.synthetic()) {
       for (int draw = 0; draw < requiredPairs; draw++) {
         if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-        if (System.nanoTime() - start > budget || memo!=null&&memo.riskExpired())
+        if (riskClock.getAsLong() - start > budget || memo!=null&&memo.riskExpired())
           return new RebidConfirmation(false, oldPayments.size(), Double.NEGATIVE_INFINITY);
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, random);
@@ -467,7 +479,7 @@ public final class PreparedRoundEvaluator {
         try (var allocation = ChipEvaluation.withDraw(pool, key)) {
           for (int i = 0; i < plans.size(); i++) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-            if (System.nanoTime() - start > budget || memo!=null&&memo.riskExpired())
+            if (riskClock.getAsLong() - start > budget || memo!=null&&memo.riskExpired())
               return new RebidConfirmation(false, oldPayments.size(), Double.NEGATIVE_INFINITY);
             var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
             for (int h = 1; h < history.size(); h++) {
