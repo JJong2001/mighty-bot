@@ -74,6 +74,23 @@ public final class PublicContractHistory {
     return Optional.empty();
   }
 
+  /**
+   * At full no-trump, explicit full-suit declarations are ordered requests.
+   * Repeating a suit emphasizes the request without moving it. Earlier lower
+   * bids and unrelated histories are not explicit full-suit declarations.
+   */
+  public static List<Suit> explicitFullNoTrumpReturns(List<Bid> history) {
+    if (history.isEmpty()
+        || !history.get(history.size() - 1).equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
+      return List.of();
+    }
+    var requested = new LinkedHashSet<Suit>();
+    for (var bid : history) {
+      if (bid.points() == Bid.MAX_POINTS) suitOf(bid.trump()).ifPresent(requested::add);
+    }
+    return List.copyOf(requested);
+  }
+
   public static Optional<Suit> suitOf(Trump trump) {
     return Arrays.stream(Suit.values()).filter(trump::matches).findFirst();
   }

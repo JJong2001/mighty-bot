@@ -26,6 +26,54 @@ final class NoTrumpReturn {
 
   static final String HONOR_RETURN_EXPERIMENT = "mighty.experimental.noTrumpJokerReturnSignal";
 
+  static final String ORDERED_FULL_RETURN = "mighty.experimental.friendOrderedFullReturn";
+
+  /** D14-A: honor explicit 20-level order after an actual public lead transfer. */
+  static Optional<PlayDecision> afterOrderedFullCall(View view, PlayFacts facts,
+      List<Action> ordinary) {
+    if (!Boolean.getBoolean(ORDERED_FULL_RETURN)
+        || !view.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
+      return Optional.empty();
+    }
+    var requests = PublicContractHistory.explicitFullNoTrumpReturns(view.context().contractHistory());
+    if (requests.isEmpty()) return Optional.empty();
+    var declarer = view.context().declarer();
+    var history = view.context().history();
+    int i = history.size() - 1;
+    // Defer to a provable side cash without losing the pending return. Once we
+    // have led a requested suit, don't keep spending it just because it was announced.
+    while (i >= 0 && history.get(i).leader().equals(view.self())
+        && history.get(i).winner().equals(view.self())) {
+      var trick = history.get(i);
+      var suit = Rules.conditionsFor(Trump.NO_TRUMP, trick.number(), trick.cards().get(0).action())
+          .leadSuit();
+      if (requests.contains(suit)) return Optional.empty();
+      i--;
+    }
+    if (i < 0) return Optional.empty();
+    var transfer = history.get(i);
+    if (!transfer.leader().equals(declarer)
+        || !FriendSideCash.revealedByWinning(view, transfer)
+        || !(transfer.cards().get(0).action() instanceof StandardPlay lead)
+        || lead.call()) return Optional.empty();
+
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    for (var suit : requests) {
+      if (facts.cards().isVoid(declarer, suit)
+          || suit == mighty.suit() && facts.cards().outsideCards().contains(mighty)
+              && !facts.locations().possibleHolders(mighty).contains(declarer)) {
+        continue;
+      }
+      var target = returning(ordinary, suit);
+      if (target.isEmpty()) continue;
+      var cash = FriendSideCash.choose(view, facts, ordinary.stream()
+          .filter(a -> ((StandardCard) a.card()).suit() != suit && facts.isMasterLead(a)).toList());
+      return cash.or(() -> target.map(d ->
+          new PlayDecision(d.action(), "풀노에서 명시된 문양 순서대로 가능한 문양을 반환합니다.", true)));
+    }
+    return Optional.empty();
+  }
+
   /** A successful ordinary opening is weaker evidence than an explicit, usable return. */
   static Optional<PlayDecision> afterOpeningHonorSignal(
       View view, PlayFacts facts, List<Action> ordinary) {

@@ -33,6 +33,13 @@ public final class PreparationDeclarations {
   public static List<Bid> discardDeclarations(
       DiscardView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
     if (plan.publicReturn().isPresent()) {
+      if (Boolean.getBoolean(OrderedFullReturnDeclarations.PROPERTY)) {
+        var kept = new ArrayList<>(view.hand());
+        kept.removeAll(plan.discarded());
+        var ordered = OrderedFullReturnDeclarations.forPlan(
+            kept, plan.discarded(), awarded, view.contract(), history, GamePhase.DISCARD, plan);
+        if (ordered.isPresent()) return ordered.orElseThrow();
+      }
       var signal = new Bid(Bid.MAX_POINTS, Trump.valueOf(plan.publicReturn().orElseThrow().name()));
       var current = view.contract();
       var full = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -49,6 +56,9 @@ public final class PreparationDeclarations {
     if (plan.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
       var kept = new ArrayList<>(view.hand());
       kept.removeAll(plan.discarded());
+      var ordered = OrderedFullReturnDeclarations.forPlan(
+          kept, plan.discarded(), awarded, view.contract(), history, GamePhase.DISCARD, plan);
+      if (ordered.isPresent()) return ordered.orElseThrow();
       var hand = BiddingHand.from(kept);
       var opening = NoTrumpOpeningPlanner.plan(
           hand, plan.discarded(), plan.friend(), Bid.MAX_POINTS, history);
@@ -80,6 +90,11 @@ public final class PreparationDeclarations {
   /** An explicit return request was already published before burying. */
   public static List<Bid> declarationSequence(
       FriendView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
+    if (Boolean.getBoolean(OrderedFullReturnDeclarations.PROPERTY)) {
+      var ordered = OrderedFullReturnDeclarations.forPlan(
+          view.hand(), view.discardedCards(), awarded, view.contract(), history, GamePhase.FRIEND, plan);
+      if (ordered.isPresent()) return ordered.orElseThrow();
+    }
     return plan.publicReturn().isPresent() ? List.of()
         : declarationSequence(view, awarded, history, plan.contract(), Optional.of(plan.friend()));
   }
@@ -152,6 +167,9 @@ public final class PreparationDeclarations {
       List<Card> kept, List<Card> buried, NoTrumpOpeningPlan opening, Bid awarded, Bid current,
       List<Bid> history, GamePhase phase) {
     Suit primary = opening.returnSuit().orElseThrow();
+    var ordered = OrderedFullReturnDeclarations.forRoute(
+        kept, buried, opening.opening().stream().toList(), awarded, current, history, phase, primary);
+    if (ordered.isPresent()) return ordered.orElseThrow();
     // 첫 호출로 지운 문양은 예비로 삼지 않고, 따로 선을 회수할 수 있는 탑을 공개합니다.
     var fallback = Arrays.stream(Suit.values())
         .filter(suit -> suit != primary && suit != opening.opening().orElseThrow().suit())
