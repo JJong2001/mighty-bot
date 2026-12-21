@@ -18,6 +18,19 @@ public final class PublicBehaviorInference {
     CONTINUED_WITH_TOP
   }
 
+  private enum SupportPattern {
+    NONE, CORROBORATED, TRUMP_RETURN, CONFIRMED_RETURN, ALL_SIGNALS;
+
+    static SupportPattern from(Set<SupportEvidence> evidence, boolean attacked) {
+      boolean complete = evidence.size() == SupportEvidence.values().length;
+      if (attacked) return complete ? CORROBORATED : NONE;
+      if (complete) return ALL_SIGNALS;
+      if (evidence.contains(SupportEvidence.RETURNED_TRUMP))
+        return evidence.size() > 1 ? CONFIRMED_RETURN : TRUMP_RETURN;
+      return evidence.size() > 1 ? CORROBORATED : NONE;
+    }
+  }
+
   public enum HoldingEvidence {
     INDEPENDENT_FRIEND_OPENING_HONOR,
     CONNECTED_SUPPORT_HONOR,
@@ -103,21 +116,18 @@ public final class PublicBehaviorInference {
     support = Map.copyOf(copy);
     Set<Seat> candidates = new HashSet<>();
     if (!(view.context().friendStatus() instanceof NoFriend)) {
-      int best = 0;
+      var best = SupportPattern.NONE;
       for (var entry : observed.entrySet()) {
         // 일반 지정 문양이 없는 자리는 지원처럼 보이는 행동을 해도 프렌드가 될 수 없다.
         if (view.friendSelection() instanceof CardFriend friend
             && friend.card() instanceof StandardCard named && !named.equals(mighty)
             && knowledge.isVoid(entry.getKey(), named.suit())) continue;
-        int score =
-            entry.getValue().size()
-                + (entry.getValue().contains(SupportEvidence.RETURNED_TRUMP) ? 2 : 0)
-                - (attacks.contains(entry.getKey()) ? 3 : 0);
-        if (score > best) {
+        var pattern = SupportPattern.from(entry.getValue(), attacks.contains(entry.getKey()));
+        if (pattern.compareTo(best) > 0) {
           candidates.clear();
-          best = score;
+          best = pattern;
         }
-        if (score == best && score >= 2) {
+        if (pattern == best && pattern != SupportPattern.NONE) {
           candidates.add(entry.getKey());
         }
       }
