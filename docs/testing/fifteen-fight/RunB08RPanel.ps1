@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)] [string] $Classes,
     [Parameter(Mandatory)] [string] $Output,
     [ValidateRange(0,128)] [int] $Fresh = 0,
-    [string] $Pilot = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P'
+    [string] $Pilot = 'A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P', [switch] $HoldoutOnly
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -27,16 +27,26 @@ function Start-Arm {
     $code=$LASTEXITCODE
     "EXIT ${Name} ${code} $(Get-Date -Format o)" | Add-Content $status
 }
+# A bare asterisk is expanded by the Windows Java launcher into root paths.
+$holdoutIds = (Get-Content -LiteralPath $hidden[1] | ForEach-Object { ($_ -split "`t")[0] }) -join ','
+if ($HoldoutOnly) {
+    Start-Arm 'holdout-live' $hidden 10 'A,C' $holdoutIds 0 -Decide
+    Start-Arm 'holdout-research' $hidden 60 'A,C' $holdoutIds 0 -Decide -Fixed
+    Start-Arm 'holdout-payout' $hidden 10 'A,C,P0' $holdoutIds $Fresh -Decisions (Join-Path $Output 'holdout-live.tsv')
+    Start-Arm 'holdout-research-payout' $hidden 60 'A,C,P0' $holdoutIds $Fresh -Decisions (Join-Path $Output 'holdout-research.tsv')
+    'DONE '+(Get-Date -Format o) | Add-Content $status
+    return
+}
 Start-Arm 'user-live' $known 10 'A,B,C,D,E' $Pilot 0 -Decide
 Start-Arm 'user-research' $known 60 'A,B,C,D,E' $Pilot 0 -Decide -Fixed
-Start-Arm 'holdout-live' $hidden 10 'A,C' '*' 0 -Decide
-Start-Arm 'holdout-research' $hidden 60 'A,C' '*' 0 -Decide -Fixed
+Start-Arm 'holdout-live' $hidden 10 'A,C' $holdoutIds 0 -Decide
+Start-Arm 'holdout-research' $hidden 60 'A,C' $holdoutIds 0 -Decide -Fixed
 Start-Arm 'user-exact' $known 10 'A,B,C,D,E,F' $Pilot 0 -Decisions (Join-Path $Output 'user-live.tsv')
-Start-Arm 'holdout-payout' $hidden 10 'A,C,P0' '*' $Fresh -Decisions (Join-Path $Output 'holdout-live.tsv')
+Start-Arm 'holdout-payout' $hidden 10 'A,C,P0' $holdoutIds $Fresh -Decisions (Join-Path $Output 'holdout-live.tsv')
 Start-Arm 'user-route-control' $known 10 'P0,KEEP,CONVERT,DIRECT' 'A,C,E,J,P' $Fresh
 'START natural-s05 '+(Get-Date -Format o) | Add-Content $status
 & $Java @common --natural17 10 'A,C' 1> (Join-Path $Output 'natural-s05.tsv') 2> (Join-Path $Output 'natural-s05.err')
 "EXIT natural-s05 $LASTEXITCODE $(Get-Date -Format o)" | Add-Content $status
 Start-Arm 'user-research-payout' $known 60 'A,B,C,D,E,F' $Pilot 0 -Decisions (Join-Path $Output 'user-research.tsv')
-Start-Arm 'holdout-research-payout' $hidden 60 'A,C,P0' '*' $Fresh -Decisions (Join-Path $Output 'holdout-research.tsv')
+Start-Arm 'holdout-research-payout' $hidden 60 'A,C,P0' $holdoutIds $Fresh -Decisions (Join-Path $Output 'holdout-research.tsv')
 'DONE '+(Get-Date -Format o) | Add-Content $status
