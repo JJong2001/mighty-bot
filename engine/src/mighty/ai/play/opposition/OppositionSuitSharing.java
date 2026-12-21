@@ -56,7 +56,17 @@ public final class OppositionSuitSharing {
     boolean setAtStake = view.contract().points() == 20
         && view.context().history().stream().filter(t -> facts.teams().isAlly(t.winner()))
             .mapToInt(t -> t.points()).sum() == 0;
+    boolean deadline = Boolean.getBoolean(OppositionDefenseOpportunity.DEADLINE);
+    boolean inferAccess = Boolean.getBoolean(OppositionDefenseOpportunity.RESIDUAL);
+    // O05 only reorders O04's guard tradeoffs; neither flag creates another
+    // intervention at an untouched turn or changes already secured tricks.
+    var windows = new EnumMap<Suit, OppositionDefenseOpportunity.Window>(Suit.class);
+    if (deadline || inferAccess) {
+      for (Suit suit : guarded) windows.put(suit,
+          OppositionDefenseOpportunity.assess(view, facts, suit, joker, mighty));
+    }
     int beforeReleases = holders.get(before.suit()).size();
+    int bestAccessLost = accessLost(windows, before.suit(), true, deadline, inferAccess);
     Action best = baseline.action();
     boolean bestBreaks = true;
     int bestReleases = beforeReleases;
@@ -66,21 +76,32 @@ public final class OppositionSuitSharing {
       boolean breaks = guarded.contains(card.suit())
           && !holdsGuard(view, facts, card.suit(), card, joker, mighty);
       int releases = holders.get(card.suit()).size();
+      int lost = accessLost(windows, card.suit(), breaks, deadline, inferAccess);
       // Compare actual surviving guards first. When both give up a guard, only distinct
       // public teammates matter. Equal signals do not replace the existing policy.
-      if ((!breaks && bestBreaks) || (breaks && bestBreaks && releases < bestReleases)
+      if (lost < bestAccessLost || (lost == bestAccessLost && (
+          (!breaks && bestBreaks) || (breaks && bestBreaks && releases < bestReleases)
           || (!breaks && !bestBreaks && card.points() < best.card().points())
           || (!best.equals(baseline.action()) && breaks == bestBreaks && releases == bestReleases
               && card.suit() == ((StandardCard) best.card()).suit()
               && card.points() <= best.card().points()
-              && card.rank().value() < ((StandardCard) best.card()).rank().value())) {
+              && card.rank().value() < ((StandardCard) best.card()).rank().value())))) {
         best = choice;
+        bestAccessLost = lost;
         bestBreaks = breaks;
         bestReleases = releases;
       }
     }
     return best.equals(baseline.action()) ? baseline : new PlayDecision(best,
-        "노기루: 공개된 동료의 버림과 특수카드에 버틸 수 있는 수비 탑을 비교합니다.", true);
+        "노기루: 공개된 동료의 버림과 특수카드에 버틸 수 있는 수비 탑을 비교합니다. guard="+before.suit()+ (windows.isEmpty() ? "" : " " + windows), true);
+  }
+
+  private static int accessLost(EnumMap<Suit, OppositionDefenseOpportunity.Window> windows,
+                                Suit suit, boolean breaks, boolean deadline, boolean inferAccess) {
+    if (!breaks || !windows.containsKey(suit)) return 0;
+    var window = windows.get(suit);
+    if (deadline && !window.scoringRoundSurvives()) return 0;
+    return inferAccess ? window.access().ordinal() + 1 : 1;
   }
 
   static int minimumGuard(Suit suit, boolean joker, boolean mighty) {
