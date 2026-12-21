@@ -1,0 +1,3 @@
+BEGIN	0	live	joint=true
+TRACE	E02 timeout stage=before-screen completed=0 fallback=legacy
+SELECT	0	live	3795.591	Bid[points=16, trump=NO_TRUMP]	FIRST_TRICK	[H4, HK, SJ]	Optional[C4]	Optional.empty	exact=false

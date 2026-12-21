@@ -1,0 +1,4 @@
+BEGIN	3	live	joint=false
+TRACE	D06 candidates=3 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	D06 screen kept base; paired scores=[[36, 40, 32, 40], [-8, 40, -28, -24], [-4, 40, -4, -24], [36, 40, 28, 40]]
+SELECT	3	live	4068.162	Bid[points=16, trump=NO_TRUMP]	CardFriend[card=CA]	[H4, HK, SJ]	Optional[DA]	Optional[C4]	exact=false

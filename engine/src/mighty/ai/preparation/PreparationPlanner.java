@@ -251,6 +251,8 @@ public final class PreparationPlanner {
     }
     var current = view.contract();
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    long generationStart = trace.isLoggable(java.util.logging.Level.FINE) && Boolean.getBoolean(JOINT_CONTRACT_PLANNING)
+        ? System.nanoTime() : 0L;
     var candidates = new DiscardPlanExplorer().explore(view, awarded);
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
       candidates.forEach(c -> trace.fine(c::describe));
@@ -286,6 +288,7 @@ public final class PreparationPlanner {
     if (Boolean.getBoolean(JOINT_CONTRACT_PLANNING) && view.mode() == GameMode.FIVE_PLAYER
         && frame != null && frame.table().active().size() == 5 && frame.table().balances().size() == 5) {
       var representatives = JointContractPlanning.representatives(view, declarations, plans);
+      if (generationStart != 0) trace.fine(() -> "E03 generationNs=" + (System.nanoTime()-generationStart));
       trace.fine(() -> "E02 shortlisted=" + representatives.size() + "/" + plans.size()
           + " plans=" + representatives);
       return preparedScores.chooseJointDiscard(declarations, view.hand(), plans, representatives, relativeAuction,

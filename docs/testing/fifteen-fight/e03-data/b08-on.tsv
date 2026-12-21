@@ -1,0 +1,9 @@
+seed	standing	b08	bypass	choice	wall_ms	stop	base_pairs	extra_pairs	reuse_detail	discard_ms	play_ms
+17501482	DIAMOND	true	false	PASS	3419	NORMAL	6	0	[REUSED:0]	1288	1808
+17501482	DIAMOND	true	true	PASS	970	NORMAL	6	0	[REUSED:0]	566	387
+19120920	SPADE	true	true	PASS	1499	NORMAL	6	6	[REUSED:18]	257	398
+19120920	SPADE	true	false	PASS	572	NORMAL	6	6	[REUSED:18]	247	303
+19122250	HEART	true	false	Bid[points=17, trump=DIAMOND]	612	NORMAL	6	6	[REUSED:18]	17	318
+19122250	HEART	true	true	Bid[points=17, trump=DIAMOND]	339	NORMAL	6	6	[REUSED:18]	14	304
+19409727	HEART	true	true	Bid[points=16, trump=NO_TRUMP]	379	NORMAL	3	3	[REUSED:9]	5	135
+19409727	HEART	true	false	Bid[points=16, trump=NO_TRUMP]	157	NORMAL	3	3	[REUSED:9]	6	140

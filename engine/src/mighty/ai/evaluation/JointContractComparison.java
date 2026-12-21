@@ -29,17 +29,20 @@ final class JointContractComparison {
   static Optional<PreparationPlan> choose(List<Bid> history, List<Card> seen,
       PreparationPlan legacy, List<PreparationPlan> candidates, List<PublicBid> auction,
       RoundService cheap, RoundService live,
-      LongSupplier clock, long deadline) {
+      LongSupplier clock, long deadline, PreparationReplayMemo memo) {
     if (history.isEmpty() || candidates.size() < 2) return Optional.empty();
     var current = history.get(history.size() - 1);
     var unknown = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
-    var context = new Trial(history, seen, auction, unknown, clock, deadline);
+    var context = new Trial(history, seen, auction, unknown, clock, deadline, memo);
+    var seenKey = seen.stream().map(Card::toCode).sorted().toList().toString();
     var traceStart = clock.getAsLong();
     var pool = new ArrayList<>(unknown);
     var viable = new ArrayList<Arm>();
     var compared = new LinkedHashSet<PreparationPlan>();
     compared.add(legacy);
     compared.addAll(candidates);
+    var exactRoutes = new HashSet<PreparedRoundEvaluator.ResolvedPreparation>();
+    boolean dedup = !Boolean.getBoolean("mighty.verification.disablePreparationDedup");
     try (var immediate = ChipEvaluation.roundOnly(); var virtual = ChipEvaluation.synthetic()) {
       for (var p : compared) {
         if (context.expired()) return timeout("resolve", 0);
@@ -56,6 +59,10 @@ final class JointContractComparison {
                 view.hand(), view.contract().trump(), view.trickNumber(), view.trick()));
             if (!legal.contains(new mighty.game.action.StandardPlay(p.openingLead().orElseThrow(),false))) continue;
           }
+          if (dedup && !exactRoutes.add(resolved)) {
+            memo.deduplicated();
+            continue;
+          }
           viable.add(new Arm(exact, resolved));
         } catch (IllegalArgumentException invalid) {
           TRACE.fine(() -> "E02 illegal route " + p.contract() + " " + invalid.getMessage());
@@ -67,7 +74,10 @@ final class JointContractComparison {
           || viable.stream().noneMatch(a -> a.plan.contract().equals(current))) return Optional.empty();
       var fallback = viable.get(0);
       int seed = seen.stream().map(Card::toCode).sorted().toList().hashCode();
-      var screen = context.pairs(viable, SCREEN, cheap, new Random(seed ^ 0x384dec7), false);
+      var loan = memo.loan(SCREEN);
+      TRACE.fine(() -> "E03 screen source=" + (loan.isEmpty() ? "original" : "legacy-uniform")
+          + " loan=" + loan.size());
+      var screen = context.pairs(viable, SCREEN, cheap, new Random(seed ^ 0x384dec7), false, loan, seenKey);
       if (screen.count < SCREEN) return timeout("screen", screen.count);
       var ranked = new ArrayList<>(viable);
       ranked.sort(Comparator.comparingDouble((Arm a) -> mean(screen.scores.get(a))).reversed());
@@ -82,12 +92,12 @@ final class JointContractComparison {
       TRACE.fine(() -> "E02 screen pairs=" + screen.count + " " + report(viable, screen));
       var list = List.copyOf(finalists);
       var confirmSeed = new Random(seed ^ 0x6ad43fd);
-      var confirm = context.pairs(list, CONFIRM, live, confirmSeed, true);
+      var confirm = context.pairs(list, CONFIRM, live, confirmSeed, true,List.of(),seenKey);
       if (confirm.count < CONFIRM) return timeout("confirm", confirm.count);
       var selected = winner(list, fallback, confirm);
       if (selected == fallback && list.stream().anyMatch(a ->
           a != fallback && mean(confirm.scores.get(a)) > mean(confirm.scores.get(fallback)))) {
-        var extra = context.pairs(list, EXTRA, live, confirmSeed, true);
+        var extra = context.pairs(list, EXTRA, live, confirmSeed, true,List.of(),seenKey);
         if (extra.count == EXTRA) {
           confirm.append(extra);
           selected = winner(list, fallback, confirm);
@@ -162,7 +172,7 @@ final class JointContractComparison {
   }
 
   private record Trial(List<Bid> history, List<Card> seen, List<PublicBid> auction, List<Card> unknown,
-                       LongSupplier clock, long deadline) {
+                       LongSupplier clock, long deadline, PreparationReplayMemo memo) {
     boolean expired() {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
       return clock.getAsLong() >= deadline;
@@ -177,27 +187,27 @@ final class JointContractComparison {
       r.takeKitty(DECLARER);
       return r;
     }
-    Batch pairs(List<Arm> arms,int n,RoundService service,Random rng,boolean full) {
+    Batch pairs(List<Arm> arms,int n,RoundService service,Random rng,boolean full,
+        List<List<Card>> loan,String seenKey) {
       var batch = new Batch(arms);
+      boolean borrowed = !loan.isEmpty();
       for (int sample=0; sample<n; sample++) {
-        var draw = new ArrayList<>(unknown);
-        Collections.shuffle(draw,rng);
+        var draw = borrowed ? loan.get(sample) : new ArrayList<>(unknown);
+        if (!borrowed) Collections.shuffle(draw,rng);
         var paid = new LinkedHashMap<Arm,Outcome>();
-        try (var allocation = ChipEvaluation.withDraw(draw, full)) {
+        // Retain both the allocation and legacy's actual settlement RNG salt.
+        try (var allocation = ChipEvaluation.withDraw(draw, borrowed ? seenKey : full)) {
           for (int k=0; k<arms.size(); k++) {
             if (expired()) return batch;
             var a = arms.get((k+sample)%arms.size());
-            var r = start(draw);
-            PreparedRoundEvaluator.applyPreparation(r,a.resolved);
-            while (r.phase() != GamePhase.FINISHED) {
-              if (expired()) return batch;
-              if (!full && SettingProof.canDeclare(r.currentView())) r.declareSetting(r.currentView().self());
-              else service.advance(r);
-            }
-            if (expired()) return batch;
-            var result = r.result().orElseThrow();
-            var projection = ChipEvaluation.projection(result,a.resolved.friend() == SpecialFriend.NONE,DECLARER);
-            paid.put(a,new Outcome(projection.immediate(),result,MainSuitRisk.collapsed(result,r.history())));
+            // Only the borrowed bank uses legacy's exact trial stopping policy.
+            var trial = borrowed
+                ? memo.trial(seen,history,auction,draw,a.resolved,service,
+                    () -> play(draw,a,service,false))
+                : play(draw,a,service,!full);
+            if (trial == null || expired()) return batch;
+            var result = trial.result();
+            paid.put(a,new Outcome(trial.chips().immediate(),result,MainSuitRisk.collapsed(result,trial.history())));
           }
         }
         // Both settlement and risk are committed only after the whole paired draw.
@@ -205,6 +215,18 @@ final class JointContractComparison {
         batch.count++;
       }
       return batch;
+    }
+
+    private PreparationReplayMemo.Replay play(List<Card> draw,Arm a,RoundService service,
+        boolean earlySetting) {
+      var r = start(draw);
+      PreparedRoundEvaluator.applyPreparation(r,a.resolved);
+      while (r.phase() != GamePhase.FINISHED) {
+        if (expired()) return null;
+        if (earlySetting && SettingProof.canDeclare(r.currentView())) r.declareSetting(r.currentView().self());
+        else service.advance(r);
+      }
+      return expired() ? null : PreparationReplayMemo.Replay.of(r);
     }
   }
 }

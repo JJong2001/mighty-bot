@@ -1,0 +1,6 @@
+BEGIN	3	live	joint=true
+TRACE	D06 candidates=4 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	D06 incomplete comparison; keeping existing plan
+TRACE	E03 memo replayHits=0 executed=27 incomplete=0 legacyPairs=1 riskPairs=0 uniformLoanReady=0 dedup=0 legacyNs=4354864600 riskNs=0 trialPlayNs=1944655000 attempted=false bypass=false originalBank=false
+TRACE	E02 timeout stage=before-screen completed=0 fallback=legacy
+SELECT	3	live	4570.969	Bid[points=16, trump=NO_TRUMP]	FIRST_TRICK	[H4, HK, SJ]	Optional[C4]	Optional.empty	exact=false

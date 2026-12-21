@@ -1,0 +1,2 @@
+BEGIN	0	live	joint=false
+SELECT	0	live	3847.367	Bid[points=16, trump=NO_TRUMP]	FIRST_TRICK	[H4, HK, SJ]	Optional[C4]	Optional.empty	exact=false

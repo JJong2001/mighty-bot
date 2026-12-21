@@ -1,0 +1,2 @@
+BEGIN	1	live	joint=false
+SELECT	1	live	3940.720	Bid[points=16, trump=NO_TRUMP]	CardFriend[card=CA]	[H4, HK, SJ]	Optional[DA]	Optional[C4]	exact=false

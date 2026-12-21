@@ -1,0 +1,3 @@
+BEGIN	1	live	joint=true
+TRACE	E02 timeout stage=before-screen completed=0 fallback=legacy
+SELECT	1	live	3919.431	Bid[points=16, trump=NO_TRUMP]	CardFriend[card=CA]	[H4, HK, SJ]	Optional[DA]	Optional[C4]	exact=false

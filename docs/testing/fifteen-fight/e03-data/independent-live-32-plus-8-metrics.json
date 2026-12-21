@@ -1,0 +1,948 @@
+{
+  "0-31": {
+    "n": 32,
+    "c": {
+      "E02_OFF→E02_ORIGINAL": {
+        "arms": [
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 35.7969,
+            "nominalMean": 44.5469,
+            "pointsMean": 17.9609,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 705.1953,
+            "p95": 2012.9313,
+            "max": 2026.4156
+          },
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2075.3958,
+            "p95": 2293.7229,
+            "max": 2743.4341
+          }
+        ],
+        "win": [
+          128,
+          0.625,
+          -0.0232,
+          1.2732,
+          4,
+          124,
+          0
+        ],
+        "cluster": [
+          32,
+          0.625,
+          -0.65,
+          1.9,
+          1,
+          31,
+          0
+        ],
+        "changed": [
+          "11"
+        ]
+      },
+      "E02_ORIGINAL→E03_REUSE": {
+        "arms": [
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2075.3958,
+            "p95": 2293.7229,
+            "max": 2743.4341
+          },
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2048.0873,
+            "p95": 2514.6276,
+            "max": 3009.7307
+          }
+        ],
+        "win": [
+          128,
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        "cluster": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "changed": []
+      },
+      "E03_REUSE→E03_DEDUP": {
+        "arms": [
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2048.0873,
+            "p95": 2514.6276,
+            "max": 3009.7307
+          },
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2055.3524,
+            "p95": 2333.0339,
+            "max": 3063.0262
+          }
+        ],
+        "win": [
+          128,
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        "cluster": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "changed": []
+      },
+      "E02_ORIGINAL→E03_DEDUP": {
+        "arms": [
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2075.3958,
+            "p95": 2293.7229,
+            "max": 2743.4341
+          },
+          {
+            "hands": 32,
+            "boards": 128,
+            "chipMean": 36.4219,
+            "nominalMean": 45.6719,
+            "pointsMean": 18.0313,
+            "made": 73,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2055.3524,
+            "p95": 2333.0339,
+            "max": 3063.0262
+          }
+        ],
+        "win": [
+          128,
+          0,
+          0,
+          0,
+          0,
+          128,
+          0
+        ],
+        "cluster": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "changed": []
+      }
+    },
+    "m": {
+      "E02_ORIGINAL": {
+        "reports": 32,
+        "hits": 0,
+        "executed": 2841,
+        "hitRate": 0,
+        "legacyPairs": 218,
+        "riskPairs": 32,
+        "uniformLoanReady": 112,
+        "legacyMs": 26297.9138,
+        "riskMs": 465.0107,
+        "trialMs": 26133.0157,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 25,
+        "borrowed": 0,
+        "fullScreen": 25,
+        "knownOriginalScreenExecutions": 580,
+        "complete": [
+          "2:8",
+          "8:8",
+          "11:8",
+          "14:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            21,
+            8
+          ],
+          "before-screen": [
+            4,
+            4
+          ]
+        },
+        "confirmPrefixAtTimeout": 36,
+        "countExtraIncomplete": 0,
+        "short": 32,
+        "admitted": 25
+      },
+      "E03_REUSE": {
+        "reports": 32,
+        "hits": 616,
+        "executed": 2837,
+        "hitRate": 0.17839559803069793,
+        "legacyPairs": 218,
+        "riskPairs": 32,
+        "uniformLoanReady": 112,
+        "legacyMs": 25978.5883,
+        "riskMs": 467.1489,
+        "trialMs": 25752.4063,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 26,
+        "borrowed": 26,
+        "fullScreen": 26,
+        "knownOriginalScreenExecutions": 0,
+        "complete": [
+          "2:8",
+          "8:8",
+          "11:8",
+          "14:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            22,
+            7
+          ],
+          "before-screen": [
+            3,
+            3
+          ]
+        },
+        "confirmPrefixAtTimeout": 39,
+        "countExtraIncomplete": 0,
+        "short": 32,
+        "admitted": 26
+      },
+      "E03_DEDUP": {
+        "reports": 32,
+        "hits": 616,
+        "executed": 2857,
+        "hitRate": 0.1773682695076303,
+        "legacyPairs": 218,
+        "riskPairs": 32,
+        "uniformLoanReady": 112,
+        "legacyMs": 25695.0552,
+        "riskMs": 484.2538,
+        "trialMs": 25453.0348,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 26,
+        "borrowed": 26,
+        "fullScreen": 26,
+        "knownOriginalScreenExecutions": 0,
+        "complete": [
+          "2:8",
+          "8:8",
+          "11:8",
+          "14:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            22,
+            7
+          ],
+          "before-screen": [
+            3,
+            3
+          ]
+        },
+        "confirmPrefixAtTimeout": 39,
+        "countExtraIncomplete": 0,
+        "short": 32,
+        "admitted": 26
+      }
+    },
+    "reused": 496
+  },
+  "32-39": {
+    "n": 8,
+    "c": {
+      "E02_OFF→E02_ORIGINAL": {
+        "arms": [
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 114.2666,
+            "p95": 938.3064,
+            "max": 938.3064
+          },
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1404.226,
+            "p95": 5144.2736,
+            "max": 5144.2736
+          }
+        ],
+        "win": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "cluster": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        "changed": []
+      },
+      "E02_ORIGINAL→E03_REUSE": {
+        "arms": [
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1404.226,
+            "p95": 5144.2736,
+            "max": 5144.2736
+          },
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1392.0934,
+            "p95": 5078.7444,
+            "max": 5078.7444
+          }
+        ],
+        "win": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "cluster": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        "changed": []
+      },
+      "E03_REUSE→E03_DEDUP": {
+        "arms": [
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1392.0934,
+            "p95": 5078.7444,
+            "max": 5078.7444
+          },
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1379.1957,
+            "p95": 5048.7753,
+            "max": 5048.7753
+          }
+        ],
+        "win": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "cluster": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        "changed": []
+      },
+      "E02_ORIGINAL→E03_DEDUP": {
+        "arms": [
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1404.226,
+            "p95": 5144.2736,
+            "max": 5144.2736
+          },
+          {
+            "hands": 8,
+            "boards": 32,
+            "chipMean": 28.25,
+            "nominalMean": 38.25,
+            "pointsMean": 17.9375,
+            "made": 16,
+            "backruns": 0,
+            "worst": -40,
+            "p50": 1379.1957,
+            "p95": 5048.7753,
+            "max": 5048.7753
+          }
+        ],
+        "win": [
+          32,
+          0,
+          0,
+          0,
+          0,
+          32,
+          0
+        ],
+        "cluster": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        "changed": []
+      }
+    },
+    "m": {
+      "E02_ORIGINAL": {
+        "reports": 8,
+        "hits": 0,
+        "executed": 256,
+        "hitRate": 0,
+        "legacyPairs": 48,
+        "riskPairs": 0,
+        "uniformLoanReady": 24,
+        "legacyMs": 1805.0202,
+        "riskMs": 0,
+        "trialMs": 1797.8326,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 6,
+        "borrowed": 0,
+        "fullScreen": 6,
+        "knownOriginalScreenExecutions": 84,
+        "complete": [
+          "32:8",
+          "35:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            4,
+            0
+          ]
+        },
+        "confirmPrefixAtTimeout": 13,
+        "countExtraIncomplete": 0,
+        "short": 8,
+        "admitted": 6
+      },
+      "E03_REUSE": {
+        "reports": 8,
+        "hits": 84,
+        "executed": 256,
+        "hitRate": 0.24705882352941178,
+        "legacyPairs": 48,
+        "riskPairs": 0,
+        "uniformLoanReady": 24,
+        "legacyMs": 1795.7118,
+        "riskMs": 0,
+        "trialMs": 1786.6753,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 6,
+        "borrowed": 6,
+        "fullScreen": 6,
+        "knownOriginalScreenExecutions": 0,
+        "complete": [
+          "32:8",
+          "35:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            4,
+            0
+          ]
+        },
+        "confirmPrefixAtTimeout": 13,
+        "countExtraIncomplete": 0,
+        "short": 8,
+        "admitted": 6
+      },
+      "E03_DEDUP": {
+        "reports": 8,
+        "hits": 80,
+        "executed": 256,
+        "hitRate": 0.23809523809523808,
+        "legacyPairs": 48,
+        "riskPairs": 0,
+        "uniformLoanReady": 24,
+        "legacyMs": 1796.062,
+        "riskMs": 0,
+        "trialMs": 1786.7598,
+        "dedup": 1,
+        "incomplete": 0,
+        "screenStarts": 6,
+        "borrowed": 6,
+        "fullScreen": 6,
+        "knownOriginalScreenExecutions": 0,
+        "complete": [
+          "32:8",
+          "35:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            4,
+            0
+          ]
+        },
+        "confirmPrefixAtTimeout": 14,
+        "countExtraIncomplete": 0,
+        "short": 8,
+        "admitted": 6
+      }
+    },
+    "reused": 0
+  },
+  "0-39": {
+    "n": 40,
+    "c": {
+      "E02_OFF→E02_ORIGINAL": {
+        "arms": [
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.2875,
+            "nominalMean": 43.2875,
+            "pointsMean": 17.9563,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 416.1788,
+            "p95": 2010.4619,
+            "max": 2026.4156
+          },
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2063.5783,
+            "p95": 2293.7229,
+            "max": 5144.2736
+          }
+        ],
+        "win": [
+          160,
+          0.5,
+          -0.0196,
+          1.0196,
+          4,
+          156,
+          0
+        ],
+        "cluster": [
+          40,
+          0.5,
+          -0.515,
+          1.515,
+          1,
+          39,
+          0
+        ],
+        "changed": [
+          "11"
+        ]
+      },
+      "E02_ORIGINAL→E03_REUSE": {
+        "arms": [
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2063.5783,
+            "p95": 2293.7229,
+            "max": 5144.2736
+          },
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2048.0873,
+            "p95": 2514.6276,
+            "max": 5078.7444
+          }
+        ],
+        "win": [
+          160,
+          0,
+          0,
+          0,
+          0,
+          160,
+          0
+        ],
+        "cluster": [
+          40,
+          0,
+          0,
+          0,
+          0,
+          40,
+          0
+        ],
+        "changed": []
+      },
+      "E03_REUSE→E03_DEDUP": {
+        "arms": [
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2048.0873,
+            "p95": 2514.6276,
+            "max": 5078.7444
+          },
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2049.9787,
+            "p95": 2333.0339,
+            "max": 5048.7753
+          }
+        ],
+        "win": [
+          160,
+          0,
+          0,
+          0,
+          0,
+          160,
+          0
+        ],
+        "cluster": [
+          40,
+          0,
+          0,
+          0,
+          0,
+          40,
+          0
+        ],
+        "changed": []
+      },
+      "E02_ORIGINAL→E03_DEDUP": {
+        "arms": [
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2063.5783,
+            "p95": 2293.7229,
+            "max": 5144.2736
+          },
+          {
+            "hands": 40,
+            "boards": 160,
+            "chipMean": 34.7875,
+            "nominalMean": 44.1875,
+            "pointsMean": 18.0125,
+            "made": 89,
+            "backruns": 4,
+            "worst": -120,
+            "p50": 2049.9787,
+            "p95": 2333.0339,
+            "max": 5048.7753
+          }
+        ],
+        "win": [
+          160,
+          0,
+          0,
+          0,
+          0,
+          160,
+          0
+        ],
+        "cluster": [
+          40,
+          0,
+          0,
+          0,
+          0,
+          40,
+          0
+        ],
+        "changed": []
+      }
+    },
+    "m": {
+      "E02_ORIGINAL": {
+        "reports": 40,
+        "hits": 0,
+        "executed": 3097,
+        "hitRate": 0,
+        "legacyPairs": 266,
+        "riskPairs": 32,
+        "uniformLoanReady": 136,
+        "legacyMs": 28102.934,
+        "riskMs": 465.0107,
+        "trialMs": 27930.8483,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 31,
+        "borrowed": 0,
+        "fullScreen": 31,
+        "knownOriginalScreenExecutions": 664,
+        "complete": [
+          "2:8",
+          "8:8",
+          "11:8",
+          "14:8",
+          "32:8",
+          "35:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            25,
+            8
+          ],
+          "before-screen": [
+            4,
+            4
+          ]
+        },
+        "confirmPrefixAtTimeout": 49,
+        "countExtraIncomplete": 0,
+        "short": 40,
+        "admitted": 31
+      },
+      "E03_REUSE": {
+        "reports": 40,
+        "hits": 700,
+        "executed": 3093,
+        "hitRate": 0.18455048774057475,
+        "legacyPairs": 266,
+        "riskPairs": 32,
+        "uniformLoanReady": 136,
+        "legacyMs": 27774.3001,
+        "riskMs": 467.1489,
+        "trialMs": 27539.0816,
+        "dedup": 0,
+        "incomplete": 0,
+        "screenStarts": 32,
+        "borrowed": 32,
+        "fullScreen": 32,
+        "knownOriginalScreenExecutions": 0,
+        "complete": [
+          "2:8",
+          "8:8",
+          "11:8",
+          "14:8",
+          "32:8",
+          "35:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            26,
+            7
+          ],
+          "before-screen": [
+            3,
+            3
+          ]
+        },
+        "confirmPrefixAtTimeout": 52,
+        "countExtraIncomplete": 0,
+        "short": 40,
+        "admitted": 32
+      },
+      "E03_DEDUP": {
+        "reports": 40,
+        "hits": 696,
+        "executed": 3113,
+        "hitRate": 0.18272512470464689,
+        "legacyPairs": 266,
+        "riskPairs": 32,
+        "uniformLoanReady": 136,
+        "legacyMs": 27491.1172,
+        "riskMs": 484.2538,
+        "trialMs": 27239.7946,
+        "dedup": 1,
+        "incomplete": 0,
+        "screenStarts": 32,
+        "borrowed": 32,
+        "fullScreen": 32,
+        "knownOriginalScreenExecutions": 0,
+        "complete": [
+          "2:8",
+          "8:8",
+          "11:8",
+          "14:8",
+          "32:8",
+          "35:8"
+        ],
+        "timeouts": {
+          "confirm": [
+            26,
+            7
+          ],
+          "before-screen": [
+            3,
+            3
+          ]
+        },
+        "confirmPrefixAtTimeout": 53,
+        "countExtraIncomplete": 0,
+        "short": 40,
+        "admitted": 32
+      }
+    },
+    "reused": 496
+  }
+}

@@ -1,0 +1,4 @@
+BEGIN	0	live	joint=true
+TRACE	E03 memo replayHits=0 executed=31 incomplete=0 legacyPairs=1 riskPairs=0 uniformLoanReady=0 dedup=0 legacyNs=2045523700 riskNs=0 trialPlayNs=1968654100 attempted=false bypass=true originalBank=false
+TRACE	E02 timeout stage=before-screen completed=0 fallback=legacy
+SELECT	0	live	2264.996	Bid[points=16, trump=NO_TRUMP]	FIRST_TRICK	[H4, HK, SJ]	Optional[C4]	Optional.empty	exact=false

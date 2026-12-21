@@ -66,14 +66,18 @@ public final class PreparedRoundEvaluator {
     long deadline = start + CHOICE_BUDGET_NANOS;
     // Decide the genuine OFF path first. A timed-out optional search must not
     // rerun legacy on a shorter budget and silently change its recommendation.
-    var legacy = finalizeLegacy.apply(chooseDiscard(history, seen, ordinary, auction, ComparisonMode.LIVE, deadline));
+    var memo = new PreparationReplayMemo();
+    var legacy = finalizeLegacy.apply(chooseDiscard(history, seen, ordinary, auction, ComparisonMode.LIVE, deadline, memo));
+    long legacyNanos = nanoTime.getAsLong() - start;
     if (nanoTime.getAsLong() >= deadline) {
+      memo.report(legacyNanos,false);
       java.util.logging.Logger.getLogger("mighty.ai.contract")
           .fine("E02 timeout stage=before-screen completed=0 fallback=legacy");
       return new JointChoice(legacy, false);
     }
     var joint = JointContractComparison.choose(history, seen, legacy, representatives, auction,
-        CONTRACT_TRIAL_SERVICE, ROUND_SERVICE, nanoTime, deadline);
+        CONTRACT_TRIAL_SERVICE, ROUND_SERVICE, nanoTime, deadline, memo);
+    memo.report(legacyNanos,true);
     return joint.map(plan -> new JointChoice(plan, true)).orElseGet(() -> new JointChoice(legacy, false));
   }
 
@@ -101,6 +105,12 @@ public final class PreparedRoundEvaluator {
 
   private PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen,
       List<PreparationPlan> plans, List<PublicBid> auction, ComparisonMode mode, long deadline) {
+    return chooseDiscard(history, seen, plans, auction, mode, deadline, null);
+  }
+
+  private PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen,
+      List<PreparationPlan> plans, List<PublicBid> auction, ComparisonMode mode, long deadline,
+      PreparationReplayMemo memo) {
     var baseline = plans.get(0);
     if (plans.size() == 1) return baseline;
     var key = seen.stream().map(Card::toCode).sorted().toList().toString();
@@ -153,9 +163,12 @@ public final class PreparedRoundEvaluator {
             // 같은 13장과 공개 이력에서 확정한 선언·버림·초구를 모든 배분에 재사용한다.
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
-            payments[i] = playResolved(round, playPolicy);
-            var result = round.result().orElseThrow();
-            if (MainSuitRisk.collapsed(result, round.history())) lostMain[i] = result;
+            var trial = memo == null || playPolicy != CONTRACT_TRIAL_SERVICE ? null
+                : memo.trial(seen,history,auction,pool,resolved[i],playPolicy,
+                    () -> completeReplay(round,playPolicy));
+            payments[i] = trial == null ? playResolved(round, playPolicy) : asOutcome(trial);
+            var result = trial == null ? round.result().orElseThrow() : trial.result();
+            if (MainSuitRisk.collapsed(result, trial == null ? round.history() : trial.history())) lostMain[i] = result;
             backrun[i] = result.teamPoints() <= result.contract().points() - 10;
           }
           for (int i = 0; i < totals.length; i++) {
@@ -166,6 +179,8 @@ public final class PreparedRoundEvaluator {
             if (backrun[i]) backruns[i]++;
           }
           completed++;
+          if (memo != null && mode == ComparisonMode.LIVE)
+            memo.legacyPair(pool, returnDeals.isEmpty() && auctionDeals.isEmpty());
           // Stop an unpromising comparison early, but never accept on a prefix.
           if (mode == ComparisonMode.CONFIRM_MIDRANGE && completed == sampleLimit / 2
               && (totals[1] <= totals[0] || backruns[1] > backruns[0])) break draws;
@@ -191,7 +206,7 @@ public final class PreparedRoundEvaluator {
           // Confirm a fast 20NT winner on fresh deals using actual play. If the
           // restricted trial cannot finish, keep the best already-tested fallback.
           var confirmed = chooseDiscard(history, seen, List.of(plans.get(best), candidate),
-              auction, ComparisonMode.CONFIRM_FULL_NT, deadline);
+              auction, ComparisonMode.CONFIRM_FULL_NT, deadline, memo);
           if (!confirmed.equals(candidate)) continue;
         }
         best = i;
@@ -270,24 +285,24 @@ public final class PreparedRoundEvaluator {
       }
       if (stay >= 0) {
         var confirmation = confirmRiskyUpgrade(history, seen, unseen, auction,
-            plans.get(stay), plans.get(best), key);
+            plans.get(stay), plans.get(best), key, memo);
         trace.fine("PREPARED_UPGRADE_CONFIRM contract=" + plans.get(best).contract()
             + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
             + " accepted=" + confirmation.accepted());
         if (confirmation.accepted()) return plans.get(best);
-        return alternateNamedEntry(history, seen, unseen, auction, plans, totals, completed, stay, best, key)
+        return alternateNamedEntry(history, seen, unseen, auction, plans, totals, completed, stay, best, key, memo)
             .orElse(plans.get(stay));
       }
     }
     if (plans.get(best).contract().equals(activeContract)) {
       var alternate = alternateNamedEntry(
-          history, seen, unseen, auction, plans, totals, completed, best, -1, key);
+          history, seen, unseen, auction, plans, totals, completed, best, -1, key, memo);
       if (alternate.isPresent()) return alternate.get();
     }
     if (returnArm >= 0 && nanoTime.getAsLong() - deadline < 0) {
       var challenger = plans.get(returnArm);
       return chooseDiscard(history, seen, List.of(plans.get(best), challenger),
-          auction, ComparisonMode.CONFIRM_FULL_NT, deadline);
+          auction, ComparisonMode.CONFIRM_FULL_NT, deadline, memo);
     }
     var selected = plans.get(best);
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
@@ -342,7 +357,7 @@ public final class PreparedRoundEvaluator {
   // veto all of them before a paired confirmation against the current bid.
   private static Optional<PreparationPlan> alternateNamedEntry(List<Bid> history,
       List<Card> seen, List<Card> unseen, List<PublicBid> auction, List<PreparationPlan> plans,
-      int[] totals, int completed, int stay, int rejected, String key) {
+      int[] totals, int completed, int stay, int rejected, String key, PreparationReplayMemo memo) {
     if (completed < 3 || plans.stream().noneMatch(PreparedRoundEvaluator::explicitFriendAlternative))
       return Optional.empty();
     var options = new LinkedHashMap<Bid, Integer>();
@@ -360,7 +375,7 @@ public final class PreparedRoundEvaluator {
     for (int i : shortlist) {
       var alternative = plans.get(i);
       var confirmation = confirmRiskyUpgrade(
-          history, seen, unseen, auction, plans.get(stay), alternative, key);
+          history, seen, unseen, auction, plans.get(stay), alternative, key, memo);
       trace.fine("EXPLICIT_FRIEND_ALTERNATIVE route=" + alternative.reason() + " contract=" + alternative.contract()
           + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
           + " accepted=" + confirmation.accepted());
@@ -382,6 +397,23 @@ public final class PreparedRoundEvaluator {
   private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
       List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
       String key) {
+    return confirmRiskyUpgrade(history,seen,unseen,auction,stay,upgrade,key,null);
+  }
+
+  private static RebidConfirmation confirmRiskyUpgrade(List<Bid> history, List<Card> seen,
+      List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
+      String key, PreparationReplayMemo memo) {
+    long start=System.nanoTime();
+    try {
+      return confirmRiskyWork(history,seen,unseen,auction,stay,upgrade,key,memo);
+    } finally {
+      if(memo!=null)memo.riskTime(System.nanoTime()-start);
+    }
+  }
+
+  private static RebidConfirmation confirmRiskyWork(List<Bid> history, List<Card> seen,
+      List<Card> unseen, List<PublicBid> auction, PreparationPlan stay, PreparationPlan upgrade,
+      String key, PreparationReplayMemo memo) {
     var insured = TrumpInsuranceComparison.mainForConfirmation(
         history.get(history.size() - 1), seen, upgrade);
     final int requiredPairs = insured.isPresent() && upgrade.contract().points() == 19 ? 32 : 24;
@@ -419,20 +451,24 @@ public final class PreparedRoundEvaluator {
             round.takeKitty(DECLARER);
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
-            payments[i] = playResolved(round, CONTRACT_TRIAL_SERVICE).settlement();
-            var result = round.result().orElseThrow();
-            (i == 0 ? stayRisk : upgradeRisk).record(MainSuitRisk.collapsed(result, round.history()), result);
+            var trial=memo==null?null:memo.trial(seen,history,auction,pool,resolved[i],CONTRACT_TRIAL_SERVICE,
+                () -> completeReplay(round,CONTRACT_TRIAL_SERVICE));
+            payments[i] = (trial==null?playResolved(round, CONTRACT_TRIAL_SERVICE):asOutcome(trial)).settlement();
+            var result = trial==null?round.result().orElseThrow():trial.result();
+            var tricks = trial==null?round.history():trial.history();
+            (i == 0 ? stayRisk : upgradeRisk).record(MainSuitRisk.collapsed(result, tricks), result);
             if (insured.isPresent()) {
               var suit = i == 0 ? Suit.valueOf(history.get(history.size() - 1).trump().name())
                   : insured.get().suit();
               (i == 0 ? covered : exposed).add(TrumpInsuranceComparison.audit(
-                  result, round.history(), suit, plans.get(i), kept.get(i)));
+                  result, tricks, suit, plans.get(i), kept.get(i)));
               if (i == 1) outside.add(TrumpInsuranceComparison.sampleOutside(pool, result, insured.get()));
             }
           }
         }
         oldPayments.add(payments[0]);
         newPayments.add(payments[1]);
+        if(memo!=null)memo.riskPair();
       }
     }
     double lower = PairedSettlementComparison.lowerGainBound(oldPayments, newPayments);
@@ -971,6 +1007,16 @@ public final class PreparedRoundEvaluator {
     round.chooseFriend(DECLARER, preparation.friend());
     preparation.openingLead().ifPresent(
         card -> round.planOpeningLeads(DECLARER, card, preparation.secondLead(), preparation.lateTossMain()));
+  }
+
+  private static PreparationReplayMemo.Replay completeReplay(RoundState round, RoundService service) {
+    service.playToEnd(round);
+    return PreparationReplayMemo.Replay.of(round);
+  }
+
+  private static Outcome asOutcome(PreparationReplayMemo.Replay trial) {
+    var p=trial.chips();
+    return new Outcome(p.immediate(),trial.result().succeeded(),p.nominal(),p.gameEnds());
   }
 
   private static Outcome playResolved(RoundState round) {

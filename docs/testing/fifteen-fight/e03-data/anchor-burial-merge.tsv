@@ -1,0 +1,3 @@
+BURIAL-MERGE	H4 HK SJ	loss=0	recovery=1	buriedPoints=2	Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=SIDE_ENTRY, side=DIAMOND, friend=CardFriend[card=CA], cleared=[]]
+BURIAL-MERGE	D8 H4 SJ	loss=0	recovery=1	buriedPoints=1	Purpose[contract=Bid[points=16, trump=NO_TRUMP], primary=CLUB, route=SIDE_ENTRY, side=DIAMOND, friend=CardFriend[card=CA], cleared=[]]
+BURIAL-MERGE	same-key=true	prefer-bury-HK=true

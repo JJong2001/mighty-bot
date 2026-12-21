@@ -1,0 +1,4 @@
+BEGIN	2	live	joint=false
+TRACE	D06 candidates=4 contract=Bid[points=16, trump=NO_TRUMP] quick=false
+TRACE	D06 confirmed challenger; paired scores=[[32, -32, 40, -12, -20, 32, 28, 28], [], [], [], [32, 32, 40, 28, 40, 40, 28, 28]] backruns=[0, 0, 0, 0, 0]
+SELECT	2	live	5396.648	Bid[points=16, trump=NO_TRUMP]	CardFriend[card=CA]	[H4, HK, SJ]	Optional[DA]	Optional[C4]	exact=false

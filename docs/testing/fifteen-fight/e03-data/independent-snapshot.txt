@@ -1,0 +1,6 @@
+6691eb211730099f4629e78594397b8807563aa2
+
+Algorithm Hash                                                             Path
+--------- ----                                                             ----
+SHA256    0895FE20A85A603BDC3C5DDFED150BE3D4A95D685BAFF462DDD9741C3A420100 C:\Users\user\Documents\Codex\mighty-persona…
+SHA256    0FA8770EC9A7EFA135521D3BC32EAE9DCFBF51535107822A9A9C81C1C83327E1 C:\Users\user\Documents\Codex\mighty-persona…

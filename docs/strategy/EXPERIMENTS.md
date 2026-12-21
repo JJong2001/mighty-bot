@@ -76,3 +76,8 @@
 | 플래그 | 기본값 | 범위 |
 |---|---|---|
 | `mighty.experimental.jointContractPlanning` | OFF | 5인·공개 잔고·바닥 확인 뒤 공약/버림/프렌드/초구 비교. 입찰용 중첩 없음. [E02 검증](../testing/fifteen-fight/e02-joint-contract-planning.md) |
+
+
+## E03: 준비 평가 결과 재사용
+
+새 실전 전략 스위치 없음. E02가 켜진 같은 준비 요청 내부의 완결된 경량 재생만 재사용하고, E02는 계속 기본 OFF다. E02 구현과 비교하려면 검증 JVM에서 `mighty.verification.originalPreparationBank=true`, `mighty.verification.disablePreparationReuse=true`, `mighty.verification.disablePreparationDedup=true`를 함께 준다. [정확도·성능 자료](../testing/fifteen-fight/e03-preparation-replay.md).
