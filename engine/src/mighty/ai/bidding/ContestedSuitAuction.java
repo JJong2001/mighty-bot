@@ -561,7 +561,8 @@ public final class ContestedSuitAuction {
         && bid.equals(observed.get(0).offered()) && bid.points() == 16 && bid.trump() != Trump.NO_TRUMP
         && view.bidding().history().stream()
             .filter(e -> e.seat().equals(rival) && e.action() instanceof BidOffer).count() == 1;
-    var responses = jokerDefense ? AuctionContinuation.lightPolicy(view.self()) : null;
+    boolean rebidPaths = defense && guard && NoTrumpRebidPaths.enabled();
+    var responses = jokerDefense || rebidPaths ? AuctionContinuation.lightPolicy(view.self()) : null;
     int targetPairs = namedKingCounter ? NAMED_COUNTER_MAX_PAIRS : CONTEST_MAX_PER_PROFILE;
     // The dedicated pressure/defense sampler already models this public response.
     // Do not replace its supported draws with a second, uncalibrated prior.
@@ -613,7 +614,7 @@ public final class ContestedSuitAuction {
       for (var action : totals.keySet()) {
         if (Thread.currentThread().isInterrupted()) throw new CancellationException();
         if (deadline - System.nanoTime() <= 0) return new StandingComparison(best, byProfile);
-        var auction = jokerDefense ? AuctionContinuation.finish(view, action, hands, responses)
+        var auction = responses != null ? AuctionContinuation.finish(view, action, hands, responses)
             : AuctionContinuation.allPass(view, action);
         settlements.put(action, playQuickAward(view, auction, order, hands, kitty, service));
       }
@@ -1334,9 +1335,13 @@ public final class ContestedSuitAuction {
     try {
       // 공개 전환은 열 장으로 정하고, 가상 바닥에서는 그 공약의 준비만 근사합니다.
       var offered = award.contract();
-      var before = holdContract ? offered : PreparationPlanner.beforePublicBid(
-          BiddingHand.from(hands.get(award.declarer())), offered, offered, award.declarer(), history)
-          .orElse(offered);
+      var before = holdContract ? offered
+          : award.declarer().equals(view.self()) && NoTrumpRebidPaths.enabled()
+              && NoTrumpRebidPaths.matchesAward(offered, award.declarer(), history)
+          ? quickBeforeKitty(hands.get(award.declarer()), offered, award.declarer(), history)
+          : PreparationPlanner.beforePublicBid(
+              BiddingHand.from(hands.get(award.declarer())), offered, offered, award.declarer(), history)
+              .orElse(offered);
       if (!before.equals(offered)) round.reviseContract(award.declarer(), before);
       round.takeKitty(award.declarer());
     } finally {
@@ -1358,6 +1363,12 @@ public final class ContestedSuitAuction {
         AuctionDiagnostics.end(AuctionDiagnostics.Phase.DISCARD, discardStart);
       }
       return settleAward(view, service, auction, round);
+    }
+  }
+
+  private static Bid quickBeforeKitty(List<Card> cards, Bid award, Seat seat, List<PublicBid> history) {
+    try (var preparing = ChipEvaluation.preparing(seat)) {
+      return SAMPLED_PREPARATION.beforeKittyContract(cards, award, award, seat, history);
     }
   }
 

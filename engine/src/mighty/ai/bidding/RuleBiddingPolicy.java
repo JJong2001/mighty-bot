@@ -336,6 +336,17 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (legal.isEmpty()) return BidPass.INSTANCE;
     var standing = view.bidding().highestBid();
     Bid publicBid = standing.map(entry -> ((BidOffer) entry.action()).bid()).orElse(null);
+    if (NoTrumpRebidPaths.enabled() && standing.isPresent() && view.hand().size() == 10
+        && view.bidding().participants().format() == mighty.game.deal.DealFormat.FIVE_PLAYER_OPENING
+        && defendingFifteenNoTrump(view, standing.get())) {
+      var established = defenseOffers(view, hand, EarlyAuctionPlan.assess(hand), legal);
+      if (NoTrumpRebidPaths.eligible(hand) || established.contains(new BidOffer(NoTrumpRebidPaths.SIXTEEN))) {
+        var options = NoTrumpRebidPaths.offers(hand, legal, established);
+        logCandidates(options);
+        return ContestedSuitAuction.evaluateDefense(
+            view, standing.get(), options, fallback, deadline, shorten).choice();
+      }
+    }
     if (publicBid != null && publicBid.points() >= 15
         && view.bidding().participants().format() == mighty.game.deal.DealFormat.SIX_PLAYER_OPENING) {
       // 첫 육마는 아직 플레이할 다섯 자리와 바닥 세 장이 확정되지 않았습니다.

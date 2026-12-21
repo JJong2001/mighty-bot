@@ -65,6 +65,9 @@ public final class PreparationPlanner {
         .filter(
             bid -> ContractChangeRules.canChange(awarded, current, bid, GamePhase.BEFORE_KITTY));
     planned.ifPresent(candidates::add);
+    var rebidRoute = NoTrumpRebidPaths.beforeKitty(hand, awarded, current, self, auction,
+        DiscardCandidateComparison.relativeAuction(self, auction), planned);
+    if (rebidRoute.isPresent()) return rebidRoute.orElseThrow();
     java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
         () -> "BEFORE_KITTY candidates=" + candidates);
     boolean fifteenNoTrump = FIFTEEN_NO_TRUMP.equals(awarded) && FIFTEEN_NO_TRUMP.equals(current);

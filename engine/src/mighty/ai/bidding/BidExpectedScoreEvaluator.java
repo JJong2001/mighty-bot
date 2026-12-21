@@ -211,6 +211,74 @@ public final class BidExpectedScoreEvaluator {
     return totalSettlement;
   }
 
+  private static final int REBID_CONVERSION_PAIRS = 6;
+  private record ConversionKey(List<Card> hand, Bid awarded, List<Bid> routes,
+      List<PublicBid> auction, ChipEvaluation.Frame ledger, boolean contextual) {}
+  private static final Map<ConversionKey, Bid> CONVERSION_CACHE = new ConcurrentHashMap<>();
+
+  static Bid bestRebidConversion(BiddingHand hand, Bid awarded, List<Bid> routes,
+      List<PublicBid> auction) {
+    var own = DeckFactory.create().stream().filter(hand::contains).toList();
+    var existing = ChipEvaluation.current();
+    if (existing != null && existing.table().active().size() != 5) return routes.get(0);
+    try (var roundOnly = ChipEvaluation.roundOnly()) {
+      var key = new ConversionKey(own, awarded, List.copyOf(routes), List.copyOf(auction),
+          ChipEvaluation.cacheKey(), AuctionDealWeights.contextualEnabled());
+      if (CONVERSION_CACHE.size() > 256) CONVERSION_CACHE.clear();
+      return CONVERSION_CACHE.computeIfAbsent(key, BidExpectedScoreEvaluator::compareConversions);
+    }
+  }
+
+  private static Bid compareConversions(ConversionKey key) {
+    var rng = new Random(java.util.Objects.hash("before-kitty-16NT", key.hand(), key.auction()));
+    var pool = new ArrayList<>(DeckFactory.create());
+    pool.removeAll(key.hand());
+    var deals = new ArrayList<Map<Seat, List<Card>>>();
+    var allocations = new ArrayList<List<Card>>();
+    for (int i = 0; i < REBID_CONVERSION_PAIRS; i++) {
+      Collections.shuffle(pool, rng);
+      allocations.add(List.copyOf(pool));
+      var table = new java.util.HashMap<Seat, List<Card>>();
+      table.put(DECLARER, key.hand());
+      for (int seat = 1; seat < 5; seat++) {
+        int offset = 3 + (seat - 1) * 10;
+        table.put(new Seat(seat), List.copyOf(pool.subList(offset, offset + 10)));
+      }
+      deals.add(Map.copyOf(table));
+    }
+    var weights = AuctionDealWeights.hybridFrom(key.auction(), DECLARER)
+        .softenedWeights(deals).probabilities();
+    var scores = new java.util.LinkedHashMap<Bid, List<Double>>();
+    for (var route : key.routes()) {
+      var samples = new ArrayList<Double>();
+      for (int i = 0; i < allocations.size(); i++) {
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+        var allocation = allocations.get(i);
+        var kitty = allocation.subList(0, 3);
+        var opponents = allocation.subList(3, 43);
+        try (var synthetic = ChipEvaluation.synthetic();
+            var draw = ChipEvaluation.withDraw(opponents, kitty)) {
+          var round = createRound(key.hand(), key.awarded(), kitty, opponents, key.auction());
+          if (!route.equals(key.awarded())) round.reviseContract(DECLARER, route);
+          round.takeKitty(DECLARER);
+          var view = round.discardView(DECLARER);
+          var plan = PREPARATION_PLANNER.chooseSampled(view, round.contractHistory());
+          plan = PREPARATION_PLANNER.withMidToss(view, round.contractHistory(), plan, true);
+          double score = PreparedRoundEvaluator.playPrepared(round, plan).settlement();
+          samples.add(score * weights.get(i) * allocations.size());
+        }
+      }
+      scores.put(route, List.copyOf(samples));
+    }
+    Bid best = key.routes().get(0);
+    for (var route : key.routes().subList(1, key.routes().size())) {
+      if (mighty.ai.evaluation.PairedSettlementComparison.hasClearGain(scores.get(best), scores.get(route))) {
+        best = route;
+      }
+    }
+    return best;
+  }
+
   static Bid sampledBeforeKitty(List<Card> own, Bid contract) {
     return PreparationPlanner.beforePublicBid(
             BiddingHand.from(own), contract, contract, DECLARER, List.of())
