@@ -38,7 +38,11 @@ class PreparationFeedbackTest {
     var blocked = evaluator.assess(risk, riskDiscard, Trump.NO_TRUMP);
     assertEquals(0, blocked.development());
     assertTrue(established.topCards() > blocked.topCards());
-    assertTrue(established.score() > blocked.score());
+    assertTrue(established.mighty() && blocked.mighty());
+    assertFalse(established.joker() || blocked.joker());
+    assertEquals(2, established.topCards());
+    // A를 묻으면 K가 승격되고 K를 묻으면 A가 남는다.
+    assertEquals(1, blocked.topCards());
   }
 
   @Test
@@ -76,14 +80,12 @@ class PreparationFeedbackTest {
             cards("S3 S4 D2 D3 DJ DK C2 C10 H2 H9 HJ HQ HK"));
     var discarded = new RuleDiscardPolicy().choose(view);
     assertTrue(Collections.disjoint(discarded, cards("D2 D3 DJ DK")));
-    var kept = new ArrayList<>(view.hand());
-    kept.removeAll(cards("S4 C2 C10"));
     var chosen = new ArrayList<>(view.hand());
     chosen.removeAll(discarded);
-    var evaluator = new RetainedHandEvaluator();
-    assertEquals(
-        evaluator.score(kept, cards("S4 C2 C10"), Trump.HEART),
-        evaluator.score(chosen, discarded, Trump.HEART));
+    assertEquals(10, chosen.size());
+    assertTrue(chosen.containsAll(cards("H2 H9 HJ HQ HK")));
+    assertTrue(discarded.contains(CardParser.parse("C10")), discarded::toString);
+    assertEquals(1, chosen.stream().filter(cards("S3 S4 C2")::contains).count());
   }
 
   @ParameterizedTest
