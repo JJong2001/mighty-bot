@@ -966,6 +966,21 @@ final class DiscardPlanExplorer {
         if (line.developable() && (!prune || line.loose() > 1 && line.tops() < 3)
             || line == main && line.blockers() > 0 && line.blockers() <= 3) {
           var side = line == main ? null : line.suit();
+          if (Boolean.getBoolean("mighty.experimental.noTrumpNamedAcePromotion")
+              && nt && view.contract().points() >= 16 && view.contract().points() < Bid.MAX_POINTS
+              && mighty && joker && line == main && main.size() >= 5 && main.blockers() == 2
+              && main.outside().get(0).rank() == Rank.ACE
+              && main.outside().get(1).rank() == Rank.KING
+              && main.high().rank() == Rank.QUEEN && main.low().points() == 0
+              && !main.low().equals(gun)) {
+            var aceFriend = new CardFriend(main.outside().get(0));
+            for (var entry : sides) {
+              if (entry.tops() >= 1 && entry.high().rank() == Rank.ACE
+                  && !entry.high().equals(Rules.mighty(trump))) {
+                offer(Route.SIDE_ENTRY, entry.suit(), aceFriend, entry.high(), main.low(), false);
+              }
+            }
+          }
           if (line.blockers() == 1) {
             var blocker = line.outside().get(0);
             var helper = new CardFriend(blocker);

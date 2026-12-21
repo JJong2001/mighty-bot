@@ -39,6 +39,8 @@ final class DeclarerFollowStrategy {
     if (extraWinner.isPresent()) {
       return extraWinner.get();
     }
+    var namedAce = NamedAcePromotionLead.recover(position);
+    if (namedAce.isPresent()) return namedAce.get();
     var mainDevelopment = MightyReturnDevelopment.choose(position);
     if (mainDevelopment.isPresent()) return mainDevelopment.get();
     var mightyCandidate =

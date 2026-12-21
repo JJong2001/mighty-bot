@@ -51,6 +51,8 @@ final class DeclarerLeadStrategy {
       if (lead.isPresent())
         return new PlayDecision(lead.get(), "부기루의 외부 상위 한 장을 초구에 유도해 남은 점수카드의 승격을 노립니다.", true);
     }
+    var namedAce = NamedAcePromotionLead.choose(position);
+    if (namedAce.isPresent()) return namedAce.get();
     var followUp = NoTrumpOperations.useReservedJoker(position);
     if (followUp.isPresent()) return followUp.get();
     var solo = NoTrumpOperations.oneLossSolo(position);
