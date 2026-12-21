@@ -38,3 +38,25 @@
 기존 비교의 16노/직접 17♥ 양쪽 −120은 모든 실행 환경에서 재현되지 않았다. 원본 바닥은 ♣10·♦8·♣J. 같은 원본 배분을 기존 배포판과 수정 전 계열에서 재생했을 때 패스 +6, 16노 유지 +36(19점), 직접 17♥ → 20♣ → 20노 −120(10점)이었다.
 
 같은 ♦8·♥4·♠J를 묻고, ♥A 프렌드와 ♥5 초구까지 같았다. 16노에서는 프렌드가 ♥10을 돌려 주공이 ♥K로 받고 조커로 클로버를 한 차례 더 뺐다. 20노에서는 바닥 뒤 버림 단계에서 생긴 20♣ 신호가 ♣K 반환을 유도했다. 주공이 조커를 클로버에 보태며 ♣A가 잔존했고 결국 야당이 10점을 얻었다. 확인된 최초 결정 차이는 입찰 자체나 지정 프렌드가 아니라 `PreparationPlanner.choose`와 버림 전 공약 선언이다. 한 원본 배분이므로 높은 공약 일반을 금지하는 근거로는 쓰지 않는다.
+
+## 제한 테스트 및 재현
+
+임의 고정 정답 테스트가 아니라 일반 A와 마이티의 역할, 합법 후보, 적용 범위,
+바닥 공개 전 비교의 실제 호출 경로를 다섯 테스트로 검사한다. 기존 19개를 함께 실행해 24/24 통과했다.
+
+```powershell
+Push-Location engine
+.\gradlew.bat --offline test --tests '*NoTrumpRebidPathsTest' --tests '*FifteenNoTrumpDefenseTest' --tests '*ContractStagesTest' --tests '*AuctionContinuationTest'
+Pop-Location
+$d='docs/testing/fifteen-fight'
+$o='engine/build/rebid-paths'
+New-Item -ItemType Directory -Path $o -Force | Out-Null
+& "$env:JAVA_HOME/bin/javac.exe" -encoding UTF-8 -cp engine/build/classes/java/main -d $o "$d/RebidPathsReplay.java"
+& "$env:JAVA_HOME/bin/java.exe" "-Dmighty.study.rebidOutput=$o/exact.tsv" -cp "engine/build/classes/java/main;$o" mighty.ai.bidding.RebidPathsReplay "$d/rebid-paths-33.tsv" 0
+```
+
+마지막 숫자를 16으로 하면 원본별로 16개 조건부 배분을 추가한다. 다음 인수로
+쉼표 구분 시드 목록을 넘기면 원하는 손패만 실행한다. 같은 초기 행동·동일 정책인
+비교 경로는 한 번만 재생하고 로그에서 최초 행동으로 대응시킨다. 조건부 배분은
+독립 시드지만 현재 엔진의 16기루 수행/압박 평가를 만족시키는 표본이다. 실제 사람의 입찰
+성향을 대표하거나 12개 외의 독립 최초 손패 일반화를 대신하지 않는다.
