@@ -385,7 +385,6 @@ public final class ContestedSuitAuction {
       AtomicReference<BiddingAction> fallback, long deadline,
       PlayOrder order, ArrayList<Card> pool, Random random, List<CompletedDeal> completed) {
     var bid = ((BidOffer) standing.action()).bid();
-    var seats = view.bidding().participants().seats();
     Map<BidProfile, List<List<Card>>> deals = new EnumMap<>(BidProfile.class);
     for (var profile : BidProfile.values()) {
       deals.put(profile, new ArrayList<>());
@@ -431,46 +430,62 @@ public final class ContestedSuitAuction {
       if (!draws.isEmpty()) byProfile.put(profile, estimates(alternatives));
     });
     var totals = estimates(alternatives);
-    var service = RoundService.strategic();
     BiddingAction best = BidPass.INSTANCE;
-    for (int i = 0; i < limit && deadline - System.nanoTime() > 0; i++) {
-      Map<BidProfile, Map<BiddingAction, AuctionOutcome>> batch =
-          new EnumMap<>(BidProfile.class);
-      var paired = new ArrayList<CompletedDeal>();
-      for (var profile : byProfile.keySet()) {
-        var deck = deals.get(profile).get(i);
-        var hands = dealHands(seats, view.self(), view.hand(), standing.seat(), deck);
-        var outcomes = new LinkedHashMap<BiddingAction, AuctionOutcome>();
-        var kitty = List.copyOf(deck.subList(40, 43));
-        AuctionDiagnostics.count(AuctionDiagnostics.Counter.ACCEPTED, 1);
-        for (var action : totals.keySet()) {
-          if (Thread.currentThread().isInterrupted()) throw new CancellationException();
-          if (deadline - System.nanoTime() <= 0) return new StandingComparison(best, byProfile);
-          outcomes.put(
-              action, playQuickAward(view, AuctionContinuation.allPass(view, action), order, hands, kitty, service));
-        }
-        batch.put(profile, outcomes);
-        paired.add(new CompletedDeal(hands, kitty, Map.copyOf(outcomes)));
-      }
-      // 일부 후보만 끝났을 때는 직전의 균형 표본을 그대로 사용합니다.
-      for (var entry : batch.entrySet()) {
-        for (var action : totals.keySet()) {
-          var outcome = entry.getValue().get(action);
-          var result = outcome.result();
-          boolean allied =
-              onDeclarerTeam(result, view.self()) == onDeclarerTeam(result, standing.seat());
-          byProfile.get(entry.getKey()).get(action).add(result, outcome.settlement(), allied);
-          totals.get(action).add(outcome, allied);
+    var actions = List.copyOf(totals.keySet());
+    try (var trials = new AuctionTrials(deadline)) {
+      var pending = new java.util.ArrayDeque<java.util.concurrent.Future<CompletedDeal>>();
+      for (int i = 0; i < limit; i++) {
+        for (var profile : byProfile.keySet()) {
+          var deck = deals.get(profile).get(i);
+          pending.add(trials.submit(() -> playHigherDeal(view, standing, order, deck, actions)));
         }
       }
-      best = bestChoice(totals);
-      best = checkFriendAlternative(best, totals, BiddingHand.from(view.hand()), bid);
-      completed.addAll(paired);
-      AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, paired.size());
-      publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
-      if (i + 1 >= CONTEST_SCREEN_PER_PROFILE && clearlyAhead(best, totals)) break;
+      while (!pending.isEmpty()) {
+        Map<BidProfile, Map<BiddingAction, AuctionOutcome>> batch = new EnumMap<>(BidProfile.class);
+        var paired = new ArrayList<CompletedDeal>();
+        for (var profile : byProfile.keySet()) {
+          var deal = trials.await(pending.remove());
+          batch.put(profile, deal.outcomes());
+          paired.add(deal);
+        }
+        // 일부 후보만 끝났을 때는 직전의 균형 표본을 그대로 사용합니다.
+        for (var entry : batch.entrySet()) {
+          for (var action : totals.keySet()) {
+            var outcome = entry.getValue().get(action);
+            var result = outcome.result();
+            boolean allied =
+                onDeclarerTeam(result, view.self()) == onDeclarerTeam(result, standing.seat());
+            byProfile.get(entry.getKey()).get(action).add(result, outcome.settlement(), allied);
+            totals.get(action).add(outcome, allied);
+          }
+        }
+        best = bestChoice(totals);
+        best = checkFriendAlternative(best, totals, BiddingHand.from(view.hand()), bid);
+        completed.addAll(paired);
+        AuctionDiagnostics.count(AuctionDiagnostics.Counter.BASE_PAIRS, paired.size());
+        publish(fallback, best, AuctionDiagnostics.Choice.BASELINE, totals);
+        if (completed.size() >= CONTEST_SCREEN_PER_PROFILE * byProfile.size() && clearlyAhead(best, totals)) break;
+      }
+    } catch (java.util.concurrent.TimeoutException expired) {
+      // 완료 시각이 빠른 유형 또는 일부 후보만으로 결론을 갱신하지 않는다.
     }
     return new StandingComparison(best, byProfile);
+  }
+
+  private static CompletedDeal playHigherDeal(BiddingView view, PublicBid standing, PlayOrder order,
+      List<Card> deck, List<BiddingAction> actions) {
+    var seats = view.bidding().participants().seats();
+    var hands = dealHands(seats, view.self(), view.hand(), standing.seat(), deck);
+    var kitty = List.copyOf(deck.subList(40, 43));
+    var service = RoundService.strategic();
+    var outcomes = new LinkedHashMap<BiddingAction, AuctionOutcome>();
+    AuctionDiagnostics.count(AuctionDiagnostics.Counter.ACCEPTED, 1);
+    for (var action : actions) {
+      if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+      outcomes.put(action, playQuickAward(view, AuctionContinuation.allPass(view, action),
+          order, hands, kitty, service));
+    }
+    return new CompletedDeal(hands, kitty, Map.copyOf(outcomes));
   }
 
   private record ObservedBid(Bid previous, Bid offered) {}

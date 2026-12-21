@@ -3,11 +3,43 @@ package mighty.ai.bidding;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import mighty.game.Seat;
 import mighty.game.bidding.*;
+import mighty.game.round.ChipEvaluation;
 import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
 class AuctionDiagnosticsTest {
+  @Test
+  void independentDealsSharePublicLedgerAndTraceButNotTheCallerThread() throws Exception {
+    var self = new Seat(0);
+    var table = new ChipEvaluation.Table(List.of(self), Map.of(self, 27), 3);
+    var trace = new AuctionDiagnostics();
+    AuctionDiagnostics.enter(trace);
+    try (var scoring = ChipEvaluation.bind(table, self);
+        var trials = new AuctionTrials(System.nanoTime() + TimeUnit.SECONDS.toNanos(5))) {
+      var caller = Thread.currentThread();
+      var frame = ChipEvaluation.current();
+      var check = trials.submit(() -> Thread.currentThread() != caller
+          && AuctionDiagnostics.active() == trace && ChipEvaluation.current() == frame);
+      assertTrue(trials.await(check));
+      assertSame(frame, ChipEvaluation.current());
+    } finally {
+      AuctionDiagnostics.exit();
+    }
+  }
+
+  @Test
+  void expiredBatchCannotContributeAnAction() {
+    try (var trials = new AuctionTrials(System.nanoTime())) {
+      var late = trials.submit(() -> fail("expired trial ran"));
+      assertThrows(TimeoutException.class, () -> trials.await(late));
+    }
+  }
+
 
   @Test
   void separatesOmittedOffersFromUnselectedAndTimedOutOffers() {
