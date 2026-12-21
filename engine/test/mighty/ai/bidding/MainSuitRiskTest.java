@@ -56,6 +56,22 @@ class MainSuitRiskTest {
     assertFalse(MainSuitRisk.collapsed(result(Trump.NO_TRUMP, 4), tricks));
   }
 
+  @Test void oneCollapseRequiresGainsOutsideTheLargestWin() {
+    var pass = new ContestedSuitAuction.Estimate();
+    var bid = new ContestedSuitAuction.Estimate();
+    var offer = new BidOffer(new Bid(16, Trump.NO_TRUMP));
+    var hand = BiddingHand.from(CardParser.parseList("SA SK SJ S3 CA CK C7 HA H3 JK"));
+    var totals = Map.<BiddingAction, ContestedSuitAuction.Estimate>of(BidPass.INSTANCE, pass, offer, bid);
+    pass.sampleSettlements.addAll(List.of(0, 0, 0, 0, 0, 0));
+    bid.sampleSettlements.addAll(List.of(-24, 8, 8, 8, 8, 80));
+    bid.bidderIsAlly().settlement = 88;
+    bid.risk.record(true, result(Trump.NO_TRUMP, 12));
+    assertEquals(offer, ContestedSuitAuction.confirmedDefense(totals, hand));
+    bid.sampleSettlements.set(0, -32);
+    bid.bidderIsAlly().settlement = 80;
+    assertEquals(BidPass.INSTANCE, ContestedSuitAuction.confirmedDefense(totals, hand));
+  }
+
   @Test void dualControlDoesNotOverrideCollapsedBackRun() {
     var pass = new ContestedSuitAuction.Estimate();
     var bid = new ContestedSuitAuction.Estimate();

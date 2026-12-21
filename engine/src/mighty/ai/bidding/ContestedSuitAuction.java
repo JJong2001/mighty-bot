@@ -648,8 +648,11 @@ public final class ContestedSuitAuction {
       var estimate = entry.getValue();
       if (estimate.sampleSettlements.size() != count || estimate.risk.hasCollapsedBackRun()
           || estimate.total() <= totals.get(best).total()) continue;
-      // Only relax the paired test on a full sample with no observed main-suit collapse.
-      if (strictPaired || count < CONTEST_MAX_PER_PROFILE || !hand.hasJoker() || estimate.risk.hasCollapse()) {
+      boolean robustDefense = offer.bid().trump() == Trump.NO_TRUMP
+          && hand.hasMighty(Trump.NO_TRUMP) && !estimate.risk.needsConfirmationOver(new MainSuitRisk())
+          && estimate.gainsWithoutWindfalls(pass);
+      if (strictPaired || count < CONTEST_MAX_PER_PROFILE || !hand.hasJoker()
+          || (estimate.risk.hasCollapse() && !robustDefense)) {
         if (!estimate.confirmsRaiseOver(pass)) continue;
       } else if (!hand.hasMighty(offer.bid().trump())) {
         double largest = 0;
@@ -1059,6 +1062,20 @@ public final class ContestedSuitAuction {
     private final Outcomes bidderIsAlly = new Outcomes();
     private final Outcomes bidderIsOpponent = new Outcomes();
     final List<Number> sampleSettlements = new ArrayList<>();
+    private final java.util.BitSet soloWins = new java.util.BitSet();
+
+    boolean gainsWithoutWindfalls(Estimate pass) {
+      double net = 0;
+      double largest = 0;
+      for (int i = 0; i < sampleSettlements.size(); i++) {
+        double gain = sampleSettlements.get(i).doubleValue()
+            - pass.sampleSettlements.get(i).doubleValue();
+        if (soloWins.get(i) && gain > 0) continue;
+        net += gain;
+        largest = Math.max(largest, gain);
+      }
+      return net > (soloWins.isEmpty() ? largest : 0);
+    }
 
     Outcomes bidderIsAlly() {
       return bidderIsAlly;
@@ -1073,6 +1090,9 @@ public final class ContestedSuitAuction {
     }
 
     void add(RoundResult result, double settlement, boolean allied) {
+      if (result.succeeded() && result.friend().isEmpty() && settlement > 0) {
+        soloWins.set(sampleSettlements.size());
+      }
       (allied ? bidderIsAlly : bidderIsOpponent).add(result, settlement);
       sampleSettlements.add(settlement);
     }
