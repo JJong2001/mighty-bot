@@ -29,4 +29,10 @@
 - 15기루의 진짜 문양, 약한 패, 다른 주력을 숨긴 패는 서로 다른 조건이다. 분류된 손패의 비중과 사람이 실제로 거짓을 선택할 조건부 확률을 구별한다.
 - 패스 후 내가 강한 프렌드가 되는 경우도 이득일 수 있다. 특정 좌석의 칩만 보고 자동 인상하거나 패스하지 않는다.
 
+### 곱노에 덜트로 응수하는 경우
+
+상대가 닷노 → 엿노 → 곱노, 내가 엿트 → 곱트로 경쟁하고 나머지 세 사람이 패스했다. 내 패가 트 KQJT9876과 끌 A3이면 덜트로 응수한다. 트가 여덟 장 연속이고 밖에 남은 트 상위는 A 한 장이다. 끌 A도 별도로 있다. 마이티와 조커가 모두 없다는 이유만으로 이 응수를 배제하면 안 된다. 이 사례로 첫 입찰 덜트나 모든 여덟 장 기루의 상한을 정하지 않는다.
+
+[HeartContestTest](../../engine/test/mighty/ai/bidding/HeartContestTest.java)는 응수자의 선택을 확인한다. 이후 곱노를 불렀던 사람이 덜노와 홉삽 중 무엇을 할지는 [별도 비교 실험](../../engine/test/mighty/ai/bidding/PendingAuctionComparisonTest.java)이다. 상대 패를 고정한 실험으로 그런 상대를 만날 확률을 추정할 수 없다.
+
 관련 코드 — [RuleBiddingPolicy.java](../../engine/src/mighty/ai/bidding/RuleBiddingPolicy.java), [ContestedSuitAuction.java](../../engine/src/mighty/ai/bidding/ContestedSuitAuction.java), [AuctionContinuation.java](../../engine/src/mighty/ai/bidding/AuctionContinuation.java). [검증 기록](EXPERIMENTS.md)도 함께 본다.
