@@ -626,15 +626,15 @@ final class HonorGambleTrial {
   }
 
   private static double suitSupport(List<Card> hand, mighty.model.Trump trump) {
-    double strength = 1;
-    for (Card card : hand) {
-      if (card instanceof StandardCard s && trump.matches(s.suit())) {
-        strength += 1 + Math.max(0, s.rank().value() - 10);
-      } else if (trump == mighty.model.Trump.NO_TRUMP && card.points() > 0) {
-        strength += 1;
-      }
+    // 가상 패의 노기루는 즉시 회수할 일반 탑, 기루는 상위 소진 후 남을 수 있는
+    // 장수로 비교한다. 특수카드를 문양마다 중복해서 세지 않는다.
+    int winners = 0;
+    for (var suit : mighty.model.Suit.values()) {
+      if (trump != mighty.model.Trump.NO_TRUMP && !trump.matches(suit)) continue;
+      var control = mighty.ai.analysis.HoldingControl.analyze(hand, List.of(), trump, suit);
+      winners += trump == mighty.model.Trump.NO_TRUMP ? control.topRun() : control.possibleWinners();
     }
-    return strength;
+    return Math.max(1, winners);
   }
 
   private static Optional<RoundState> position(View view, Deal deal, List<PublicPlay> past) {
