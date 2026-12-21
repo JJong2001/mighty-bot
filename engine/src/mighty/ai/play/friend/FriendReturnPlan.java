@@ -50,11 +50,12 @@ final class FriendReturnPlan {
           || (view.contract().trump().matches(suit) && !trumpReturn(view, facts).continues())) {
         continue;
       }
-      return Optional.of(
-          new PlayDecision(
-              PlaySupport.highest(returning), "공개된 운영·요청 문양을 높은 카드부터 반환해 주공에게 서열을 알립니다."));
+      var ordinaryReturn = PlaySupport.highest(returning);
+      return NoTrumpFallbackReturn.choose(view, facts, ordinary, Optional.of(ordinaryReturn))
+          .or(() -> Optional.of(new PlayDecision(ordinaryReturn,
+              "공개된 운영·요청 문양을 높은 카드부터 반환해 주공에게 서열을 알립니다.")));
     }
-    return Optional.empty();
+    return NoTrumpFallbackReturn.choose(view, facts, ordinary, Optional.empty());
   }
 
   static Optional<PlayDecision> developedSide(View view, PlayFacts facts, List<Action> ordinary) {
