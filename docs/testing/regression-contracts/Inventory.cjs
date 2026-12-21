@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const [build, output, reference] = process.argv.slice(2);
 if (!build || !output) throw Error('node Inventory.cjs <engine build directory> <output.csv> [reference.csv]');
+if (reference && path.resolve(output).toLowerCase() === path.resolve(reference).toLowerCase())
+  throw Error('비교 출력은 기준 파일과 다른 경로를 지정하세요.');
 
 function category(cls, method) {
   const name = cls.split('.').at(-1);
@@ -10,6 +12,8 @@ function category(cls, method) {
     return '비교 실험';
   if (name === 'NoTrumpClubKingDiscardTest' && method === 'keepsClubKingAndCallsClubAceOnTheSameCandidate')
     return '판단 보류';
+  if (name === 'NoTrumpClubKingDiscardTest' && method === 'preservesTheSameCallRouteRegardlessOfTheUnresolvedRaise'
+      || name === 'HeartContestTest' || name === 'LongTrumpRiskTest') return '전략 원칙';
   if (/^mighty\.(game|data|application)\.|^mighty\.CardTest$/.test(cls)
       || /^(DealSpace|HoldingControl|BiddingHand|SuitHolding|AuctionDiagnostics|RuleBiddingTimeout|PairedSettlementComparison|ConditionalDeal|ReturnStratifiedDeals|InferenceRoundLegality|PreparationExecutionParity)Test$/.test(name))
     return '규칙·기반';
