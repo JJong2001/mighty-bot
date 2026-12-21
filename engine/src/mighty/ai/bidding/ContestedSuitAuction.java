@@ -563,7 +563,11 @@ public final class ContestedSuitAuction {
             .filter(e -> e.seat().equals(rival) && e.action() instanceof BidOffer).count() == 1;
     var responses = jokerDefense ? AuctionContinuation.lightPolicy(view.self()) : null;
     int targetPairs = namedKingCounter ? NAMED_COUNTER_MAX_PAIRS : CONTEST_MAX_PER_PROFILE;
-    boolean contextual = observed.stream().anyMatch(e -> e.competitive() && e.offered().equals(bid));
+    // The dedicated pressure/defense sampler already models this public response.
+    // Do not replace its supported draws with a second, uncalibrated prior.
+    // Keep contextual coverage for ordinary competition lacking that model.
+    boolean contextual = !modelPressure
+        && observed.stream().anyMatch(e -> e.competitive() && e.offered().equals(bid));
     for (int attempt = 0; attempt < CONTEST_DRAW_LIMIT && completed < targetPairs
         && deadline - System.nanoTime() > 0; attempt++) {
       if (Thread.currentThread().isInterrupted()) throw new CancellationException();
