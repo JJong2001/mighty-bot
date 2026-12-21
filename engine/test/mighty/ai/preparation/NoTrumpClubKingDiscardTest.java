@@ -22,18 +22,47 @@ class NoTrumpClubKingDiscardTest {
   private static final Bid NO_TRUMP = new Bid(17, Trump.NO_TRUMP);
   private static final String HAND = "D6 C3 H4 H8 HQ HA DA HJ CK D9 C9 H7 SA";
 
-  @Test
-  void keepsClubKingAndCallsClubAceOnTheSameCandidate() {
-    var awarded = new Bid(16, Trump.HEART);
-    var history = List.of(awarded, NO_TRUMP);
+  private static final Bid AWARDED = new Bid(16, Trump.HEART);
+
+  private static DiscardView afterConversion() {
     var auction = List.of(
         new PublicBid(new Seat(4), new BidOffer(new Bid(15, Trump.SPADE))),
         new PublicBid(new Seat(0), BidPass.INSTANCE),
         new PublicBid(new Seat(1), BidPass.INSTANCE),
-        new PublicBid(DECLARER, new BidOffer(awarded)),
+        new PublicBid(DECLARER, new BidOffer(AWARDED)),
         new PublicBid(new Seat(3), BidPass.INSTANCE),
         new PublicBid(new Seat(4), BidPass.INSTANCE));
-    var view = new DiscardView(DECLARER, NO_TRUMP, CardParser.parseList(HAND), auction);
+    return new DiscardView(DECLARER, NO_TRUMP, CardParser.parseList(HAND), auction);
+  }
+
+  @Test
+  void preservesTheSameCallRouteRegardlessOfTheUnresolvedRaise() {
+    var view = afterConversion();
+    var selected = new PreparationPlanner().choose(view, AWARDED, List.of(AWARDED, NO_TRUMP));
+    assertTrue(List.of(NO_TRUMP, new Bid(20, Trump.NO_TRUMP)).contains(selected.contract()));
+    assertCallRoute(selected);
+    var candidate = new DiscardPlanExplorer().explore(view, AWARDED).stream()
+        .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> p.contract().equals(NO_TRUMP) && p.friend().equals(selected.friend())
+            && p.discarded().containsAll(selected.discarded())
+            && p.openingLead().equals(selected.openingLead()) && p.secondLead().equals(selected.secondLead()))
+        .findFirst().orElseThrow();
+    assertCallRoute(candidate);
+  }
+
+  private static void assertCallRoute(PreparationPlan plan) {
+    assertEquals(3, plan.discarded().size());
+    assertTrue(plan.discarded().containsAll(CardParser.parseList("D6 D9 C9")));
+    assertEquals(new CardFriend(CardParser.parse("CA")), plan.friend());
+    assertEquals(CardParser.parse("DA"), plan.openingLead().orElseThrow());
+    assertEquals(CardParser.parse("C3"), plan.secondLead().orElseThrow());
+  }
+
+  @Test
+  void keepsClubKingAndCallsClubAceOnTheSameCandidate() {
+    var awarded = AWARDED;
+    var history = List.of(awarded, NO_TRUMP);
+    var view = afterConversion();
     var plan = new PreparationPlanner().choose(view, awarded, history);
 
     assertEquals(NO_TRUMP, plan.contract(), () -> "Live preparation chose " + plan + routeDiagnostic(view, awarded));
