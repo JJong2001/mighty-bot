@@ -62,7 +62,7 @@ final class OppositionPointCapture {
   }
 
   /** 주공의 낮은 사이드 리드에는 짧은 점수 묶음의 작은 승리 카드로 압박합니다. */
-  static Optional<PlayDecision> attackLowLead(View view, PlayFacts facts) {
+  static Optional<PlayDecision> attackLowLead(View view, PlayFacts facts, List<Action> legal) {
     var lead = view.trick().get(0);
     var winner = facts.currentWinner().orElseThrow();
     var suit = facts.conditions().leadSuit();
@@ -89,6 +89,7 @@ final class OppositionPointCapture {
       return Optional.empty();
     }
     return PlaySupport.ordinary(facts.winningActions(), view).stream()
+        .filter(legal::contains)
         .filter(action -> holding.contains(action.card()) && action.card().points() > 0)
         // 최고 수비까지 소모하지 않고, 중간 점수로 뒤 프렌드의 값싼 승리를 막습니다.
         .filter(

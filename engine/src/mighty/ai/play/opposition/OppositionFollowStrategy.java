@@ -76,7 +76,7 @@ final class OppositionFollowStrategy {
     if (jokerSupport.isPresent()) {
       return jokerSupport.get();
     }
-    var lowLeadAttack = OppositionPointCapture.attackLowLead(view, facts);
+    var lowLeadAttack = OppositionPointCapture.attackLowLead(view, facts, legal);
     if (lowLeadAttack.isPresent()) {
       return lowLeadAttack.get();
     }

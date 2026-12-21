@@ -74,6 +74,26 @@ class OppositionPointInvestmentTest {
     assertEquals("H2", ActionConverter.encode(policy.choose(updated)));
   }
 
+  @Test
+  void lowLeadPressureCannotReintroduceACardFilteredForMightyCapture() {
+    // Public fifth trick from a contract trial while replaying deal 19409727.
+    var view = observation(new String[] {
+        "low-lead-mighty-filter", "SA", "3", "OPPOSITION", "20:NO_TRUMP", "0",
+        "CardFriend[card=JK]", "RevealedFriend[seat=Seat[index=4]]",
+        "H8 C5 S4 SA SJ S10", "",
+        "0=15:NO_TRUMP 1=16:HEART 2=PASS 3=PASS 4=PASS 0=16:NO_TRUMP 1=PASS",
+        "16:NO_TRUMP 20:NO_TRUMP 20:DIAMOND 20:NO_TRUMP",
+        "0=SK 1=S8 2=S2 3=S6 4=S5 0=D2 1=D7 2=D5 3=C2 4=JK "
+            + "4=D9 0=D10 1=DJ 2=D4 3=CQ 1=H4 2=HJ 3=H2 4=D3 0=HA",
+        "0=S9 1=S7 2=H5"
+    });
+    var policy = new RulePlayPolicy();
+    assertEquals("SA", ActionConverter.encode(policy.chooseForContractTrial(view)));
+    assertEquals("SA", ActionConverter.encode(policy.choose(view)));
+  }
+
+
+
   private List<String[]> observedRows() throws Exception {
     try (var reader = new BufferedReader(new InputStreamReader(Objects.requireNonNull(
         getClass().getResourceAsStream("/af-point-investment.tsv")), StandardCharsets.UTF_8))) {
