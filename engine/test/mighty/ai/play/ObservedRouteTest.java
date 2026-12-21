@@ -26,6 +26,55 @@ class ObservedRouteTest {
   }
 
   @Test
+  void ruffTheReturnThenGiveTheFriendAnotherRuffOpportunity() {
+    var trump = Trump.SPADE;
+    var first = row(1, trump, p(0, "H5"), p(1, "SJ"), p(2, "H2"), p(3, "H3"), p(4, "H4"));
+    var clubs = List.of(p(1, "C10"), p(2, "CJ"), p(3, "CQ"), p(4, "CA"));
+    var turn = view(0, 0, trump, 16, "S4 S7 S9 SQ DA H6 H7 HJ JK", "C4 C6 DK",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), List.of(first), clubs);
+    var second = row(2, trump, clubs.get(0), clubs.get(1), clubs.get(2), clubs.get(3), p(0, "S4"));
+    var lead = view(0, 0, trump, 16, "S7 S9 SQ DA H6 H7 HJ JK", "C4 C6 DK",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), List.of(first, second), List.of());
+    var policy = new RulePlayPolicy();
+    for (var a : List.of(policy.choose(turn), policy.chooseForContractTrial(turn)))
+      assertTrue(a.card() instanceof StandardCard c && c.suit() == Suit.SPADE && c.points() == 0,
+          a.toString());
+    for (var a : List.of(policy.choose(lead), policy.chooseForContractTrial(lead)))
+      assertTrue(a.card() instanceof StandardCard c && c.suit() == Suit.HEART && c.points() == 0,
+          a.toString());
+  }
+
+  @Test
+  void lastOutsideTrumpBelongsToFriendAndCannotOverruff() {
+    var t = Trump.SPADE;
+    var history = List.of(
+        row(1, t, p(0, "H5"), p(1, "SJ"), p(2, "H2"), p(3, "H3"), p(4, "H4")),
+        row(2, t, p(1, "C10"), p(2, "CJ"), p(3, "CQ"), p(4, "CA"), p(0, "S4")),
+        row(3, t, new mighty.game.trick.PublicPlay(new Seat(0),
+            new mighty.game.action.JokerLead(Suit.SPADE)), p(1, "S2"), p(2, "SA"), p(3, "S3"), p(4, "S5")),
+        row(4, t, p(0, "S9"), p(1, "SK"), p(2, "S10"), p(3, "D2"), p(4, "D3")),
+        row(5, t, p(1, "S8"), p(2, "D4"), p(3, "D5"), p(4, "D6"), p(0, "S7")));
+    var v = view(0, 0, t, 16, "SQ DA H6 H7 HJ", "C4 C6 DK",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), history,
+        List.of(p(1, "C3"), p(2, "C7"), p(3, "C8"), p(4, "C9")));
+    var facts = new PlayFacts(v);
+    assertTrue(facts.locations().guaranteedInHand(new Seat(1), card("S6")));
+    assertFalse(facts.locations().guaranteedInHand(new Seat(2), card("S6")));
+    var policy = new RulePlayPolicy();
+    assertEquals(card("SQ"), policy.choose(v).card());
+    assertEquals(card("SQ"), policy.chooseForContractTrial(v).card());
+    var next = new ArrayList<>(history);
+    next.add(row(6, t, p(1, "C3"), p(2, "C7"), p(3, "C8"), p(4, "C9"), p(0, "SQ")));
+    var lead = view(0, 0, t, 16, "DA H6 H7 HJ", "C4 C6 DK",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), next, List.of());
+    assertEquals(card("H6"), policy.choose(lead).card());
+    var spent = view(0, 0, t, 16, "DA H6 H7 HJ", "C4 C6 S6",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(1)), next, List.of());
+    var exhausted = new PlayFacts(spent);
+    assertTrue(TrumpExchange.continueRuffs(spent, exhausted, exhausted.legalActions()).isEmpty());
+  }
+
+  @Test
   void noMightyOnEstablishedDeclarerRun() {
     var trump = Trump.DIAMOND;
     var history = List.of(
@@ -38,5 +87,10 @@ class ObservedRouteTest {
     var policy = new RulePlayPolicy();
     assertNotEquals(card("SA"), policy.choose(v).card());
     assertNotEquals(card("SA"), policy.chooseForContractTrial(v).card());
+    var earlier = view(3, 0, trump, 18, "SA S4 C8 C9 H7 H8 HK", "",
+        new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, history,
+        List.of(p(0, "D2"), p(1, "C6"), p(2, "S5")));
+    assertNotEquals(card("SA"), policy.choose(earlier).card());
+    assertNotEquals(card("SA"), policy.chooseForContractTrial(earlier).card());
   }
 }

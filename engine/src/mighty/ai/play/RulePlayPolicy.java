@@ -112,6 +112,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    var exchange = TrumpExchange.continueRuffs(view, facts, legal);
+    if (exchange.isPresent()) return exchange.orElseThrow();
     var unblock = FriendStrategy.unblock(view, facts, legal);
     if (unblock.isPresent()) return unblock.get();
     var draw = MightyDrawPlay.choose(view, facts, legal);
@@ -228,7 +230,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return FriendStrategy.unblock(view, facts, legal)
+    return TrumpExchange.continueRuffs(view, facts, legal)
+        .or(() -> FriendStrategy.unblock(view, facts, legal))
         .or(() -> MightyDrawPlay.choose(view, facts, legal))
         .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
         .or(() -> NoTrumpTossPlay.choose(view, facts, legal))
@@ -746,6 +749,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         legal = ordinary;
       }
     }
+    legal = TrumpExchange.reserveMighty(view, facts, legal);
     legal = TrumpRetention.withoutUndertrumps(view, facts, legal);
     if (view.role() == Role.OPPOSITION && !view.trick().isEmpty()) {
       return mighty.ai.play.opposition.OppositionStrategy.followCandidates(view, facts, legal);
