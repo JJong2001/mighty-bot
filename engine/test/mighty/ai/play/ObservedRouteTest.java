@@ -90,16 +90,17 @@ class ObservedRouteTest {
   void noMightyOnEstablishedDeclarerRun() {
     var trump = Trump.DIAMOND;
     var history = List.of(
-        row(1, trump, p(0, "DA"), p(1, "DQ"), p(2, "D3"), p(3, "D6"), p(4, "D8")),
-        row(2, trump, p(0, "DK"), p(1, "DJ"), p(2, "D9"), p(3, "C2"), p(4, "H3")),
-        row(3, trump, p(0, "D10"), p(1, "C7"), p(2, "S6"), p(3, "C5"), p(4, "H6")));
-    var v = view(4, 0, trump, 18, "SA S4 C8 C9 H7 H8 HK", "",
+        row(1, trump, p(0, "HA"), p(1, "H2"), p(2, "H4"), p(3, "H5"), p(4, "H9")),
+        row(2, trump, p(0, "DA"), p(1, "DQ"), p(2, "D3"), p(3, "D6"), p(4, "D8")),
+        row(3, trump, p(0, "DK"), p(1, "DJ"), p(2, "D9"), p(3, "C2"), p(4, "H3")),
+        row(4, trump, p(0, "D10"), p(1, "C7"), p(2, "S6"), p(3, "C5"), p(4, "H6")));
+    var v = view(4, 0, trump, 18, "SA S4 C8 C9 H8 HK", "",
         new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, history,
         List.of(p(0, "D2"), p(1, "C6"), p(2, "S5"), p(3, "S7")));
     var policy = new RulePlayPolicy();
     assertNotEquals(card("SA"), policy.choose(v).card());
     assertNotEquals(card("SA"), policy.chooseForContractTrial(v).card());
-    var earlier = view(3, 0, trump, 18, "SA S4 C8 C9 H7 H8 HK", "",
+    var earlier = view(3, 0, trump, 18, "SA S4 C8 C9 H8 HK", "",
         new CardFriend(card("SA")), UnrevealedFriend.INSTANCE, history,
         List.of(p(0, "D2"), p(1, "C6"), p(2, "S5")));
     assertNotEquals(card("SA"), policy.choose(earlier).card());

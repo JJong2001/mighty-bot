@@ -74,7 +74,7 @@ class ObservationReuseTest {
             4,
             Trump.NO_TRUMP,
             17,
-            "HK H2 C2 C3 C4 D2 D3 S2 S3",
+            "HK H2 S8 S9 S10 D2 D3 S2 S3",
             "HA D7 D8",
             friend,
             status,
@@ -86,7 +86,7 @@ class ObservationReuseTest {
             4,
             Trump.NO_TRUMP,
             17,
-            "HK H2 C2 C3 C4 D2 D3 S2 S3",
+            "HK H2 S8 S9 S10 D2 D3 S2 S3",
             "H7 D7 D8",
             friend,
             status,
@@ -95,6 +95,8 @@ class ObservationReuseTest {
     var a = new PlayFacts(safe);
     var b = new PlayFacts(blocked);
     var discard = p(4, "H2").action();
+    assertTrue(a.legalActions().contains(discard));
+    assertTrue(b.legalActions().contains(discard));
     assertEquals(0, a.resources().forcedPointExposure(discard));
     assertEquals(1, b.resources().forcedPointExposure(discard));
     assertNotSame(a.resources(), b.resources());
