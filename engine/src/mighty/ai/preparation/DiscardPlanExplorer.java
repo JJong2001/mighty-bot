@@ -120,7 +120,7 @@ final class DiscardPlanExplorer {
     var best = options.stream().filter(c -> c.plan().publicReturn().isEmpty()).min(order)
         .orElseGet(() -> options.stream().min(order).orElseThrow());
     if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan())
-        || NoTrumpRebidRisk.requiresDoubleBlockerConfirmation(view.contract(),view.hand(),best.plan()))
+        || NoTrumpRebidRisk.requiresMidrangeConfirmation(view.contract(),view.hand(),best.plan()))
       best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
           .filter(c -> c.purpose().route() != Route.LONG_MAIN_FULL_RETURN)
           .min(order).orElse(best);

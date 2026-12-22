@@ -324,12 +324,12 @@ public final class PreparedRoundEvaluator {
           if (!confirmed.equals(candidate)) continue;
         }
         best = i;
-        if (!NoTrumpRebidRisk.requiresDoubleBlockerConfirmation(active,seen,candidate)
+        if (!NoTrumpRebidRisk.requiresMidrangeConfirmation(active,seen,candidate)
             || candidate.contract().points()==Bid.MAX_POINTS) nonFragile=i;
       }
       if(mode==ComparisonMode.SAMPLED && best!=nonFragile
           && plans.get(best).contract().points()<Bid.MAX_POINTS
-          && NoTrumpRebidRisk.requiresDoubleBlockerConfirmation(active,seen,plans.get(best))) {
+          && NoTrumpRebidRisk.requiresMidrangeConfirmation(active,seen,plans.get(best))) {
         return chooseDiscard(history,seen,List.of(plans.get(nonFragile),plans.get(best)),auction,
             ComparisonMode.CONFIRM_DOUBLE_BLOCKER,deadline,memo);
       }
@@ -1042,7 +1042,8 @@ public final class PreparedRoundEvaluator {
   public double compareContracts(
       Bid current, List<Card> seen, PreparationPlan candidate, PreparationPlan baseline,
       List<PublicBid> auction) {
-    if (baseline.contract().equals(current) && TrumpInsuranceComparison.applies(current, candidate.contract())
+    if (baseline.contract().equals(current) && (TrumpInsuranceComparison.applies(current, candidate.contract())
+            || NoTrumpRebidRisk.requiresOrdinaryRaiseConfirmation(current, seen, candidate))
         && NoTrumpRebidRisk.requiresPreparedConfirmation(current, seen, candidate)) {
       var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
       var key = seen.stream().map(Card::toCode).sorted().toList().toString();

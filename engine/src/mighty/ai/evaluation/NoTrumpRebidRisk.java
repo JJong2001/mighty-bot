@@ -16,13 +16,44 @@ import mighty.model.Trump;
 
 /** A visible-card risk marker, not a prohibition on a legal no-trump transition. */
 public final class NoTrumpRebidRisk {
+  public static final String ORDINARY_RAISE_OPTION = "mighty.experimental.noTrumpOrdinaryRaiseProof";
+
   private NoTrumpRebidRisk() {}
+
+  /**
+   * A small same-multiplier raise gives little upside but may turn a made
+   * contract into a set. Price this on fresh matched actual settlements, not
+   * a second hand-score penalty. Waive the added proof only for a fully
+   * controlled holding: both specials and no ordinary cards needing help.
+   * This marker does not apply to full or to a change of denomination.
+   */
+  public static boolean requiresOrdinaryRaiseConfirmation(Bid current, List<Card> seen,
+      PreparationPlan plan) {
+    var next = plan.contract();
+    if (!Boolean.getBoolean(ORDINARY_RAISE_OPTION) || current.trump() != Trump.NO_TRUMP
+        || next.trump() != Trump.NO_TRUMP || next.points() <= current.points()
+        || next.points() == Bid.MAX_POINTS) return false;
+    var kept = seen.stream().filter(c -> !plan.discarded().contains(c)).toList();
+    if (!kept.contains(Rules.mighty(Trump.NO_TRUMP)) || !kept.contains(Joker.INSTANCE))
+      return true;
+    for (var suit : Suit.values()) {
+      var line = HoldingControl.analyze(kept, plan.discarded(), Trump.NO_TRUMP, suit);
+      if (line.topRun() < line.length()) return true;
+    }
+    return false;
+  }
+
+  public static boolean requiresMidrangeConfirmation(Bid current, List<Card> seen,
+      PreparationPlan plan) {
+    return requiresDoubleBlockerConfirmation(current, seen, plan)
+        || requiresOrdinaryRaiseConfirmation(current, seen, plan);
+  }
 
   public static boolean requiresPreparedConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {
     boolean fragileRaise = current.points() == 15 && current.trump() != Trump.NO_TRUMP
         && plan.contract().trump() == current.trump() && plan.contract().points() > current.points()
         && riskySameSuitFull(current, seen, plan, true);
-    return fragileRaise || requiresDoubleBlockerConfirmation(current,seen,plan) || requiresFastFallback(current, seen, plan)
+    return fragileRaise || requiresMidrangeConfirmation(current,seen,plan) || requiresFastFallback(current, seen, plan)
         || plan.requestsNoTrumpSupportTrial()
         || namedReturnNeedsConfirmation(current, seen, plan)
         || TrumpInsuranceComparison.applies(current, plan.contract())

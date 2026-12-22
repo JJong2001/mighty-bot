@@ -161,6 +161,19 @@ public final class PreparationPlanner {
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
     var order = DiscardPlanExplorer.preference(view);
+    if (compareContracts && baseline.contract().equals(current)
+        && current.trump() == Trump.NO_TRUMP
+        && Boolean.getBoolean(mighty.ai.evaluation.NoTrumpRebidRisk.ORDINARY_RAISE_OPTION)) {
+      ordinaryOptions.stream()
+          .filter(c -> c.plan().contract().trump() == Trump.NO_TRUMP
+              && c.plan().contract().points() > current.points()
+              && c.plan().contract().points() < Bid.MAX_POINTS
+              && c.plan().publicReturn().isEmpty())
+          .min(order).map(PreparationPlanner::executablePlan)
+          .filter(p -> NoTrumpJokerOpening.permits(p, retained(view.hand(), p.discarded())))
+          .map(p -> PromotionFriendComparison.refineSampled(view, p))
+          .ifPresent(finalists::add);
+    }
     if (canCompareSolo && baseline.friend() != SpecialFriend.NONE) {
       // The known controls may make a one-concession solo profitable despite its structural rank.
       options.stream().filter(c -> c.plan().contract().equals(current)
