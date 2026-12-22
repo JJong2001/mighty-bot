@@ -37,10 +37,17 @@ class RulePlayPolicyTest {
 
   /** 단위 테스트용으로 중복 없는 완료 카드 기록을 구성합니다. */
   private static List<PublicTrick> history(int count, Set<Card> reserved, Trump trump) {
-    List<Card> available =
-        DeckFactory.create().stream()
-            .filter(c -> !(c instanceof Joker) && !reserved.contains(c))
-            .toList();
+    // 초구 기루 선출과 문양을 따르지 않았다가 다시 내는 가짜 이력을 피한다.
+    List<Card> available = new ArrayList<>();
+    for (Suit suit : List.of(Suit.HEART, Suit.CLUB, Suit.DIAMOND, Suit.SPADE)) {
+      var suited = DeckFactory.create().stream()
+          .filter(c -> c instanceof StandardCard standard && standard.suit() == suit)
+          .filter(c -> !reserved.contains(c))
+          .limit(10)
+          .toList();
+      available.addAll(suited.subList(0, suited.size() / 5 * 5));
+    }
+    assertTrue(available.size() >= 5 * count);
     List<PublicTrick> history = new ArrayList<>();
     for (int number = 1; number <= count; number++) {
       List<PublicPlay> plays = new ArrayList<>();
