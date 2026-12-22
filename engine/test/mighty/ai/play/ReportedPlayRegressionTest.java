@@ -27,8 +27,7 @@ class ReportedPlayRegressionTest {
             new RevealedFriend(new Seat(0)),
             history,
             List.of(p(0, "H10"), p(1, "HJ"), p(2, "H6")));
-    var traces = new ArrayList<TurnTrace>();
-    var decision = new RulePlayPolicy().recommend(v, traces::add);
+    var decision = new RulePlayPolicy().recommend(v);
     assertFalse(v.hand().contains(card("SA")));
     assertTrue(
         Set.of(card("HK"), Joker.INSTANCE).contains(decision.action().card()), decision.reason());
