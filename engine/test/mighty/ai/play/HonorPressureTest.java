@@ -38,6 +38,9 @@ class HonorPressureTest {
     var service = RoundService.strategic();
     service.advance(round);
     assertEquals("HK", round.currentTrick().get(0).action().card().toCode());
+    var hand = round.currentView().hand();
+    assertTrue(hand.contains(Rules.mighty(Trump.NO_TRUMP)));
+    assertTrue(hand.stream().noneMatch(c -> c instanceof StandardCard s && s.suit() == Suit.HEART));
     assertNotEquals("SA", new RulePlayPolicy().chooseForContractTrial(round.currentView()).card().toCode());
     service.advance(round);
     assertNotEquals("SA", round.currentTrick().get(1).action().card().toCode());
@@ -52,6 +55,8 @@ class HonorPressureTest {
         (StandardCard) CardParser.parseList("CK").get(0), false)));
     for (int i = 0; i < 4; i++) service.advance(round);
     assertEquals(new Seat(3), round.currentSeat().orElseThrow());
+    assertTrue(round.history().get(1).cards().stream()
+        .noneMatch(p -> p.action().card().toCode().equals("CA")));
     assertEquals("CQ", new RulePlayPolicy().chooseForContractTrial(round.currentView()).card().toCode());
     service.advance(round);
     assertEquals("CQ", round.currentTrick().get(0).action().card().toCode());
