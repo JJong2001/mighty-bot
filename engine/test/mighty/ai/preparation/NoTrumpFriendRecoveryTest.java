@@ -24,13 +24,13 @@ class NoTrumpFriendRecoveryTest {
   @Test void addsBoundedLegalAlternativesWithoutDeletingLegacySolo() {
     var prior=System.getProperty(FLAG);
     try{
-      System.clearProperty(FLAG);
+      System.setProperty(FLAG,"false");
       assertFalse(PersonalStrategyDefaults.report().get(FLAG));
       var cache=EvaluationOptions.snapshot();
       var v=view("SA DA SQ H5 S6 D3 JK H6 H7 CQ D5 D6 SK");
       var explorer=new DiscardPlanExplorer();
       for(boolean quick:List.of(false,true)){
-        System.clearProperty(FLAG);
+        System.setProperty(FLAG,"false");
         var off=quick?explorer.sampledCandidates(v,N16):explorer.explore(v,N16);
         assertTrue(off.stream().noneMatch(NoTrumpFriendRecovery::isCandidate));
         System.setProperty(FLAG,"true");

@@ -114,7 +114,7 @@ public final class PreparedRoundEvaluator {
   }
 
   private static boolean stagedRecovery(List<PreparationPlan> plans, List<Bid> history, List<Card> seen) {
-    if (!Boolean.getBoolean("mighty.experimental.stagedFriendRecovery")
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(mighty.ai.PersonalStrategyDefaults.STAGED_RECOVERY)
         || plans.size() != 3 || history.isEmpty() || plans.get(0).friend() != SpecialFriend.NONE
         || plans.get(1).friend() != SpecialFriend.FIRST_TRICK
         || !(plans.get(2).friend() instanceof CardFriend)) return false;

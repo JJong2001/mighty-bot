@@ -12,7 +12,7 @@ import mighty.model.*;
 /** S06-R: price a low entry in a gapped own-top line without promising a return.
  * A structurally uncertain solo must not be the only complete preparation. */
 final class NoTrumpFriendRecovery {
-  static final String OPTION = "mighty.experimental.noTrumpFriendRecoveryAlternatives";
+  static final String OPTION = mighty.ai.PersonalStrategyDefaults.S06_R;
 
   private NoTrumpFriendRecovery() {}
 
@@ -24,7 +24,7 @@ final class NoTrumpFriendRecovery {
       Collection<DiscardPlanExplorer.Candidate> existing) {
     var contract = view.contract();
     var seen = view.hand();
-    if (!Boolean.getBoolean(OPTION) || contract.trump() != Trump.NO_TRUMP
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(OPTION) || contract.trump() != Trump.NO_TRUMP
         || contract.points() < 15 || contract.points() == Bid.MAX_POINTS
         || !seen.contains(Rules.mighty(Trump.NO_TRUMP)) || !seen.contains(Joker.INSTANCE)
         || existing.stream().noneMatch(c -> c.plan().contract().equals(contract)
