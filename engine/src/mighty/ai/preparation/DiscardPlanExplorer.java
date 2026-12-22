@@ -130,6 +130,11 @@ final class DiscardPlanExplorer {
         || NoTrumpRebidRisk.requiresMidrangeConfirmation(view.contract(),view.hand(),best.plan()))
       best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
           .filter(c -> c.purpose().route() != Route.LONG_MAIN_FULL_RETURN)
+          // This secondary risk fallback is still unpriced. Preserve the
+          // existing route selection but never bypass paired proof for new
+          // S06-R/D04-R2 competitors.
+          .filter(c -> !NoTrumpFriendRecovery.isCandidate(c)
+              && !NoTrumpNamedAceAlternatives.isCandidate(c))
           .min(order).orElse(best);
     // When the Mighty anchors the main suit, cash a side ace and call the
     // Joker on a low main card. Keep shedding available without that entry.
