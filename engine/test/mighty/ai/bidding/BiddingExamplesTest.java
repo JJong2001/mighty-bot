@@ -43,7 +43,7 @@ class BiddingExamplesTest {
         new Example(4, "SA SJ S8 S3 DJ D5 D4 D2 H10 C4", Trump.DIAMOND, 15, 16, true),
         new Example(5, "SJ S10 S9 S5 D10 D5 HK H5 C10 C4", Trump.SPADE, 13, 13, false),
         new Example(6, "SK S4 S2 D7 D6 D4 CA C8 C4 C2", Trump.CLUB, 15, 15, true),
-        // 7번은 원문이 문양 판단을 유보했으므로 아래 삽 선택은 현재 모델의 검토 결과입니다.
+        // 닷삽으로 시작한다. 엿삽은 후보 계산 상한일 뿐 경쟁에 따라가는 기준이 아니다.
         new Example(7, "SA S10 S7 S4 DQ DJ D9 H8 C6 C3", Trump.SPADE, 15, 16, true),
         new Example(8, "SK S9 S5 HJ H9 H8 H2 CA CK C6", Trump.HEART, 15, 16, true),
         new Example(9, "SA S10 S9 S6 D3 H2 CJ C8 C4 C2", Trump.CLUB, 15, 16, true),
@@ -107,6 +107,16 @@ class BiddingExamplesTest {
     }
     assertEquals(
         BidPass.INSTANCE, choose(example.hand(), new Bid(example.ceiling(), example.trump())));
+    if (example.number() == 7) {
+      var state = state(new Bid(15, Trump.SPADE))
+          .submit(new PublicBid(new Seat(1), new BidOffer(new Bid(15, Trump.NO_TRUMP))));
+      for (int seat = 2; seat < 5; seat++) {
+        state = state.submit(new PublicBid(new Seat(seat), BidPass.INSTANCE));
+      }
+      assertEquals(new Seat(0), state.currentSeat().orElseThrow());
+      var view = new BiddingView(new Seat(0), CardParser.parseList(example.hand()), 40, state);
+      assertEquals(BidPass.INSTANCE, policy.choose(view));
+    }
     // Example 8 over 15 hearts has its own adjudicated PASS check.
     if (example.number() != 8 && example.voluntary() && example.ceiling() > example.opening()) {
       var response = choose(example.hand(), new Bid(example.ceiling() - 1, example.trump()));
