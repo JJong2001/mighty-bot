@@ -25,9 +25,11 @@ class JokerCallDiscardTest {
 
   @Test
   void keepsGunWhenMightyFriendLeavesJokerOutside() {
-    var plan = choose(4, 17, Trump.CLUB,
-        "H7 HJ C6 C10 S3 CJ D9 C9 HA CA D5 DK H4", GAME_12_AUCTION);
+    String owned = "H7 HJ C6 C10 S3 CJ D9 C9 HA CA D5 DK H4";
+    var plan = choose(4, 17, Trump.CLUB, owned, GAME_12_AUCTION);
     assertEquals(new CardFriend(Rules.mighty(plan.contract().trump())), plan.friend());
+    assertTrue(CardParser.parseList(owned)
+        .contains(Rules.gun(plan.contract().trump())), "최종 공약에서 실제 총 보유 확인");
     assertEquals(3, java.util.Set.copyOf(plan.discarded()).size());
     assertFalse(plan.discarded().contains(Rules.gun(plan.contract().trump())),
         "With the Joker outside and Mighty called, keep the available call card");
