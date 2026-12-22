@@ -23,9 +23,19 @@ class PublicBehaviorInferenceTest {
     var ctx = original.context();
     for (int seat : List.of(0, 2)) {
       var offer = new mighty.game.bidding.BidOffer(new mighty.game.bidding.Bid(15, Trump.HEART));
-      var auction = List.of(new mighty.game.bidding.PublicBid(new Seat(seat), offer));
+      var auction = new ArrayList<mighty.game.bidding.PublicBid>();
+      auction.add(new mighty.game.bidding.PublicBid(new Seat(seat), offer));
+      int bidder = (seat + 1) % 5;
+      do {
+        auction.add(new mighty.game.bidding.PublicBid(new Seat(bidder), bidder == 0
+            ? new mighty.game.bidding.BidOffer(original.contract())
+            : mighty.game.bidding.BidPass.INSTANCE));
+        bidder = (bidder + 1) % 5;
+      } while (bidder != 0 && bidder != (seat + 1) % 5);
       var changed = new mighty.game.observation.Context(ctx.playOrder(), ctx.declarer(),
-          ctx.friendStatus(), ctx.history(), ctx.contractHistory(), auction);
+          ctx.friendStatus(), ctx.history(), seat == 0
+              ? List.of(new mighty.game.bidding.Bid(15, Trump.HEART), original.contract())
+              : List.of(original.contract()), auction);
       var v = new mighty.game.observation.View(original.self(), original.privateInfo(),
           original.role(),
           original.contract(), original.friendSelection(), changed, original.trick());
