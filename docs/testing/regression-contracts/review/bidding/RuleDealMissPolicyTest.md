@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| evaluatesProtection(String, boolean, int)[1] | 유지 | 삽 받침 없는 마이티는 긴 다리로 보호되지 않아 선언 |
+| evaluatesProtection(String, boolean, int)[1] | 유지 | 삽 받침 없는 마이티는 긴 다리로 보호되지 않아 선언 |
 | evaluatesProtection(String, boolean, int)[2] | 유지 | 삽2가 있어 강제 소모를 피하므로 유지 |
 | evaluatesProtection(String, boolean, int)[3] | 유지 | 삽이 없어도 마쪼의 회수 두 경로를 보전 |
 | evaluatesProtection(String, boolean, int)[4] | 유지 | 트T와 다리T 모두 고립돼 보호 0점으로 선언 |

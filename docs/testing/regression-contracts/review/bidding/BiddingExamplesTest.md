@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| opensAndAssessesExamples(Example)[1] | 유지 | 다리 KJ72와 끌A 회수로 닷다리 개시와 엿 상한 구분 |
+| opensAndAssessesExamples(Example)[1] | 유지 | 다리 KJ72와 끌A 회수로 닷다리 개시와 엿 상한 구분 |
 | opensAndAssessesExamples(Example)[2] | 유지 | 다리 9832에도 트AK와 조커가 있어 닷 시작, 엿은 후보 한도 |
 | opensAndAssessesExamples(Example)[3] | 유지 | 끌 KT63에 트A로 진입하지만 추가 상위가 부족해 닷 제한 |
 | opensAndAssessesExamples(Example)[4] | 유지 | 마이티와 삽J83·다리J542로 닷삽과 닷다리 모두 허용 |

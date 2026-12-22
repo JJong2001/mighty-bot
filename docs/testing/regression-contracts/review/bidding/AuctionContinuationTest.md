@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| allPassAfterOurOffer() | 유지 | 내 엿트 뒤 3·4·0·1 차례로 패스해 그대로 낙찰돼야 한다. |
+| allPassAfterOurOffer() | 유지 | 내 엿트 뒤 3·4·0·1 차례로 패스해 그대로 낙찰돼야 한다. |
 | firstRaiseThenOurPassClosesWithoutReentry() | 유지 | 3번의 곱다리 뒤 내 패스까지 돌아와야 상대 낙찰로 종료한다. |
 | firstRaiseThenOurRebidUsesNewPublicHistoryAndOnlyOwnHand() | 유지 | 상대 곱다리 뒤 차례별 자기 패와 공개 이력만 보고 곱노 재입찰해 낙찰한다. |
 | openingPassNeverReentersEvenWhenAnOpponentRaises() | 유지 | 처음 패스한 나는 다른 사람 인상 뒤 재진입하지 않는다. |

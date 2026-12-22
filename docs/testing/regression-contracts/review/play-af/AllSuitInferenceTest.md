@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| sharedCapacityDerivesOtherSuitVoidsWithoutAnObservedDiscard() | 유지 | 초구 삽2 뒤 세 자리 무기루와 내 무기루를 합치면 미확인 삽 12장이 주공 9장과 묻기 3장을 채운다. 전 기루 초구의 극단 조건이다. |
+| sharedCapacityDerivesOtherSuitVoidsWithoutAnObservedDiscard() | 유지 | 초구 삽2 뒤 세 자리 무기루와 내 무기루를 합치면 미확인 삽 12장이 주공 9장과 묻기 3장을 채운다. 전 기루 초구의 극단 조건이다. |
 | consumptionIsCompositionEvidenceRatherThanACertainVoid() | 유지 | 마이티 뒤 끌A를 쓴 야당이 5보다 K를 지녔을 가능성이 높지만 양쪽 모두 보유 가능하다. |
 | aceBeforeMightyDoesNotSayThereWasNoCheapAlternative() | 유지 | 주공이 먼저 낸 끌A는 뒤에 나온 마이티를 보고 어쩔 수 없이 낸 카드가 아니다. |
 | offSuitPointDiscardDoesNotBecomeForcedFollowEvidence() | 유지 | 끌에 다리A를 버린 것은 다른 문양 지원이라 다리 강제 추종을 증명하지 않는다. |

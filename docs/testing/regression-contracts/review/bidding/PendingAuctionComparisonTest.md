@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| comparesOpeningAndBeforeKittyStagesWithoutTreatingThemAsTheSameBid() | 유지 | 13·16번 삽Q/K의 닷노·닷끌 개시와 106번 닷노 낙찰 고정 후 엿끌 변경을 분리한다. 18번 트 높이, 11번 다리·삽도 동일 배분이다. |
+| comparesOpeningAndBeforeKittyStagesWithoutTreatingThemAsTheSameBid() | 유지 | 13·16번 삽Q/K의 닷노·닷끌 개시와 106번 닷노 낙찰 고정 후 엿끌 변경을 분리한다. 18번 트 높이, 11번 다리·삽도 동일 배분이다. |
 | comparesSameSuitRaisesWithPassAfterAStandingBid() | 유지 | 4~7번은 상대 닷 문양과 내 엿 동문양, 9번은 13다리와 내 닷끌의 기회비용을 무조건 배분으로 비교한다. |
 | comparesPassAndRaisesAgainstAStandingBidderWithAQualifyingHand() | 수정 | 4~7번은 입찰 가능 상대만 남기며 9번 13다리는 자격 필터가 없다. 9번도 적격 표본으로 표시한 로그를 교정했다. |
 | comparesTheUnresolvedNoTrumpCompetitionAndOpeningChoices() | 유지 | 14·15번 끌과 다리 AK7의 닷노·닷삽 및 20·22번 상대 끌 뒤 엿노·덜노 경쟁 손익을 분리한다. |

@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| containsStandardCards() | 유지 | 52장 각각의 문양과 랭크 일치만 참이고 조커는 없어야 한다. |
+| containsStandardCards() | 유지 | 52장 각각의 문양과 랭크 일치만 참이고 조커는 없어야 한다. |
 | containsJokerSeparately() | 유지 | 조커 한 장은 어떤 문양의 길이에도 더해지지 않는다. |
 | mightyDependsOnCandidateTrump() | 유지 | 삽 기루일 때만 다리A가 마이티로 바뀌는 후보별 경계다. |
 | gunDependsOnCandidateTrump() | 유지 | 끌 기루에서만 총이 삽3으로 이동한다. |

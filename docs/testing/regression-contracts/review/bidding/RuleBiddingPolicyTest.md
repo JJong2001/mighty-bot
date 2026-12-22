@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| testsOneLegalLevelAboveAnOperationalCeiling(String, Trump, int, Trump, int)[1] | 유지 | 다리 AKQJ와 마이티로 상한 위 덜노까지 비교하되 곱트에는 곱노가 실제 선택이다. |
+| testsOneLegalLevelAboveAnOperationalCeiling(String, Trump, int, Trump, int)[1] | 유지 | 다리 AKQJ와 마이티로 상한 위 덜노까지 비교하되 곱트에는 곱노가 실제 선택이다. |
 | testsOneLegalLevelAboveAnOperationalCeiling(String, Trump, int, Trump, int)[2] | 유지 | 트 KQ642는 덜트 후보 탐색 자격까지 있어도 상대 곱다리에는 패스한다. |
 | comparesSeventeenNoTrumpWithSolidMainAndSeparateJokerFriendWin() | 유지 | 다리 AKQJ와 조커프 지원으로 엿노 적격과 곱노 도전 가능성을 구분한다. 닷다리 개시도 허용한다. |
 | pricesSixteenNoTrumpWithTwoSourcesAndOneDevelopableSuit(String, int, boolean)[1] | 유지 | 삽 AQ8에 끌AK와 마쪼가 있어 닷노 개시 후 엿트에 엿노를 허용한다. |

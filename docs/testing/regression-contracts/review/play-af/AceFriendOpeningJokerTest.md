@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| otherAceFriendDoesNotDiscardJokerOnOpening(int, String)[1] | 유지 | 닷노 다리A프는 끌5에 2·4로 따라 무효 조커를 지킨다. |
+| otherAceFriendDoesNotDiscardJokerOnOpening(int, String)[1] | 유지 | 닷노 다리A프는 끌5에 2·4로 따라 무효 조커를 지킨다. |
 | otherAceFriendDoesNotDiscardJokerOnOpening(int, String)[2] | 유지 | 엿노 다리A프도 끌 물패가 있으므로 초구 조커 소모 근거가 없다. |
 | otherAceFriendDoesNotDiscardJokerOnOpening(int, String)[3] | 유지 | 곱노 다리A프는 호출 문양이 달라 조커를 후속 회수에 남긴다. |
 | otherAceFriendDoesNotDiscardJokerOnOpening(int, String)[4] | 유지 | 풀노 다리A프는 승구가 필요한데 무효 조커를 버리면 후속 통제가 줄어든다. |

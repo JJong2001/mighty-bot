@@ -2,7 +2,7 @@
 
 | 메서드와 순번 | 판정 | 개별 검수 근거 |
 |---|---|---|
-+| jokerAndTwoIndependentRunsCanEnterAtFifteen() | 유지 | 삽 KQ3 다리 AK2 조커로 닷노 진입을 허용하고 Q가 J가 되면 연결이 끊긴다. |
+| jokerAndTwoIndependentRunsCanEnterAtFifteen() | 유지 | 삽 KQ3 다리 AK2 조커로 닷노 진입을 허용하고 Q가 J가 되면 연결이 끊긴다. |
 | shortTrumpWithoutSideEntryCannotRaiseOnJokerAlone() | 유지 | 상대 닷트에 삽 AT9 조커만으로는 사이드 선 회수가 없어 엿삽 인상을 배제한다. |
 | switchingMightyToTrumpAceCannotAlsoCoverTwoMissingHonors() | 유지 | 내 엿노 뒤 곱트에는 AJ93과 AQ93 모두 곱노 후보를 열되 삽A 전환으로 KQ 둘 다 빠진 패의 덜삽을 막는다. |
 | doubleControlKeepsBothRoutes() | 유지 | 내 닷노 뒤 엿끌에서 마쪼와 다리 AT2가 있어 엿노·곱다리 방어 비교를 모두 열어 둔다. |
