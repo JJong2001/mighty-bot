@@ -73,10 +73,19 @@ class PlayGeneralizationTest {
   }
 
   private View attempt(boolean spentAK, int self, Trump trump) {
-    var history =
-        spentAK
-            ? List.of(row(1, trump, p(0, "CA"), p(1, "CK"), p(2, "C2"), p(3, "C3"), p(4, "C4")))
-            : List.<mighty.game.trick.PublicTrick>of();
+    var history = new ArrayList<mighty.game.trick.PublicTrick>();
+    String hand = "CJ C7 SA D2 D3 H2 H3 H4";
+    if (trump == Trump.CLUB && spentAK) {
+      history.add(row(1, trump, p(0, "DA"), p(1, "D5"), p(2, "D6"), p(3, "D7"), p(4, "D4")));
+    } else {
+      hand += " D4";
+    }
+    if (spentAK) {
+      history.add(
+          row(history.size() + 1, trump, p(0, "CA"), p(1, "CK"), p(2, "C2"), p(3, "C3"), p(4, "C4")));
+    } else {
+      hand += " D5";
+    }
     var current =
         self == 4 ? List.of(p(0, "C5"), p(1, "C6"), p(2, "C8"), p(3, "C9")) : List.of(p(0, "C5"));
     return view(
@@ -84,7 +93,7 @@ class PlayGeneralizationTest {
         0,
         trump,
         17,
-        "CJ C7 SA D2 D3 D4 H2 H3 H4" + (spentAK ? "" : " D5"),
+        hand,
         "",
         new CardFriend(card("SA")),
         UnrevealedFriend.INSTANCE,
