@@ -519,7 +519,7 @@ class OperatingPlanTest {
             16,
             "SA S2 CQ H2 H3 H4 H5 H6 H7",
             "D8 D9 D10",
-            new CardFriend(card("DA")),
+            SpecialFriend.FIRST_TRICK,
             new RevealedFriend(new Seat(1)),
             history,
             List.of(p(1, "DA"), p(2, "D4"), p(3, "D5"), p(4, "D6")));
@@ -536,16 +536,15 @@ class OperatingPlanTest {
             0,
             Trump.SPADE,
             16,
-            "DA JK S3 H2 H3 D6 C6 C7 C8",
-            "D8 D9 D10",
+            "DA SK S3 H2 H3 D6 C6 C7 C8",
+            "",
             new CardFriend(card("DA")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(prior),
             List.of(p(3, "D2"), p(4, "D3"), p(0, "S2")));
-    assertFalse(new PlayFacts(v).isSecured(new PlayFacts(v).currentWinner().orElseThrow()));
-    var selectedPlay = policy.choose(v);
-    assertNotEquals(card("DA"), selectedPlay.card());
-    assertNotEquals(card("JK"), selectedPlay.card());
+    var facts = new PlayFacts(v);
+    assertFalse(facts.isSecured(facts.currentWinner().orElseThrow()));
+    assertEquals(card("D6"), policy.choose(v).card());
   }
 
   @Test
@@ -592,11 +591,11 @@ class OperatingPlanTest {
   void recognizesDeclarerQueenBelowOwnAceKing() {
     var contract = new mighty.game.bidding.Bid(16, Trump.DIAMOND);
     var first = row(1, Trump.DIAMOND, p(0, "CA"), p(1, "C2"), p(2, "C5"), p(3, "C6"), p(4, "C7"));
-    var v = replay(contract, contract, new CardFriend(card("C2")), List.of("CA HQ S2 S3 S4 S5 S6 S7 S8 S9",
+    var v = replay(contract, contract, new CardFriend(card("C2")), List.of("CA HQ DA DK DQ DJ D5 D6 S8 S9",
             "C2 SA HA HK H2 D2 D3 D4 C3 C4",
             "C5 S10 SJ SQ SK H3 H4 H5 H6 H7",
-            "C6 H8 H9 H10 HJ DA D5 D6 D7 DJ",
-            "C7 DQ DK C8 C9 C10 CJ CQ CK JK"),
+            "C6 H8 H9 H10 HJ S2 S3 S4 D7 S5",
+            "C7 S6 S7 C8 C9 C10 CJ CQ CK JK"),
         "D8 D9 D10", List.of(first), List.of(p(0, "HQ")));
     assertEquals(new RevealedFriend(new Seat(1)), v.context().friendStatus());
     assertEquals(card("H2"), policy.choose(v).card());
