@@ -58,9 +58,8 @@ class OperatingPlanRoundTest {
       if (view.trickNumber().isFirst() && view.self().equals(seats.get(0))) {
         action = new StandardPlay((StandardCard) CardParser.parse("SK"), false);
       }
-      if (view.trickNumber().value() == 3
-          && view.self().equals(seats.get(0))
-          && view.trick().isEmpty()) {
+      if (view.trickNumber().value() == 3 && view.trick().isEmpty()) {
+        assertEquals(seats.get(0), view.self());
         assertEquals(CardParser.parse("SQ"), action.card());
       }
       if (view.self().equals(seats.get(1))) {
@@ -140,7 +139,11 @@ class OperatingPlanRoundTest {
     }
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
-    Bid original = new Bid(16, name.equals("B") ? Trump.HEART : Trump.DIAMOND);
+    Bid original = new Bid(16, switch (name) {
+      case "B" -> Trump.HEART;
+      case "C" -> Trump.SPADE;
+      default -> Trump.DIAMOND;
+    });
     var round = RoundState.start(order, new BiddingResult(new Seat(0), original), hands, buried);
     round.takeKitty(new Seat(0));
     round.discard(new Seat(0), buried);
