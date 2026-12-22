@@ -1,5 +1,7 @@
 package mighty.ai.preparation;
 
+import mighty.ai.PersonalStrategyDefaults;
+
 import java.util.List;
 import java.util.Optional;
 import mighty.game.GamePhase;
@@ -10,7 +12,7 @@ import mighty.model.*;
 
 /** D17 admits a long-main, named side entry to evaluation; it does not predict a sweep. */
 final class LongMainFullReturn {
-  static final String OPTION = "mighty.experimental.noTrumpLongMainFullReturn";
+  static final String OPTION = PersonalStrategyDefaults.D17;
   static final String REASON = "LONG_MAIN_FULL_RETURN";
   private LongMainFullReturn() {}
 

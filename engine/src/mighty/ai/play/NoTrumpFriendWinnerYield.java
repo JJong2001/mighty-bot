@@ -1,5 +1,7 @@
 package mighty.ai.play;
 
+import mighty.ai.PersonalStrategyDefaults;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +18,7 @@ import mighty.model.Trump;
 /** D15: allow a publicly secured friend trick to stand without spending a master. */
 final class NoTrumpFriendWinnerYield {
   static final String OPTION = "mighty.experimental.declarerFriendWinnerYield";
-  static final String REFINED = "mighty.experimental.declarerFriendWinnerYieldRefined";
+  static final String REFINED = PersonalStrategyDefaults.D15_R;
   private NoTrumpFriendWinnerYield() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {

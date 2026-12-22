@@ -1,5 +1,7 @@
 package mighty.ai.play;
 
+import mighty.ai.PersonalStrategyDefaults;
+
 import java.util.List;
 import java.util.Optional;
 import mighty.game.Role;
@@ -15,12 +17,12 @@ import mighty.model.Trump;
 
 /** Optional one-round no-trump long-suit unblock: recover with Mighty, then direct Joker. */
 final class NoTrumpMightyJokerRotation {
-  static final String OPTION = "mighty.experimental.declarerMightyJokerRotation";
+  static final String OPTION = PersonalStrategyDefaults.D08_R2;
 
   private NoTrumpMightyJokerRotation() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+    if (!PersonalStrategyDefaults.enabled(OPTION) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || !view.hand().contains(Joker.INSTANCE)
         || view.context().history().isEmpty()) return Optional.empty();
     var mighty = Rules.mighty(Trump.NO_TRUMP);
@@ -80,7 +82,7 @@ final class NoTrumpMightyJokerRotation {
   /** Revalidate the purpose of a proposed Joker lead after a recovery and cash. */
   static Optional<PlayDecision> preserveAfterPromotion(
       View view, PlayFacts facts, List<Action> legal, PlayDecision proposed) {
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+    if (!PersonalStrategyDefaults.enabled(OPTION) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || !view.trick().isEmpty()
         || !(proposed.action() instanceof JokerLead joker)
         || view.trickNumber().isLast()) return Optional.empty();

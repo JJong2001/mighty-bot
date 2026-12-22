@@ -62,6 +62,7 @@ final class BridgeHttpServer {
                   "rule",
                   "buildSha256",
                   BridgeBuildIdentity.sha256(),
+                  "strategyOptions", mighty.ai.PersonalStrategyDefaults.report(),
                   "asyncDecisions",
                   true);
         } else if (path.equals("/act/status") && method.equals("GET")) {

@@ -1,5 +1,7 @@
 package mighty.ai.play;
 
+import mighty.ai.PersonalStrategyDefaults;
+
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -25,12 +27,12 @@ import mighty.model.Trump;
 
 /** D16: a bounded no-trump concession can preserve two distinct controls. */
 final class NoTrumpSideLoss {
-  static final String OPTION = "mighty.experimental.declarerNoTrumpSideLoss";
+  static final String OPTION = PersonalStrategyDefaults.D16;
 
   private NoTrumpSideLoss() {}
 
   static PlayDecision prefer(View view, PlayFacts facts, List<Action> legal, PlayDecision baseline) {
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+    if (!PersonalStrategyDefaults.enabled(OPTION) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || view.contract().points() >= 20
         || view.hand().size() < 4 || facts.teams().friendSeat().isEmpty()
         || !(view.privateInfo() instanceof DeclarerInfo own)

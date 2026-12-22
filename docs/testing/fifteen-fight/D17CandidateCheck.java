@@ -25,12 +25,12 @@ public final class D17CandidateCheck {
     var explorer=new DiscardPlanExplorer(); var nt=D17ExactReplay.BASE;
     var found=(java.util.function.Predicate<DiscardPlanExplorer.Candidate>)
         c->c.plan().reason().equals(LongMainFullReturn.REASON);
-    System.clearProperty(LongMainFullReturn.OPTION);
-    if(explorer.explore(v,nt).stream().anyMatch(found)) throw new AssertionError("D17 default ON");
+    System.setProperty(LongMainFullReturn.OPTION,"false");
+    if(explorer.explore(v,nt).stream().anyMatch(found)) throw new AssertionError("D17 OFF override");
     System.setProperty(LongMainFullReturn.OPTION,"true");
     if(explorer.explore(v,nt).stream().noneMatch(found)) throw new AssertionError("D17 missing");
     if(explorer.sampled(v,nt).reason().equals(LongMainFullReturn.REASON))
       throw new AssertionError("D17 used as unconfirmed fallback");
-    System.out.println("OK D17 boundaries, default-off generation and sampled fallback");
+    System.out.println("OK D17 boundaries, explicit OFF override and ON generation and sampled fallback");
   }
 }

@@ -1,5 +1,7 @@
 package mighty.ai.preparation;
 
+import mighty.ai.PersonalStrategyDefaults;
+
 import java.util.*;
 import mighty.ai.bidding.BiddingHand;
 import mighty.ai.planning.SuitFriendPlan;
@@ -277,7 +279,7 @@ final class DiscardPlanExplorer {
           continue;
         }
         if (nt && kept.contains(mighty) && kept.contains(Joker.INSTANCE)
-            && Boolean.getBoolean(LongMainFullReturn.OPTION)) {
+            && PersonalStrategyDefaults.enabled(LongMainFullReturn.OPTION)) {
           for (var main : lines) {
             if (!LongMainFullReturn.mainQualifies(main)) continue;
             for (var side : lines) {

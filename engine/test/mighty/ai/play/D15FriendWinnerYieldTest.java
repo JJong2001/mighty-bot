@@ -76,7 +76,7 @@ class D15FriendWinnerYieldTest {
     var oldR=System.getProperty(NoTrumpFriendWinnerYield.REFINED);
     var oldD=System.getProperty(YIELD);
     try {
-      System.clearProperty(NoTrumpFriendWinnerYield.REFINED);
+      System.setProperty(NoTrumpFriendWinnerYield.REFINED,"false");
       System.clearProperty(YIELD);
       var policy=new RulePlayPolicy();
       var live=policy.choose(normalized);

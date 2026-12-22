@@ -1,5 +1,7 @@
 package mighty.ai.play;
 
+import mighty.ai.PersonalStrategyDefaults;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -139,7 +141,7 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
-    if (Boolean.getBoolean(NoTrumpFriendWinnerYield.REFINED)) {
+    if (PersonalStrategyDefaults.enabled(NoTrumpFriendWinnerYield.REFINED)) {
       return NoTrumpFriendWinnerYield.refine(view, facts, legal,
           () -> compareScoreOpportunityCore(view, facts, legal));
     }
@@ -298,7 +300,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     var promoted = NoTrumpMightyJokerRotation.preserveAfterPromotion(view, facts, legal, baseline);
     if (promoted.isPresent())
       return TurnTrace.changed(view, "D08-R2 already promoted", baseline, promoted.orElseThrow());
-    if (!Boolean.getBoolean(NoTrumpSideLoss.OPTION) || view.role() != Role.DECLARER
+    if (!PersonalStrategyDefaults.enabled(NoTrumpSideLoss.OPTION) || view.role() != Role.DECLARER
         || NoTrumpMightyJokerRotation.choose(view, facts, legal)
             .filter(plan -> plan.action().equals(baseline.action())).isPresent()) return baseline;
     return TurnTrace.changed(view, "D16 budgeted loss", baseline,
@@ -343,7 +345,7 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision fastDecision(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
-    if (Boolean.getBoolean(NoTrumpFriendWinnerYield.REFINED)) {
+    if (PersonalStrategyDefaults.enabled(NoTrumpFriendWinnerYield.REFINED)) {
       return NoTrumpFriendWinnerYield.refine(view, facts, legal,
           () -> fastDecisionCore(view, facts, legal, planOpposition));
     }
