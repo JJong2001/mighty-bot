@@ -3422,7 +3422,7 @@ class OperatingPlanTest {
   @Test
   @DisplayName("두 점이 있어도 뒤 주공이 간칠 수 있으면 야당 탑 기루를 남긴다")
   void leavesTwoPointTrickForDeclarerToRuff() {
-    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
+    var first = row(1, Trump.HEART, p(0, "CQ"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
     var second =
         row(
             2,
@@ -3520,18 +3520,19 @@ class OperatingPlanTest {
   @Test
   @DisplayName("K에서 시작한 상위 탐색은 A가 남아 있으면 Q에서도 계속 숨는다")
   void continuesEstablishedProbeWithoutSpendingMighty() {
-    var first = row(1, Trump.DIAMOND, p(0, "DK"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
+    var opening = row(1, Trump.DIAMOND, p(0, "CA"), p(1, "C2"), p(2, "C4"), p(3, "C5"), p(4, "C6"));
+    var first = row(2, Trump.DIAMOND, p(0, "DK"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5"));
     View v =
         view(
             1,
             0,
             Trump.DIAMOND,
             17,
-            "SA D6 H2 H3 H4 C2 C3 S2 S3",
+            "SA D6 H2 H3 H4 C3 S2 S3",
             "",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
-            List.of(first),
+            List.of(opening, first),
             List.of(p(0, "DQ")));
     assertEquals(card("D6"), policy.choose(v).card());
   }
@@ -3544,13 +3545,13 @@ class OperatingPlanTest {
     var contract = new mighty.game.bidding.Bid(16, Trump.SPADE);
     var history = List.of(first, second);
     // The defenders that discarded on the first diamond truly started void.
-    var hands = List.of("DA SA S5 D5 D8 D9 D10 DJ DQ DK",
+    var hands = List.of("DA SA S5 S4 S6 S7 D10 DJ DQ DK",
         "JK SK D2 D3 D4 D6 D7 C9 CQ CK", "C2 SJ C10 C5 C6 H2 H3 H4 H8 H9",
-        "C3 S10 HJ H5 H6 H7 C7 C8 H10 HQ", "C4 S2 SQ S9 S8 S7 S6 S4 S3 HK");
+        "C3 S10 HJ H5 H6 H7 C7 C8 H10 HQ", "C4 S2 SQ S9 HA CA CJ S8 S3 HK");
     var friend = new CardFriend(card("JK"));
-    var secondDefender = replay(contract, contract, friend, hands, "HA CA CJ", history,
+    var secondDefender = replay(contract, contract, friend, hands, "D5 D8 D9", history,
         List.of(p(0, "S5"), p(1, "D2")));
-    var thirdDefender = replay(contract, contract, friend, hands, "HA CA CJ", history,
+    var thirdDefender = replay(contract, contract, friend, hands, "D5 D8 D9", history,
         List.of(p(0, "S5"), p(1, "D2"), p(2, "C10")));
     assertEquals(new RevealedFriend(new Seat(1)), thirdDefender.context().friendStatus());
     assertEquals(card("C10"), policy.choose(secondDefender).card());
@@ -3872,7 +3873,7 @@ class OperatingPlanTest {
   @Test
   @DisplayName("주공의 작은 리드에 바로 다음 야당도 유일한 탑 기루를 남긴다")
   void holdsTopTrumpWhenDeclarerLeadsWaterBeforeFriendActs() {
-    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "SA"));
+    var first = row(1, Trump.HEART, p(0, "CQ"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "SA"));
     var second = row(2, Trump.HEART, p(4, "D2"), p(0, "JK"), p(1, "D3"), p(2, "D4"), p(3, "D5"));
     View v =
         view(
@@ -4102,7 +4103,7 @@ class OperatingPlanTest {
             0,
             Trump.SPADE,
             17,
-            "DK D2 S4 H6 H7 H8",
+            "DK D2 S4 S5 S6 S7",
             "D7 D8 D9",
             new CardFriend(card("DA")),
             new RevealedFriend(new Seat(1)),
@@ -4365,8 +4366,8 @@ class OperatingPlanTest {
             17,
             owned,
             buried,
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
+            new CardFriend(card("DA")),
+            new RevealedFriend(new Seat(0)),
             history,
             current);
     assertEquals(card("SK"), policy.choose(v).card());
