@@ -335,8 +335,14 @@ class RoundStateTest {
             && !next.trick().isEmpty()
             && next.trick().get(0).action() instanceof StandardPlay opening
             && opening.call()) {
+          var withoutCall = new ArrayList<>(next.trick());
+          withoutCall.set(0, new PublicPlay(next.trick().get(0).seat(),
+              new StandardPlay((StandardCard) opening.card(), false)));
           var forbidden =
-              next.hand().stream()
+              LegalActions.legalActions(new LegalActionContext(
+                      next.hand(), next.contract().trump(), next.trickNumber(), withoutCall))
+                  .stream()
+                  .map(mighty.game.action.Action::card)
                   .filter(
                       card ->
                           card instanceof StandardCard
