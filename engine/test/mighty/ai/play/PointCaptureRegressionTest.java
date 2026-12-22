@@ -32,11 +32,10 @@ class PointCaptureRegressionTest {
     assertEquals(card("H10"), decision.action().card(), decision.reason());
     assertTrue(new PlayFacts(v).isSecured(p(4, "H10")));
     assertEquals(decision.action(), new RulePlayPolicy().choose(v));
-    assertTrue(
-        traces.stream()
-            .flatMap(t -> t.revisions().stream())
-            .anyMatch(
-                r -> r.before().card().equals(card("H4")) && r.after().card().equals(card("H10"))));
+    assertFalse(traces.isEmpty());
+    var facts = new PlayFacts(v);
+    var pass = new PlayDecision(p(4, "H4").action(), "동료 승구 아래 추종");
+    assertEquals(decision.action(), facts.resources().collectAdditionalPoint(pass, facts.legalActions()).action());
   }
 
   @Test
