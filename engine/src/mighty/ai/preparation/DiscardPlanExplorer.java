@@ -53,7 +53,7 @@ final class DiscardPlanExplorer {
 
   enum Route {
     CONNECTED_ENTRY, MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, LONG_MAIN_FULL_RETURN, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
-    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY, MAIN_MIGHTY_INVITATION, MIGHTY_SIDE_RESOLUTION}
+    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY, MAIN_MIGHTY_INVITATION, MIGHTY_SIDE_RESOLUTION, FRIEND_RECOVERY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -405,6 +405,8 @@ final class DiscardPlanExplorer {
       var fallback = emergency(view, awarded, seen);
       distinct.put(new Actions(fallback), fallback);
     }
+    for (var recovery : NoTrumpFriendRecovery.candidates(view, distinct.values()))
+      distinct.putIfAbsent(new Actions(recovery), recovery);
     return List.copyOf(distinct.values());
   }
 

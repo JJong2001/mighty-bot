@@ -165,3 +165,6 @@ User approved D18-R, D20-R and F11 ON by default. Legacy D20 stays OFF; revised 
 - B09-06 mighty.experimental.noTrumpOrdinaryRaiseProof: default OFF; ordinary NT same-multiplier raises gain paired risk confirmation, no penalty duplication. Fixed samples showed no autonomous selection gain.
 - B09-01-R mighty.experimental.weakNoTrumpRecoveryAlternatives: default OFF; legal minimum suited recovery candidate with visible unresolved main structure, fast unpriced selection excluded. Live candidate admission can fail external replays; research results do not support adoption.
 - Phase 1 defaults D18-R/D20-R/F11 remain ON; legacy D20 OFF. User decision pending for any phase-2 changes. See docs/testing/fifteen-fight/phase2-contract-evaluation.md.
+
+### S06-R (Phase 3.5)
+- mighty.experimental.noTrumpFriendRecoveryAlternatives: default OFF. Bounded first-trick/named top gapped own-top NT handoff candidates, require paired settlement against legacy fallback. See [S06-R](../testing/fifteen-fight/s06-r-friend-recovery.md). Cold fast preparation can time out, no adoption yet.

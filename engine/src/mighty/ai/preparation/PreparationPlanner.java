@@ -136,7 +136,13 @@ public final class PreparationPlanner {
       return DiscardPlanExplorer.emergencyKeeping(view);
     }
     if (candidates.isEmpty()) throw new IllegalStateException("No exact plan for " + contract);
-    return PromotionFriendComparison.refineSampled(view, explorer.sampled(view, candidates));
+    var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, candidates));
+    var finalists = new ArrayList<PreparationPlan>();
+    finalists.add(baseline);
+    addFriendRecoveryFinalists(candidates, finalists);
+    return finalists.size() == 1 ? baseline : preparedScores.compareSampledFinalists(
+        List.of(contract), view.hand(), finalists, Optional.empty(),
+        DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), false);
   }
 
   /** More expensive contract comparisons, reserved for confirmed scoring. */
@@ -160,6 +166,7 @@ public final class PreparationPlanner {
     var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, ordinaryOptions));
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
+    addFriendRecoveryFinalists(options, finalists);
     var order = DiscardPlanExplorer.preference(view);
     if (compareContracts && baseline.contract().equals(current)
         && current.trump() == Trump.NO_TRUMP
@@ -231,6 +238,13 @@ public final class PreparationPlanner {
     // All legal midrange levels of one representative route. The usual
     // normal evaluation retains the existing operational alternatives.
     return byContract.values().stream().map(PreparationPlanner::executablePlan).toList();
+  }
+
+  private static void addFriendRecoveryFinalists(List<DiscardPlanExplorer.Candidate> options,
+      List<PreparationPlan> finalists) {
+    options.stream().filter(NoTrumpFriendRecovery::isCandidate)
+        .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> !finalists.contains(p)).forEach(finalists::add);
   }
 
   static Optional<PreparationPlan> midrangeAlternative(DiscardView view, Bid awarded,
@@ -313,7 +327,8 @@ public final class PreparationPlanner {
         .filter(c->c.purpose().route()!=DiscardPlanExplorer.Route.MIGHTY_SIDE_RESOLUTION).toList();
     if(ordinary.isEmpty()) ordinary=candidates;
     var ranked = ordinary.stream()
-        .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
+        .sorted(Comparator.comparing(NoTrumpFriendRecovery::isCandidate)
+            .thenComparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
             .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
         .map(PreparationPlanner::executablePlan)

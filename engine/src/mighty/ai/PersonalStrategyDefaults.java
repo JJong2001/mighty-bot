@@ -53,7 +53,8 @@ public final class PersonalStrategyDefaults {
         "oppositionSuitSharing", "jointContractPlanning", "preserveOperationalBurials",
         "sharedPreparationDeadline", "cacheCompletedRiskProofs",
         "oppositionDefenseDeadline", "oppositionResidualSuit", "weakNoTrumpRuffAlternative",
-        "noTrumpMainFirstMightyCall", "noTrumpOrdinaryRaiseProof", "weakNoTrumpRecoveryAlternatives"}) {
+        "noTrumpMainFirstMightyCall", "noTrumpOrdinaryRaiseProof", "weakNoTrumpRecoveryAlternatives",
+        "noTrumpFriendRecoveryAlternatives"}) {
       options.put(PREFIX + name, Boolean.getBoolean(PREFIX + name));
     }
     // The refined branch bypasses the legacy yield branch when both are requested.
