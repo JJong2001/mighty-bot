@@ -841,13 +841,15 @@ class OperatingPlanTest {
             new RevealedFriend(new Seat(2)),
             List.of(prior),
             List.of(p(1, "D2"), p(2, "S2"), p(3, "D3"), p(4, "D4")));
+    var legal = new PlayFacts(v).legalActions().stream().map(Action::card).toList();
+    assertEquals(Set.of(card("DA"), card("JK")), Set.copyOf(legal));
     assertEquals(card("JK"), policy.choose(v).card());
   }
 
   @Test
-  @DisplayName("야당은 후기 공개 근거로 주공의 마지막 기루를 이겨 빼는 공격을 허용한다")
+  @DisplayName("야당은 다른 야당이 모두 무기루라면 주공에게 남았을 수 있는 마지막 기루를 공격한다")
   void permitsProvenLateDeclarerStrip() {
-    String owned = "SA CA C2", buried = "D8 D9 D10";
+    String owned = "SA CA C2", buried = "";
     var last = row(7, Trump.SPADE, p(0, "S3"), p(1, "SK"), p(2, "H2"), p(3, "D2"), p(4, "C3"));
     var history =
         List.of(
@@ -870,7 +872,7 @@ class OperatingPlanTest {
             NoFriend.INSTANCE,
             history,
             List.of());
-    assertEquals(1, new TrumpControl(v, new PlayFacts(v)).outside().size());
+    assertEquals(List.of(card("S2")), new TrumpControl(v, new PlayFacts(v)).outside());
     assertEquals(card("SA"), policy.choose(v).card());
   }
 
@@ -937,12 +939,12 @@ class OperatingPlanTest {
             0,
             Trump.SPADE,
             16,
-            "DA SA S2 H2 H3 C6 C7 C8 C9",
+            "DA SA S2 SQ SJ S10 S9 H2 C6",
             "D8 D9 D10",
             new CardFriend(card("JK")),
             UnrevealedFriend.INSTANCE,
             List.of(prior),
-            List.of(p(1, "SK"), p(2, "D2"), p(3, "D3"), p(4, "D4")));
+            List.of(p(1, "SK"), p(2, "S3"), p(3, "S4"), p(4, "S5")));
     assertTrue(new PlayFacts(v).isSuitTop(card("SK")));
     assertEquals(card("S2"), policy.choose(v).card());
   }
@@ -982,7 +984,7 @@ class OperatingPlanTest {
   @Test
   @DisplayName("야당이 모두 공개 무기루이면 친구 9구 조커로 주공 기루를 빼지 않는다")
   void friendJokerDoesNotStripOnlyDeclarer() {
-    String owned = "JK C2", buried = "D8 D9 D10";
+    String owned = "JK C2", buried = "";
     var last = row(8, Trump.SPADE, p(1, "SK"), p(2, "H2"), p(3, "H3"), p(4, "H4"), p(0, "S2"));
     var history =
         List.of(
