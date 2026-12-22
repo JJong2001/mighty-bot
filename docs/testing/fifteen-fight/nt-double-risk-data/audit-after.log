@@ -1,0 +1,197 @@
+CASE 0 sampled=false total=12
+COUNT Bid[points=16, trump=NO_TRUMP] n=5 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, S10], friend=CardFriend[card=SA], reason=SIDE_ENTRY, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=17, trump=NO_TRUMP] n=2 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=18, trump=SPADE] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[D2, D3, D4], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=18, trump=CLUB] n=0 sideMighty=0
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+CASE 0 sampled=true total=9
+COUNT Bid[points=16, trump=NO_TRUMP] n=2 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=17, trump=NO_TRUMP] n=2 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=18, trump=SPADE] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[D2, D3, D4], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=18, trump=CLUB] n=0 sideMighty=0
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-40 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[S4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=108 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-56 samples=3 discarded=[D2, D3, S10] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[S4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-84 samples=3 discarded=[S10, S4, S6] friend=CardFriend[card=SA] opening=Optional[S8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-84 samples=3 discarded=[S10, S4, S6] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-52 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[S4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=120 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-64 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[S4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=92 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-96 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[S4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=96 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=SPADE] total=32 samples=3 discarded=[D2, D3, D4] friend=CardFriend[card=DA] opening=Optional[HA] second=Optional[S4]
+TRACE PROVISIONAL_BEST draws=3 plan=PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+TRACE FINAL_PREPARATION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+LIVE 0 PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK 0 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[S4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+CASE 1 sampled=false total=7
+COUNT Bid[points=16, trump=NO_TRUMP] n=6 sideMighty=2
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MAIN_MIGHTY_INVITATION, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C10, D2, D3], friend=CardFriend[card=SA], reason=SIDE_ENTRY, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=3
+COUNT Bid[points=17, trump=NO_TRUMP] n=0 sideMighty=0
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+CASE 1 sampled=true total=3
+COUNT Bid[points=16, trump=NO_TRUMP] n=2 sideMighty=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MAIN_MIGHTY_INVITATION, openingLead=Optional[C4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=17, trump=NO_TRUMP] n=0 sideMighty=0
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=64 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=24 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[C4] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=32 samples=8 discarded=[C10, D2, D3] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-156 samples=8 discarded=[C10, D2, D3] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-100 samples=8 discarded=[C10, C4, CJ] friend=CardFriend[card=SA] opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-80 samples=8 discarded=[C10, C4, CJ] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=20 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE PROVISIONAL_BEST draws=8 plan=PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+TRACE FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+LIVE 1 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK 1 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+CASE 2 sampled=false total=10
+COUNT Bid[points=16, trump=NO_TRUMP] n=3 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C10, CJ, D2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=3
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C10, CJ, H6], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=10
+COUNT Bid[points=17, trump=NO_TRUMP] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=HK], reason=NAMED_KING_ENTRY, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+CASE 2 sampled=true total=8
+COUNT Bid[points=16, trump=NO_TRUMP] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=17, trump=NO_TRUMP] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=HK], reason=NAMED_KING_ENTRY, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=96 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-148 samples=8 discarded=[C10, CJ, D2] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-128 samples=8 discarded=[C10, CJ, H6] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=64 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=20 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=HEART] total=34 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-48 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=HEART] total=12 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=-6 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=HK] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=-18 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=HK] opening=Optional[H6] second=Optional.empty
+TRACE PROVISIONAL_BEST draws=8 plan=PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+TRACE FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+LIVE 2 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK 2 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+CASE 3 sampled=false total=16
+COUNT Bid[points=16, trump=NO_TRUMP] n=6 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C10, CJ, CQ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=3
+COUNT Bid[points=17, trump=NO_TRUMP] n=2 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+CASE 3 sampled=true total=13
+COUNT Bid[points=16, trump=NO_TRUMP] n=3 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C10, CJ, CQ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=3
+COUNT Bid[points=17, trump=NO_TRUMP] n=2 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=1 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=124 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-96 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-140 samples=8 discarded=[C10, CJ, CQ] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-104 samples=8 discarded=[H10, HJ, HQ] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-152 samples=8 discarded=[C10, CJ, H10] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=-116 samples=8 discarded=[C10, H10, HJ] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=132 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=-116 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=HEART] total=-18 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=-20 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=100 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=-192 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=HEART] total=-24 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=-32 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=24 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[C8] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=-180 samples=8 discarded=[D2, D3, D4] friend=FIRST_TRICK opening=Optional[H8] second=Optional.empty
+TRACE PREPARED_UPGRADE_CONFIRM contract=Bid[points=17, trump=NO_TRUMP] pairs=24 lowerGain=-6.769537234492052 accepted=false
+TRACE FINAL_PREPARATION PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+LIVE 3 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK 3 PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C8], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+CASE 4 sampled=false total=25
+COUNT Bid[points=16, trump=NO_TRUMP] n=4 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, H6], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[D4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=17, trump=NO_TRUMP] n=3 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, H6], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[D4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=3 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, H6], friend=CardFriend[card=SA], reason=VOID, openingLead=Optional[D4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+CASE 4 sampled=true total=22
+COUNT Bid[points=16, trump=NO_TRUMP] n=3 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, H6, H8], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[D3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=17, trump=NO_TRUMP] n=3 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+CAND PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, H6, H8], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[D3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=18, trump=SPADE] n=0 sideMighty=0
+COUNT Bid[points=18, trump=CLUB] n=2 sideMighty=0
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=SPECIAL, openingLead=Optional[HA], secondLead=Optional[C4], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+CAND PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=20, trump=NO_TRUMP] n=0 sideMighty=0
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=104 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=16, trump=NO_TRUMP] total=28 samples=8 discarded=[C4, D2, D3] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C6]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=17, trump=NO_TRUMP] total=68 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=HEART] total=-62 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[CA] second=Optional[H6]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=HEART] total=0 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[CA] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=HEART] total=-38 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[C4] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=98 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=128 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=CLUB] total=104 samples=8 discarded=[D2, D3, H6] friend=CardFriend[card=SA] opening=Optional[D4] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=18, trump=NO_TRUMP] total=20 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=HEART] total=-78 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[CA] second=Optional[H6]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=HEART] total=-42 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[CA] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=HEART] total=-50 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[C4] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=26 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=114 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[H6] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=CLUB] total=56 samples=8 discarded=[D2, D3, H6] friend=CardFriend[card=SA] opening=Optional[D4] second=Optional.empty
+TRACE FINAL_SETTLEMENT candidate=Bid[points=19, trump=NO_TRUMP] total=4 samples=8 discarded=[D2, D3, D4] friend=CardFriend[card=SA] opening=Optional[HA] second=Optional[C4]
+TRACE PROVISIONAL_BEST draws=8 plan=PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+TRACE FINAL_PREPARATION PreparationPlan[contract=Bid[points=18, trump=CLUB], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=RECOVER, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+LIVE 4 PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK 4 PreparationPlan[contract=Bid[points=19, trump=NO_TRUMP], discarded=[D2, D3, D4], friend=CardFriend[card=SA], reason=MIGHTY_SIDE_RESOLUTION, openingLead=Optional[H6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]

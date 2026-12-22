@@ -22,12 +22,50 @@ public final class NoTrumpRebidRisk {
     boolean fragileRaise = current.points() == 15 && current.trump() != Trump.NO_TRUMP
         && plan.contract().trump() == current.trump() && plan.contract().points() > current.points()
         && riskySameSuitFull(current, seen, plan, true);
-    return fragileRaise || requiresFastFallback(current, seen, plan)
+    return fragileRaise || requiresDoubleBlockerConfirmation(current,seen,plan) || requiresFastFallback(current, seen, plan)
         || plan.requestsNoTrumpSupportTrial()
         || namedReturnNeedsConfirmation(current, seen, plan)
         || TrumpInsuranceComparison.applies(current, plan.contract())
             && TrumpInsuranceComparison.analyze(current, seen, plan)
                 .needsConfirmation(plan.contract().points());
+  }
+
+  /**
+   * A substantial suit that needs two outside ordinary honors removed, or
+   * two distinct development suits with such gaps, is a distribution risk.
+   * Count the gaps above the first unresolved retained rank after natural
+   * tops, not a speculative count of Mighty/Joker sweeps. This marker is
+   * independent of special ownership and does not prohibit an NT candidate.
+   */
+  public static boolean doubleBlockerExposure(List<Card> seen,PreparationPlan plan) {
+    if(plan.contract().trump()!=Trump.NO_TRUMP) return false;
+    var mighty=Rules.mighty(Trump.NO_TRUMP);
+    var kept=seen.stream().filter(card->!plan.discarded().contains(card)).toList();
+    int longest=0;
+    for(var suit:Suit.values()) longest=Math.max(longest,HoldingControl.analyze(kept,plan.discarded(),Trump.NO_TRUMP,suit).length());
+    int connectedRiskSuits=0;
+    boolean materialLongRisk=false;
+    for(var suit:Suit.values()) {
+      var held=kept.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+          .filter(c->c.suit()==suit&&!c.equals(mighty))
+          .sorted(Comparator.comparingInt((StandardCard c)->c.rank().value()).reversed()).toList();
+      if(held.size()<3) continue;
+      var line=HoldingControl.analyze(kept,plan.discarded(),Trump.NO_TRUMP,suit);
+      if(line.topRun()>=2||line.topRun()>=held.size()) continue;
+      int next=held.get(line.topRun()).rank().value();
+      long blockers=DeckFactory.create().stream().filter(StandardCard.class::isInstance)
+          .map(StandardCard.class::cast).filter(c->c.suit()==suit&&!c.equals(mighty)
+              && !seen.contains(c)&&c.rank().value()>next).count();
+      if(blockers>=2){
+        connectedRiskSuits++;
+        if(held.size()>=4&&held.size()==longest) materialLongRisk=true;
+      }
+    }
+    return materialLongRisk||connectedRiskSuits>=2;
+  }
+
+  public static boolean requiresDoubleBlockerConfirmation(Bid current,List<Card> seen,PreparationPlan plan) {
+    return plan.contract().points()>current.points()&&doubleBlockerExposure(seen,plan);
   }
 
   private static boolean namedReturnNeedsConfirmation(Bid current, List<Card> seen, PreparationPlan plan) {

@@ -161,7 +161,7 @@ public final class PreparedRoundEvaluator {
             kept, cash.discarded(), cash.contract().trump(), cash.friend()));
   }
 
-  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_RETURN_QUICK, CONFIRM_RETURN_LIVE, CONFIRM_MIDRANGE, SIDE_RESOLUTION_SCREEN, CONFIRM_SIDE_RESOLUTION }
+  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_RETURN_QUICK, CONFIRM_RETURN_LIVE, CONFIRM_MIDRANGE, SIDE_RESOLUTION_SCREEN, CONFIRM_SIDE_RESOLUTION, CONFIRM_DOUBLE_BLOCKER }
 
   private static final long CHOICE_BUDGET_NANOS = 2_000_000_000L;
   private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -192,6 +192,7 @@ public final class PreparedRoundEvaluator {
     var random = new Random((mode == ComparisonMode.CONFIRM_RETURN_QUICK || mode == ComparisonMode.CONFIRM_RETURN_LIVE)
         ? key.hashCode() ^ 0x2f4a219b
         : mode == ComparisonMode.CONFIRM_SIDE_RESOLUTION ? key.hashCode() ^ 0x3af820d1
+        : mode == ComparisonMode.CONFIRM_DOUBLE_BLOCKER ? key.hashCode() ^ 0x29f4aa83
         : mode == ComparisonMode.CONFIRM_FULL_NT ? key.hashCode() ^ 0x4f2b38a1 : key.hashCode());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
     // For a named ordinary-card handoff, reduce accidental imbalance in
@@ -220,6 +221,7 @@ public final class PreparedRoundEvaluator {
         : mode == ComparisonMode.CONFIRM_MIDRANGE ? 32
         : mode == ComparisonMode.CONFIRM_FULL_NT || mode == ComparisonMode.CONFIRM_RETURN_QUICK
             || mode == ComparisonMode.CONFIRM_SIDE_RESOLUTION
+            || mode == ComparisonMode.CONFIRM_DOUBLE_BLOCKER
             || (mode == ComparisonMode.SAMPLED && includesFull && plans.stream().noneMatch(p -> p.publicReturn().isPresent())) ? 24 : 8;
     var playPolicy = mode == ComparisonMode.CONFIRM_FULL_NT || mode == ComparisonMode.CONFIRM_RETURN_LIVE
         ? ROUND_SERVICE : CONTRACT_TRIAL_SERVICE;
@@ -299,6 +301,8 @@ public final class PreparedRoundEvaluator {
         return parity ? plans.get(1) : baseline;
       }
       int best = 0;
+      int nonFragile = 0;
+      var active = history.get(history.size()-1);
       for (int i = 1; i < plans.size(); i++) {
         boolean changesContract = mode != ComparisonMode.SAMPLED_SOLO
             && !plans.get(i).contract().equals(plans.get(best).contract());
@@ -320,8 +324,15 @@ public final class PreparedRoundEvaluator {
           if (!confirmed.equals(candidate)) continue;
         }
         best = i;
+        if (!NoTrumpRebidRisk.requiresDoubleBlockerConfirmation(active,seen,candidate)
+            || candidate.contract().points()==Bid.MAX_POINTS) nonFragile=i;
       }
-
+      if(mode==ComparisonMode.SAMPLED && best!=nonFragile
+          && plans.get(best).contract().points()<Bid.MAX_POINTS
+          && NoTrumpRebidRisk.requiresDoubleBlockerConfirmation(active,seen,plans.get(best))) {
+        return chooseDiscard(history,seen,List.of(plans.get(nonFragile),plans.get(best)),auction,
+            ComparisonMode.CONFIRM_DOUBLE_BLOCKER,deadline,memo);
+      }
       return plans.get(best);
     }
     int best = 0;
@@ -458,9 +469,36 @@ public final class PreparedRoundEvaluator {
     return selected;
   }
 
+  /**
+   * If a double-blocked NT route remains the provisional choice, give the
+   * strongest legal suited plan one independent matched comparison, even
+   * if the small broad screen ranked it lower. Never change contract on
+   * an incomplete proof or simply because the NT marker is present.
+   */
+  private PreparationPlan challengeRiskyNoTrumpStay(List<Bid> history,List<Card> seen,List<PublicBid> auction,
+      List<PreparationPlan> plans,int[] totals,int completed,PreparationPlan baseline,long deadline,
+      PreparationReplayMemo memo){
+    if(!NoTrumpRebidRisk.doubleBlockerExposure(seen,baseline))return baseline;
+    int challenger=-1;
+    for(int i=0;i<plans.size();i++){
+      var p=plans.get(i);
+      if(p.contract().trump()==Trump.NO_TRUMP||p.publicReturn().isPresent())continue;
+      if(completed<3){challenger=i;break;}
+      if(challenger<0||totals[i]>totals[challenger])challenger=i;
+    }
+    if(challenger<0)return baseline;
+    long proofDeadline=memo!=null&&memo.sharedRisk()?deadline:nanoTime.getAsLong()+CHOICE_BUDGET_NANOS;
+    var chosen=chooseDiscard(history,seen,List.of(baseline,plans.get(challenger)),auction,
+        ComparisonMode.CONFIRM_DOUBLE_BLOCKER,proofDeadline,memo);
+    java.util.logging.Logger.getLogger("mighty.ai.contract").fine("DOUBLE_BLOCKER_DENOMINATION baseline="
+        +baseline.contract()+" challenger="+plans.get(challenger).contract()+" selected="+chosen.contract());
+    return chosen;
+  }
+
   private PreparationPlan comparePublicReturn(List<Bid> history, List<Card> seen,
       List<PublicBid> auction, List<PreparationPlan> plans, int[] totals, int completed,
       PreparationPlan baseline, long deadline, PreparationReplayMemo memo) {
+    baseline=challengeRiskyNoTrumpStay(history,seen,auction,plans,totals,completed,baseline,deadline,memo);
     int stay = plans.indexOf(baseline);
     if (stay < 0 || baseline.publicReturn().isPresent()) return baseline;
     int challenger = -1;
@@ -583,6 +621,7 @@ public final class PreparedRoundEvaluator {
     var newPayments = new ArrayList<Integer>();
     var stayRisk = new MainSuitRisk();
     var upgradeRisk = new MainSuitRisk();
+    int[] rawBackruns=new int[2];
     var covered = new ArrayList<TrumpInsuranceComparison.Outcome>();
     var exposed = new ArrayList<TrumpInsuranceComparison.Outcome>();
     var outside = new ArrayList<TrumpInsuranceComparison.OutsideShape>();
@@ -617,6 +656,7 @@ public final class PreparedRoundEvaluator {
             var result = trial==null?round.result().orElseThrow():trial.result();
             var tricks = trial==null?round.history():trial.history();
             (i == 0 ? stayRisk : upgradeRisk).record(MainSuitRisk.collapsed(result, tricks), result);
+            if(result.teamPoints()<=result.contract().points()-10)rawBackruns[i]++;
             if (insured.isPresent()) {
               var suit = i == 0 ? Suit.valueOf(history.get(history.size() - 1).trump().name())
                   : insured.get().suit();
@@ -634,8 +674,9 @@ public final class PreparedRoundEvaluator {
       }
     }
     double lower = PairedSettlementComparison.lowerGainBound(oldPayments, newPayments);
-    boolean acceptableTail = insured.isPresent()
-        ? noEvidenceOfExtraCollapse(covered, exposed) : !upgradeRisk.needsConfirmationOver(stayRisk);
+    boolean acceptableTail = (insured.isPresent()
+        ? noEvidenceOfExtraCollapse(covered, exposed) : !upgradeRisk.needsConfirmationOver(stayRisk))
+        && (!NoTrumpRebidRisk.doubleBlockerExposure(seen,upgrade)||rawBackruns[1]<=rawBackruns[0]);
     if (insured.isPresent()) {
       var log = java.util.logging.Logger.getLogger("mighty.ai.contract");
       log.fine(() -> "TRUMP_INSURANCE " + history.get(history.size() - 1) + " -> "
