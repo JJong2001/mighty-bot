@@ -18,10 +18,15 @@ import org.junit.jupiter.api.Test;
 
 class FriendTrumpResponseTest {
 
+  private static PublicTrick sideOpening() {
+    return row(1, Trump.HEART, p(0, "DA"), p(1, "D7"), p(2, "D8"), p(3, "D9"), p(4, "D10"));
+  }
+
   private static List<PublicTrick> concentratedRuns() {
     return List.of(
-        row(1, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "D2"), p(3, "H4"), p(4, "C8")),
-        row(2, Trump.HEART, p(0, "HK"), p(1, "H5"), p(2, "D3"), p(3, "H6"), p(4, "C9")));
+        sideOpening(),
+        row(2, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "D2"), p(3, "H4"), p(4, "C8")),
+        row(3, Trump.HEART, p(0, "HK"), p(1, "H5"), p(2, "D3"), p(3, "H6"), p(4, "C9")));
   }
 
   @Test
@@ -32,7 +37,7 @@ class FriendTrumpResponseTest {
             0,
             Trump.HEART,
             15,
-            "SA S4 D4 D5 C4 C5 C6 C7",
+            "SA S4 D4 D5 C4 C5 C7",
             "",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
@@ -52,11 +57,11 @@ class FriendTrumpResponseTest {
             0,
             Trump.HEART,
             15,
-            "SA S4 D3 D4 D5 C4 C5 C6 C7",
+            "SA S4 D3 D4 D5 C4 C5 C7",
             "",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
-            List.of(concentratedRuns().get(0)),
+            concentratedRuns().subList(0, 2),
             List.of(p(0, "H3"), p(1, "H9")));
     assertTrue(new RulePlayPolicy().recommend(v).reason().contains("집중된 기루"));
   }
@@ -69,7 +74,7 @@ class FriendTrumpResponseTest {
             0,
             Trump.HEART,
             15,
-            "SA D6 D4 D5 C4 C5 C6 C7",
+            "SA D6 D4 D5 C4 C5 C7",
             "",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
@@ -87,7 +92,7 @@ class FriendTrumpResponseTest {
               0,
               Trump.HEART,
               15,
-              "JK S4 D4 D5 C4 C5 C6 " + (safe ? "C3" : "C7"),
+              "JK S4 D4 D5 C4 C5 " + (safe ? "C3" : "C7"),
               "",
               new CardFriend(Joker.INSTANCE),
               UnrevealedFriend.INSTANCE,
@@ -97,15 +102,16 @@ class FriendTrumpResponseTest {
     }
     var history =
         List.of(
-            row(1, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "D2"), p(3, "H4"), p(4, "C3")),
-            concentratedRuns().get(1));
+            sideOpening(),
+            row(2, Trump.HEART, p(0, "HA"), p(1, "H2"), p(2, "D2"), p(3, "H4"), p(4, "C3")),
+            concentratedRuns().get(2));
     var spent =
         view(
             2,
             0,
             Trump.HEART,
             15,
-            "JK S4 D4 D5 C4 C5 C6 C7",
+            "JK S4 D4 D5 C4 C5 C7",
             "",
             new CardFriend(Joker.INSTANCE),
             UnrevealedFriend.INSTANCE,
@@ -122,7 +128,7 @@ class FriendTrumpResponseTest {
             0,
             Trump.HEART,
             15,
-            "SA S4 D4 D5 C4 C5 C6 C7",
+            "SA S4 D4 D5 C4 C5 C7",
             "",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
@@ -135,16 +141,17 @@ class FriendTrumpResponseTest {
   void aShrinkingDistributionBehindStillNeedsResponseToUnextractedJack() {
     var history =
         List.of(
-            row(1, Trump.HEART, p(0, "HA"), p(1, "D2"), p(2, "H2"), p(3, "H4"), p(4, "C8")),
-            row(2, Trump.HEART, p(0, "HK"), p(1, "D3"), p(2, "H5"), p(3, "H6"), p(4, "C9")),
-            row(3, Trump.HEART, p(0, "HQ"), p(1, "D4"), p(2, "C2"), p(3, "H7"), p(4, "C10")));
+            sideOpening(),
+            row(2, Trump.HEART, p(0, "HA"), p(1, "D2"), p(2, "H2"), p(3, "H4"), p(4, "C8")),
+            row(3, Trump.HEART, p(0, "HK"), p(1, "D3"), p(2, "H5"), p(3, "H6"), p(4, "C9")),
+            row(4, Trump.HEART, p(0, "HQ"), p(1, "D4"), p(2, "C2"), p(3, "H7"), p(4, "C10")));
     var v =
         view(
             1,
             0,
             Trump.HEART,
             15,
-            "SA S4 D5 C4 C5 C6 C7",
+            "SA S4 D5 C4 C5 C7",
             "",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
