@@ -490,13 +490,12 @@ class RuleBiddingPolicyTest {
   }
 
   @Test
-  @DisplayName("노기루 성공각이 보이면 기루 평균보다 먼저 닷노 운영을 연다")
+  @DisplayName("삽 후보 상한 엿과 달리 첫 입찰은 문양을 강제하지 않고 닷에서 시작한다")
   void doesNotOpenAtCeiling() {
     BiddingAction action =
         new RuleBiddingPolicy().choose(new BiddingView(new Seat(0), hand(), 40, state()));
     assertInstanceOf(BidOffer.class, action);
     assertEquals(15, ((BidOffer) action).bid().points());
-    assertNotEquals(16, ((BidOffer) action).bid().points());
   }
 
   @Test
@@ -581,7 +580,7 @@ class RuleBiddingPolicyTest {
   }
 
   @Test
-  @DisplayName("마쪼·A·KQ의 유연한 패는 닷노로 진입하고 엿 경쟁에는 패스한다")
+  @DisplayName("마쪼와 다리K·트AQ가 있는 분산패로 닷노를 열고 엿끌에는 패스한다")
   void flexibleSpecialsEnterNoTrumpWithoutLongSuit() {
     var owned = mighty.data.CardParser.parseList("S6 SA DK H3 HQ HA C5 C6 C10 JK");
     var policy = new RuleBiddingPolicy();
@@ -631,7 +630,9 @@ class RuleBiddingPolicyTest {
           assertTrue(List.of(BidPass.INSTANCE,new BidOffer(new Bid(18,Trump.SPADE))).contains(weakerOffer),
               () -> "Losing SK removes the NT route, not the possible suited line with both specials: " + weakerOffer);
         } else {
-          assertEquals(BidPass.INSTANCE,weakerOffer);
+          // 삽 AJ93과 끌 AK7은 초구프와 마쪼로 상위를 뺄 여지가 있다.
+          assertTrue(List.of(BidPass.INSTANCE, new BidOffer(new Bid(17, Trump.NO_TRUMP)))
+              .contains(weakerOffer), weakerOffer::toString);
         }
       }
       // Each later challenge tests the canonical NT path. Submitting an alternate
@@ -641,9 +642,7 @@ class RuleBiddingPolicyTest {
     bid = bid.submit(new PublicBid(opponent, new BidOffer(new Bid(18, Trump.HEART))));
     var finalOffer = policy.choose(new BiddingView(self, cards, 40, bid));
     if (held.equals("SA SK SJ S3 DA DK D7 HA H3 JK")) {
-      // 18H is legal but no opponent hand in the enriched diagnostic qualifies
-      // under the current rival model. Check handling of the rare legal input,
-      // not a compulsory 18NT response. The earlier competitive stages remain strategic.
+      // HeartContestTest에서 덜트 응수가 성립한다. 우리 재응수의 최적 공약은 미확정이다.
       assertTrue(LegalBiddingActions.bidAndPassActions(bid).contains(finalOffer));
     } else {
       assertEquals(new BidOffer(new Bid(18, Trump.NO_TRUMP)),finalOffer);
