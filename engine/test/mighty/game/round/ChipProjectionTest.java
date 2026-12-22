@@ -46,7 +46,9 @@ class ChipProjectionTest {
     var balances = Map.of(D, 1000, F, 1000, A, 1000, B, 1000, C, 1000);
     try (var scope =
         ChipEvaluation.bind(new ChipEvaluation.Table(List.of(D, F, A, B, C), balances, 0), D)) {
-      assertFalse(ChipEvaluation.projection(result(), false, D).gameEnds().orElseThrow());
+      var projection = ChipEvaluation.projection(result(), false, D);
+      assertFalse(projection.gameEnds().orElseThrow());
+      assertEquals(112, projection.immediate());
     }
   }
 }
