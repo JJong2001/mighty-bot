@@ -43,6 +43,8 @@ class RulePlayPolicyTest {
       var suited = DeckFactory.create().stream()
           .filter(c -> c instanceof StandardCard standard && standard.suit() == suit)
           .filter(c -> !reserved.contains(c))
+          // 노기루 솔 주공이 여덟 구를 연승한 이력에는 마이티도 포함한다.
+          .sorted(java.util.Comparator.comparingInt(c -> trump == Trump.NO_TRUMP && c.equals(card("SA")) ? 0 : 1))
           .limit(10)
           .toList();
       available.addAll(suited.subList(0, suited.size() / 5 * 5));
@@ -449,6 +451,7 @@ class RulePlayPolicyTest {
             trick,
             history(8, reserved(owned, trick), Trump.NO_TRUMP),
             List.of());
+    assertTrue(new PlayFacts(view).cards().publicHistory().cards().contains(card("SA")));
     assertInstanceOf(JokerFollow.class, policy.choose(view));
   }
 
