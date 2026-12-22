@@ -90,3 +90,16 @@ Raw final data: `d18-data/{da-quick,hj-quick,hj-live}.tsv.gz`.
 Replay: compile `D18EarlyLossReplay.java` against the engine jar and run
 `mighty.ai.play.D18EarlyLossReplay 128 light DA`,
 `64 light HJ`, or `16 live HJ`. The fixed seeds are research only.
+
+## Personal Windows release
+
+Source commit: bae0e38e6754f9ee2db6d2887615d1b78de77300.
+Selected 17/17 tests, bridge policy parity and decision status passed.
+Packaged x64 launcher booted with no JVM overrides at the default port.
+The running bridge hash matched the packaged and ZIP jar, D18 default ON,
+all preceding adopted options unchanged; actual HTTP D18 returned D2
+(16 compatible distributions, ceiling/budget 4/4, paired gain +20/6);
+B09-02 returned DK; F01 wait H2/call JK, F02 SA friend, B08-R2 16NT.
+The previous package was not overwritten. No push/full regression.
+ZIP SHA-256 043b99c8614b8311b116d8e529adc41bc14f39d9359f0cdaa364a9e0316eb687,
+16,290,408 bytes. See d18-data/package-smoke.json.
