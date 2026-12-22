@@ -67,6 +67,16 @@ public class B0901RReplay {
         return p;
       }
       phase(true);option(false);
+      if(arm.equals("namedCA")||arm.equals("namedCA-first")){
+        if(!h.id().equals("E")) throw new IllegalArgumentException("E only");
+        var p=new PreparationPlan(NT,h.mud(),new CardFriend(CardParser.parse("CA")),
+            "diagnostic named ordinary friend",
+            Optional.of((StandardCard)CardParser.parse(arm.equals("namedCA")?"HA":"C6")),
+            arm.equals("namedCA")?Optional.of((StandardCard)CardParser.parse("C6")):Optional.empty(),
+            Optional.empty(),Optional.empty(),true);
+        System.out.println("PREP\t"+h.id()+"\t"+live+"\t"+arm+"\t0\t"+p);
+        return p;
+      }
       Bid target=switch(arm){case "hold16"->NT;case "up17"->UP;case "18"->h.suited();
         case "18H"->new Bid(18,Trump.HEART);default->throw new IllegalArgumentException(arm);};
       long start=System.nanoTime();
