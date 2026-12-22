@@ -74,15 +74,17 @@ class TrumpCountingFeedbackTest {
   @CsvSource({"S3 S5 SQ SK,SA", "S3 S5 S10 SJ,SQ"})
   void probesSingleBlockerWithCoverBeforePoints(String own, String blocker) {
     String buried = "D3 D4 D5";
-    var h =
-        countedHistory(
-            Trump.SPADE,
-            own,
-            buried,
-            "DA JK SA SK SQ SJ S10 S9 S8 S7 S6 S5 S4 S3 S2",
-            blocker,
-            List.of(),
-            null);
+    var t = Trump.SPADE;
+    boolean aceOutside = blocker.equals("SA");
+    var h = List.of(
+        row(1, t, p(0,"DA"), p(1,"D2"), p(2,"D6"), p(3,"D7"), p(4,"D8")),
+        row(2, t, new mighty.game.trick.PublicPlay(new Seat(0), new mighty.game.action.JokerLead(Suit.SPADE)),
+            p(1,"S2"), p(2,"S4"), p(3,"S6"), p(4,"S7")),
+        row(3, t, p(0,aceOutside ? "SJ" : "SA"), p(1,aceOutside ? "S10" : "SK"),
+            p(2,"S9"), p(3,"S8"), p(4,"H2")),
+        row(4, t, p(0,"DK"), p(1,"D9"), p(2,"D10"), p(3,"DJ"), p(4,"DQ")),
+        row(5, t, p(0,"HA"), p(1,"H3"), p(2,"H4"), p(3,"H5"), p(4,"H6")),
+        row(6, t, p(0,"CA"), p(1,"C2"), p(2,"C3"), p(3,"C4"), p(4,"C5")));
     var v =
         view(
             0,
@@ -95,6 +97,7 @@ class TrumpCountingFeedbackTest {
             NoFriend.INSTANCE,
             h,
             List.of());
+    assertEquals(List.of(card(blocker)), new TrumpControl(v, new PlayFacts(v)).outside());
     assertEquals(0, policy.choose(v).card().points());
     assertEquals(Suit.SPADE, ((StandardCard) policy.choose(v).card()).suit());
   }

@@ -13,6 +13,7 @@ import mighty.game.Seat;
 import mighty.game.bidding.Bid;
 import mighty.game.bidding.BidOffer;
 import mighty.game.bidding.PublicBid;
+import mighty.game.bidding.BidPass;
 import mighty.game.friend.CardFriend;
 import mighty.game.friend.RevealedFriend;
 import mighty.game.friend.UnrevealedFriend;
@@ -169,8 +170,17 @@ class SpreadNoTrumpTest {
     var self = new Seat(0);
     var auction =
         List.of(
+            new PublicBid(self, new BidOffer(new Bid(15, trump))),
+            new PublicBid(new Seat(1), new BidOffer(new Bid(16, Trump.HEART))),
+            new PublicBid(new Seat(2), BidPass.INSTANCE),
+            new PublicBid(new Seat(3), BidPass.INSTANCE),
+            new PublicBid(new Seat(4), BidPass.INSTANCE),
+            new PublicBid(self, new BidOffer(new Bid(16, trump))),
+            new PublicBid(new Seat(1), new BidOffer(new Bid(17, Trump.HEART))),
+            new PublicBid(self, new BidOffer(new Bid(17, trump))),
             new PublicBid(new Seat(1), new BidOffer(new Bid(18, Trump.HEART))),
-            new PublicBid(self, new BidOffer(contract)));
+            new PublicBid(self, new BidOffer(contract)),
+            new PublicBid(new Seat(1), BidPass.INSTANCE));
     var history =
         new ArrayList<>(
             List.of(
