@@ -82,3 +82,47 @@ running `mighty.ai.bidding.D16SideLossReplay docs/testing/fifteen-fight/ln-inter
 with `mighty.experimental.declarerFriendWinnerYieldRefined=true` and
 `mighty.experimental.declarerMightyJokerRotation=true`. The harness
 toggles the D16 option on the declarer only.
+
+## N5 lightweight parity follow-up
+
+At N5 T5 the lightweight policy's original Joker choice comes from
+`CardResources.protectiveJoker` and its `protectsPoints` route: it
+plans to retain the independent ordinary top for later. Full play
+also applies `RulePlayPolicy.preserveSpecialControls`, which chooses
+the same-trick secure ♣K cover. Neither policy misidentified ♣K's
+rank. The older optional lightweight correction for a long second
+suit is inapplicable: N5 has only ♥6/♥4 plus ♠4 as its other ordinary
+cards. D16 now narrowly permits an ordinary secure cover on an
+already continuous public friend run when it removes the sole
+ordinary follower, other directions still have loose cards, and both
+special controls remain. It does not override a pass, unsafe cover,
+forced Joker, penultimate/last-trick expiry, or late toss.
+
+Exact N5 with D15-R and D08-R2 enabled: D16 OFF is 14 points/−8
+in both paths; ON is 16 points/+24 in both. The enabled lightweight
+line is now ♣K at T5, ♥4 at T6, Mighty at T7, ♠4 at T8, Joker at
+T9. Nothing in the enabled arm is forced.
+
+Same 16 conditional new deals, final full +48→+108 chips and final
+lightweight +52→+100; 5→6 successes, 8 changed boards each, no
+backruns. Relative to the *previous* D16 implementation, the new
+cover rule changes four lightweight boards, with same aggregate:
+#3 +28, #12 +4, #10 unchanged chips, #16 −32. This is not a fresh
+holdout for the tuned policy and gives no basis for making D16 default.
+
+### Fresh #16 adverse case
+
+Friend returns ♣9 on T5 after two secure yields, rather than N5's ♣10.
+Secure ♣K exists on both deals; publicly the #16 earlier seat and
+zero-point current lead differ, but neither fact proves whether to
+spend Joker or the ordinary winner now. Base lightweight spends
+Joker, then retains ♣K as an independent T6 lead and makes 17 (+28).
+New lightweight covers with ♣K and leads ♥4 on T6, then consumes
+Mighty and takes the later Joker trick at T8; it makes 15 (−4).
+Joker did not expire or become unusable. On the same hidden
+allocation, an isolated forced T5 ♣K with D16 OFF makes 14 (−8);
+an isolated forced T5 Joker with D16 ON goes back to 17 (+28).
+Therefore the earlier cover selection is causal, with subsequent D16
+play salvaging 4 chips rather than causing the loss. It is not proof
+that Joker is always right on a low return. No additional fitted
+threshold is introduced. Raw data includes both isolated-arm traces.
