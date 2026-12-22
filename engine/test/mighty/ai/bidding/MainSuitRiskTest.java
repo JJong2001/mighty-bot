@@ -28,6 +28,7 @@ class MainSuitRiskTest {
     var cards = CardParser.parseList(codes);
     for (int i = 0; i < 5; i++)
       plays.add(new PublicPlay(seats.get(i), new StandardPlay((StandardCard) cards.get(i), false)));
+    if (n > 1) Collections.rotate(plays, -1);
     return new PublicTrick(new TrickNumber(n), plays, seats.get(winner));
   }
 
@@ -35,25 +36,39 @@ class MainSuitRiskTest {
     var tricks = List.of(trick(1, 1, "H2 HA H4 H5 H6"),
         trick(2, 1, "D5 DA D6 D2 D4"), trick(3, 2, "DQ DJ DK D3 D7"));
     assertTrue(MainSuitRisk.collapsed(result(Trump.DIAMOND, 5), tricks));
-    assertFalse(MainSuitRisk.collapsed(result(Trump.HEART, 5), tricks));
+    assertFalse(MainSuitRisk.collapsed(result(Trump.CLUB, 5), tricks));
     assertFalse(MainSuitRisk.collapsed(result(Trump.DIAMOND, 15), tricks));
     assertFalse(MainSuitRisk.collapsed(result(Trump.DIAMOND, 5), tricks.subList(1, 3)));
   }
 
   @Test void noTrumpCountsOnlyTheLongSuitAndResetsOnFriendWin() {
+    assertTrue(MainSuitRisk.collapsed(result(Trump.NO_TRUMP, 7), noTrumpHistory(false)));
+    assertFalse(MainSuitRisk.collapsed(result(Trump.NO_TRUMP, 8), noTrumpHistory(true)));
+  }
+
+  // 자리 순서로 기록한 50장이다. 나머지 HQ CQ JK는 묻은 카드다.
+  // 2구 DK와 D9의 위치만 바꿔 프렌드가 연패를 끊는 경계를 검증한다.
+  private List<PublicTrick> noTrumpHistory(boolean friendWins) {
     var tricks = new ArrayList<PublicTrick>();
-    for (int i = 0; i < 10; i++) {
-      var cards = new ArrayList<PublicPlay>();
-      for (int j = 0; j < 5; j++) {
-        int index = 5 * i + j;
-        cards.add(new PublicPlay(seats.get(j), new StandardPlay(new StandardCard(
-            Suit.values()[index / 13], Rank.values()[index % 13]), false)));
+    var used = new HashSet<Card>();
+    int leader = 0;
+    for (var row : List.of("D2 DA D3 D4 D5", friendWins ? "D6 D9 D7 D8 DK" : "D6 DK D7 D8 D9",
+        "D10 DQ H2 H3 DJ", "HA H4 H5 H6 H7", "H8 HK H9 H10 HJ", "C2 CA C3 C4 C5",
+        "CK C6 C7 C8 C9", "S2 SA S3 S4 S5", "S6 SK S7 S8 S9", "SQ S10 SJ C10 CJ")) {
+      var cards = CardParser.parseList(row);
+      var plays = new ArrayList<PublicPlay>();
+      for (int offset = 0; offset < 5; offset++) {
+        int i = (leader + offset) % 5;
+        assertTrue(used.add(cards.get(i)));
+        plays.add(new PublicPlay(seats.get(i), new StandardPlay((StandardCard) cards.get(i), false)));
       }
-      tricks.add(new PublicTrick(new TrickNumber(i + 1), cards, seats.get(i < 3 ? 3 : 4)));
+      var n = new TrickNumber(tricks.size() + 1);
+      var winner = mighty.game.rule.Rules.currentWinner(Trump.NO_TRUMP, n, plays).orElseThrow().seat();
+      tricks.add(new PublicTrick(n, plays, winner));
+      leader = winner.index();
     }
-    assertTrue(MainSuitRisk.collapsed(result(Trump.NO_TRUMP, 4), tricks));
-    tricks.set(1, new PublicTrick(new TrickNumber(2), tricks.get(1).cards(), seats.get(4)));
-    assertFalse(MainSuitRisk.collapsed(result(Trump.NO_TRUMP, 4), tricks));
+    assertEquals(seats.get(friendWins ? 4 : 1), tricks.get(1).winner());
+    return tricks;
   }
 
   @Test void oneCollapseRequiresGainsOutsideTheLargestWin() {
