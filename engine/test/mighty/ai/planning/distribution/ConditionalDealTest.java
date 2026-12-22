@@ -114,7 +114,10 @@ class ConditionalDealTest {
       assertTrue(deal.hands().get(new Seat(deal.friendIndex())).contains(CardParser.parse("SA")));
       List<Card> all = new ArrayList<>(deal.buried());
       deal.hands().values().forEach(all::addAll);
-      assertEquals(53, new HashSet<>(all).size());
+      assertEquals(53, all.size());
+      assertEquals(new HashSet<>(DeckFactory.create()), new HashSet<>(all));
+      assertEquals(5, deal.hands().size());
+      deal.hands().values().forEach(hand -> assertEquals(10, hand.size()));
       assertEquals(own, deal.hands().get(new Seat(0)));
       assertEquals(buried, deal.buried());
     }
