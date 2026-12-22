@@ -1,0 +1,118 @@
+{
+  "defaultPort": true,
+  "port": 18743,
+  "bridgeSha256": "1e0ea4d0587cef73d040505df3a6a390e8d2255262e4f29a2cc25a7abca1a4a3",
+  "health": {
+    "asyncDecisions": true,
+    "buildSha256": "1e0ea4d0587cef73d040505df3a6a390e8d2255262e4f29a2cc25a7abca1a4a3",
+    "engineVersion": "1.0.4",
+    "ok": true,
+    "policy": "rule",
+    "service": "mighty-bot-bridge",
+    "strategyOptions": {
+      "mighty.ai.promotionFriend": true,
+      "mighty.experimental.auctionPosterior": true,
+      "mighty.experimental.auctionPosteriorHybrid": true,
+      "mighty.experimental.cacheCompletedRiskProofs": false,
+      "mighty.experimental.contextualAuction": true,
+      "mighty.experimental.declarerEarlyLossTiming": true,
+      "mighty.experimental.declarerFriendWinnerYield": false,
+      "mighty.experimental.declarerFriendWinnerYieldRefined": true,
+      "mighty.experimental.declarerJokerManagement": false,
+      "mighty.experimental.declarerMightyJokerRotation": true,
+      "mighty.experimental.declarerMightyRotation": false,
+      "mighty.experimental.declarerNoTrumpSideLoss": true,
+      "mighty.experimental.declarerOrderedFullReturn": false,
+      "mighty.experimental.friendEntryPlanning": false,
+      "mighty.experimental.friendFullAwardReturn": true,
+      "mighty.experimental.friendJokerManagement": false,
+      "mighty.experimental.friendOrderedFullReturn": false,
+      "mighty.experimental.jointContractPlanning": false,
+      "mighty.experimental.noTrumpDeficitHonorFriend": false,
+      "mighty.experimental.noTrumpJokerFriendTiming": true,
+      "mighty.experimental.noTrumpJokerOpeningWinnerRequired": true,
+      "mighty.experimental.noTrumpJokerOrdinaryReturn": true,
+      "mighty.experimental.noTrumpJokerReturnSignal": false,
+      "mighty.experimental.noTrumpLongMainFullReturn": true,
+      "mighty.experimental.noTrumpMidToss": true,
+      "mighty.experimental.noTrumpMidTossFriend": true,
+      "mighty.experimental.noTrumpNamedAcePromotion": false,
+      "mighty.experimental.noTrumpOpeningHonorSignal": false,
+      "mighty.experimental.noTrumpRebidPaths": false,
+      "mighty.experimental.noTrumpRebidPriority": true,
+      "mighty.experimental.noTrumpRebidRevised": false,
+      "mighty.experimental.oppositionAttackRefresh": true,
+      "mighty.experimental.oppositionDefenseDeadline": false,
+      "mighty.experimental.oppositionForecast": true,
+      "mighty.experimental.oppositionGuardHandoff": true,
+      "mighty.experimental.oppositionJokerManagement": false,
+      "mighty.experimental.oppositionResidualSuit": false,
+      "mighty.experimental.oppositionSuitSharing": false,
+      "mighty.experimental.preserveOperationalBurials": false,
+      "mighty.experimental.sharedPreparationDeadline": false,
+      "mighty.experimental.splitFifteenEntry": true,
+      "mighty.experimental.trialJokerRecovery": false,
+      "mighty.experimental.trumpJokerFriendWaitForCall": true,
+      "mighty.experimental.weakNoTrumpRuffAlternative": false
+    },
+    "version": 1
+  },
+  "bid": {
+    "bidCeilings": [
+      {
+        "points": 17,
+        "trump": "D"
+      },
+      {
+        "points": 15,
+        "trump": "N"
+      }
+    ],
+    "points": 16,
+    "requestId": "5499de24-17a9-4e31-9232-3ceeb52e6d82",
+    "trump": "N",
+    "type": "bid"
+  },
+  "wait": {
+    "card": "H2",
+    "jokerCall": false,
+    "reason": "F01: save the Joker until the declarer's lead asks for help.",
+    "requestId": "14b06676-b70e-467c-bb71-878edea69b50",
+    "type": "play"
+  },
+  "answer": {
+    "card": "JK",
+    "jokerCall": false,
+    "reason": "F01: answer the declarer's public lead with the Joker.",
+    "requestId": "69572825-e20a-4d11-ba5f-506fe6c84304",
+    "type": "play"
+  },
+  "friend": {
+    "friend": "SA",
+    "requestId": "2e97d2c7-77de-43fb-8969-3f9f038ef99c",
+    "type": "friend"
+  },
+  "earlyLoss": {
+    "card": "D2",
+    "jokerCall": false,
+    "reason": "D18: last loose card before point concentration; 16 public-compatible deals, delayed minus early defensive exposure=18, current ceiling=4, budget=4, paired chip gain=20/6",
+    "requestId": "6ce93c6a-77d1-4e42-9ede-d250da6ce395",
+    "type": "play"
+  },
+  "b09MightyOpening": {
+    "card": "DK",
+    "jokerCall": false,
+    "reason": "준비 계획의 초구 카드로 지정 프렌드를 찾습니다.",
+    "requestId": "1e673b54-7d45-42cb-b787-8e922905d500",
+    "type": "play"
+  },
+  "noDonate": {
+    "card": "C8",
+    "jokerCall": false,
+    "reason": "뒤 상위에 질 점수를 추가하지 않고 점수의 보호 물패와 주공 운영 문양을 구분해 따릅니다. 제출 후 문양 받침과 이후 간 기회를 비교해 수비를 보존합니다.",
+    "requestId": "c149384c-d03d-4c1c-a284-8c772522e436",
+    "type": "play"
+  },
+  "zipSha256": "9136577be15de26fb57323b4bbf90829c5367b06a90216fc6841118287d86802",
+  "zipBytes": 16292553
+}

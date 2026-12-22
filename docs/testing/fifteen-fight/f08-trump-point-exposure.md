@@ -55,3 +55,7 @@ both policies for subsequent actions (same original deal).
 Raw data: `f08-data/before.tsv.gz`, `f08-data/after.tsv.gz`.
 Compile `F08PointReplay.java` against each source jar then run
 `mighty.ai.play.F08PointReplay 256 finish`.
+
+## Windows package verification
+
+Built source a65924171abb650f156d69aaed532c745b0e5566. Selected 25/25 tests and both bridge checks passed. Actual packaged executable booted at default 18743; F08 returned C8 instead of D10, D18 returned D2, B09-02 DK, F01 H2/JK, F02 SA, and B08-R2 16NT. All adopted strategy defaults remained unchanged. ZIP SHA256 9136577be15de26fb57323b4bbf90829c5367b06a90216fc6841118287d86802, 16,292,553 bytes. Previous bae0e38 executable preserved. No push/full suite.
