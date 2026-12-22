@@ -14,15 +14,15 @@ class BlockedPointMightyOpeningTest {
   @org.junit.jupiter.params.ParameterizedTest
   @org.junit.jupiter.params.provider.CsvSource({
       "CQ C10 C5,C10", "CQ C7 C5,C5", "CK CQ C5,C5", "CA CQ C5,CA|C5", "C10 C7 C5,C10",
-      "CQ CJ C5,CJ", "CJ C10 C5,C10", "CK CJ C5,CJ", "CK CQ C10 C5,C10",
-      "CQ CJ C10 C5,C10", "CK CQ CJ C5,C5", "CA CQ CJ C5,C5", "CA CJ C10 C5,C10",
-      "CQ CJ C7 C5,CJ", "CQ CJ C10 C7 C5,C10", "CK CQ C7 C5,C5", "CK CQ CJ C10 C5,C5"})
+      "CQ CJ C5,CQ|CJ", "CJ C10 C5,CJ|C10", "CK CJ C5,CJ", "CK CQ C10 C5,C10",
+      "CQ CJ C10 C5,CQ|CJ|C10", "CK CQ CJ C5,C5", "CA CQ CJ C5,C5", "CA CJ C10 C5,C10",
+      "CQ CJ C7 C5,CQ|CJ", "CQ CJ C10 C7 C5,CQ|CJ|C10", "CK CQ C7 C5,C5|C7", "CK CQ CJ C10 C5,C5"})
   void developsSideWithoutBreakingPromotablePoints(String side, String expected) {
     String trumps = String.join(" ", List.of("HA", "HK", "HQ", "HJ", "H9", "H8")
         .subList(0, 9 - side.split(" ").length));
     var v = view(0, 0, Trump.HEART, 17, trumps + " D3 " + side, "S4 S5 S6", MIGHTY,
         UnrevealedFriend.INSTANCE, List.of(), List.of());
-    // A 선출 후 점수 호출과 초구 물패 호출 모두 허용한다. 고립 Q 선출은 제외한다.
+    // 연결된 점수의 순서는 자유다. KQ처럼 A 하나로 승격되는 묶음은 물패로 호출한다.
     var allowed = java.util.List.of(expected.split("[|]"));
     for (var choice : List.of(policy.choose(v), policy.chooseForContractTrial(v)))
       org.junit.jupiter.api.Assertions.assertTrue(allowed.contains(choice.card().toCode()), choice::toString);
@@ -50,6 +50,7 @@ class BlockedPointMightyOpeningTest {
     var request = replay(bid, bid, MIGHTY, hands, "S4 S5 S6", history);
     org.junit.jupiter.api.Assertions.assertAll(
         () -> assertEquals(card("HA"), policy.choose(lead).card(), "after CA"),
+        () -> assertEquals(card("HA"), policy.chooseForContractTrial(lead).card(), "trial after CA"),
         () -> assertEquals(card("CQ"), policy.choose(request).card(), "request"),
         () -> assertEquals(card("CQ"), policy.chooseForContractTrial(request).card(), "trial request"));
   }
@@ -61,6 +62,7 @@ class BlockedPointMightyOpeningTest {
       var v = view(0, 0, Trump.HEART, 17, "HA HK HQ HJ H9 H8 D3 CQ C10 C5", "S4 S5 S6",
           friend, UnrevealedFriend.INSTANCE, List.of(), List.of());
       assertEquals(card("C5"), policy.choose(v).card());
+      assertEquals(card("C5"), policy.chooseForContractTrial(v).card());
     }
   }
 
@@ -69,6 +71,7 @@ class BlockedPointMightyOpeningTest {
     var v = view(0, 0, Trump.HEART, 17, "HA HK HQ HJ H9 D3 CA CQ C5 C3", "S4 S5 S6", MIGHTY,
         UnrevealedFriend.INSTANCE, List.of(), List.of());
     assertEquals(card("CA"), policy.choose(v).card());
+    assertEquals(card("CA"), policy.chooseForContractTrial(v).card());
   }
 
   private static final CardFriend MIGHTY = new CardFriend(card("SA"));
@@ -96,6 +99,7 @@ class BlockedPointMightyOpeningTest {
     var position = view(0, 0, Trump.DIAMOND, 17, "D2 D4 D5 D6 D7 D9 D10 DA C6 CK",
         "S2 H2 H3", MIGHTY, UnrevealedFriend.INSTANCE, List.of(), List.of());
     assertEquals(card("C6"), policy.choose(position).card());
+    assertEquals(card("C6"), policy.chooseForContractTrial(position).card());
   }
 
   @Test
@@ -103,6 +107,7 @@ class BlockedPointMightyOpeningTest {
     var position = view(1, 0, Trump.DIAMOND, 17, "SA C2 D3 D8 DJ H4 H5 H6 S3 S4",
         "", MIGHTY, UnrevealedFriend.INSTANCE, List.of(), List.of(p(0, "C10")));
     assertEquals(card("SA"), policy.choose(position).card());
+    assertEquals(card("SA"), policy.chooseForContractTrial(position).card());
   }
 
   @Test
@@ -111,5 +116,6 @@ class BlockedPointMightyOpeningTest {
         MIGHTY, UnrevealedFriend.INSTANCE, List.of(),
         List.of(p(0, "C10"), p(1, "C4"), p(2, "CQ"), p(3, "C5")));
     assertEquals(card("CA"), policy.choose(position).card());
+    assertEquals(card("CA"), policy.chooseForContractTrial(position).card());
   }
 }
