@@ -139,7 +139,7 @@ public final class PreparationPlanner {
     var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, candidates));
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
-    addFriendRecoveryFinalists(candidates, finalists);
+    addFriendRecoveryFinalists(view, candidates, finalists);
     return finalists.size() == 1 ? baseline : preparedScores.compareSampledFinalists(
         List.of(contract), view.hand(), finalists, Optional.empty(),
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), false);
@@ -166,7 +166,7 @@ public final class PreparationPlanner {
     var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, ordinaryOptions));
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
-    addFriendRecoveryFinalists(options, finalists);
+    addFriendRecoveryFinalists(view, options, finalists);
     var order = DiscardPlanExplorer.preference(view);
     if (compareContracts && baseline.contract().equals(current)
         && current.trump() == Trump.NO_TRUMP
@@ -240,10 +240,12 @@ public final class PreparationPlanner {
     return byContract.values().stream().map(PreparationPlanner::executablePlan).toList();
   }
 
-  private static void addFriendRecoveryFinalists(List<DiscardPlanExplorer.Candidate> options,
+  private static void addFriendRecoveryFinalists(DiscardView view, List<DiscardPlanExplorer.Candidate> options,
       List<PreparationPlan> finalists) {
     options.stream().filter(NoTrumpFriendRecovery::isCandidate)
         .map(DiscardPlanExplorer.Candidate::plan)
+        .filter(p -> !finalists.contains(p)).forEach(finalists::add);
+    NoTrumpNamedAceAlternatives.comparisonPlans(view, options).stream()
         .filter(p -> !finalists.contains(p)).forEach(finalists::add);
   }
 
@@ -327,7 +329,7 @@ public final class PreparationPlanner {
         .filter(c->c.purpose().route()!=DiscardPlanExplorer.Route.MIGHTY_SIDE_RESOLUTION).toList();
     if(ordinary.isEmpty()) ordinary=candidates;
     var ranked = ordinary.stream()
-        .sorted(Comparator.comparing(NoTrumpFriendRecovery::isCandidate)
+        .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> NoTrumpFriendRecovery.isCandidate(c) || NoTrumpNamedAceAlternatives.isCandidate(c))
             .thenComparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
             .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
