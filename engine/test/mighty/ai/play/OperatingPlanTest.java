@@ -2646,19 +2646,21 @@ class OperatingPlanTest {
   @Test
   @DisplayName("자력 여덟 구가 가능한 곱노는 물패 호출부터 시작하지 않는다")
   void delayedFriendCallStartsWithOwnWinningRun() {
-    View v =
-        view(
-            0,
-            0,
-            Trump.NO_TRUMP,
-            17,
-            "D4 D6 D7 DJ DQ DK DA S4 SA C3",
-            "C4 H2 H3",
-            new CardFriend(card("JK")),
-            UnrevealedFriend.INSTANCE,
-            List.of(),
-            List.of());
-    assertEquals(card("DA"), policy.choose(v).card());
+    for (boolean buriedGun : List.of(false, true)) {
+      View v =
+          view(
+              0,
+              0,
+              Trump.NO_TRUMP,
+              17,
+              "D4 D6 D7 DJ DQ DK DA S4 SA " + (buriedGun ? "C4" : "C3"),
+              buriedGun ? "C3 H2 H3" : "C4 H2 H3",
+              new CardFriend(card("JK")),
+              UnrevealedFriend.INSTANCE,
+              List.of(),
+              List.of());
+      assertEquals(card("DA"), policy.choose(v).card());
+    }
   }
 
   @Test
