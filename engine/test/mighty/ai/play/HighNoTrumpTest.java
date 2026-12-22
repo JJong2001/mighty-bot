@@ -203,7 +203,7 @@ class HighNoTrumpTest {
             List.of(opening),
             List.of());
     assertEquals(card("DA"), new RulePlayPolicy().choose(withAuction(cash)).card());
-    var beforeDiscard = List.of(p(1, "DA"), p(2, "D4"), p(3, "D5"), p(4, "D6"));
+    var beforeDiscard = List.of(p(1, "DA"), p(2, "D4"), p(3, "D7"), p(4, "D8"));
     var declarer =
         view(
             0,
