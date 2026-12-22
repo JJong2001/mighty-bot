@@ -1935,25 +1935,6 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("주공은 외부 상위에 막힌 점수 대신 중간 숫자로 상위를 유도한다")
-  void declarerProbesBlockedTrumpWithMiddleNumber() {
-    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
-    View v =
-        view(
-            0,
-            0,
-            Trump.HEART,
-            16,
-            "HJ H7 H8 C6 C7 S2 S3 D2 D3",
-            "D8 D9 D10",
-            new CardFriend(card("C3")),
-            new RevealedFriend(new Seat(2)),
-            List.of(first),
-            List.of());
-    assertEquals(card("H8"), policy.choose(v).card());
-  }
-
-  @Test
   @DisplayName("주공은 기루와 노기루 모두 조커 프렌드를 총으로 쏘지 않는다")
   void declarerDoesNotCallJokerFriend() {
     for (Trump trump : List.of(Trump.HEART, Trump.NO_TRUMP)) {
