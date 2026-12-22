@@ -12,7 +12,7 @@ class ContractChangeRulesTest {
   @Test
   void sameTrumpRaisesDependOnStageAndMinimumIncrease() {
     for (var trump : Trump.values()) {
-      for (int from = 15; from < Bid.MAX_POINTS; from++) {
+      for (int from = Bid.MIN_POINTS; from < Bid.MAX_POINTS; from++) {
         var current = new Bid(from, trump);
         for (int to = from + 1; to <= Bid.MAX_POINTS; to++) {
           var next = new Bid(to, trump);
