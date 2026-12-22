@@ -31,6 +31,8 @@ import mighty.model.*;
  */
 final class DiscardPlanExplorer {
 
+  static final String WEAK_NO_TRUMP_RUFF_ALTERNATIVE = "mighty.experimental.weakNoTrumpRuffAlternative";
+
   private final boolean prune;
   private final boolean contestedSideAlternatives;
 
@@ -50,7 +52,7 @@ final class DiscardPlanExplorer {
 
   enum Route {
     CONNECTED_ENTRY, MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, LONG_MAIN_FULL_RETURN, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
-    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
+    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY, MAIN_MIGHTY_INVITATION}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -183,6 +185,7 @@ final class DiscardPlanExplorer {
         .thenComparingInt(c -> c.plan().contract().points())
         .thenComparing(c -> !c.plan().contract().equals(view.contract()))
         .thenComparing(c -> !c.secondCallsJoker())
+        .thenComparing(DiscardPlanExplorer::weakMainSideInvitation)
         .thenComparing(Comparator.comparingInt(Candidate::recoveryTops).reversed())
         .thenComparing(Comparator.comparingInt(Candidate::buriedPoints).reversed());
   }
@@ -1114,6 +1117,16 @@ final class DiscardPlanExplorer {
       if (sideTop == null && main.hasWater()) {
         offer(Route.SPECIAL, null, friend, main.low(), null, false);
       }
+      if (Boolean.getBoolean(WEAK_NO_TRUMP_RUFF_ALTERNATIVE) && nt
+          && joker && !mighty && friend.card().equals(Rules.mighty(trump))
+          && sideTop != null && main.size() > kept.size() / 2
+          && main.tops() == 0 && main.blockers() >= 2) {
+        var invitation = NoTrumpOpeningPlanner.plan(BiddingHand.from(kept), buried, friend,
+            view.contract().points(), List.of(view.contract()));
+        if (invitation.purpose() == NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND)
+          invitation.opening().filter(card -> card.suit() == main.suit() && card.points() == 0)
+              .ifPresent(card -> offer(Route.MAIN_MIGHTY_INVITATION, null, friend, card, null, false));
+      }
     }
 
     boolean supported(Suit suit, FriendSelection friend) {
@@ -1154,7 +1167,10 @@ final class DiscardPlanExplorer {
       // 주력의 여러 상위를 지우는 데 특수카드가 모두 필요하면 상대 입찰만으로
       // 그 프렌드가 다른 문양의 물패까지 처리한다고 가정하지 않는다.
       if (nt && help > 1 && main.blockers() >= 2 && main.tops() == 0
-          && sides.stream().anyMatch(line -> line.blockers() >= 2 && line.hasWater())) {
+          && (sides.stream().anyMatch(line -> line.blockers() >= 2 && line.hasWater())
+              || view.contract().points() >= 16 && view.contract().points() < Bid.MAX_POINTS
+                  && main.size() > kept.size() / 2
+                  && spendsMightyOnSide(true, main.suit(), route, friend, first, second))) {
         help = 1;
       }
       int losses = loose + (route == Route.JOKER_LOSS ? 1 : 0);
@@ -1177,7 +1193,8 @@ final class DiscardPlanExplorer {
           && (f.card() instanceof Joker || f.card().equals(Rules.mighty(trump)));
       // 부기루 상위를 프렌드가 잡아야 하는 수순은 같은 특수카드로 기루를 돌릴 수 없다.
       boolean coversSide = side != null && side != main.suit()
-          && lines.get(side.ordinal()).blockers() > 0;
+          && (lines.get(side.ordinal()).blockers() > 0
+              || spendsMightyOnSide(nt, main.suit(), route, friend, first, second));
       int sweeps = Math.max(0, controls - entry) + (specialFriend && !coversSide ? 1 : 0);
       int projectedLosses = (nt || main.tops() > 0) && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
@@ -1231,12 +1248,23 @@ final class DiscardPlanExplorer {
             && friend instanceof CardFriend target
             && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
             && losses == allowance + 1;
+        // Ordinary stoppers still block the trump run. They do not eliminate
+        // the recovery value of two voids. Admit one lowest-legal suited plan
+        // to settlement comparison, with no structural credit for future ruffs.
+        boolean compareRuffInsurance = Boolean.getBoolean(WEAK_NO_TRUMP_RUFF_ALTERNATIVE)
+            && !nt && view.contract().trump() == Trump.NO_TRUMP && view.contract().points() >= 16
+            && bid.equals(bids.get(0)) && bid.points() <= 18
+            && route == Route.SPECIAL && side == null && main.low().equals(second)
+            && main.size() > kept.size() / 2 && main.tops() == 0 && main.blockers() >= 3
+            && sides.size() == 1 && sideTop != null
+            && joker && !mighty && !view.hand().contains(Rules.mighty(Trump.NO_TRUMP))
+            && friend.equals(new CardFriend(Rules.mighty(trump)));
         boolean speculativeReturn = route == Route.TRUMP_RETURN || trialOnReturn
             && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
         boolean trialToss = route == Route.NO_TRUMP_TOSS && bid.points() < Bid.MAX_POINTS
             && sideLosses <= 3; // Admission to trial, not credit for unobserved friend winners.
         if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback
-            && !speculativeReturn && !trialToss) continue;
+            && !speculativeReturn && !trialToss && !compareRuffInsurance) continue;
         if (bid.points() == 20 && !speculativeReturn && (route == Route.CONCEDE || losses > 0
             || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
         if (bid.points() == 20 && returnPressure != null && !speculativeReturn
@@ -1276,6 +1304,25 @@ final class DiscardPlanExplorer {
         }
       }
     }
+  }
+
+  private static boolean weakMainSideInvitation(Candidate c) {
+    var primary = main(c);
+    var plan = c.plan();
+    return plan.contract().trump() == Trump.NO_TRUMP
+        && plan.contract().points() >= 16 && plan.contract().points() < Bid.MAX_POINTS
+        && primary.size() > 5 && primary.tops() == 0 && primary.blockers() >= 2
+        && plan.openingLead().filter(first -> spendsMightyOnSide(true, primary.suit(),
+            c.purpose().route(), plan.friend(), first, plan.secondLead().orElse(null))).isPresent();
+  }
+
+  // A vulnerable direct side invitation spends the friend in the led suit.
+  // Even if an ace remains there, the Mighty has not drawn a main-suit card.
+  static boolean spendsMightyOnSide(boolean noTrump, Suit primary, Route route,
+      FriendSelection friend, StandardCard first, StandardCard second) {
+    return noTrump && (route == Route.DEVELOP || route == Route.RECOVER)
+        && friend.equals(new CardFriend(Rules.mighty(Trump.NO_TRUMP)))
+        && second == null && first.suit() != primary && first.points() == 0;
   }
 
   private static DiscardLine main(Candidate c) {
