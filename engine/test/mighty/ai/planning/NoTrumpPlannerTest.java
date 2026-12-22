@@ -44,8 +44,8 @@ class NoTrumpPlannerTest {
   }
 
   @Test
-  void allOrdinaryTopsNeedControlOverJokerTiming() {
-    assertFalse(plan("SK SQ SJ DA DK CA CK HA HK H3").available());
+  void connectedSpadesAndSideAcesCanPlayNoTrumpEvenWithoutTheGun() {
+    assertTrue(plan("SK SQ SJ DA DK CA CK HA HK H3").available());
     assertTrue(plan("SK SQ SJ DA DK CA CK HA HK C3").available());
   }
 

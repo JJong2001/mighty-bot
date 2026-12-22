@@ -3,8 +3,8 @@
 | 메서드와 순번 | 판정 | 개별 근거 |
 |---|---|---|
 | eightHeartsAndOneSideRequestCanPlayFullNoTrump() | 유지 | 트 8장과 다리6에 마이티를 쥐면 조커프 지원이 필요한 계획이다. 이 검사는 실제 풀노 낙찰을 단언하지 않는다. |
-| connectedTwoSuitHandReservesMightyForEnemyJoker() | 보류 | 삽 JQKA·다리 8JQK·끌 KA에서 다리A프는 다리 승격을 돕지만 조커와 총이 모두 없어 조커 한 대 허용 기준을 재확인한다. |
-| allOrdinaryTopsNeedControlOverJokerTiming() | 보류 | 삽 KQJ와 사이드 세 AK에 트3 대신 끌3이 생기면 총 사용이 가능하다. 트3일 때 강제 마이티 소모 예외에 해당하는지 확인 중이다. |
+| connectedTwoSuitHandReservesMightyForEnemyJoker() | 유지 | 곱노 삽 AKQJ·다리 KQJ8·끌 AK에서 다리A프가 상위를 연결해야 한다. 사용자가 솔을 제외하고 조커 한 대의 위험을 감수하는 지정을 확인했다. |
+| allOrdinaryTopsNeedControlOverJokerTiming() | 수정 | 삽 KQJ로 마이티를 압박하고 사이드 세 AK로 회수할 수 있다. 사용자 확인에 따라 트3과 끌3 모두 노기루 가능으로 검사한다. 새 이름은 connectedSpadesAndSideAcesCanPlayNoTrumpEvenWithoutTheGun()이다. |
 | delayedCallUsesOnlyOwnEightWins() | 유지 | 다리 AKQJ와 마이티·총 조합의 지연 가능성을 다리 상위가 빈 조커 보유 대조와 나눈다. |
 | suitNamesAndLowNumbersDoNotDefineThePlan() | 유지 | 다리·트·끌의 같은 8장 구조가 모두 풀노 후보에 드는지 확인한다. 실제 선택은 별도다. |
 | excludedFriendCardCannotBeRequested() | 유지 | 묻힌 다리A는 다른 자리에 없어 지정할 수 없다. |
