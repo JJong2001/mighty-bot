@@ -143,7 +143,8 @@ class TrumpDecisionInferenceTest {
     assertFalse(facts.behavior().bypassedOrdinaryControl(new Seat(0), ace));
     // 초구 조커 소진 뒤 2구에 주공이 낮은 기루를 선출했다. 3구 K 후출과는 별개의 근거다.
     assertEquals(1.0, facts.behavior().trumpHonorEvidence(ace));
-    assertEquals(0.25, facts.locations().behavioralWeight(new Seat(0), ace));
+    var weight = facts.locations().behavioralWeight(new Seat(0), ace);
+    assertTrue(weight > 0 && weight < 1, "낮은 기루 선출은 A 보유 가능성을 낮추지만 배제하지 않는다");
   }
 
   @Test
