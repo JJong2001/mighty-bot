@@ -1,0 +1,18 @@
+SOURCE	A	19120920	16S	C10,C2,D2,D4,D6,DA,DK,H7,HA,SA	C3,D9,HK	MATCH
+ARCHIVED_DECISION	A	19120920	10	BASE_B08R	PASS	3171	NORMAL	BASELINE	[3, 1, 63, 6, 12, 24, 0, 6, 6]	[INSTANCE=17.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=8.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=62.0/6]	B08-R Assessment[main=Main[suit=DIAMOND, length=5, topRun=2, exteriorAboveBest=0, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=0], mighty=true, joker=false, eligible=true, noTrumpControl=true, conversion=true, preemption=false, continuedCompetition=false, rivalSupportCandidate=false]; stay=8.0/6; convert Bid[points=17, trump=DIAMOND]=62.0/6; conversionRisk=false
+ARCHIVED_DECISION	A	19120920	10	E	16:NO_TRUMP	9357	NORMAL	BASELINE	[2, 2, 41, 5, 5, 10, 10, 5, 5]	[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]	[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]
+ARCHIVED_DECISION	A	19120920	10	E_B08R	PASS	653	NORMAL	BASELINE	[3, 1, 63, 6, 12, 24, 0, 6, 6]	[INSTANCE=17.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=8.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=62.0/6]	B08-R Assessment[main=Main[suit=DIAMOND, length=5, topRun=2, exteriorAboveBest=0, sideWinners=1, sideEntries=1, sideAce=true, sideDevelopments=0], mighty=true, joker=false, eligible=true, noTrumpControl=true, conversion=true, preemption=false, continuedCompetition=false, rivalSupportCandidate=false]; stay=8.0/6; convert Bid[points=17, trump=DIAMOND]=62.0/6; conversionRisk=false
+ARCHIVED_DECISION	A	19120920	10	BASE	16:NO_TRUMP	4710	NORMAL	BASELINE	[2, 2, 41, 5, 5, 10, 10, 5, 5]	[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]	[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]
+DEAL	19120920	19120920	archived-exact	[D9, HK, C3]
+RESULT	19120920	19120920	BASE_B08R	PASS	1	16:SPADE	16:SPADE	16:SPADE	16	6	6	0
+PATH	19120920	19120920	BASE_B08R	[Bid[points=16, trump=SPADE]]	true	false
+ROLE	19120920	19120920	BASE_B08R	FRIEND	CardFriend[card=DA]	D9
+RESULT	19120920	19120920	E	16:NO_TRUMP	0	16:NO_TRUMP	17:DIAMOND	19:NO_TRUMP	20	52	52	4
+PATH	19120920	19120920	E	[Bid[points=16, trump=NO_TRUMP], Bid[points=17, trump=DIAMOND], Bid[points=19, trump=NO_TRUMP]]	true	false
+ROLE	19120920	19120920	E	DECLARER	CardFriend[card=JK]	HK
+RESULT	19120920	19120920	E_B08R	PASS	1	16:SPADE	16:SPADE	16:SPADE	16	6	6	0
+PATH	19120920	19120920	E_B08R	[Bid[points=16, trump=SPADE]]	true	false
+ROLE	19120920	19120920	E_B08R	FRIEND	CardFriend[card=DA]	D9
+RESULT	19120920	19120920	BASE	16:NO_TRUMP	0	16:NO_TRUMP	17:DIAMOND	18:NO_TRUMP	20	48	48	4
+PATH	19120920	19120920	BASE	[Bid[points=16, trump=NO_TRUMP], Bid[points=17, trump=DIAMOND], Bid[points=18, trump=NO_TRUMP]]	true	false
+ROLE	19120920	19120920	BASE	DECLARER	CardFriend[card=JK]	HK

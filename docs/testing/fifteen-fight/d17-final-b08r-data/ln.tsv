@@ -1,0 +1,96 @@
+SAMPLE	L1	PASS	BASE	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	581
+SAMPLE	L1	PASS	BASE_B08R	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	83
+SAMPLE	L1	PASS	E	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	70
+SAMPLE	L1	PASS	E_B08R	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	55
+SAMPLE	L1	NT	BASE	24.0	24.0	20	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	916
+SAMPLE	L1	NT	BASE_B08R	24.0	24.0	20	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	405
+SAMPLE	L1	NT	E	24.0	24.0	20	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	432
+SAMPLE	L1	NT	E_B08R	24.0	24.0	20	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	400
+SAMPLE	L2	PASS	BASE	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	45
+SAMPLE	L2	PASS	BASE_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	30
+SAMPLE	L2	PASS	E	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	27
+SAMPLE	L2	PASS	E_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	33
+SAMPLE	L2	NT	BASE	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	360
+SAMPLE	L2	NT	BASE_B08R	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	294
+SAMPLE	L2	NT	E	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	346
+SAMPLE	L2	NT	E_B08R	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	355
+SAMPLE	L3	PASS	BASE	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	31
+SAMPLE	L3	PASS	BASE_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	26
+SAMPLE	L3	PASS	E	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	34
+SAMPLE	L3	PASS	E_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	26
+SAMPLE	L3	NT	BASE	-12.0	-12.0	12	2	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	336
+SAMPLE	L3	NT	BASE_B08R	-12.0	-12.0	12	2	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	301
+SAMPLE	L3	NT	E	-12.0	-12.0	12	2	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	294
+SAMPLE	L3	NT	E_B08R	-12.0	-12.0	12	2	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	250
+SAMPLE	L4	PASS	BASE	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	34
+SAMPLE	L4	PASS	BASE_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	24
+SAMPLE	L4	PASS	E	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	22
+SAMPLE	L4	PASS	E_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	22
+SAMPLE	L4	NT	BASE	28.0	28.0	17	4	[Bid[points=16, trump=NO_TRUMP]]	false	294
+SAMPLE	L4	NT	BASE_B08R	28.0	28.0	17	4	[Bid[points=16, trump=NO_TRUMP]]	false	258
+SAMPLE	L4	NT	E	28.0	28.0	17	4	[Bid[points=16, trump=NO_TRUMP]]	false	262
+SAMPLE	L4	NT	E_B08R	28.0	28.0	17	4	[Bid[points=16, trump=NO_TRUMP]]	false	228
+SAMPLE	L5	PASS	BASE	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	18
+SAMPLE	L5	PASS	BASE_B08R	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	16
+SAMPLE	L5	PASS	E	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	L5	PASS	E_B08R	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	19
+SAMPLE	L5	NT	BASE	-28.0	-28.0	9	4	[Bid[points=16, trump=NO_TRUMP]]	true	15
+SAMPLE	L5	NT	BASE_B08R	-28.0	-28.0	9	4	[Bid[points=16, trump=NO_TRUMP]]	true	14
+SAMPLE	L5	NT	E	-28.0	-28.0	9	4	[Bid[points=16, trump=NO_TRUMP]]	true	14
+SAMPLE	L5	NT	E_B08R	-28.0	-28.0	9	4	[Bid[points=16, trump=NO_TRUMP]]	true	14
+SAMPLE	L6	PASS	BASE	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	18
+SAMPLE	L6	PASS	BASE_B08R	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	18
+SAMPLE	L6	PASS	E	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	17
+SAMPLE	L6	PASS	E_B08R	10.0	10.0	20	0	[Bid[points=16, trump=HEART]]	false	19
+SAMPLE	L6	NT	BASE	-14.0	-14.0	11	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	18
+SAMPLE	L6	NT	BASE_B08R	-14.0	-14.0	11	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	16
+SAMPLE	L6	NT	E	-14.0	-14.0	11	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	16
+SAMPLE	L6	NT	E_B08R	-14.0	-14.0	11	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	false	18
+SAMPLE	N1	PASS	BASE	-4.0	-4.0	12	0	[Bid[points=16, trump=HEART]]	false	17
+SAMPLE	N1	PASS	BASE_B08R	-4.0	-4.0	12	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N1	PASS	E	-4.0	-4.0	12	0	[Bid[points=16, trump=HEART]]	false	16
+SAMPLE	N1	PASS	E_B08R	-4.0	-4.0	12	0	[Bid[points=16, trump=HEART]]	false	19
+SAMPLE	N1	NT	BASE	-2.0	-2.0	17	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	21
+SAMPLE	N1	NT	BASE_B08R	-2.0	-2.0	17	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	20
+SAMPLE	N1	NT	E	-2.0	-2.0	17	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	19
+SAMPLE	N1	NT	E_B08R	-2.0	-2.0	17	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	22
+SAMPLE	N2	PASS	BASE	-2.0	-2.0	14	0	[Bid[points=16, trump=HEART]]	false	19
+SAMPLE	N2	PASS	BASE_B08R	-2.0	-2.0	14	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N2	PASS	E	-2.0	-2.0	14	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N2	PASS	E_B08R	-2.0	-2.0	14	0	[Bid[points=16, trump=HEART]]	false	14
+SAMPLE	N2	NT	BASE	-8.0	-8.0	14	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	289
+SAMPLE	N2	NT	BASE_B08R	-8.0	-8.0	14	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	308
+SAMPLE	N2	NT	E	-8.0	-8.0	14	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	305
+SAMPLE	N2	NT	E_B08R	-8.0	-8.0	14	1	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=CLUB]]	false	278
+SAMPLE	N3	PASS	BASE	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	25
+SAMPLE	N3	PASS	BASE_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	21
+SAMPLE	N3	PASS	E	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	24
+SAMPLE	N3	PASS	E_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	21
+SAMPLE	N3	NT	BASE	-4.0	-4.0	15	2	[Bid[points=16, trump=NO_TRUMP]]	true	30
+SAMPLE	N3	NT	BASE_B08R	-4.0	-4.0	15	2	[Bid[points=16, trump=NO_TRUMP]]	true	19
+SAMPLE	N3	NT	E	-4.0	-4.0	15	2	[Bid[points=16, trump=NO_TRUMP]]	true	17
+SAMPLE	N3	NT	E_B08R	-4.0	-4.0	15	2	[Bid[points=16, trump=NO_TRUMP]]	true	17
+SAMPLE	N4	PASS	BASE	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	17
+SAMPLE	N4	PASS	BASE_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	16
+SAMPLE	N4	PASS	E	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N4	PASS	E_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	17
+SAMPLE	N4	NT	BASE	-16.0	-16.0	10	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	true	18
+SAMPLE	N4	NT	BASE_B08R	-16.0	-16.0	10	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	true	14
+SAMPLE	N4	NT	E	-16.0	-16.0	10	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	true	15
+SAMPLE	N4	NT	E_B08R	-16.0	-16.0	10	4	[Bid[points=16, trump=NO_TRUMP], Bid[points=18, trump=SPADE]]	true	15
+SAMPLE	N5	PASS	BASE	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	16
+SAMPLE	N5	PASS	BASE_B08R	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N5	PASS	E	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	12
+SAMPLE	N5	PASS	E_B08R	7.0	7.0	17	0	[Bid[points=16, trump=HEART]]	false	14
+SAMPLE	N5	NT	BASE	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	18
+SAMPLE	N5	NT	BASE_B08R	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	17
+SAMPLE	N5	NT	E	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	13
+SAMPLE	N5	NT	E_B08R	-8.0	-8.0	14	2	[Bid[points=16, trump=NO_TRUMP]]	false	15
+SAMPLE	N6	PASS	BASE	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N6	PASS	BASE_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	15
+SAMPLE	N6	PASS	E	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	14
+SAMPLE	N6	PASS	E_B08R	8.0	8.0	18	0	[Bid[points=16, trump=HEART]]	false	13
+SAMPLE	N6	NT	BASE	-128.0	-128.0	8	-1	[Bid[points=16, trump=NO_TRUMP]]	false	13
+SAMPLE	N6	NT	BASE_B08R	-128.0	-128.0	8	-1	[Bid[points=16, trump=NO_TRUMP]]	false	12
+SAMPLE	N6	NT	E	-128.0	-128.0	8	-1	[Bid[points=16, trump=NO_TRUMP]]	false	14
+SAMPLE	N6	NT	E_B08R	-128.0	-128.0	8	-1	[Bid[points=16, trump=NO_TRUMP]]	false	14

@@ -1,0 +1,680 @@
+{
+  "stat": {
+    "10": {
+      "matched": 16,
+      "completeNormal": 14,
+      "byArm": {
+        "BASE": {
+          "requests": 16,
+          "normal": 15,
+          "agreement": 6,
+          "matchedInput": 15,
+          "matchedInputAgreement": 5,
+          "median": 825,
+          "p95": 10000,
+          "max": 10000
+        },
+        "BASE_B08R": {
+          "requests": 16,
+          "normal": 16,
+          "agreement": 5,
+          "matchedInput": 15,
+          "matchedInputAgreement": 4,
+          "median": 292,
+          "p95": 3171,
+          "max": 3171
+        },
+        "E": {
+          "requests": 16,
+          "normal": 14,
+          "agreement": 6,
+          "matchedInput": 15,
+          "matchedInputAgreement": 5,
+          "median": 730,
+          "p95": 10001,
+          "max": 10001
+        },
+        "E_B08R": {
+          "requests": 16,
+          "normal": 16,
+          "agreement": 5,
+          "matchedInput": 15,
+          "matchedInputAgreement": 4,
+          "median": 261,
+          "p95": 1004,
+          "max": 1004
+        }
+      }
+    }
+  },
+  "sources": {
+    "A": "MATCH",
+    "B": "DIFF:[C8, D10, D2, D4, DA, DJ, DK, SA, SK, SQ]",
+    "C": "MATCH",
+    "D": "MATCH",
+    "E": "MATCH",
+    "F": "MATCH",
+    "G": "MATCH",
+    "H": "MATCH",
+    "I": "MATCH",
+    "J": "MATCH",
+    "K": "MATCH",
+    "L": "MATCH",
+    "M": "MATCH",
+    "N": "MATCH",
+    "O": "MATCH",
+    "P": "MATCH"
+  },
+  "groups": {
+    "10": {
+      "A": {
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 3171,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=17.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=8.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=62.0/6]"
+        },
+        "E": {
+          "action": "16:NT",
+          "ms": 9357,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 5,
+          "extraPairs": 5,
+          "settlements": "[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 653,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=17.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=8.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=62.0/6]"
+        },
+        "BASE": {
+          "action": "16:NT",
+          "ms": 4710,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 5,
+          "extraPairs": 5,
+          "settlements": "[INSTANCE=-10.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=66.0/5]"
+        }
+      },
+      "B": {
+        "E": {
+          "action": "16:NT",
+          "ms": 10001,
+          "status": "HARD_LIMIT",
+          "stage": "BASELINE",
+          "basePairs": 3,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=-3.0/3, BidOffer[bid=Bid[points=17, trump=SPADE]]=92.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=60.0/3, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=116.0/3]"
+        },
+        "E_B08R": {
+          "action": "16:NT",
+          "ms": 152,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 3,
+          "extraPairs": 3,
+          "settlements": "[INSTANCE=-1.0/3, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=120.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=60.0/3]"
+        },
+        "BASE": {
+          "action": "16:NT",
+          "ms": 10000,
+          "status": "HARD_LIMIT",
+          "stage": "BASELINE",
+          "basePairs": 4,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=-8.0/4, BidOffer[bid=Bid[points=17, trump=SPADE]]=140.0/4, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=82.0/4, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=156.0/4]"
+        },
+        "BASE_B08R": {
+          "action": "16:NT",
+          "ms": 144,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 3,
+          "extraPairs": 3,
+          "settlements": "[INSTANCE=-1.0/3, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=120.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=60.0/3]"
+        }
+      },
+      "C": {
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 263,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=3.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=10.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=-2.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 4170,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 5,
+          "extraPairs": 5,
+          "settlements": "[INSTANCE=14.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-22.0/5]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 292,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=3.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=10.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=-2.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 4030,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 5,
+          "extraPairs": 5,
+          "settlements": "[INSTANCE=14.0/5, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-22.0/5]"
+        }
+      },
+      "D": {
+        "BASE": {
+          "action": "PASS",
+          "ms": 704,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 507,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 481,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=18.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 519,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=26.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=18.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=18.0/6]"
+        }
+      },
+      "E": {
+        "BASE_B08R": {
+          "action": "17:D",
+          "ms": 324,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=-16.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=176.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=140.0/6]"
+        },
+        "E": {
+          "action": "17:D",
+          "ms": 2294,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 3,
+          "extraPairs": 3,
+          "settlements": "[INSTANCE=-14.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=56.0/3]"
+        },
+        "E_B08R": {
+          "action": "17:D",
+          "ms": 231,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=-16.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=176.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=140.0/6]"
+        },
+        "BASE": {
+          "action": "17:D",
+          "ms": 2245,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 3,
+          "extraPairs": 3,
+          "settlements": "[INSTANCE=-14.0/3, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=56.0/3]"
+        }
+      },
+      "F": {
+        "E": {
+          "action": "16:NT",
+          "ms": 1104,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=4.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=274.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=100.0/6]"
+        },
+        "E_B08R": {
+          "action": "16:NT",
+          "ms": 1004,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=4.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=274.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=100.0/6]"
+        },
+        "BASE": {
+          "action": "16:NT",
+          "ms": 836,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=4.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=274.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=100.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "16:NT",
+          "ms": 869,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=4.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=274.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=100.0/6]"
+        }
+      },
+      "G": {
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 878,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=13.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=2.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-48.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 825,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=13.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=2.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-48.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 851,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=13.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=2.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-48.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 730,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=13.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=2.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-48.0/6]"
+        }
+      },
+      "H": {
+        "BASE": {
+          "action": "PASS",
+          "ms": 277,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=35.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-232.0/6, BidOffer[bid=Bid[points=17, trump=CLUB]]=-80.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 237,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=35.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-232.0/6, BidOffer[bid=Bid[points=17, trump=CLUB]]=-80.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 214,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=35.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-236.0/6, BidOffer[bid=Bid[points=17, trump=CLUB]]=-80.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 225,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=35.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-236.0/6, BidOffer[bid=Bid[points=17, trump=CLUB]]=-80.0/6]"
+        }
+      },
+      "I": {
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 209,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=9.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-54.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-24.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 216,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=9.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-54.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-24.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 182,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=9.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-54.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-24.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 194,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=9.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-54.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-24.0/6]"
+        }
+      },
+      "J": {
+        "E": {
+          "action": "PASS",
+          "ms": 3569,
+          "status": "EXTRA_LIMIT",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 5,
+          "settlements": "[INSTANCE=12.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=10.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 261,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=3.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=0.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=26.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 3783,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=12.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=10.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 243,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=3.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=0.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=26.0/6]"
+        }
+      },
+      "K": {
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 223,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-68.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-28.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 162,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-68.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-28.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 174,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-68.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-28.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 187,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-68.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-28.0/6]"
+        }
+      },
+      "L": {
+        "BASE": {
+          "action": "PASS",
+          "ms": 854,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=51.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-12.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 733,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=51.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-12.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 780,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=51.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-12.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 704,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=51.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-10.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-12.0/6]"
+        }
+      },
+      "M": {
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 297,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=-1.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-18.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-268.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 288,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=-1.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-18.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-268.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 296,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=-1.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-18.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-268.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 292,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=-1.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-18.0/6, BidOffer[bid=Bid[points=17, trump=SPADE]]=-268.0/6]"
+        }
+      },
+      "N": {
+        "E": {
+          "action": "PASS",
+          "ms": 322,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=25.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-166.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-106.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 305,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=25.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-166.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-106.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 311,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=25.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-166.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-106.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 330,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=25.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-166.0/6, BidOffer[bid=Bid[points=17, trump=HEART]]=-106.0/6]"
+        }
+      },
+      "O": {
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 178,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-65.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=0.0/6]"
+        },
+        "BASE": {
+          "action": "PASS",
+          "ms": 168,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-65.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=0.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 160,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-65.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=0.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 172,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 0,
+          "settlements": "[INSTANCE=31.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-65.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=0.0/6]"
+        }
+      },
+      "P": {
+        "BASE": {
+          "action": "PASS",
+          "ms": 6971,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=-18.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-24.0/6]"
+        },
+        "BASE_B08R": {
+          "action": "PASS",
+          "ms": 230,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=-5.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-14.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=-26.0/6]"
+        },
+        "E": {
+          "action": "PASS",
+          "ms": 6500,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=-18.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-24.0/6]"
+        },
+        "E_B08R": {
+          "action": "PASS",
+          "ms": 199,
+          "status": "NORMAL",
+          "stage": "BASELINE",
+          "basePairs": 6,
+          "extraPairs": 6,
+          "settlements": "[INSTANCE=-5.0/6, BidOffer[bid=Bid[points=16, trump=NO_TRUMP]]=-14.0/6, BidOffer[bid=Bid[points=17, trump=DIAMOND]]=-26.0/6]"
+        }
+      }
+    }
+  }
+}

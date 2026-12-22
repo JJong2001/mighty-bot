@@ -1,0 +1,1898 @@
+{
+  "sources": 32,
+  "errors": [],
+  "prep": [
+    {
+      "arm": 0,
+      "n": 32,
+      "medianMs": 937.13175,
+      "p95Ms": 2046.3022,
+      "explicitDeadline": 0,
+      "explicitFallback": 0,
+      "planChangesVsA": 0
+    },
+    {
+      "arm": 1,
+      "n": 32,
+      "medianMs": 828.2145,
+      "p95Ms": 1805.3485,
+      "explicitDeadline": 0,
+      "explicitFallback": 0,
+      "planChangesVsA": 2
+    },
+    {
+      "arm": 2,
+      "n": 32,
+      "medianMs": 861.36895,
+      "p95Ms": 1846.3449,
+      "explicitDeadline": 0,
+      "explicitFallback": 0,
+      "planChangesVsA": 2
+    },
+    {
+      "arm": 3,
+      "n": 32,
+      "medianMs": 892.4247,
+      "p95Ms": 1816.7554,
+      "explicitDeadline": 0,
+      "explicitFallback": 0,
+      "planChangesVsA": 3
+    },
+    {
+      "arm": 4,
+      "n": 32,
+      "medianMs": 910.5695499999999,
+      "p95Ms": 1836.5279,
+      "explicitDeadline": 0,
+      "explicitFallback": 0,
+      "planChangesVsA": 3
+    }
+  ],
+  "mode": {
+    "live": [
+      {
+        "arm": 0,
+        "n": 32,
+        "mean": -2.1875,
+        "makes": 8,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 42.7648949156746,
+        "vsA": {
+          "n": 32,
+          "mean": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "win": 0,
+          "tie": 32,
+          "loss": 0
+        },
+        "vsPrevious": null
+      },
+      {
+        "arm": 1,
+        "n": 32,
+        "mean": -2.5,
+        "makes": 8,
+        "backruns": 2,
+        "activeHands": 2,
+        "activeActions": 3,
+        "avgOwnMs": 35.1411277951389,
+        "vsA": {
+          "n": 32,
+          "mean": -0.3125,
+          "ci95": [
+            -1.5831741130647556,
+            0.9581741130647556
+          ],
+          "win": 1,
+          "tie": 30,
+          "loss": 1
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": -0.3125,
+          "ci95": [
+            -1.5831741130647556,
+            0.9581741130647556
+          ],
+          "win": 1,
+          "tie": 30,
+          "loss": 1
+        }
+      },
+      {
+        "arm": 2,
+        "n": 32,
+        "mean": -2.5,
+        "makes": 8,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 35.1900710515873,
+        "vsA": {
+          "n": 32,
+          "mean": -0.3125,
+          "ci95": [
+            -1.5831741130647556,
+            0.9581741130647556
+          ],
+          "win": 1,
+          "tie": 30,
+          "loss": 1
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "win": 0,
+          "tie": 32,
+          "loss": 0
+        }
+      },
+      {
+        "arm": 3,
+        "n": 32,
+        "mean": -1.5,
+        "makes": 9,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 43.94290923983135,
+        "vsA": {
+          "n": 32,
+          "mean": 0.6875,
+          "ci95": [
+            -1.7332676318513833,
+            3.1082676318513833
+          ],
+          "win": 2,
+          "tie": 29,
+          "loss": 1
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 1,
+          "ci95": [
+            -1.04,
+            3.04
+          ],
+          "win": 1,
+          "tie": 31,
+          "loss": 0
+        }
+      },
+      {
+        "arm": 4,
+        "n": 32,
+        "mean": -1.5,
+        "makes": 9,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 39.804587161458336,
+        "vsA": {
+          "n": 32,
+          "mean": 0.6875,
+          "ci95": [
+            -1.7332676318513833,
+            3.1082676318513833
+          ],
+          "win": 2,
+          "tie": 29,
+          "loss": 1
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "win": 0,
+          "tie": 32,
+          "loss": 0
+        }
+      }
+    ],
+    "trial": [
+      {
+        "arm": 0,
+        "n": 32,
+        "mean": -1.0625,
+        "makes": 9,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 0.20769468749999997,
+        "vsA": {
+          "n": 32,
+          "mean": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "win": 0,
+          "tie": 32,
+          "loss": 0
+        },
+        "vsPrevious": null
+      },
+      {
+        "arm": 1,
+        "n": 32,
+        "mean": -0.625,
+        "makes": 9,
+        "backruns": 2,
+        "activeHands": 2,
+        "activeActions": 3,
+        "avgOwnMs": 0.21513812499999999,
+        "vsA": {
+          "n": 32,
+          "mean": 0.4375,
+          "ci95": [
+            -0.19005140516855856,
+            1.0650514051685587
+          ],
+          "win": 2,
+          "tie": 30,
+          "loss": 0
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 0.4375,
+          "ci95": [
+            -0.19005140516855856,
+            1.0650514051685587
+          ],
+          "win": 2,
+          "tie": 30,
+          "loss": 0
+        }
+      },
+      {
+        "arm": 2,
+        "n": 32,
+        "mean": -0.625,
+        "makes": 9,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 0.20925749999999996,
+        "vsA": {
+          "n": 32,
+          "mean": 0.4375,
+          "ci95": [
+            -0.19005140516855856,
+            1.0650514051685587
+          ],
+          "win": 2,
+          "tie": 30,
+          "loss": 0
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "win": 0,
+          "tie": 32,
+          "loss": 0
+        }
+      },
+      {
+        "arm": 3,
+        "n": 32,
+        "mean": 0.375,
+        "makes": 10,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 0.20766187500000002,
+        "vsA": {
+          "n": 32,
+          "mean": 1.4375,
+          "ci95": [
+            -0.6691457343369338,
+            3.544145734336934
+          ],
+          "win": 3,
+          "tie": 29,
+          "loss": 0
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 1,
+          "ci95": [
+            -1.04,
+            3.04
+          ],
+          "win": 1,
+          "tie": 31,
+          "loss": 0
+        }
+      },
+      {
+        "arm": 4,
+        "n": 32,
+        "mean": 0.375,
+        "makes": 10,
+        "backruns": 2,
+        "activeHands": 0,
+        "activeActions": 0,
+        "avgOwnMs": 0.18090781250000001,
+        "vsA": {
+          "n": 32,
+          "mean": 1.4375,
+          "ci95": [
+            -0.6691457343369338,
+            3.544145734336934
+          ],
+          "win": 3,
+          "tie": 29,
+          "loss": 0
+        },
+        "vsPrevious": {
+          "n": 32,
+          "mean": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "win": 0,
+          "tie": 32,
+          "loss": 0
+        }
+      }
+    ]
+  },
+  "mismatch": [
+    {
+      "arm": 0,
+      "firstBySeed": [
+        {
+          "s": "2091040415",
+          "action": 7,
+          "trick": 2,
+          "live": "0:StandardPlay[card=HJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -8
+          ]
+        },
+        {
+          "s": "2091040479",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C3, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040482",
+          "action": 41,
+          "trick": 9,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HQ, call=false]",
+          "chips": [
+            24,
+            24
+          ]
+        },
+        {
+          "s": "2091040525",
+          "action": 33,
+          "trick": 7,
+          "live": "0:StandardPlay[card=D9, call=false]",
+          "trial": "0:StandardPlay[card=SA, call=false]",
+          "chips": [
+            -24,
+            -24
+          ]
+        },
+        {
+          "s": "2091040572",
+          "action": 26,
+          "trick": 6,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=S10, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040574",
+          "action": 31,
+          "trick": 7,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DJ, call=false]",
+          "chips": [
+            -4,
+            -4
+          ]
+        },
+        {
+          "s": "2091040625",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SK, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040645",
+          "action": 25,
+          "trick": 5,
+          "live": "4:StandardPlay[card=D10, call=false]",
+          "trial": "4:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -240,
+            -240
+          ]
+        },
+        {
+          "s": "2091040729",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C8, call=false]",
+          "chips": [
+            36,
+            36
+          ]
+        },
+        {
+          "s": "2091040803",
+          "action": 26,
+          "trick": 6,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SJ, call=false]",
+          "chips": [
+            40,
+            40
+          ]
+        },
+        {
+          "s": "2091040881",
+          "action": 18,
+          "trick": 4,
+          "live": "0:StandardPlay[card=HK, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -8,
+            32
+          ]
+        },
+        {
+          "s": "2091040963",
+          "action": 21,
+          "trick": 5,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=H10, call=false]",
+          "chips": [
+            -16,
+            -16
+          ]
+        },
+        {
+          "s": "2091040974",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=CQ, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040983",
+          "action": 36,
+          "trick": 8,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -2,
+            -2
+          ]
+        },
+        {
+          "s": "2091041009",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HA, call=false]",
+          "chips": [
+            160,
+            160
+          ]
+        },
+        {
+          "s": "2091041025",
+          "action": 14,
+          "trick": 3,
+          "live": "0:StandardPlay[card=SJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -4
+          ]
+        }
+      ]
+    },
+    {
+      "arm": 1,
+      "firstBySeed": [
+        {
+          "s": "2091040415",
+          "action": 7,
+          "trick": 2,
+          "live": "0:StandardPlay[card=HJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -8
+          ]
+        },
+        {
+          "s": "2091040479",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C3, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040482",
+          "action": 41,
+          "trick": 9,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HQ, call=false]",
+          "chips": [
+            24,
+            24
+          ]
+        },
+        {
+          "s": "2091040525",
+          "action": 33,
+          "trick": 7,
+          "live": "0:StandardPlay[card=D9, call=false]",
+          "trial": "0:StandardPlay[card=SA, call=false]",
+          "chips": [
+            -24,
+            -24
+          ]
+        },
+        {
+          "s": "2091040545",
+          "action": 35,
+          "trick": 7,
+          "live": "4:StandardPlay[card=HQ, call=false]",
+          "trial": "4:StandardPlay[card=H4, call=false]",
+          "chips": [
+            -28,
+            -4
+          ]
+        },
+        {
+          "s": "2091040572",
+          "action": 17,
+          "trick": 4,
+          "live": "0:StandardPlay[card=DQ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040574",
+          "action": 31,
+          "trick": 7,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DJ, call=false]",
+          "chips": [
+            -4,
+            -4
+          ]
+        },
+        {
+          "s": "2091040625",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SK, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040645",
+          "action": 25,
+          "trick": 5,
+          "live": "4:StandardPlay[card=D10, call=false]",
+          "trial": "4:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -240,
+            -240
+          ]
+        },
+        {
+          "s": "2091040729",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C8, call=false]",
+          "chips": [
+            36,
+            36
+          ]
+        },
+        {
+          "s": "2091040803",
+          "action": 26,
+          "trick": 6,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SJ, call=false]",
+          "chips": [
+            40,
+            40
+          ]
+        },
+        {
+          "s": "2091040881",
+          "action": 18,
+          "trick": 4,
+          "live": "0:StandardPlay[card=HK, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -8,
+            32
+          ]
+        },
+        {
+          "s": "2091040963",
+          "action": 21,
+          "trick": 5,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=H10, call=false]",
+          "chips": [
+            -16,
+            -16
+          ]
+        },
+        {
+          "s": "2091040974",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=CQ, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040983",
+          "action": 36,
+          "trick": 8,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -2,
+            -2
+          ]
+        },
+        {
+          "s": "2091041009",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HA, call=false]",
+          "chips": [
+            160,
+            160
+          ]
+        },
+        {
+          "s": "2091041025",
+          "action": 14,
+          "trick": 3,
+          "live": "0:StandardPlay[card=SJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -4
+          ]
+        }
+      ]
+    },
+    {
+      "arm": 2,
+      "firstBySeed": [
+        {
+          "s": "2091040415",
+          "action": 7,
+          "trick": 2,
+          "live": "0:StandardPlay[card=HJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -8
+          ]
+        },
+        {
+          "s": "2091040479",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C3, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040482",
+          "action": 41,
+          "trick": 9,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HQ, call=false]",
+          "chips": [
+            24,
+            24
+          ]
+        },
+        {
+          "s": "2091040525",
+          "action": 33,
+          "trick": 7,
+          "live": "0:StandardPlay[card=D9, call=false]",
+          "trial": "0:StandardPlay[card=SA, call=false]",
+          "chips": [
+            -24,
+            -24
+          ]
+        },
+        {
+          "s": "2091040545",
+          "action": 35,
+          "trick": 7,
+          "live": "4:StandardPlay[card=HQ, call=false]",
+          "trial": "4:StandardPlay[card=H4, call=false]",
+          "chips": [
+            -28,
+            -4
+          ]
+        },
+        {
+          "s": "2091040572",
+          "action": 17,
+          "trick": 4,
+          "live": "0:StandardPlay[card=DQ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040574",
+          "action": 31,
+          "trick": 7,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DJ, call=false]",
+          "chips": [
+            -4,
+            -4
+          ]
+        },
+        {
+          "s": "2091040625",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SK, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040645",
+          "action": 25,
+          "trick": 5,
+          "live": "4:StandardPlay[card=D10, call=false]",
+          "trial": "4:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -240,
+            -240
+          ]
+        },
+        {
+          "s": "2091040729",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C8, call=false]",
+          "chips": [
+            36,
+            36
+          ]
+        },
+        {
+          "s": "2091040803",
+          "action": 26,
+          "trick": 6,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SJ, call=false]",
+          "chips": [
+            40,
+            40
+          ]
+        },
+        {
+          "s": "2091040881",
+          "action": 18,
+          "trick": 4,
+          "live": "0:StandardPlay[card=HK, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -8,
+            32
+          ]
+        },
+        {
+          "s": "2091040963",
+          "action": 21,
+          "trick": 5,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=H10, call=false]",
+          "chips": [
+            -16,
+            -16
+          ]
+        },
+        {
+          "s": "2091040974",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=CQ, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040983",
+          "action": 36,
+          "trick": 8,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -2,
+            -2
+          ]
+        },
+        {
+          "s": "2091041009",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HA, call=false]",
+          "chips": [
+            160,
+            160
+          ]
+        },
+        {
+          "s": "2091041025",
+          "action": 14,
+          "trick": 3,
+          "live": "0:StandardPlay[card=SJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -4
+          ]
+        }
+      ]
+    },
+    {
+      "arm": 3,
+      "firstBySeed": [
+        {
+          "s": "2091040415",
+          "action": 7,
+          "trick": 2,
+          "live": "0:StandardPlay[card=HJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -8
+          ]
+        },
+        {
+          "s": "2091040479",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C3, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040482",
+          "action": 41,
+          "trick": 9,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HQ, call=false]",
+          "chips": [
+            24,
+            24
+          ]
+        },
+        {
+          "s": "2091040525",
+          "action": 33,
+          "trick": 7,
+          "live": "0:StandardPlay[card=D9, call=false]",
+          "trial": "0:StandardPlay[card=SA, call=false]",
+          "chips": [
+            -24,
+            -24
+          ]
+        },
+        {
+          "s": "2091040545",
+          "action": 35,
+          "trick": 7,
+          "live": "4:StandardPlay[card=HQ, call=false]",
+          "trial": "4:StandardPlay[card=H4, call=false]",
+          "chips": [
+            -28,
+            -4
+          ]
+        },
+        {
+          "s": "2091040572",
+          "action": 17,
+          "trick": 4,
+          "live": "0:StandardPlay[card=DQ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040574",
+          "action": 31,
+          "trick": 7,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DJ, call=false]",
+          "chips": [
+            -4,
+            -4
+          ]
+        },
+        {
+          "s": "2091040625",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SK, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040645",
+          "action": 25,
+          "trick": 5,
+          "live": "4:StandardPlay[card=D10, call=false]",
+          "trial": "4:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -240,
+            -240
+          ]
+        },
+        {
+          "s": "2091040729",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C8, call=false]",
+          "chips": [
+            36,
+            36
+          ]
+        },
+        {
+          "s": "2091040803",
+          "action": 26,
+          "trick": 6,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SJ, call=false]",
+          "chips": [
+            40,
+            40
+          ]
+        },
+        {
+          "s": "2091040881",
+          "action": 18,
+          "trick": 4,
+          "live": "0:StandardPlay[card=HK, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -8,
+            32
+          ]
+        },
+        {
+          "s": "2091040963",
+          "action": 21,
+          "trick": 5,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=H10, call=false]",
+          "chips": [
+            -16,
+            -16
+          ]
+        },
+        {
+          "s": "2091040974",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=CQ, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040983",
+          "action": 36,
+          "trick": 8,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -2,
+            -2
+          ]
+        },
+        {
+          "s": "2091041009",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HA, call=false]",
+          "chips": [
+            160,
+            160
+          ]
+        },
+        {
+          "s": "2091041025",
+          "action": 14,
+          "trick": 3,
+          "live": "0:StandardPlay[card=SJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -4
+          ]
+        }
+      ]
+    },
+    {
+      "arm": 4,
+      "firstBySeed": [
+        {
+          "s": "2091040415",
+          "action": 7,
+          "trick": 2,
+          "live": "0:StandardPlay[card=HJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -8
+          ]
+        },
+        {
+          "s": "2091040479",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C3, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040482",
+          "action": 41,
+          "trick": 9,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HQ, call=false]",
+          "chips": [
+            24,
+            24
+          ]
+        },
+        {
+          "s": "2091040525",
+          "action": 33,
+          "trick": 7,
+          "live": "0:StandardPlay[card=D9, call=false]",
+          "trial": "0:StandardPlay[card=SA, call=false]",
+          "chips": [
+            -24,
+            -24
+          ]
+        },
+        {
+          "s": "2091040545",
+          "action": 35,
+          "trick": 7,
+          "live": "4:StandardPlay[card=HQ, call=false]",
+          "trial": "4:StandardPlay[card=H4, call=false]",
+          "chips": [
+            -28,
+            -4
+          ]
+        },
+        {
+          "s": "2091040572",
+          "action": 17,
+          "trick": 4,
+          "live": "0:StandardPlay[card=DQ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040574",
+          "action": 31,
+          "trick": 7,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DJ, call=false]",
+          "chips": [
+            -4,
+            -4
+          ]
+        },
+        {
+          "s": "2091040625",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SK, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040645",
+          "action": 25,
+          "trick": 5,
+          "live": "4:StandardPlay[card=D10, call=false]",
+          "trial": "4:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -240,
+            -240
+          ]
+        },
+        {
+          "s": "2091040729",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=C8, call=false]",
+          "chips": [
+            36,
+            36
+          ]
+        },
+        {
+          "s": "2091040803",
+          "action": 26,
+          "trick": 6,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=SJ, call=false]",
+          "chips": [
+            40,
+            40
+          ]
+        },
+        {
+          "s": "2091040881",
+          "action": 18,
+          "trick": 4,
+          "live": "0:StandardPlay[card=HK, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -8,
+            32
+          ]
+        },
+        {
+          "s": "2091040963",
+          "action": 21,
+          "trick": 5,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=H10, call=false]",
+          "chips": [
+            -16,
+            -16
+          ]
+        },
+        {
+          "s": "2091040974",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=CQ, call=false]",
+          "chips": [
+            80,
+            80
+          ]
+        },
+        {
+          "s": "2091040983",
+          "action": 36,
+          "trick": 8,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=DQ, call=false]",
+          "chips": [
+            -2,
+            -2
+          ]
+        },
+        {
+          "s": "2091041009",
+          "action": 46,
+          "trick": 10,
+          "live": "SETTING:Seat[index=0]]",
+          "trial": "0:StandardPlay[card=HA, call=false]",
+          "chips": [
+            160,
+            160
+          ]
+        },
+        {
+          "s": "2091041025",
+          "action": 14,
+          "trick": 3,
+          "live": "0:StandardPlay[card=SJ, call=false]",
+          "trial": "0:JokerFollow[]",
+          "chips": [
+            -4,
+            -4
+          ]
+        }
+      ]
+    }
+  ],
+  "worst": [
+    {
+      "s": "2091040545",
+      "delta": -18,
+      "source": [
+        "7",
+        "2091040545",
+        "Bid[points=16, trump=NO_TRUMP]",
+        "[JK, H5, H3, HA, CA, D7, C10, S7, DK, S3]",
+        "[C7, C3, SA]",
+        "[SJ, H9, C9, C8, H8, DQ, S5, CJ, CQ, C4, D4, S4, HJ, DJ, C6, H7, S8, D2, SQ, S10, C2, CK, H10, D5, D9, D3, DA, H6, D6, D10, D8, S2, HK, C5, HQ, H4, S9, S6, H2, SK]"
+      ],
+      "arms": [
+        {
+          "s": "2091040545",
+          "a": 0,
+          "ns": 1904765500,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=18, trump=SPADE], discarded=[D7, H3, H5], friend=CardFriend[card=DA], reason=SPECIAL, openingLead=Optional[DK], secondLead=Optional[S3], publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040545",
+          "a": 1,
+          "ns": 1631210500,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[DK, H3, S3], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040545",
+          "a": 2,
+          "ns": 1460636000,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[DK, H3, S3], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040545",
+          "a": 3,
+          "ns": 1485987100,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[DK, H3, S3], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040545",
+          "a": 4,
+          "ns": 1373938400,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[DK, H3, S3], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        }
+      ],
+      "paths": [
+        {
+          "s": "2091040545",
+          "a": 0,
+          "mode": "live",
+          "chips": -10,
+          "points": 13,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 455604900,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=DK, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=S3, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=S2, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=C6, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=SK, call=false], 0:JokerFollow[], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S4, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=CA, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=H4, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=CJ, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D6, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=D9, call=false], 4:StandardPlay[card=HQ, call=false], 0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 0,
+          "mode": "trial",
+          "chips": -10,
+          "points": 13,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 1228200,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=DK, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=S3, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=S2, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=C6, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=SK, call=false], 0:JokerFollow[], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S4, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=CA, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=H4, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=CJ, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D6, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=D9, call=false], 4:StandardPlay[card=HQ, call=false], 0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 1,
+          "mode": "live",
+          "chips": -28,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 2355400,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=H4, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S4, call=false], 3:StandardPlay[card=D9, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 1,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 2252000,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=H4, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=S4, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D9, call=false], 4:StandardPlay[card=HQ, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=S7, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 2,
+          "mode": "live",
+          "chips": -28,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 2703400,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=H4, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S4, call=false], 3:StandardPlay[card=D9, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 2,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 2505600,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=H4, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=S4, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D9, call=false], 4:StandardPlay[card=HQ, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=S7, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 3,
+          "mode": "live",
+          "chips": -28,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 2227600,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=H4, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S4, call=false], 3:StandardPlay[card=D9, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 3,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 1700200,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=H4, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=S4, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D9, call=false], 4:StandardPlay[card=HQ, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=S7, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 4,
+          "mode": "live",
+          "chips": -28,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 1816600,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=H4, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S4, call=false], 3:StandardPlay[card=D9, call=false]]"
+        },
+        {
+          "s": "2091040545",
+          "a": 4,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 1475400,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=C3, call=false], 1:StandardPlay[card=C9, call=false], 2:StandardPlay[card=C6, call=false], 3:StandardPlay[card=C2, call=false], 4:StandardPlay[card=C5, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=D2, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=D8, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S8, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerLead[declaredSuit=CLUB], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=D4, call=false], 3:StandardPlay[card=D5, call=false], 4:StandardPlay[card=S6, call=false], 0:StandardPlay[card=C10, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=D6, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=HA, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=HJ, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H2, call=false], 0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H8, call=false], 2:StandardPlay[card=DJ, call=false], 3:StandardPlay[card=H10, call=false], 4:StandardPlay[card=H4, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=SK, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=DQ, call=false], 2:StandardPlay[card=S4, call=false], 1:StandardPlay[card=CJ, call=false], 2:StandardPlay[card=S10, call=false], 3:StandardPlay[card=D9, call=false], 4:StandardPlay[card=HQ, call=false], 0:StandardPlay[card=C7, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=SQ, call=false], 3:StandardPlay[card=DA, call=false], 4:StandardPlay[card=HK, call=false], 0:StandardPlay[card=S7, call=false]]"
+        }
+      ]
+    },
+    {
+      "s": "2091040395",
+      "delta": 0,
+      "source": [
+        "1",
+        "2091040395",
+        "Bid[points=16, trump=NO_TRUMP]",
+        "[D4, H4, JK, CA, SA, D7, C2, HK, D6, D10]",
+        "[S4, S8, C5]",
+        "[C6, HA, SJ, CK, DJ, SK, C3, CQ, S5, DA, H10, S2, S3, D8, CJ, DK, S7, C4, C8, C9, C7, H3, H5, H2, D2, H6, HQ, D3, C10, SQ, H8, HJ, D9, DQ, S10, S6, H7, H9, D5, S9]"
+      ],
+      "arms": [
+        {
+          "s": "2091040395",
+          "a": 0,
+          "ns": 2046302200,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C2, C5, S4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040395",
+          "a": 1,
+          "ns": 758265400,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C2, C5, S4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040395",
+          "a": 2,
+          "ns": 924722900,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C2, C5, S4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040395",
+          "a": 3,
+          "ns": 1134866400,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C2, C5, S4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040395",
+          "a": 4,
+          "ns": 905646800,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C2, C5, S4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H4], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        }
+      ],
+      "paths": [
+        {
+          "s": "2091040395",
+          "a": 0,
+          "mode": "live",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 10488600,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 0,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 12383000,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 1,
+          "mode": "live",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 6632100,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 1,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 10994800,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 2,
+          "mode": "live",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 9935700,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 2,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 9351600,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 3,
+          "mode": "live",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 15061600,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 3,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 6020100,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 4,
+          "mode": "live",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 7019400,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        },
+        {
+          "s": "2091040395",
+          "a": 4,
+          "mode": "trial",
+          "chips": -4,
+          "points": 15,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 3291900,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H4, call=false], 1:StandardPlay[card=HA, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=H8, call=false], 1:StandardPlay[card=DA, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=D9, call=false], 0:StandardPlay[card=D4, call=false], 1:StandardPlay[card=C3, call=false], 2:StandardPlay[card=C4, call=false], 3:StandardPlay[card=C10, call=false], 4:StandardPlay[card=S10, call=false], 0:StandardPlay[card=CA, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SJ, call=false], 2:StandardPlay[card=S2, call=false], 3:StandardPlay[card=SQ, call=false], 4:StandardPlay[card=S6, call=false], 0:JokerLead[declaredSuit=DIAMOND], 1:StandardPlay[card=DJ, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D3, call=false], 4:StandardPlay[card=D5, call=false], 0:StandardPlay[card=D6, call=false], 1:StandardPlay[card=S5, call=false], 2:StandardPlay[card=S3, call=false], 3:StandardPlay[card=C7, call=false], 4:StandardPlay[card=DQ, call=false], 4:StandardPlay[card=S9, call=false], 0:StandardPlay[card=S8, call=false], 1:StandardPlay[card=SK, call=false], 2:StandardPlay[card=S7, call=false], 3:StandardPlay[card=H2, call=false], 1:StandardPlay[card=CK, call=false], 2:StandardPlay[card=C9, call=false], 3:StandardPlay[card=H5, call=false], 4:StandardPlay[card=H7, call=false], 0:StandardPlay[card=D7, call=false], 1:StandardPlay[card=CQ, call=false], 2:StandardPlay[card=C8, call=false], 3:StandardPlay[card=H6, call=false], 4:StandardPlay[card=H9, call=false], 0:StandardPlay[card=D10, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=CJ, call=false], 3:StandardPlay[card=HQ, call=false], 4:StandardPlay[card=HJ, call=false], 0:StandardPlay[card=HK, call=false]]"
+        }
+      ]
+    },
+    {
+      "s": "2091040408",
+      "delta": 0,
+      "source": [
+        "2",
+        "2091040408",
+        "Bid[points=17, trump=NO_TRUMP]",
+        "[JK, D9, HQ, SA, C5, H5, S6, HJ, H8, C9]",
+        "[S7, S10, D5]",
+        "[C2, C4, C8, C6, S3, H9, C10, H6, SQ, CA, H7, H2, DK, H10, D6, SK, SJ, D3, D8, DQ, CK, S9, C3, H3, S5, D10, D4, HK, H4, D2, DA, D7, S8, S4, S2, C7, CQ, DJ, CJ, HA]"
+      ],
+      "arms": [
+        {
+          "s": "2091040408",
+          "a": 3,
+          "ns": 564294400,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C5, D5, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040408",
+          "a": 4,
+          "ns": 520641000,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C5, D5, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040408",
+          "a": 0,
+          "ns": 373550000,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C5, D5, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040408",
+          "a": 1,
+          "ns": 449870800,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C5, D5, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        },
+        {
+          "s": "2091040408",
+          "a": 2,
+          "ns": 389848900,
+          "deadline": "unknown",
+          "fallback": "unknown",
+          "plan": "PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C5, D5, S10], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H5], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]"
+        }
+      ],
+      "paths": [
+        {
+          "s": "2091040408",
+          "a": 3,
+          "mode": "live",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 12771900,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 3,
+          "mode": "trial",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 6983200,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 4,
+          "mode": "live",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 6058200,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 4,
+          "mode": "trial",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 3974400,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 0,
+          "mode": "live",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 4027900,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 0,
+          "mode": "trial",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 3009900,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 1,
+          "mode": "live",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 3564800,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 1,
+          "mode": "trial",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 2954900,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 2,
+          "mode": "live",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 5791400,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        },
+        {
+          "s": "2091040408",
+          "a": 2,
+          "mode": "trial",
+          "chips": -32,
+          "points": 9,
+          "make": false,
+          "back": false,
+          "own": 10,
+          "ns": 3703000,
+          "interventions": 0,
+          "changes": "[]",
+          "path": "[0:StandardPlay[card=H5, call=false], 1:StandardPlay[card=H9, call=false], 2:StandardPlay[card=H2, call=false], 3:StandardPlay[card=H3, call=false], 4:StandardPlay[card=HA, call=false], 4:StandardPlay[card=DA, call=false], 0:StandardPlay[card=D9, call=false], 1:StandardPlay[card=H6, call=false], 2:StandardPlay[card=D3, call=false], 3:StandardPlay[card=D2, call=false], 4:StandardPlay[card=S2, call=false], 0:JokerFollow[], 1:StandardPlay[card=S3, call=false], 2:StandardPlay[card=SJ, call=false], 3:StandardPlay[card=S5, call=false], 0:StandardPlay[card=C9, call=false], 1:StandardPlay[card=C10, call=false], 2:StandardPlay[card=H10, call=false], 3:StandardPlay[card=CK, call=false], 4:StandardPlay[card=C7, call=false], 3:StandardPlay[card=D4, call=false], 4:StandardPlay[card=D7, call=false], 0:StandardPlay[card=SA, call=false], 1:StandardPlay[card=SQ, call=false], 2:StandardPlay[card=D6, call=false], 0:StandardPlay[card=S6, call=false], 1:StandardPlay[card=C2, call=false], 2:StandardPlay[card=SK, call=false], 3:StandardPlay[card=S9, call=false], 4:StandardPlay[card=S8, call=false], 2:StandardPlay[card=DK, call=false], 3:StandardPlay[card=D10, call=false], 4:StandardPlay[card=DJ, call=false], 0:StandardPlay[card=S7, call=false], 1:StandardPlay[card=C4, call=false], 2:StandardPlay[card=DQ, call=false], 3:StandardPlay[card=HK, call=false], 4:StandardPlay[card=S4, call=false], 0:StandardPlay[card=H8, call=false], 1:StandardPlay[card=C6, call=false], 2:StandardPlay[card=D8, call=false], 3:StandardPlay[card=H4, call=false], 4:StandardPlay[card=CJ, call=false], 0:StandardPlay[card=HJ, call=false], 1:StandardPlay[card=C8, call=false], 2:StandardPlay[card=H7, call=false], 3:StandardPlay[card=C3, call=false], 4:StandardPlay[card=CQ, call=false], 0:StandardPlay[card=HQ, call=false], 1:StandardPlay[card=CA, call=false]]"
+        }
+      ]
+    }
+  ]
+}
