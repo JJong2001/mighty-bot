@@ -54,6 +54,10 @@ class D08R2MightyJokerRotationTest {
       var facts = new PlayFacts(promoted);
       assertTrue(NoTrumpMightyJokerRotation.choose(promoted, facts, facts.legalActions()).isEmpty());
 
+      var redundant = new PlayDecision(new JokerLead(Suit.CLUB), "obsolete development plan");
+      var cash = NoTrumpMightyJokerRotation.preserveAfterPromotion(
+          promoted, facts, facts.legalActions(), redundant);
+      assertEquals(card("CQ"), cash.orElseThrow().action().card());
       var absent = view(0,0,Trump.NO_TRUMP,16,"D7 CQ C10 C9 C8 C6 C5 D6","H10 H4 H5",
           SpecialFriend.FIRST_TRICK,new mighty.game.friend.RevealedFriend(new Seat(1)),
           List.of(first,finish),List.of());

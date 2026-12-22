@@ -77,6 +77,38 @@ final class NoTrumpMightyJokerRotation {
         .filter(a -> facts.isSecured(new PublicPlay(view.self(), a)))
         .findFirst().map(a -> new PlayDecision(a, "D08-R2: recover with Mighty and retain Joker suit control.", true));
   }
+  /** Revalidate the purpose of a proposed Joker lead after a recovery and cash. */
+  static Optional<PlayDecision> preserveAfterPromotion(
+      View view, PlayFacts facts, List<Action> legal, PlayDecision proposed) {
+    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+        || view.contract().trump() != Trump.NO_TRUMP || !view.trick().isEmpty()
+        || !(proposed.action() instanceof JokerLead joker)
+        || view.trickNumber().isLast()) return Optional.empty();
+    var history = view.context().history();
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var suit = joker.declaredSuit();
+    boolean recentlyRecovered = false;
+    for (int i = history.size() - 1; i >= 0; i--) {
+      var trick = history.get(i);
+      if (!trick.winner().equals(view.self())) break;
+      if (!trick.leader().equals(view.self())) {
+        recentlyRecovered = trick.cards().stream().anyMatch(p -> p.seat().equals(view.self())
+            && p.action().card().equals(mighty));
+        break;
+      }
+      if (!(trick.cards().get(0).action().card() instanceof StandardCard c)
+          || c.suit() != suit || c.equals(mighty)) break;
+    }
+    if (!recentlyRecovered) return Optional.empty();
+    var main = SuitDevelopment.analyze(view, facts, suit);
+    if (main.held().size() < 2 || !main.blockers().isEmpty()) return Optional.empty();
+    var regularTop = main.held().get(0);
+    return legal.stream().filter(a -> a instanceof mighty.game.action.StandardPlay p
+            && !p.call() && p.card().equals(regularTop))
+        .filter(a -> securedOpening(view, facts, a))
+        .findFirst().map(a -> new PlayDecision(a,
+            "D08-R2: the promoted suit has a secured ordinary cash; preserve Joker.", true));
+  }
   // PlayFacts.isSecured models follow only. A lead has its own conditions.
   private static boolean securedOpening(View view, PlayFacts facts, Action opening) {
     var conditions = Rules.conditionsFor(view.contract().trump(), view.trickNumber(), opening);

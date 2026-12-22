@@ -47,7 +47,7 @@ final class DiscardPlanExplorer {
   }
 
   enum Route {
-    CONNECTED_ENTRY, MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
+    CONNECTED_ENTRY, MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, LONG_MAIN_FULL_RETURN, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
     RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
@@ -116,6 +116,7 @@ final class DiscardPlanExplorer {
         .orElseGet(() -> options.stream().min(order).orElseThrow());
     if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan()))
       best = options.stream().filter(c -> c.plan().contract().equals(view.contract()))
+          .filter(c -> c.purpose().route() != Route.LONG_MAIN_FULL_RETURN)
           .min(order).orElse(best);
     // When the Mighty anchors the main suit, cash a side ace and call the
     // Joker on a low main card. Keep shedding available without that entry.
@@ -274,6 +275,23 @@ final class DiscardPlanExplorer {
             });
           }
           continue;
+        }
+        if (nt && kept.contains(mighty) && kept.contains(Joker.INSTANCE)
+            && Boolean.getBoolean(LongMainFullReturn.OPTION)) {
+          for (var main : lines) {
+            if (!LongMainFullReturn.mainQualifies(main)) continue;
+            for (var side : lines) {
+              if (side == main) continue;
+              for (var bid : bids) LongMainFullReturn.trial(awarded,view.contract(),bid,buried,lines,
+                  main,side).ifPresent(plan -> {
+                var key = new Purpose(bid, main.suit(), Route.LONG_MAIN_FULL_RETURN, side.suit(),
+                    plan.friend(), Set.of());
+                var option = new Candidate(key, plan, false, lines, 0, 0,
+                    buried.stream().mapToInt(Card::points).sum(), main.tops(), main.outside().size());
+                result.merge(key, option, (old,next) -> preferablePromotion(next,old) ? next : old);
+              });
+            }
+          }
         }
         for (var main : lines) {
           if (main.size() == 0) {

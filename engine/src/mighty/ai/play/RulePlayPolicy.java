@@ -96,7 +96,7 @@ public final class RulePlayPolicy implements PlayPolicy {
           agreement + " " + frame);
     }
     if (view.role() != Role.OPPOSITION || !OPPOSITION_OPTIONS.forecast() && !(traced && OPPOSITION_FORECAST_TRACE)) {
-      return validate(facts, manageJoker(view, facts, legal, shareOppositionSuits(view, facts, baseline)));
+      return validate(facts, sideLoss(view, facts, legal, manageJoker(view, facts, legal, shareOppositionSuits(view, facts, baseline))));
     }
     var trial = OppositionFutureForecast.improve(view, facts, legal, baseline);
     if (traced && OPPOSITION_FORECAST_TRACE) {
@@ -104,7 +104,7 @@ public final class RulePlayPolicy implements PlayPolicy {
       TurnTrace.compared(view, "야당 미래 승구 진단 (선택 전후)", baseline.action(), trial.action(),
           (OPPOSITION_OPTIONS.forecast() ? "실험 활성: " : "진단 전용: ") + lines);
     }
-    if (!OPPOSITION_OPTIONS.forecast()) return validate(facts, manageJoker(view, facts, legal, shareOppositionSuits(view, facts, baseline)));
+    if (!OPPOSITION_OPTIONS.forecast()) return validate(facts, sideLoss(view, facts, legal, manageJoker(view, facts, legal, shareOppositionSuits(view, facts, baseline))));
     var confirmed = TurnTrace.changed(view, "야당 공통 승구 전망 최종 비교", baseline, trial);
     if (OPPOSITION_OPTIONS.attackRefresh()) {
       confirmed = TurnTrace.changed(view, "야당 득점 뒤 공격 재평가", confirmed,
@@ -280,14 +280,29 @@ public final class RulePlayPolicy implements PlayPolicy {
         baseline = trialJokerRecovery(view, facts, legal, baseline);
       }
       baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, baseline);
-      return validate(facts, manageJoker(view, facts, legal, baseline)).action();
+      return validate(facts, sideLoss(view, facts, legal, manageJoker(view, facts, legal, baseline))).action();
     }
-    var baseline = usualDecision(view, false);
-    if (!Boolean.getBoolean(TRIAL_JOKER_RECOVERY) || baseline.action().card() != Joker.INSTANCE
-        || view.role() != Role.DECLARER || view.contract().trump() != Trump.NO_TRUMP
-        || view.trick().isEmpty() || view.context().history().isEmpty()) return baseline.action();
+    checkCancellation();
     var facts = new PlayFacts(view, reuse);
-    return trialJokerRecovery(view, facts, policyCandidates(view, facts), baseline).action();
+    var legal = policyCandidates(view, facts);
+    var baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, fastDecision(view, facts, legal, false));
+    if (Boolean.getBoolean(TRIAL_JOKER_RECOVERY) && baseline.action().card() == Joker.INSTANCE
+        && view.role() == Role.DECLARER && view.contract().trump() == Trump.NO_TRUMP
+        && !view.trick().isEmpty() && !view.context().history().isEmpty())
+      baseline = trialJokerRecovery(view, facts, legal, baseline);
+    return sideLoss(view, facts, legal, baseline).action();
+  }
+
+  private static PlayDecision sideLoss(View view, PlayFacts facts, List<Action> legal,
+                                       PlayDecision baseline) {
+    var promoted = NoTrumpMightyJokerRotation.preserveAfterPromotion(view, facts, legal, baseline);
+    if (promoted.isPresent())
+      return TurnTrace.changed(view, "D08-R2 already promoted", baseline, promoted.orElseThrow());
+    if (!Boolean.getBoolean(NoTrumpSideLoss.OPTION) || view.role() != Role.DECLARER
+        || NoTrumpMightyJokerRotation.choose(view, facts, legal)
+            .filter(plan -> plan.action().equals(baseline.action())).isPresent()) return baseline;
+    return TurnTrace.changed(view, "D16 budgeted loss", baseline,
+        NoTrumpSideLoss.prefer(view, facts, legal, baseline));
   }
 
   private static PlayDecision trialJokerRecovery(View view, PlayFacts facts, List<Action> legal,
