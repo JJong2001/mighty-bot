@@ -43,4 +43,4 @@ a637fcd.csv 기준. 후보 검사는 최종 선택과 구분한다.
 | dominantNineCardsAreNotBlockedByMissingKingTemplate() | 유지 | 삽 AQJT98765와 조커는 K만 없는 깊은 주력이다. K 보유 형태만 허용하면 빠진다. |
 | upgradedFullNoTrumpSignalsClubsForFirstTrickFriend() | 유지 | 끌 AJ982가 길어 풀끌을 거쳐 풀노로 반환 희망을 알리는 선언만 확인한다. 실제 프렌드 선택은 이 검사 밖이다. |
 | keepsHeartAceQueenJackWhenBuryingForClubs() | 유지 | 엿끌에서 트 AQJ를 살려 K 소진 후 후속 승구를 만들고 삽7 다리2 트8을 정리한다. |
-| comparesJokerFriendForLongDiamondsAndSoloForSelfControlledHand() | 보류 | 다리 AKJT983의 곱노 조커프와 다른 풀노 수중 마쪼 솔을 한 검사에서 다룬다. 긴 다리를 반환받기 어려운 경우와 Q 잔존 위험에 관해 확인 요청했다. |
+| comparesJokerFriendForLongDiamondsAndSoloForSelfControlledHand() | 유지 | 사용자 확인에 따라 다리 AKJT983과 삽 A86은 곱노 조커프로 추가 회수를 확보한다. 풀노에서 다리 AKJ9873에 트A와 마쪼를 직접 가진 대조군은 프렌드 없이 운영한다. |
