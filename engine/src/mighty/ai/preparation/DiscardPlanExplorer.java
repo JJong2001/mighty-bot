@@ -62,7 +62,14 @@ final class DiscardPlanExplorer {
 
   record Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
                    List<DiscardLine> lines, int support, int estimatedLosses, int buriedPoints,
-                   int recoveryTops, int outsidePrimary) {
+                   int recoveryTops, int outsidePrimary, boolean requiresPairedRecovery) {
+
+    Candidate(Purpose purpose, PreparationPlan plan, boolean secondCallsJoker,
+        List<DiscardLine> lines, int support, int estimatedLosses, int buriedPoints,
+        int recoveryTops, int outsidePrimary) {
+      this(purpose,plan,secondCallsJoker,lines,support,estimatedLosses,buriedPoints,
+          recoveryTops,outsidePrimary,false);
+    }
 
     String describe() {
       var line = main(this);
@@ -117,7 +124,7 @@ final class DiscardPlanExplorer {
     var order = preference(view);
     // A named ace can open the line, but the partner's return is not known.
     // Keep this route out of the unconfirmed fallback choice.
-    var best = options.stream().filter(c -> c.plan().publicReturn().isEmpty()).min(order)
+    var best = options.stream().filter(c -> !c.requiresPairedRecovery()).filter(c -> c.plan().publicReturn().isEmpty()).min(order)
         .orElseGet(() -> options.stream().min(order).orElseThrow());
     if (NoTrumpRebidRisk.requiresFastFallback(view.contract(), view.hand(), best.plan())
         || NoTrumpRebidRisk.requiresMidrangeConfirmation(view.contract(),view.hand(),best.plan()))
@@ -506,7 +513,7 @@ final class DiscardPlanExplorer {
     var plan = new PreparationPlan(p.contract(), p.discarded(), p.friend(), p.reason(),
         Optional.of(first), nt ? Optional.empty() : Optional.of(line.high()));
     return new Candidate(c.purpose(), plan, false, c.lines(), c.support(), c.estimatedLosses(),
-        c.buriedPoints(), c.recoveryTops(), c.outsidePrimary());
+        c.buriedPoints(), c.recoveryTops(), c.outsidePrimary(), c.requiresPairedRecovery());
   }
 
   // 기루와 초구를 유지할 때, 외부 조커에 한 구를 내주는 시점을 선택할 수 있도록 한다.
@@ -1319,8 +1326,12 @@ final class DiscardPlanExplorer {
             && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
         boolean trialToss = route == Route.NO_TRUMP_TOSS && bid.points() < Bid.MAX_POINTS
             && sideLosses <= 3; // Admission to trial, not credit for unobserved friend winners.
+        boolean recoveryAlternative = losses > allowance && !compareRuffInsurance
+            && !newMighty && !trumpFallback && !speculativeReturn && !trialToss
+            && WeakNoTrumpRecoveryAlternatives.admits(view.contract(),bid,bids.get(0),kept,buried,
+                lines,main,route,side,friend,first,second);
         if (losses > allowance && !bid.equals(view.contract()) && !newMighty && !trumpFallback
-            && !speculativeReturn && !trialToss && !compareRuffInsurance) continue;
+            && !speculativeReturn && !trialToss && !compareRuffInsurance && !recoveryAlternative) continue;
         if (bid.points() == 20 && !speculativeReturn && (route == Route.CONCEDE || losses > 0
             || main.tops() == 0 && main.blockers() > 1 && !main.developable())) continue;
         if (bid.points() == 20 && returnPressure != null && !speculativeReturn
@@ -1349,7 +1360,7 @@ final class DiscardPlanExplorer {
         int pricedLosses = riskyNoTrump
             ? Math.max(1, projectedLosses) : projectedLosses;
         var candidate = new Candidate(key, plan, call, lines, help, Math.max(pricedLosses, contestedFloor),
-            buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size());
+            buried.stream().mapToInt(Card::points).sum(), tops, main.outside().size(), recoveryAlternative);
         result.merge(key, candidate, (old, next) -> prefer(next, old) ? next : old);
         alternatives.consider(candidate);
         if (!sampled && !nt && bid.equals(view.contract())
@@ -1389,6 +1400,8 @@ final class DiscardPlanExplorer {
 
   // 서로 다른 운영은 합산 점수로 줄 세우지 않는다. 같은 목적 안에서만 비교한다.
   private static boolean prefer(Candidate next, Candidate old) {
+    if (next.requiresPairedRecovery() != old.requiresPairedRecovery())
+      return !next.requiresPairedRecovery();
     var a = main(next);
     var b = main(old);
     var route = next.purpose().route();
