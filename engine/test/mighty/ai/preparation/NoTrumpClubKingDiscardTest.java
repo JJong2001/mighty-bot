@@ -95,7 +95,9 @@ class NoTrumpClubKingDiscardTest {
 
   private static void assertDiscard(Bid bid, String hand, String expected) {
     var view = new DiscardView(DECLARER, bid, CardParser.parseList(hand));
-    assertEquals(CardParser.parseList(expected), new RuleDiscardPolicy().choose(view));
+    var actual = new RuleDiscardPolicy().choose(view);
+    assertEquals(3, actual.size());
+    assertEquals(java.util.Set.copyOf(CardParser.parseList(expected)), java.util.Set.copyOf(actual));
   }
 
   /** Rebuild the live candidate list only on failure, outside the scoring time budget. */

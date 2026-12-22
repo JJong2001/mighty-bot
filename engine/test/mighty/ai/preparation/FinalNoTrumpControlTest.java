@@ -43,7 +43,7 @@ class FinalNoTrumpControlTest {
     var overreach = new Bid(17, Trump.NO_TRUMP);
     assertTrue(ContractChangeRules.canChange(club, club, overreach, GamePhase.DISCARD));
     mighty.testing.PolicyOracleProbe.verify("BID-05 retain uncontrolled NT", plan.contract(), overreach,
-        chosen -> assertNotEquals(overreach, chosen));
+        chosen -> assertNotEquals(Trump.NO_TRUMP, chosen.trump()));
   }
 
   @Test
@@ -104,7 +104,9 @@ class FinalNoTrumpControlTest {
     round.chooseFriend(SELF, start.friend());
     round.planOpeningLeads(SELF, start.openingLead().orElseThrow(), start.secondLead());
     var service = RoundService.strategic();
-    for (int i = 0; i < 6; i++) service.advance(round);
+    service.advance(round);
+    assertEquals(CardParser.parse("CA"), round.currentTrick().get(0).action().card());
+    for (int i = 1; i < 6; i++) service.advance(round);
     var call = (mighty.game.action.StandardPlay) round.currentTrick().get(0).action();
     assertEquals(Rules.gun(Trump.NO_TRUMP), call.card());
     assertTrue(call.call());
