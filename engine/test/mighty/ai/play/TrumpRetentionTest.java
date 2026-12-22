@@ -41,9 +41,19 @@ class TrumpRetentionTest {
   @CsvSource({"D10 D3 S2,S2", "D10 D3 SK,SK", "DQ D3,DQ", "D10 D3,forced"})
   void declarerPreservesLosingTrumpsUnlessForced(String hand, String expected) {
     var current = List.of(p(2, "H6"), p(3, "DJ"), p(4, "H7"));
-    var history = countedHistory(Trump.DIAMOND, hand, "C2 C3 C4", "", "SA DK", current,
-        row(10 - hand.split(" ").length, Trump.DIAMOND, p(0, "H2"), p(1, "H3"),
-            p(2, "HA"), p(3, "H4"), p(4, "H5")));
+    var t = Trump.DIAMOND;
+    var history = new java.util.ArrayList<>(List.of(
+        row(1, t, p(0, "SQ"), p(1, "SJ"), p(2, "S10"), p(3, "S9"), p(4, "S8")),
+        row(2, t, p(0, "S7"), p(1, "S6"), p(2, "S5"), p(3, "S4"), p(4, "S3")),
+        row(3, t, p(0, "CA"), p(1, "CK"), p(2, "CQ"), p(3, "CJ"), p(4, "C10")),
+        row(4, t, p(0, "C9"), p(1, "C8"), p(2, "C7"), p(3, "C6"), p(4, "C5")),
+        row(5, t, p(0, "DA"), p(1, "D2"), p(2, "D4"), p(3, "D5"), p(4, "D6")),
+        row(6, t, p(0, "HK"), p(1, "H8"), p(2, "H9"), p(3, "H10"), p(4, "HJ"))));
+    if (hand.split(" ").length == 2) {
+      history.add(row(7, t, p(0, hand.contains("DQ") ? "D10" : "DQ"), p(1, "D7"),
+          p(2, "D8"), p(3, "D9"), p(4, "S2")));
+    }
+    history.add(row(history.size() + 1, t, p(0, "H2"), p(1, "H3"), p(2, "HA"), p(3, "H4"), p(4, "H5")));
     var v = view(0, 0, Trump.DIAMOND, 17, hand, "C2 C3 C4", new CardFriend(card("SA")),
         UnrevealedFriend.INSTANCE, history, current);
     var facts = new PlayFacts(v);
