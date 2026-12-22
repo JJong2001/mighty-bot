@@ -1,0 +1,1966 @@
+{
+  "errors": [],
+  "groups": {
+    "AP/bounded": {
+      "n": 16,
+      "hands": 16,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 16,
+          "mean": 7.0625,
+          "min": -30,
+          "tail5": -30,
+          "roles": {
+            "D": 15,
+            "F": 1,
+            "O": 0
+          },
+          "ownMakes": 6,
+          "ownBack": 1,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2028.5947,
+          "prepP95Ms": 6017.1005,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 13,
+            "17:DIAMOND": 1,
+            "PASS": 1,
+            "17:CLUB": 1
+          }
+        },
+        "B": {
+          "n": 16,
+          "mean": 8.5625,
+          "min": -30,
+          "tail5": -30,
+          "roles": {
+            "D": 15,
+            "F": 1,
+            "O": 0
+          },
+          "ownMakes": 6,
+          "ownBack": 1,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2041.5941,
+          "prepP95Ms": 5616.9977,
+          "sGenerated": 1,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 3,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 13,
+            "17:DIAMOND": 1,
+            "PASS": 1,
+            "17:CLUB": 1
+          }
+        },
+        "C": {
+          "n": 16,
+          "mean": 7.5625,
+          "min": -30,
+          "tail5": -30,
+          "roles": {
+            "D": 15,
+            "F": 1,
+            "O": 0
+          },
+          "ownMakes": 6,
+          "ownBack": 1,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 1701.9845,
+          "prepP95Ms": 3960.1655,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 3,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 13,
+            "17:DIAMOND": 1,
+            "PASS": 1,
+            "17:CLUB": 1
+          }
+        },
+        "D": {
+          "n": 16,
+          "mean": 6.8125,
+          "min": -30,
+          "tail5": -30,
+          "roles": {
+            "D": 15,
+            "F": 1,
+            "O": 0
+          },
+          "ownMakes": 5,
+          "ownBack": 1,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2029.2479,
+          "prepP95Ms": 4751.1461,
+          "sGenerated": 1,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 13,
+            "17:DIAMOND": 1,
+            "PASS": 1,
+            "17:CLUB": 1
+          }
+        },
+        "E": {
+          "n": 16,
+          "mean": 5.6875,
+          "min": -10,
+          "tail5": -10,
+          "roles": {
+            "D": 5,
+            "F": 11,
+            "O": 0
+          },
+          "ownMakes": 2,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 765.5233,
+          "prepP95Ms": 3593.4635,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 3,
+          "first": {
+            "16:NO_TRUMP": 2,
+            "17:SPADE": 1,
+            "PASS": 11,
+            "17:DIAMOND": 1,
+            "17:CLUB": 1
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 1.5,
+          "clusterMean": 1.5,
+          "clusterCI": [
+            -5.247070475398934,
+            8.247070475398935
+          ],
+          "boardCI": [
+            -5.247070475398934,
+            8.247070475398935
+          ],
+          "changed": 2,
+          "changedDelta": 12,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 2
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0.5,
+          "clusterMean": 0.5,
+          "clusterCI": [
+            -0.48,
+            1.48
+          ],
+          "boardCI": [
+            -0.48,
+            1.48
+          ],
+          "changed": 2,
+          "changedDelta": 4,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 2
+        },
+        "D": {
+          "baseline": "A",
+          "delta": -0.25,
+          "clusterMean": -0.25,
+          "clusterCI": [
+            -3.7902288061649347,
+            3.2902288061649347
+          ],
+          "boardCI": [
+            -3.7902288061649347,
+            3.2902288061649347
+          ],
+          "changed": 4,
+          "changedDelta": -1,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 4
+        },
+        "E": {
+          "baseline": "D",
+          "delta": -1.125,
+          "clusterMean": -1.125,
+          "clusterCI": [
+            -10.54672869842189,
+            8.29672869842189
+          ],
+          "boardCI": [
+            -10.54672869842189,
+            8.29672869842189
+          ],
+          "changed": 11,
+          "changedDelta": -1.6363636363636365,
+          "firstChanged": 11,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "AP/timed": {
+      "n": 1,
+      "hands": 1,
+      "incomplete": 1,
+      "arms": {
+        "A": {
+          "n": 1,
+          "mean": 18,
+          "min": 18,
+          "tail5": 18,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2270.3896,
+          "prepP95Ms": 2270.3896,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "B": {
+          "n": 1,
+          "mean": 52,
+          "min": 52,
+          "tail5": 52,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2117.8799,
+          "prepP95Ms": 2117.8799,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "C": {
+          "n": 1,
+          "mean": 52,
+          "min": 52,
+          "tail5": 52,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2037.6881,
+          "prepP95Ms": 2037.6881,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "D": {
+          "n": 1,
+          "mean": 52,
+          "min": 52,
+          "tail5": 52,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2077.7772,
+          "prepP95Ms": 2077.7772,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "E": {
+          "n": 1,
+          "mean": 52,
+          "min": 52,
+          "tail5": 52,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2036.7004,
+          "prepP95Ms": 2036.7004,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 1,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 34,
+          "clusterMean": 34,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": 34,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 1
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 34,
+          "clusterMean": 34,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": 34,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 1
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 34,
+          "clusterMean": 34,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": 34,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 1
+        },
+        "E": {
+          "baseline": "D",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "ARCH/live": {
+      "n": 1,
+      "hands": 1,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 1,
+          "mean": -128,
+          "min": -128,
+          "tail5": -128,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 222.3743,
+          "prepP95Ms": 222.3743,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "B": {
+          "n": 1,
+          "mean": 28,
+          "min": 28,
+          "tail5": 28,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2077.4217,
+          "prepP95Ms": 2077.4217,
+          "sGenerated": 1,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "C": {
+          "n": 1,
+          "mean": -128,
+          "min": -128,
+          "tail5": -128,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 11.7506,
+          "prepP95Ms": 11.7506,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "D": {
+          "n": 1,
+          "mean": 28,
+          "min": 28,
+          "tail5": 28,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 1070.0468,
+          "prepP95Ms": 1070.0468,
+          "sGenerated": 1,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "E": {
+          "n": 1,
+          "mean": 7,
+          "min": 7,
+          "tail5": 7,
+          "roles": {
+            "D": 0,
+            "F": 1,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2068.4564,
+          "prepP95Ms": 2068.4564,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "PASS": 1
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 156,
+          "clusterMean": 156,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": 156,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 1
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 1,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 0
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 156,
+          "clusterMean": 156,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": 156,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 1
+        },
+        "E": {
+          "baseline": "D",
+          "delta": -21,
+          "clusterMean": -21,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": -21,
+          "firstChanged": 1,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "LOSS/bounded": {
+      "n": 1,
+      "hands": 1,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 1,
+          "mean": -96,
+          "min": -96,
+          "tail5": -96,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 325.2749,
+          "prepP95Ms": 325.2749,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "B": {
+          "n": 1,
+          "mean": -96,
+          "min": -96,
+          "tail5": -96,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 41.68,
+          "prepP95Ms": 41.68,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "C": {
+          "n": 1,
+          "mean": -96,
+          "min": -96,
+          "tail5": -96,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 25.8264,
+          "prepP95Ms": 25.8264,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "D": {
+          "n": 1,
+          "mean": -96,
+          "min": -96,
+          "tail5": -96,
+          "roles": {
+            "D": 1,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 10.6655,
+          "prepP95Ms": 10.6655,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "16:NO_TRUMP": 1
+          }
+        },
+        "E": {
+          "n": 1,
+          "mean": -4,
+          "min": -4,
+          "tail5": -4,
+          "roles": {
+            "D": 0,
+            "F": 1,
+            "O": 0
+          },
+          "ownMakes": 0,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2108.4173,
+          "prepP95Ms": 2108.4173,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "PASS": 1
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 1,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 0
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 1,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 0
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 1,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 0
+        },
+        "E": {
+          "baseline": "D",
+          "delta": 92,
+          "clusterMean": 92,
+          "clusterCI": [
+            null,
+            null
+          ],
+          "boardCI": [
+            null,
+            null
+          ],
+          "changed": 1,
+          "changedDelta": 92,
+          "firstChanged": 1,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 1,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "NAT/bounded": {
+      "n": 8,
+      "hands": 8,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 8,
+          "mean": 13.25,
+          "min": -128,
+          "tail5": -128,
+          "roles": {
+            "D": 6,
+            "F": 2,
+            "O": 0
+          },
+          "ownMakes": 4,
+          "ownBack": 0,
+          "solo": 2,
+          "soloMakes": 1,
+          "soloBack": 0,
+          "prepMedianMs": 2068.2386,
+          "prepP95Ms": 4511.0849,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 3,
+            "16:NO_TRUMP": 4,
+            "PASS": 1
+          }
+        },
+        "B": {
+          "n": 8,
+          "mean": 21.25,
+          "min": -8,
+          "tail5": -8,
+          "roles": {
+            "D": 6,
+            "F": 2,
+            "O": 0
+          },
+          "ownMakes": 5,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2030.8325,
+          "prepP95Ms": 5297.8192,
+          "sGenerated": 1,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 3,
+            "16:NO_TRUMP": 4,
+            "PASS": 1
+          }
+        },
+        "C": {
+          "n": 8,
+          "mean": -2.75,
+          "min": -128,
+          "tail5": -128,
+          "roles": {
+            "D": 6,
+            "F": 2,
+            "O": 0
+          },
+          "ownMakes": 3,
+          "ownBack": 0,
+          "solo": 1,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2021.2456,
+          "prepP95Ms": 4105.6299,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "-": 3,
+            "16:NO_TRUMP": 4,
+            "PASS": 1
+          }
+        },
+        "D": {
+          "n": 8,
+          "mean": 21.25,
+          "min": -8,
+          "tail5": -8,
+          "roles": {
+            "D": 6,
+            "F": 2,
+            "O": 0
+          },
+          "ownMakes": 5,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2034.9918,
+          "prepP95Ms": 3631.7372,
+          "sGenerated": 1,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 3,
+            "16:NO_TRUMP": 4,
+            "PASS": 1
+          }
+        },
+        "E": {
+          "n": 8,
+          "mean": 4.75,
+          "min": -8,
+          "tail5": -8,
+          "roles": {
+            "D": 4,
+            "F": 4,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2082.0529,
+          "prepP95Ms": 4583.6575,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "-": 3,
+            "PASS": 4,
+            "17:DIAMOND": 1
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 8,
+          "clusterMean": 8,
+          "clusterCI": [
+            -39.06332754916507,
+            55.06332754916507
+          ],
+          "boardCI": [
+            -39.06332754916507,
+            55.06332754916507
+          ],
+          "changed": 2,
+          "changedDelta": 32,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 2
+        },
+        "C": {
+          "baseline": "A",
+          "delta": -16,
+          "clusterMean": -16,
+          "clusterCI": [
+            -39.0009391112624,
+            7.000939111262394
+          ],
+          "boardCI": [
+            -39.0009391112624,
+            7.000939111262394
+          ],
+          "changed": 3,
+          "changedDelta": -42.666666666666664,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 1,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 3
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 8,
+          "clusterMean": 8,
+          "clusterCI": [
+            -39.06332754916507,
+            55.06332754916507
+          ],
+          "boardCI": [
+            -39.06332754916507,
+            55.06332754916507
+          ],
+          "changed": 3,
+          "changedDelta": 21.333333333333332,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 3
+        },
+        "E": {
+          "baseline": "D",
+          "delta": -16.5,
+          "clusterMean": -16.5,
+          "clusterCI": [
+            -29.648079707698763,
+            -3.3519202923012372
+          ],
+          "boardCI": [
+            -29.648079707698763,
+            -3.3519202923012372
+          ],
+          "changed": 5,
+          "changedDelta": -26.4,
+          "firstChanged": 4,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 1
+        }
+      }
+    },
+    "NAT/bounded-fixed": {
+      "n": 2,
+      "hands": 2,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 2,
+          "mean": 16,
+          "min": -4,
+          "tail5": -4,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 153.1424,
+          "prepP95Ms": 5701.0864,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "B": {
+          "n": 2,
+          "mean": 16,
+          "min": -4,
+          "tail5": -4,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 7.7085,
+          "prepP95Ms": 2577.6688,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "C": {
+          "n": 2,
+          "mean": 16,
+          "min": -4,
+          "tail5": -4,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 9.3325,
+          "prepP95Ms": 1585.3862,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "D": {
+          "n": 2,
+          "mean": 16,
+          "min": -4,
+          "tail5": -4,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 5.8866,
+          "prepP95Ms": 1453.7143,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "E": {
+          "n": 2,
+          "mean": 16,
+          "min": -4,
+          "tail5": -4,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 3.9929,
+          "prepP95Ms": 1402.0699,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "E": {
+          "baseline": "D",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "NEW/fixed": {
+      "n": 64,
+      "hands": 32,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 64,
+          "mean": 7.1875,
+          "min": -60,
+          "tail5": -43,
+          "roles": {
+            "D": 64,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 28,
+          "ownBack": 1,
+          "solo": 2,
+          "soloMakes": 1,
+          "soloBack": 0,
+          "prepMedianMs": 357.3217,
+          "prepP95Ms": 2638.4068,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 64
+          }
+        },
+        "B": {
+          "n": 64,
+          "mean": 7.1875,
+          "min": -60,
+          "tail5": -43,
+          "roles": {
+            "D": 64,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 28,
+          "ownBack": 1,
+          "solo": 2,
+          "soloMakes": 1,
+          "soloBack": 0,
+          "prepMedianMs": 606.4464,
+          "prepP95Ms": 3392.3013,
+          "sGenerated": 18,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 64
+          }
+        },
+        "C": {
+          "n": 64,
+          "mean": 8.09375,
+          "min": -60,
+          "tail5": -43,
+          "roles": {
+            "D": 64,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 28,
+          "ownBack": 1,
+          "solo": 2,
+          "soloMakes": 1,
+          "soloBack": 0,
+          "prepMedianMs": 774.3781,
+          "prepP95Ms": 3386.1002,
+          "sGenerated": 0,
+          "dGenerated": 46,
+          "newReason": 6,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 64
+          }
+        },
+        "D": {
+          "n": 64,
+          "mean": 8.09375,
+          "min": -60,
+          "tail5": -43,
+          "roles": {
+            "D": 64,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 28,
+          "ownBack": 1,
+          "solo": 2,
+          "soloMakes": 1,
+          "soloBack": 0,
+          "prepMedianMs": 801.1478,
+          "prepP95Ms": 3559.3627,
+          "sGenerated": 18,
+          "dGenerated": 46,
+          "newReason": 6,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 64
+          }
+        },
+        "E": {
+          "n": 64,
+          "mean": 8.09375,
+          "min": -60,
+          "tail5": -43,
+          "roles": {
+            "D": 64,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 28,
+          "ownBack": 1,
+          "solo": 2,
+          "soloMakes": 1,
+          "soloBack": 0,
+          "prepMedianMs": 782.8952,
+          "prepP95Ms": 3273.3624,
+          "sGenerated": 18,
+          "dGenerated": 46,
+          "newReason": 6,
+          "warning": 0,
+          "bidTimeout": 0,
+          "first": {
+            "-": 64
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 2,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 0
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0.90625,
+          "clusterMean": 0.90625,
+          "clusterCI": [
+            -2.4718272634716136,
+            4.284327263471614
+          ],
+          "boardCI": [
+            -1.8475791838113542,
+            3.660079183811354
+          ],
+          "changed": 10,
+          "changedDelta": 5.8,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 2,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 8
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 0.90625,
+          "clusterMean": 0.90625,
+          "clusterCI": [
+            -2.4718272634716136,
+            4.284327263471614
+          ],
+          "boardCI": [
+            -1.8475791838113542,
+            3.660079183811354
+          ],
+          "changed": 10,
+          "changedDelta": 5.8,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 2,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 8
+        },
+        "E": {
+          "baseline": "D",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 2,
+          "baselineSolo": 2,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "NEW/live": {
+      "n": 2,
+      "hands": 2,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2182.256,
+          "prepP95Ms": 4558.2708,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "B": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2052.268,
+          "prepP95Ms": 4117.0506,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "C": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 3892.9319,
+          "prepP95Ms": 4086.0902,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "D": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 3722.5414,
+          "prepP95Ms": 4138.665,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "E": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2043.9544,
+          "prepP95Ms": 4104.0428,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 1,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "E": {
+          "baseline": "D",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        }
+      }
+    },
+    "NEW/timed": {
+      "n": 2,
+      "hands": 2,
+      "incomplete": 0,
+      "arms": {
+        "A": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2344.1651,
+          "prepP95Ms": 4899.846,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "B": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2122.5111,
+          "prepP95Ms": 4134.0076,
+          "sGenerated": 0,
+          "dGenerated": 0,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "C": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2040.4574,
+          "prepP95Ms": 4164.2235,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "D": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2038.8369,
+          "prepP95Ms": 4063.7045,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        },
+        "E": {
+          "n": 2,
+          "mean": 6,
+          "min": -20,
+          "tail5": -20,
+          "roles": {
+            "D": 2,
+            "F": 0,
+            "O": 0
+          },
+          "ownMakes": 1,
+          "ownBack": 0,
+          "solo": 0,
+          "soloMakes": 0,
+          "soloBack": 0,
+          "prepMedianMs": 2041.1202,
+          "prepP95Ms": 4132.9272,
+          "sGenerated": 0,
+          "dGenerated": 2,
+          "newReason": 0,
+          "warning": 2,
+          "bidTimeout": 0,
+          "first": {
+            "-": 2
+          }
+        }
+      },
+      "pair": {
+        "B": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "C": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "D": {
+          "baseline": "A",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        },
+        "E": {
+          "baseline": "D",
+          "delta": 0,
+          "clusterMean": 0,
+          "clusterCI": [
+            0,
+            0
+          ],
+          "boardCI": [
+            0,
+            0
+          ],
+          "changed": 0,
+          "changedDelta": null,
+          "firstChanged": 0,
+          "retainedBaselineSolo": 0,
+          "baselineSolo": 0,
+          "sameBidChangedPrep": 0
+        }
+      }
+    }
+  }
+}
