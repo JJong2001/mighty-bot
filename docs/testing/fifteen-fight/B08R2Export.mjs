@@ -28,7 +28,7 @@ for(const name of files){
  '|---|---|---:|---:|---:|---:|---:|---:|---|---|');
  for(const [k,data] of Object.entries(x.by))for(const [slice,y] of Object.entries(data)){
    const r=y.C;
-   sections.push(`| ${k} | ${slice} | ${y.n} / ${y.hands} | ${y.A.attack} / ${data.changed?.n??0} | ${f(y.A.chip)} | ${f(y.B.chip)} | ${f(r.chip)} | ${f(r.delta)} | [${ci(r.hand95)}] | ${r.margins?Object.values(r.margins).join(' / '):'—'} |`);
+   sections.push(`| ${k} | ${slice} | ${y.n} / ${y.hands} | ${y.A.attack} / ${data.changed?.n??0} | ${f(y.A.chip)} | ${f(y.B.chip)} | ${f(r.chip)} | ${f(r.delta)} | [${ci(r.hand95)}] | ${r.margins?[0.5,1,2].map(m=>r.margins[m]).join(' / '):'—'} |`);
  }
  sections.push('','환경은 최초/후속 순서로 0=기존, 1=공격적. changed=첫 응수 변경. natural=기존 상대의 16기루 진입. extra=확대 정책에 추가된 16기루. competing=기존 또는 실험 정책에서 17 이상 재경쟁. 군집 신뢰구간은 최초 손패를 통째로 재추출하고, 배분 단위 구간 및 손패별 평균은 JSON에 제공한다. loss-bounded=손실 한계 통과, equivalent=양쪽 차이 한계 통과, loss=한계보다 유의하게 악화, unresolved=미확정. 작은 군집의 폭이 0인 값은 근거 부족으로 취급한다.','');
  sections.push('| 환경 | 정책 | 첫 응수 없음 / 패스 / 16노 / 17기루 | D/F/O | 상대 재경쟁 | 성공 / 백런 | 응수 평균 / P95 ms | 제한 상태 |',
@@ -92,4 +92,4 @@ if(all){
   sections.push('','세 정책의 전체 구별 제출은 해당 JSON의 tricks와 압축 원표에 저장했다. 한 배분의 손실만으로 입찰 원리가 잘못됐다고 단정하지 않는다.','');
  }
 }
-writeFileSync(join(out,'README.md'),['# B08-R2 독립 재생 결과','',...sections].join('\n')+'\n');
+writeFileSync(join(out,'README.md'),['# B08-R2 독립 재생 결과','',...sections].join('\n').trimEnd()+'\n');
