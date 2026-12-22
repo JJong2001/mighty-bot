@@ -181,7 +181,7 @@ class SupportFlowTest {
                 new PublicPlay(new Seat(1), new JokerFollow())),
             new Seat(1));
     var observation =
-        view(
+        viewAt(17,
             1,
             Trump.NO_TRUMP,
             "D3 D4 C2 C4 H5 H6 S5 S6",
@@ -214,7 +214,7 @@ class SupportFlowTest {
                 new PublicPlay(new Seat(1), new JokerFollow())),
             new Seat(1));
     var observation =
-        view(
+        viewAt(17,
             1,
             Trump.NO_TRUMP,
             "D6 D7 C2 C4 H5 H6 S5 S6",
@@ -256,7 +256,7 @@ class SupportFlowTest {
             play(4, "D7"),
             play(0, "DA"));
     var observation =
-        view(
+        viewAt(17,
             1,
             Trump.NO_TRUMP,
             "D3 C2 C4 H5 H6 S5 S6",
@@ -308,7 +308,7 @@ class SupportFlowTest {
             play(3, "S7"),
             play(4, "S8"));
     var observation =
-        view(
+        viewAt(17,
             1,
             Trump.NO_TRUMP,
             "D3 D4 H6 H7 S9 S10",
@@ -344,6 +344,11 @@ class SupportFlowTest {
       int friend,
       List<PublicTrick> history,
       List<PublicPlay> current) {
+    return viewAt(20, self, trump, owned, selection, friend, history, current);
+  }
+
+  private static View viewAt(int points, int self, Trump trump, String owned,
+      FriendSelection selection, int friend, List<PublicTrick> history, List<PublicPlay> current) {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), new HashSet<>(seats));
     var hand = CardParser.parseList(owned);
@@ -354,7 +359,7 @@ class SupportFlowTest {
     return ObservationFactory.create(
         new Seat(self),
         privateInfo,
-        new Bid(20, trump),
+        new Bid(points, trump),
         selection,
         new Context(
             order,
@@ -602,8 +607,8 @@ class SupportFlowTest {
     var first = trick(1, Trump.HEART, play(0, "CA"), play(1, "C5"), play(2, "C6"),
         play(3, "C7"), play(4, "C2"));
     var v = PlayTestFixture.replay(contract, contract, new CardFriend(card("C2")),
-        List.of("CA HA SA S6 S7 S8 S9 S10 SJ SQ",
-            "C5 H2 SK H5 H6 H7 H8 H9 H10 HJ",
+        List.of("CA HA SA H5 H6 H7 H8 H10 HJ SQ",
+            "C5 H2 SK S6 S7 S8 S9 H9 S10 SJ",
             "C6 H3 HQ HK DA D4 D5 D6 D7 DJ",
             "C7 H4 DQ C8 C9 C10 CJ CQ CK JK",
             "C2 DK S2 S3 S4 S5 D2 D3 C3 C4"), "D8 D9 D10", List.of(first),
