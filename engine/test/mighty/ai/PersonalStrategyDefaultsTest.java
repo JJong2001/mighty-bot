@@ -31,6 +31,27 @@ class PersonalStrategyDefaultsTest {
     }
   }
 
+  @Test void newPlayOptionsDefaultOffAndHaveIndependentCacheKeys() {
+    var keys = List.of(PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20, PersonalStrategyDefaults.F11);
+    var prior = new java.util.HashMap<String, String>();
+    for (var key : keys) { prior.put(key, System.getProperty(key)); System.clearProperty(key); }
+    try {
+      var baseline = EvaluationOptions.snapshot();
+      for (var key : keys) {
+        assertFalse(PersonalStrategyDefaults.enabled(key));
+        assertEquals(false, PersonalStrategyDefaults.report().get(key));
+        System.setProperty(key, "true");
+        assertTrue(PersonalStrategyDefaults.enabled(key));
+        assertEquals(true, PersonalStrategyDefaults.report().get(key));
+        for (var other : keys) if (!key.equals(other)) assertFalse(PersonalStrategyDefaults.enabled(other));
+        assertNotEquals(baseline, EvaluationOptions.snapshot());
+        System.clearProperty(key);
+      }
+      assertTrue(PersonalStrategyDefaults.enabled(PersonalStrategyDefaults.D18));
+    } finally {
+      for (var key : keys) { if (prior.get(key)==null) System.clearProperty(key); else System.setProperty(key, prior.get(key)); }
+    }
+  }
   @Test void legacyYieldDoesNotRunAlongsideRefinedAndB08RIsNotEnabledByAdoption() {
     var report = PersonalStrategyDefaults.report();
     assertEquals(false, report.get("mighty.experimental.declarerFriendWinnerYield"));

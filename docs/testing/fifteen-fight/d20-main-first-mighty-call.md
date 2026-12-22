@@ -1,0 +1,9 @@
+# D20 — main-first then Mighty invitation (experimental)
+
+Option: `mighty.experimental.noTrumpMainFirstMightyCall` (default OFF).
+
+The preexisting early side invitation (B09-04) is not removed. D20 nominates a conservative alternative in low/medium no-trump, with designated unrevealed Mighty, one original Joker, seven cards in a main suit, and two cards in a single side suit (including a possible non-point final loser). The initial main has at least three natural top winners and at most three external ordinary blockers above its next card. The route needs a three-point residual loss allowance because the last trick can be loaded by the three opposition players; 18–20 contracts are therefore outside this initial experiment.
+
+Cash the natural main top while it is available; recalculate public ranks after every trick. When no natural winner is available, a Joker sweep is nominated only if there are at most two external main cards, or the main has already been exhausted. The Joker is not simultaneously credited as future recovery. The model does not claim that a sweep necessarily removes a specific higher card. If the main remains blocked, or the lead goes away, the original policy resumes. The late invitation is made with two side cards left, using the higher card, including a point honor when present, to leave the cheaper possible last loss. The designated friend must still be unrevealed.
+
+This is a structural candidate with conservative eligibility, not a claim of universal expected-chip superiority. No auction, contract revision or preparation logic is changed. The public transcript and declarer's own hand/discards are the only inputs. Tests cover all four user hands as opening candidates, a legal late-call replay with a point-card side invitation, weak and high-contract negative controls, and live and trial entry points. Comparative study of early/middle/late alternatives is separate from forced card-selection diagnostics.

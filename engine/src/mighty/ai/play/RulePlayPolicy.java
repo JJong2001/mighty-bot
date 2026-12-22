@@ -83,10 +83,12 @@ public final class RulePlayPolicy implements PlayPolicy {
                                            boolean traced) {
     var settingPoint = OppositionStrategy.guaranteedSetPoint(view, facts);
     if (settingPoint.isPresent()) return validate(facts, settingPoint.get());
+    var mainFirst = NoTrumpMainFirstMightyCall.choose(view, facts);
+    if (mainFirst.isPresent()) return validate(facts, mainFirst.get());
     var selected = TrumpJokerFriendHandoff.apply(view, facts,
         () -> compareNormalRecommendation(view, facts, legal, traced));
-    return validate(facts, TurnTrace.changed(view, "F08 uncertain trump point support", selected,
-        PointExposurePlan.protectUnsettledTrump(view, facts, selected)));
+    return validate(facts, mighty.ai.play.friend.MightyFriendLateWinnerManagement.protect(view, facts, TurnTrace.changed(view, "F08 uncertain trump point support", selected,
+        PointExposurePlan.protectUnsettledTrump(view, facts, selected))));
   }
 
   private PlayDecision compareNormalRecommendation(View view, PlayFacts facts, List<Action> legal,
@@ -281,7 +283,7 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (view.role() != Role.FRIEND) return contractTrial(view, facts, legal);
     var selected = TrumpJokerFriendHandoff.apply(view, facts,
         () -> new PlayDecision(contractTrial(view, facts, legal), "Contract trial."));
-    return validate(facts, PointExposurePlan.protectUnsettledTrump(view, facts, selected)).action();
+    return validate(facts, mighty.ai.play.friend.MightyFriendLateWinnerManagement.protect(view, facts, PointExposurePlan.protectUnsettledTrump(view, facts, selected))).action();
   }
 
   private Action contractTrial(View view, PlayFacts facts, List<Action> legal) {
@@ -293,12 +295,14 @@ public final class RulePlayPolicy implements PlayPolicy {
     var facts = new PlayFacts(view, reuse);
     var selected = new PlayDecision(contractTrial(view, facts, policyCandidates(view, facts), false),
         "Early-loss continuation.");
-    return validate(facts, PointExposurePlan.protectUnsettledTrump(view, facts, selected)).action();
+    return validate(facts, mighty.ai.play.friend.MightyFriendLateWinnerManagement.protect(view, facts, PointExposurePlan.protectUnsettledTrump(view, facts, selected))).action();
   }
 
   private Action contractTrial(View view, PlayFacts facts, List<Action> legal, boolean earlyLoss) {
     var settingPoint = OppositionStrategy.guaranteedSetPoint(view, facts);
     if (settingPoint.isPresent()) return validate(facts, settingPoint.get()).action();
+    var mainFirst = NoTrumpMainFirstMightyCall.choose(view, facts);
+    if (mainFirst.isPresent()) return validate(facts, mainFirst.get()).action();
     if (OppositionSuitSharing.applies(view)) {
       var baseline = shareOppositionSuits(view, facts, fastDecision(view, facts, legal, false));
       return manageJoker(view, facts, legal, baseline).action();
