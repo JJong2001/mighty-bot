@@ -284,17 +284,20 @@ final class DiscardPlanExplorer {
         if (nt && kept.contains(mighty) && kept.contains(Joker.INSTANCE)
             && PersonalStrategyDefaults.enabled(LongMainFullReturn.OPTION)) {
           for (var main : lines) {
-            if (!LongMainFullReturn.mainQualifies(main)) continue;
             for (var side : lines) {
               if (side == main) continue;
-              for (var bid : bids) LongMainFullReturn.trial(awarded,view.contract(),bid,buried,lines,
-                  main,side).ifPresent(plan -> {
-                var key = new Purpose(bid, main.suit(), Route.LONG_MAIN_FULL_RETURN, side.suit(),
-                    plan.friend(), Set.of());
-                var option = new Candidate(key, plan, false, lines, 0, 0,
-                    buried.stream().mapToInt(Card::points).sum(), main.tops(), main.outside().size());
-                result.merge(key, option, (old,next) -> preferablePromotion(next,old) ? next : old);
-              });
+              for (var bid : bids) {
+                if (bid.points() != Bid.MAX_POINTS) continue;
+                var named = LongMainFullReturn.trial(awarded,view.contract(),bid,buried,lines,main,side);
+                var first = LongMainFullReturn.firstTrickTrial(awarded,view.contract(),bid,buried,lines,main,side);
+                for (var plan : java.util.stream.Stream.concat(named.stream(),first.stream()).toList()) {
+                  var key = new Purpose(bid, main.suit(), Route.LONG_MAIN_FULL_RETURN, side.suit(),
+                      plan.friend(), Set.of());
+                  var option = new Candidate(key, plan, false, lines, 0, 0,
+                      buried.stream().mapToInt(Card::points).sum(), main.tops(), main.outside().size());
+                  result.merge(key, option, (old,next) -> preferablePromotion(next,old) ? next : old);
+                }
+              }
             }
           }
         }

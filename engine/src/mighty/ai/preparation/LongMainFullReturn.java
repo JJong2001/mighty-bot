@@ -8,6 +8,7 @@ import mighty.game.GamePhase;
 import mighty.game.bidding.Bid;
 import mighty.game.bidding.ContractChangeRules;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.SpecialFriend;
 import mighty.model.*;
 
 /** D17 admits a long-main, named side entry to evaluation; it does not predict a sweep. */
@@ -40,6 +41,28 @@ final class LongMainFullReturn {
     if (!(current.equals(signal) || ContractChangeRules.canChange(awarded,current,signal,GamePhase.DISCARD))
         || !ContractChangeRules.canChange(awarded,signal,full,GamePhase.DISCARD)) return Optional.empty();
     return Optional.of(new PreparationPlan(full,buried,new CardFriend(entry.outside().get(0)),REASON,
+        Optional.of(entry.low()),Optional.empty(),Optional.of(main.suit())).withExactFriend());
+  }
+  /**
+   * A side singleton can be resolved by the first-trick winner even if that
+   * suit has no promotable holding. Reserve both own controls for the main.
+   * Judge the anchored continuation, not the same length threshold as an
+   * unanchored Q-top line. The actual first winner and return remain uncertain.
+   */
+  static Optional<PreparationPlan> firstTrickTrial(Bid awarded, Bid current, Bid full,
+      List<Card> buried, List<DiscardLine> lines, DiscardLine main, DiscardLine entry) {
+    boolean anchoredRun = main.size() > 1 && main.tops() > 0
+        && (main.tops() == main.size() || main.developable() && main.runAfterSupport() >= 2);
+    if (!(anchoredRun || mainQualifies(main))
+        || full.points() != Bid.MAX_POINTS || full.trump() != Trump.NO_TRUMP
+        || entry.size() != 1 || !entry.hasWater()
+        || entry.outside().stream().noneMatch(card -> card.rank().value() > entry.low().rank().value())
+        || lines.stream().anyMatch(l -> l != main && l != entry && l.loose() > 0))
+      return Optional.empty();
+    var signal = new Bid(Bid.MAX_POINTS, Trump.valueOf(main.suit().name()));
+    if (!(current.equals(signal) || ContractChangeRules.canChange(awarded,current,signal,GamePhase.DISCARD))
+        || !ContractChangeRules.canChange(awarded,signal,full,GamePhase.DISCARD)) return Optional.empty();
+    return Optional.of(new PreparationPlan(full,buried,SpecialFriend.FIRST_TRICK,REASON,
         Optional.of(entry.low()),Optional.empty(),Optional.of(main.suit())).withExactFriend());
   }
 }

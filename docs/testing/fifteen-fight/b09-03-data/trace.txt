@@ -1,0 +1,36 @@
+AWARD Bid[points=17, trump=HEART] legal NT17=false
+COUNT Bid[points=17, trump=HEART] all=1 solo=1 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=HEART], discarded=[C2, D2, D5], friend=NONE, reason=CONCEDE, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=17, trump=NO_TRUMP] all=0 solo=0 DA=0 signal=0
+COUNT Bid[points=20, trump=NO_TRUMP] all=1 solo=0 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+LIVE Bid[points=17, trump=HEART] PreparationPlan[contract=Bid[points=17, trump=HEART], discarded=[C2, D2, D5], friend=NONE, reason=CONCEDE, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK Bid[points=17, trump=HEART] PreparationPlan[contract=Bid[points=18, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+AWARD Bid[points=16, trump=HEART] legal NT17=true
+COUNT Bid[points=17, trump=HEART] all=0 solo=0 DA=0 signal=0
+COUNT Bid[points=17, trump=NO_TRUMP] all=2 solo=1 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, D5], friend=NONE, reason=CONCEDE, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=20, trump=NO_TRUMP] all=1 solo=0 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+LIVE Bid[points=16, trump=HEART] PreparationPlan[contract=Bid[points=16, trump=HEART], discarded=[C2, D2, D5], friend=NONE, reason=CONCEDE, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK Bid[points=16, trump=HEART] PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+AWARD Bid[points=16, trump=NO_TRUMP] legal NT17=true
+COUNT Bid[points=17, trump=HEART] all=0 solo=0 DA=0 signal=0
+COUNT Bid[points=17, trump=NO_TRUMP] all=2 solo=1 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, D5], friend=NONE, reason=CONCEDE, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+COUNT Bid[points=20, trump=NO_TRUMP] all=1 solo=0 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+LIVE Bid[points=16, trump=NO_TRUMP] PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK Bid[points=16, trump=NO_TRUMP] PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+AWARD Bid[points=17, trump=NO_TRUMP] legal NT17=true
+COUNT Bid[points=17, trump=HEART] all=0 solo=0 DA=0 signal=0
+COUNT Bid[points=17, trump=NO_TRUMP] all=3 solo=1 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, D5], friend=NONE, reason=CONCEDE, openingLead=Optional[S2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=1
+OPTION PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[D2, H10, HJ], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=2
+COUNT Bid[points=20, trump=NO_TRUMP] all=1 solo=0 DA=0 signal=0
+OPTION PreparationPlan[contract=Bid[points=20, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false] losses=0
+LIVE Bid[points=17, trump=NO_TRUMP] PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]
+QUICK Bid[points=17, trump=NO_TRUMP] PreparationPlan[contract=Bid[points=17, trump=NO_TRUMP], discarded=[C2, D2, S2], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[H2], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]

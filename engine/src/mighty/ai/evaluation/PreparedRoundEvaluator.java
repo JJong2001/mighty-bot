@@ -144,7 +144,7 @@ public final class PreparedRoundEvaluator {
             kept, cash.discarded(), cash.contract().trump(), cash.friend()));
   }
 
-  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_MIDRANGE }
+  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_RETURN_QUICK, CONFIRM_RETURN_LIVE, CONFIRM_MIDRANGE }
 
   private static final long CHOICE_BUDGET_NANOS = 2_000_000_000L;
   private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -157,11 +157,24 @@ public final class PreparedRoundEvaluator {
   private PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen,
       List<PreparationPlan> plans, List<PublicBid> auction, ComparisonMode mode, long deadline,
       PreparationReplayMemo memo) {
+    return chooseDiscard(history, seen, plans, auction, mode, deadline, memo, null);
+  }
+
+  private static final class ReturnProof {
+    List<List<Integer>> payments = List.of();
+    List<List<Boolean>> collapsed = List.of();
+    List<List<Boolean>> backruns = List.of();
+  }
+
+  private PreparationPlan chooseDiscard(List<Bid> history, List<Card> seen,
+      List<PreparationPlan> plans, List<PublicBid> auction, ComparisonMode mode, long deadline,
+      PreparationReplayMemo memo, ReturnProof proof) {
     var baseline = plans.get(0);
     if (plans.size() == 1) return baseline;
     var key = seen.stream().map(Card::toCode).sorted().toList().toString();
-    var random = new Random(mode == ComparisonMode.CONFIRM_FULL_NT
-        ? key.hashCode() ^ 0x4f2b38a1 : key.hashCode());
+    var random = new Random((mode == ComparisonMode.CONFIRM_RETURN_QUICK || mode == ComparisonMode.CONFIRM_RETURN_LIVE)
+        ? key.hashCode() ^ 0x2f4a219b
+        : mode == ComparisonMode.CONFIRM_FULL_NT ? key.hashCode() ^ 0x4f2b38a1 : key.hashCode());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
     // For a named ordinary-card handoff, reduce accidental imbalance in
     // which seat can return the suit, while keeping the uniform unknown-deck prior.
@@ -178,12 +191,18 @@ public final class PreparedRoundEvaluator {
         .mapToObj(i -> new ArrayList<Integer>()).toList();
     var outcomes = java.util.stream.IntStream.range(0, plans.size())
         .mapToObj(i -> new ArrayList<Outcome>()).toList();
+    var collapseRows = java.util.stream.IntStream.range(0, plans.size())
+        .mapToObj(i -> new ArrayList<Boolean>()).toList();
+    var backrunRows = java.util.stream.IntStream.range(0, plans.size())
+        .mapToObj(i -> new ArrayList<Boolean>()).toList();
     int completed = 0;
     var backruns = new int[plans.size()];
     boolean includesFull = plans.stream().skip(1).anyMatch(plan -> plan.contract().points() == Bid.MAX_POINTS);
-    int sampleLimit = mode == ComparisonMode.CONFIRM_MIDRANGE ? 32
-        : mode == ComparisonMode.CONFIRM_FULL_NT || (mode == ComparisonMode.SAMPLED && includesFull) ? 24 : 8;
-    var playPolicy = mode == ComparisonMode.CONFIRM_FULL_NT
+    int sampleLimit = mode == ComparisonMode.CONFIRM_RETURN_LIVE ? 4
+        : mode == ComparisonMode.CONFIRM_MIDRANGE ? 32
+        : mode == ComparisonMode.CONFIRM_FULL_NT || mode == ComparisonMode.CONFIRM_RETURN_QUICK
+            || (mode == ComparisonMode.SAMPLED && includesFull && plans.stream().noneMatch(p -> p.publicReturn().isPresent())) ? 24 : 8;
+    var playPolicy = mode == ComparisonMode.CONFIRM_FULL_NT || mode == ComparisonMode.CONFIRM_RETURN_LIVE
         ? ROUND_SERVICE : CONTRACT_TRIAL_SERVICE;
     var resolved = new ResolvedPreparation[plans.size()];
     try (var seats = ChipEvaluation.synthetic()) {
@@ -223,6 +242,10 @@ public final class PreparedRoundEvaluator {
             samples.get(i).add(payments[i].settlement());
             if (lostMain[i] != null) risks.get(i).record(true, lostMain[i]);
             if (backrun[i]) backruns[i]++;
+            if (proof != null) {
+              collapseRows.get(i).add(lostMain[i] != null);
+              backrunRows.get(i).add(backrun[i]);
+            }
           }
           completed++;
           if (memo != null && mode == ComparisonMode.LIVE)
@@ -239,6 +262,23 @@ public final class PreparedRoundEvaluator {
       trace.fine(() -> "SAMPLED_FINALISTS mode=" + mode + " cap=" + sampleLimit
           + " samples=" + samples + " backruns=" + Arrays.toString(backruns) + " plans=" + plans);
       if (completed != sampleLimit) return baseline;
+      if (mode == ComparisonMode.CONFIRM_RETURN_QUICK && proof != null) {
+        proof.payments = samples.stream().map(List::copyOf).toList();
+        proof.collapsed = collapseRows.stream().map(List::copyOf).toList();
+        proof.backruns = backrunRows.stream().map(List::copyOf).toList();
+      }
+      if (mode == ComparisonMode.CONFIRM_RETURN_LIVE && proof != null) {
+        // These are fixed, corresponding deals from the *independent* 24-pair
+        // bank, not four extra independent samples or a new EV estimate.
+        boolean parity = true;
+        for (int i=0; i<plans.size(); i++) {
+          parity &= samples.get(i).equals(proof.payments.get(i).subList(0,sampleLimit))
+              && collapseRows.get(i).equals(proof.collapsed.get(i).subList(0,sampleLimit))
+              && backrunRows.get(i).equals(proof.backruns.get(i).subList(0,sampleLimit));
+        }
+        trace.fine("PUBLIC_RETURN_POLICY_PARITY pairs=" + completed + " exact=" + parity);
+        return parity ? plans.get(1) : baseline;
+      }
       int best = 0;
       for (int i = 1; i < plans.size(); i++) {
         boolean changesContract = mode != ComparisonMode.SAMPLED_SOLO
@@ -251,8 +291,10 @@ public final class PreparedRoundEvaluator {
         if (mode == ComparisonMode.SAMPLED && candidate.contract().equals(FULL_NO_TRUMP)) {
           // Confirm a fast 20NT winner on fresh deals using actual play. If the
           // restricted trial cannot finish, keep the best already-tested fallback.
-          var confirmed = chooseDiscard(history, seen, List.of(plans.get(best), candidate),
-              auction, ComparisonMode.CONFIRM_FULL_NT, deadline, memo);
+          var confirmed = candidate.publicReturn().isPresent()
+              ? confirmPublicReturn(history, seen, plans.get(best), candidate, auction, deadline, memo, false)
+              : chooseDiscard(history, seen, List.of(plans.get(best), candidate),
+                  auction, ComparisonMode.CONFIRM_FULL_NT, deadline, memo);
           if (!confirmed.equals(candidate)) continue;
         }
         best = i;
@@ -274,12 +316,6 @@ public final class PreparedRoundEvaluator {
     // A new public handoff competes with the best executable ordinary plan,
     // even when both end at the same denomination; an opening screen is
     // not enough to price the unobserved friend return.
-    int returnArm = -1;
-    if (completed >= 3) {
-      for (int i = 0; i < plans.size(); i++)
-        if (plans.get(i).publicReturn().isPresent() && totals[i] > totals[best]
-            && (returnArm < 0 || totals[i] > totals[returnArm])) returnArm = i;
-    }
     if (completed >= 3) {
       int safer = -1;
       for (int i = 0; i < totals.length; i++) {
@@ -342,21 +378,19 @@ public final class PreparedRoundEvaluator {
         trace.fine("PREPARED_UPGRADE_CONFIRM contract=" + plans.get(best).contract()
             + " pairs=" + confirmation.pairs() + " lowerGain=" + confirmation.lowerBound()
             + " accepted=" + confirmation.accepted());
-        if (confirmation.accepted()) return plans.get(best);
-        return alternateNamedEntry(history, seen, unseen, auction, plans, totals, completed, stay, best, key, memo)
-            .orElse(plans.get(stay));
+        var priced = confirmation.accepted() ? plans.get(best)
+            : alternateNamedEntry(history, seen, unseen, auction, plans, totals, completed, stay, best, key, memo)
+                .orElse(plans.get(stay));
+        return comparePublicReturn(history,seen,auction,plans,totals,completed,priced,deadline,memo);
       }
     }
     if (plans.get(best).contract().equals(activeContract)) {
       var alternate = alternateNamedEntry(
           history, seen, unseen, auction, plans, totals, completed, best, -1, key, memo);
-      if (alternate.isPresent()) return alternate.get();
+      if (alternate.isPresent()) return comparePublicReturn(history,seen,auction,plans,totals,completed,alternate.get(),deadline,memo);
     }
-    if (returnArm >= 0 && nanoTime.getAsLong() - deadline < 0) {
-      var challenger = plans.get(returnArm);
-      return chooseDiscard(history, seen, List.of(plans.get(best), challenger),
-          auction, ComparisonMode.CONFIRM_FULL_NT, deadline, memo);
-    }
+    var withReturn = comparePublicReturn(history,seen,auction,plans,totals,completed,plans.get(best),deadline,memo);
+    if (!withReturn.equals(plans.get(best))) return withReturn;
     var selected = plans.get(best);
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
       for (int i = 0; i < plans.size(); i++) {
@@ -399,6 +433,49 @@ public final class PreparedRoundEvaluator {
     var confirmed = selected;
     trace.fine(() -> "CONFIRMED_PLAN " + confirmed);
     return selected;
+  }
+
+  private PreparationPlan comparePublicReturn(List<Bid> history, List<Card> seen,
+      List<PublicBid> auction, List<PreparationPlan> plans, int[] totals, int completed,
+      PreparationPlan baseline, long deadline, PreparationReplayMemo memo) {
+    int stay = plans.indexOf(baseline);
+    if (stay < 0 || baseline.publicReturn().isPresent()) return baseline;
+    int challenger = -1;
+    for (int i=0;i<plans.size();i++) {
+      if (!plans.get(i).publicReturn().isPresent()) continue;
+      // A time-limited prefix cannot reject an unpriced return. With fewer
+      // than three matched deals, try only the structurally first candidate
+      // in its bounded proof; do not treat a partial sum as reliable EV.
+      if (completed < 3) { challenger=i; break; }
+      if (totals[i] > totals[stay] && (challenger < 0 || totals[i] > totals[challenger]))
+        challenger=i;
+    }
+    if(challenger < 0) return baseline;
+    // Compare against the confirmed ordinary plan, not the provisional
+    // leader. An ordinary-risk early return must not omit public handoffs.
+    boolean independent = memo == null || !memo.sharedRisk();
+    long proofDeadline = independent ? nanoTime.getAsLong() + CHOICE_BUDGET_NANOS : deadline;
+    return confirmPublicReturn(history,seen,baseline,plans.get(challenger),auction,proofDeadline,memo,independent);
+  }
+
+  private PreparationPlan confirmPublicReturn(List<Bid> history, List<Card> seen,
+      PreparationPlan baseline, PreparationPlan candidate, List<PublicBid> auction,
+      long deadline, PreparationReplayMemo memo, boolean liveRequest) {
+    // A cheap broad screen is not a full-contract proof. Require 24 fresh
+    // matched trials with positive conservative gain and no extra backrun.
+    // Then replay four preselected matching pairs with actual play. Only
+    // exact settlement/collapse parity validates the lightweight proof.
+    // If either phase is incomplete, retain the already-priced baseline.
+    var pair = List.of(baseline, candidate);
+    var proof = new ReturnProof();
+    var quick = chooseDiscard(history, seen, pair, auction, ComparisonMode.CONFIRM_RETURN_QUICK,
+        deadline, memo, proof);
+    if (!quick.equals(candidate)) return baseline;
+    // Live preparation already uses separate 2s risk confirmation stages.
+    // A nested sample or shared joint request cannot extend its outer clock.
+    long liveDeadline = liveRequest ? nanoTime.getAsLong() + CHOICE_BUDGET_NANOS : deadline;
+    return chooseDiscard(history, seen, pair, auction, ComparisonMode.CONFIRM_RETURN_LIVE,
+        liveDeadline, memo, proof);
   }
 
   private static boolean switchesPlan(PreparationPlan current, PreparationPlan alternative) {
