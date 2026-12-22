@@ -131,7 +131,41 @@
 
 다른 첫 응수 및 최종 공약별 성공/백런은 JSON 원표에 포함. 전체 좌석 40칩에서 대상 좌석의 즉시 실칩 기준. 동일 결정의 시간 기록은 여러 대응 배분에 재사용될 수 있다.
 
-## A~P 실제 후속 경로 (추가 재생 진행 중; 이 표는 스냅샷)
+## full-single.tsv
+
+중간 산출물: 발견 2손패. 완료 마커 없음. 미완성 짝 0.
+
+| 실험·환경 | 집단 | 배분 / 손패 | 공격 / 변경 | 현재 | B08-R | B08-R2 | R2−현재 | 손패 군집 95% | 0.5 / 1 / 2칩 |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| B_SINGLE/00 | all | 2 / 1 | 1 / 0 | -9.00 | -9.00 | -9.00 | 0.00 | [—] | — |
+| B_SINGLE/00 | natural | 1 / 1 | 1 / 0 | -10.00 | -10.00 | -10.00 | 0.00 | [—] | — |
+| B_SINGLE/01 | all | 2 / 1 | 1 / 0 | -9.00 | -9.00 | -9.00 | 0.00 | [—] | — |
+| B_SINGLE/01 | natural | 1 / 1 | 1 / 0 | -10.00 | -10.00 | -10.00 | 0.00 | [—] | — |
+| B_SINGLE/10 | all | 2 / 1 | 1 / 0 | -9.00 | -9.00 | -9.00 | 0.00 | [—] | — |
+| B_SINGLE/10 | natural | 1 / 1 | 1 / 0 | -10.00 | -10.00 | -10.00 | 0.00 | [—] | — |
+| B_SINGLE/11 | all | 2 / 1 | 1 / 0 | -9.00 | -9.00 | -9.00 | 0.00 | [—] | — |
+| B_SINGLE/11 | natural | 1 / 1 | 1 / 0 | -10.00 | -10.00 | -10.00 | 0.00 | [—] | — |
+
+환경은 최초/후속 순서로 0=기존, 1=공격적. changed=첫 응수 변경. natural=기존 상대의 16기루 진입. extra=확대 정책에 추가된 16기루. competing=기존 또는 실험 정책에서 17 이상 재경쟁. 군집 신뢰구간은 최초 손패를 통째로 재추출하고, 배분 단위 구간 및 손패별 평균은 JSON에 제공한다. loss-bounded=손실 한계 통과, equivalent=양쪽 차이 한계 통과, loss=한계보다 유의하게 악화, unresolved=미확정. 작은 군집의 폭이 0인 값은 근거 부족으로 취급한다.
+
+| 환경 | 정책 | 첫 응수 없음 / 패스 / 16노 / 17기루 | D/F/O | 상대 재경쟁 | 성공 / 백런 | 응수 평균 / P95 ms | 제한 상태 |
+|---|---|---|---|---:|---:|---:|---|
+| B_SINGLE/00 | A | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.11/0.11 | {"NORMAL":1} |
+| B_SINGLE/00 | B | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.08/0.08 | {"NORMAL":1} |
+| B_SINGLE/00 | C | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.12/0.12 | {"NORMAL":1} |
+| B_SINGLE/01 | A | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.11/0.11 | {"NORMAL":1} |
+| B_SINGLE/01 | B | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.08/0.08 | {"NORMAL":1} |
+| B_SINGLE/01 | C | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.12/0.12 | {"NORMAL":1} |
+| B_SINGLE/10 | A | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.11/0.11 | {"NORMAL":1} |
+| B_SINGLE/10 | B | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.08/0.08 | {"NORMAL":1} |
+| B_SINGLE/10 | C | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.12/0.12 | {"NORMAL":1} |
+| B_SINGLE/11 | A | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.11/0.11 | {"NORMAL":1} |
+| B_SINGLE/11 | B | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.08/0.08 | {"NORMAL":1} |
+| B_SINGLE/11 | C | 1 / 1 / 0 / 0 | 1/0/1 | 0 | 1/0 | 0.12/0.12 | {"NORMAL":1} |
+
+다른 첫 응수 및 최종 공약별 성공/백런은 JSON 원표에 포함. 전체 좌석 40칩에서 대상 좌석의 즉시 실칩 기준. 동일 결정의 시간 기록은 여러 대응 배분에 재사용될 수 있다.
+
+## A~P 실제 후속 경로
 
 | ID | 시드 | 정책 | 첫 응수 | 상대 17+ | 낙찰 → 바닥 전 → 최종 | 대상 실칩 |
 |---|---:|---|---|---|---|---:|
@@ -139,6 +173,50 @@
 | A | 19120920 | B | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | 6 |
 | A | 19120920 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 17:DIAMOND → 18:NO_TRUMP | 48 |
 | B | 19409727 | A | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 17:NO_TRUMP | -4 |
+| B | 19409727 | B | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 17:NO_TRUMP | -4 |
+| B | 19409727 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 17:NO_TRUMP | -4 |
+| C | 17720632 | A | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | -5 |
+| C | 17720632 | B | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | -5 |
+| C | 17720632 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 17:DIAMOND → 17:DIAMOND | 18 |
+| D | 17501482 | A | PASS | false | 16:DIAMOND → 16:DIAMOND → 16:DIAMOND | 6 |
+| D | 17501482 | B | PASS | false | 16:DIAMOND → 16:DIAMOND → 16:DIAMOND | 6 |
+| D | 17501482 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 20:NO_TRUMP | -120 |
+| E | 19122250 | A | 17:DIAMOND | false | 17:DIAMOND → 17:DIAMOND → 20:DIAMOND | 56 |
+| E | 19122250 | B | 17:DIAMOND | false | 17:DIAMOND → 17:DIAMOND → 20:DIAMOND | 56 |
+| E | 19122250 | C | 17:DIAMOND | false | 17:DIAMOND → 17:DIAMOND → 20:DIAMOND | 56 |
+| F | 19822473 | A | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 16:NO_TRUMP | 24 |
+| F | 19822473 | B | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 16:NO_TRUMP | 24 |
+| F | 19822473 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 16:NO_TRUMP | 24 |
+| G | 17175948 | A | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | 7 |
+| G | 17175948 | B | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | 7 |
+| G | 17175948 | C | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | 7 |
+| H | 17192872 | A | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | -2 |
+| H | 17192872 | B | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | -2 |
+| H | 17192872 | C | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | -2 |
+| I | 17473390 | A | PASS | false | 16:DIAMOND → 16:DIAMOND → 16:DIAMOND | -2 |
+| I | 17473390 | B | PASS | false | 16:DIAMOND → 16:DIAMOND → 16:DIAMOND | -2 |
+| I | 17473390 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 16:NO_TRUMP | -8 |
+| J | 17543598 | A | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | -7 |
+| J | 17543598 | B | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | -7 |
+| J | 17543598 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 17:DIAMOND → 19:NO_TRUMP | 48 |
+| K | 17733957 | A | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | -2 |
+| K | 17733957 | B | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | -2 |
+| K | 17733957 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 18:DIAMOND | -2 |
+| L | 17788542 | A | PASS | false | 16:HEART → 16:HEART → 16:HEART | 10 |
+| L | 17788542 | B | PASS | false | 16:HEART → 16:HEART → 16:HEART | 10 |
+| L | 17788542 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 18:SPADE | -4 |
+| M | 19160717 | A | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | 6 |
+| M | 19160717 | B | PASS | false | 16:CLUB → 16:CLUB → 16:CLUB | 6 |
+| M | 19160717 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 18:HEART | 20 |
+| N | 19465379 | A | PASS | false | 16:HEART → 16:HEART → 16:HEART | 6 |
+| N | 19465379 | B | PASS | false | 16:HEART → 16:HEART → 16:HEART | 6 |
+| N | 19465379 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 16:NO_TRUMP | 32 |
+| O | 19485750 | A | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | -2 |
+| O | 19485750 | B | PASS | false | 16:SPADE → 16:SPADE → 16:SPADE | -2 |
+| O | 19485750 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 16:NO_TRUMP → 16:NO_TRUMP | 40 |
+| P | 19503763 | A | PASS | false | 16:HEART → 16:HEART → 16:HEART | -8 |
+| P | 19503763 | B | PASS | false | 16:HEART → 16:HEART → 16:HEART | -8 |
+| P | 19503763 | C | 16:NO_TRUMP | false | 16:NO_TRUMP → 17:DIAMOND → 17:DIAMOND | -4 |
 
 ## full-sentinel.tsv
 
