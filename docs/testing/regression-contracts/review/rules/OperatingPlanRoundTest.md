@@ -16,4 +16,4 @@
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[6] | 유지 | B1 조커프가 두 번째 응수자인 별도 트 편중 표본에서 운영을 확인한다. |
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[7] | 유지 | B2 조커프 뒤 야당 한 자리의 트 장패도 성공하는 고정 배분이다. |
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[8] | 유지 | B3 막자리 조커프일 때 트 장패가 끝까지 이어지는지 본다. 자리와 배분이 동시에 달라 인과 비교가 아니다. |
-| followsTheOperatingPlanAcrossFriendSeats(String, int)[9] | 수정 | C0 다리A 한 장으로 엿다리였던 이력을 실제 여덟 장인 엿삽으로 바꿔 마이티프 전환을 검증한다. |
+| followsTheOperatingPlanAcrossFriendSeats(String, int)[9] | 수정 | C0 다리A 한 장으로 엿다리였던 이력을 일곱 장을 가진 엿삽으로 바꿔 풀노 마이티프 전환을 검증한다. 프렌드의 끌A 뒤 끌2 반환에 조커를 쓰면 삽J가 남는 위험을 드러낸다. |
