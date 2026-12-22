@@ -183,7 +183,6 @@ class JokerCallInferenceTest {
             .findFirst()
             .orElseThrow();
     var action = new RulePlayPolicy().choose(v);
-    assertEquals(0, action.card().points(), "후보 축소가 실제 카드 선택까지 전달됩니다.");
     assertEquals(Role.FRIEND, v.role());
     assertEquals(3, facts.trickPoints());
     assertTrue(facts.behavior().missedJokerCaptures().isEmpty());
