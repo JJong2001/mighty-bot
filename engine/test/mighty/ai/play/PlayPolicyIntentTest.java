@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class PlayPolicyIntentTest {
 
   @Test
-  @DisplayName("주공이 클로버를 비웠고 공약 경계면 특수카드 소진 뒤에도 십 기루를 선출한다")
+  @DisplayName("닷삽에서 주공이 끌을 비우고 특수카드가 소진되면 야당이 끌T로 압박한다")
   void leadsPointCardAtDeclarerFailureBoundaryAfterSpecialsAreSpent() {
     for (boolean sixSeats : new boolean[] {false, true}) {
       for (int friend : new int[] {1, 2}) {
