@@ -207,7 +207,56 @@ public final class B08R2Independent {
       }
     }
   }
+  static void exactBoard(long seed,int i){
+    var deck=new ArrayList<>(DeckFactory.create());Collections.shuffle(deck,new Random(seed));
+    var own=List.copyOf(deck.subList(0,10));
+    var rest=new ArrayList<>(deck.subList(10,53));Collections.shuffle(rest,new Random(seed*21803+i));
+    var hands=new HashMap<Seat,List<Card>>();hands.put(me,own);
+    for(int k=1;k<5;k++)hands.put(seats.get(k),List.copyOf(rest.subList(10*k-10,10*k)));
+    var kitty=List.copyOf(rest.subList(40,43));
+    // Isolate auction-model drift from a change confined to gameplay.
+    for(boolean liveRivals:List.of(false,true))for(String arm:ARMS)
+      play(seed,i,liveRivals?"LIVE_RIVALS":"MATCHED_LIGHT_RIVALS",hands,kitty,false,false,arm,
+        null,liveRivals,true,false);
+  }
+  static void friendSensitivity(long seed,int i,Trump rivalSuit,String leadCode){
+    var deck=new ArrayList<>(DeckFactory.create());Collections.shuffle(deck,new Random(seed));
+    var own=List.copyOf(deck.subList(0,10));
+    var rest=new ArrayList<>(deck.subList(10,53));Collections.shuffle(rest,new Random(seed*21803+i));
+    var hands=new HashMap<Seat,List<Card>>();hands.put(me,own);
+    for(int k=1;k<5;k++)hands.put(seats.get(k),List.copyOf(rest.subList(10*k-10,10*k)));
+    var kitty=List.copyOf(rest.subList(40,43));
+    var st=empty().submit(new PublicBid(me,OPEN)).submit(new PublicBid(rival,bid(16,rivalSuit)));
+    for(int k=2;k<5;k++)st=st.submit(new PublicBid(seats.get(k),BidPass.INSTANCE));
+    st=st.submit(new PublicBid(me,bid(16,Trump.NO_TRUMP))).submit(new PublicBid(rival,BidPass.INSTANCE));
+    var award=(BiddingResult)st.result().orElseThrow();
+    var prepare=RoundState.start(order,award,hands,kitty,st.history());
+    try(var ledger=ChipEvaluation.bind(table,me)){FULL.advance(prepare);FULL.advance(prepare);}
+    var prepared=prepare.friendView(me);
+    var names=new ArrayList<mighty.game.friend.FriendSelection>();
+    names.add(SpecialFriend.NONE);names.add(SpecialFriend.FIRST_TRICK);
+    for(var c:mighty.data.CardParser.parseList("CA HA DK HK")){
+      if(!prepared.hand().contains(c)&&!prepared.discardedCards().contains(c))names.add(new mighty.game.friend.CardFriend(c));
+    }
+    for(var selection:names){
+      var r=RoundState.start(order,award,hands,kitty,st.history());
+      if(!award.contract().equals(prepared.contract()))throw new IllegalStateException("expected fixed 16NT preparation");
+      r.takeKitty(me);r.discard(me,prepared.discardedCards());r.chooseFriend(me,selection);
+      var lead=prepared.hand().stream().filter(c->c.toCode().equals(leadCode)).findFirst().orElseThrow();
+      r.planOpeningLead(me,(StandardCard)lead);
+      try(var ledger=ChipEvaluation.bind(table,me)){
+       while(r.phase()!=GamePhase.FINISHED)FULL.advance(r);
+       var end=r.result().orElseThrow();
+       try(var draw=ChipEvaluation.withDraw(hands,kitty)){
+        System.out.println("FRIEND_SENSITIVITY\t"+seed+"\t"+selection+"\t"+end.teamPoints()+"\t"+
+            end.succeeded()+"\t"+ChipEvaluation.projection(end,selection==SpecialFriend.NONE,me).immediate()+"\t"+cards(prepared.discardedCards()));
+       }
+      }
+    }
+  }
   public static void main(String[] args)throws Exception{
+    if(args[0].equals("friend")){friendSensitivity(Long.parseLong(args[1]),Integer.parseInt(args[2]),Trump.valueOf(args[3]),args[4]);return;}
+    if(args[0].equals("exact")){exactBoard(Long.parseLong(args[1]),Integer.parseInt(args[2]));return;}
     if(args[0].equals("before")){beforeKitty(args[1]);return;}
     if(args[0].equals("audit")){auditPilot(args[1],args[2]);return;}
     if(args[0].equals("cases")){ cases(args[1]); return; }
