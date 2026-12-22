@@ -31,7 +31,7 @@ final class FriendLeadStrategy {
     if (extraSupport.isPresent()) {
       return extraSupport.get();
     }
-    var conversionReturn = NoTrumpReturn.afterJokerConversionCall(view, ordinary);
+    var conversionReturn = NoTrumpReturn.afterJokerConversionCall(view, facts, ordinary);
     if (conversionReturn.isPresent()) {
       return conversionReturn.get();
     }

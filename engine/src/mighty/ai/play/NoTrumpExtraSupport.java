@@ -73,12 +73,8 @@ public final class NoTrumpExtraSupport {
 
   public static List<Suit> returnSuits(View view, PublicTrick call) {
     var led = ((StandardPlay) call.cards().get(0).action()).card().suit();
-    var conversion = FriendSupportIntent.jokerNoTrumpPriorSuit(view);
-    if (conversion.isPresent()) {
-      var primary = conversion.get();
-      return List.of(primary == Rules.mighty(Trump.NO_TRUMP).suit()
-          || cashedAnnouncedRun(view, call, primary) ? led : primary);
-    }
+    var conversion = jokerConversionTarget(view,led,view.context().history().indexOf(call),true);
+    if (conversion.isPresent()) return List.of(conversion.get());
     if (view.contract().points() == Bid.MAX_POINTS) {
       var full = PublicContractHistory.fullNoTrumpReturns(view.context().contractHistory());
       if (!full.isEmpty()) {
@@ -94,7 +90,27 @@ public final class NoTrumpExtraSupport {
     return cashedBefore(view, view.context().history().indexOf(call), announced);
   }
 
+  /**
+   * The old denomination is a useful return hypothesis, not a promise that
+   * survives a new direct call. A publicly established master cashed in that
+   * old suit immediately before a low call in another suit is evidence that
+   * declarer has moved on; a single cash can suffice. Do not infer that all
+   * cards of the old suit are gone, or abandon an untouched old denomination.
+   * Full-NT explicit return declarations are a separate protocol.
+   */
+  public static Optional<Suit> jokerConversionTarget(View view,Suit led,int callIndex,boolean lowCall) {
+    return FriendSupportIntent.jokerNoTrumpPriorSuit(view).map(prior->{
+      if(prior==led) return led;
+      if(cashedBefore(view,callIndex,prior)) return led;
+      if(lowCall && (prior==Rules.mighty(Trump.NO_TRUMP).suit()
+          || consecutivePublicMasterCashes(view,callIndex,prior)>0)) return led;
+      return prior;
+    });
+  }
+
   public static Suit jokerReturn(View view, Suit led, int callIndex) {
+    var conversion=jokerConversionTarget(view,led,callIndex,true);
+    if(conversion.isPresent()) return conversion.get();
     var announced = PlaySupport.announcedReturnSuit(view).orElse(led);
     return announced == Rules.mighty(Trump.NO_TRUMP).suit()
         || cashedBefore(view, callIndex, announced) ? led : announced;
@@ -140,6 +156,10 @@ public final class NoTrumpExtraSupport {
 
   /** Two consecutive public master leads before the call can finish a former return target. */
   public static boolean cashedBefore(View view, int callIndex, Suit announced) {
+    return consecutivePublicMasterCashes(view,callIndex,announced)>=2;
+  }
+
+  private static int consecutivePublicMasterCashes(View view,int callIndex,Suit announced) {
     var history = view.context().history();
     int index = callIndex - 1;
     var declarer = view.context().declarer();
@@ -161,6 +181,6 @@ public final class NoTrumpExtraSupport {
       if (!top) break;
       cashes++;
     }
-    return cashes >= 2;
+    return cashes;
   }
 }

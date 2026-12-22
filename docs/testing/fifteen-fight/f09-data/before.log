@@ -1,0 +1,8 @@
+H return=true history=true -> {requestId=b34e235b-8159-4861-aea3-7d63463c4002, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+H return=true history=false -> {requestId=76e517d7-3f9b-4bc8-a27f-e3c1d48002f3, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+H return=false history=true -> {requestId=be55c5a2-6a11-4ac4-9499-61bbac139511, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+H return=false history=false -> {requestId=01c36938-d781-45a7-b13e-e026732b00ab, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+C return=true history=true -> {requestId=50c51ad6-395e-4846-984c-e7eac2431ad7, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+C return=true history=false -> {requestId=7d009be1-8e8e-410f-a42a-b4340d87728d, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+C return=false history=true -> {requestId=8d6e53c6-d0ed-41ce-ba32-13056d7d29cc, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}
+C return=false history=false -> {requestId=55d2adf4-fe02-48ef-91da-eaead05457ab, reason=주공이 공개적으로 요청한 문양을 반환합니다., type=play, card=HK, jokerCall=false}

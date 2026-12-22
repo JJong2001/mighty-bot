@@ -259,38 +259,31 @@ final class NoTrumpReturn {
   }
 
   /** 조커로 선을 받은 직후 공개 공약과 주공이 낸 호출 카드로 반환 문양을 읽습니다. */
-  static Optional<PlayDecision> afterJokerConversionCall(View view, List<Action> ordinary) {
-    var announced = FriendSupportIntent.jokerNoTrumpPriorSuit(view);
-    var history = view.context().history();
-    if (announced.isEmpty() || history.isEmpty()) {
+  static Optional<PlayDecision> afterJokerConversionCall(View view, PlayFacts facts, List<Action> ordinary) {
+    var history=view.context().history();
+    if(FriendSupportIntent.jokerNoTrumpPriorSuit(view).isEmpty()||history.isEmpty()) return Optional.empty();
+    int index=history.size()-1;
+    while(index>=0&&history.get(index).leader().equals(view.self())
+        &&history.get(index).winner().equals(view.self())) index--;
+    if(index<0) return Optional.empty();
+    var request=history.get(index);
+    if(!request.leader().equals(view.context().declarer())||!request.winner().equals(view.self())
+        ||!(request.cards().get(0).action() instanceof StandardPlay lead)||lead.call()
+        ||request.cards().stream().noneMatch(p->p.seat().equals(view.self())&&p.action().card() instanceof Joker))
       return Optional.empty();
+    var target=NoTrumpExtraSupport.jokerConversionTarget(view,lead.card().suit(),index,lead.card().points()==0);
+    if(target.isEmpty()) return Optional.empty();
+    // Keep the completed call's target across independent friend cashes;
+    // if we already led that target, do not impose it a second time.
+    for(int i=index+1;i<history.size();i++){
+      if(Rules.conditionsFor(Trump.NO_TRUMP,history.get(i).number(),history.get(i).cards().get(0).action())
+          .leadSuit()==target.get()) return Optional.empty();
     }
-    var request = history.get(history.size() - 1);
-    if (!request.leader().equals(view.context().declarer())
-        || !request.winner().equals(view.self())
-        || !(request.cards().get(0).action() instanceof StandardPlay lead)
-        || lead.call()
-        || request.cards().stream()
-            .noneMatch(
-                play -> play.seat().equals(view.self()) && play.action().card() instanceof Joker)) {
-      return Optional.empty();
-    }
-    var suit = announced.get();
-    if (lead.card().suit() != suit
-        && NoTrumpExtraSupport.cashedAnnouncedRun(view, request, suit)) {
-      return returning(ordinary, lead.card().suit()).map(decision -> new PlayDecision(
-          decision.action(), "이미 상위 연속 승구를 거둔 문양 대신 프렌드를 찾은 문양을 반환합니다."));
-    }
-    if (suit == Rules.mighty(Trump.NO_TRUMP).suit()
-        && lead.card().suit() != suit
-        && lead.card().points() == 0) {
-      return returning(ordinary, lead.card().suit())
-          .map(
-              decision ->
-                  new PlayDecision(
-                      decision.action(), "마이티 문양을 공개한 뒤 다른 문양의 물패로 조커를 찾아 그 문양으로 반환합니다."));
-    }
-    return returning(ordinary, suit);
+    var answer=returningWhenUsable(view,facts,ordinary,target.get());
+    if(answer.isPresent()) return answer;
+    // No legal/usable return in that suit: the existing fallback policy
+    // must decide rather than conjuring an absent or contradicted card.
+    return Optional.empty();
   }
 
   static Optional<StandardCard> fullDesignatedCard(View view) {
