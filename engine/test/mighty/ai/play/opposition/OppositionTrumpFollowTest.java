@@ -1,6 +1,7 @@
 package mighty.ai.play.opposition;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
@@ -53,7 +54,7 @@ class OppositionTrumpFollowTest {
       PlayFacts facts = new PlayFacts(view);
 
       assertEquals(Role.OPPOSITION, view.role());
-      assertTrue(facts.remainingSeats().contains(new Seat(3)));
+      assertTrue(facts.remainingSeats().contains(view.context().declarer()));
       assertEquals(
           CardParser.parse(pressure),
           OppositionTrumpFollow.choose(view, facts, facts.legalActions()).action().card());
@@ -69,9 +70,7 @@ class OppositionTrumpFollowTest {
       PlayFacts facts = new PlayFacts(view);
 
       assertEquals(
-          facts.isSuitTop(CardParser.parse(honour))
-              ? CardParser.parse("D5")
-              : CardParser.parse(honour),
+          CardParser.parse(honour.equals("DA") ? "D5" : "DK"),
           OppositionTrumpFollow.choose(view, facts, facts.legalActions()).action().card());
     }
   }
@@ -108,7 +107,7 @@ class OppositionTrumpFollowTest {
             List.of(play(3, "D2"), play(4, "H6"), play(0, "C6")));
     PlayFacts facts = new PlayFacts(view);
 
-    assertTrue(facts.remainingSeats().stream().noneMatch(new Seat(0)::equals));
+    assertFalse(facts.remainingSeats().contains(view.context().declarer()));
     assertEquals(
         CardParser.parse("D5"),
         OppositionTrumpFollow.choose(view, facts, facts.legalActions()).action().card());
