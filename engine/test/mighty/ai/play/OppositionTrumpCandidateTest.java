@@ -74,7 +74,7 @@ class OppositionTrumpCandidateTest {
         16, Trump.SPADE, 2, 3, "C2 D3 D6 SK D4 HA S9 SA C10", "DA", 1,
         "1=15:DIAMOND 2=PASS 3=16:SPADE 4=PASS 0=PASS 1=PASS",
         "3=H9 4=HK 0=H2 1=DA 2=H8",
-        "1=S7"), "SA");
+        "1=S7"), "SK");
   }
 
   @Test
