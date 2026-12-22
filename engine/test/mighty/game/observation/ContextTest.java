@@ -30,9 +30,9 @@ class ContextTest {
   @DisplayName("육마의 5번 자리도 참가 중이면 주공이나 프렌드가 될 수 있다")
   void acceptsActiveSixPlayerSeats() {
     assertDoesNotThrow(
-        () -> new Context(order(), new Seat(5), new RevealedFriend(new Seat(3)), List.of()));
+        () -> new Context(order(), new Seat(5), UnrevealedFriend.INSTANCE, List.of()));
     assertDoesNotThrow(
-        () -> new Context(order(), new Seat(0), new RevealedFriend(new Seat(5)), List.of()));
+        () -> new Context(order(), new Seat(0), new RevealedFriend(new Seat(5)), history()));
   }
 
   @Test
