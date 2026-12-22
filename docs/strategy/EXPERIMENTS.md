@@ -143,3 +143,14 @@ D08·E03 평가 캐시는 전략 옵션 스냅샷으로 분리한다. ♣10이 �
 D15-R, D08-R2, D16, D17은 각각 기본 OFF. 기존 D15·D08-R 및 다른 기본값은 변경하지 않았다. D15-R은 원래 성공적으로 양보하던 일반 버림을 보존한다. D08-R2는 마이티 회수와 조커 지정의 차이를 실제 남은 상위 카드로 확인한다. D16은 공약 예산을 넘길 수 있는 의도적 양보를 막으며, 즉시 가능한 메인 승격은 보존한다. D17의 장문양 풀노는 20문양→20노 반환 요청을 포함하는 준비 후보일 뿐이며, 기존 위험 확인을 그대로 거친다.
 
 [비교표와 재현 자료](../testing/fifteen-fight/declarer-phase2.md)
+
+## 개인판 운영 개선 1차 (2026-12-23)
+
+| ID | JVM 옵션 | 기본값 | 범위 |
+|---|---|---|---|
+| D18-R | mighty.experimental.declarerEarlyLossTimingExtended | OFF | 기존 D18의 후반 손패 제한을 완화한 6~10장 조건부 조기 실점 비교. D18 기본 ON은 유지. |
+| D20 | mighty.experimental.noTrumpMainFirstMightyCall | OFF | 메인 승구 소진 후 마이티 호출 후보, 실전 및 경량. |
+| F11 | mighty.experimental.mightyFriendLateWinnerManagement | OFF | 공개 정보상 확정 탑 보존, 불확실한 점수카드의 후반 실점 예방. |
+
+기존 개인판의 활성 전략, 시간, 입찰/공약 선택 기준 및 실행기는 그대로 유지한다. 신규 세 옵션은 bridge health에 개별 노출되며 평가 옵션 캐시에서 구별된다.
+[1차 비교 결과](../testing/fifteen-fight/phase1-d18r-d20-f11.md).
