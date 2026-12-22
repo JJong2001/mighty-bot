@@ -23,7 +23,13 @@ public final class PersonalStrategyDefaults {
   public static final String F02 = PREFIX + "noTrumpJokerOpeningWinnerRequired";
   public static final String B08_R2 = PREFIX + "noTrumpRebidPriority";
 
-  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, D18, D18_R, D20_R, F11, D19, F01, F02, B08_R2);
+  public static final String SIDE_ACE_RECOVERY = PREFIX + "sideAceReturnRecovery";
+  public static final String COVERED_SINGLETON = PREFIX + "jokerCoveredSingleton";
+  public static final String LOW_SIDE_RETURN = PREFIX + "lowSideReturn";
+  public static final String SHED_ON_RETURN = PREFIX + "shedOnLowReturn";
+
+  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, D18, D18_R, D20_R, F11, D19, F01, F02, B08_R2,
+      SIDE_ACE_RECOVERY, COVERED_SINGLETON, LOW_SIDE_RETURN, SHED_ON_RETURN);
 
   private PersonalStrategyDefaults() {}
 

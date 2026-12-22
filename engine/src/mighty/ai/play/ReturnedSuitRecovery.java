@@ -1,6 +1,7 @@
 package mighty.ai.play;
 
 import java.util.List;
+import mighty.ai.PersonalStrategyDefaults;
 import java.util.Optional;
 import mighty.game.Role;
 import mighty.game.action.Action;
@@ -14,11 +15,11 @@ import mighty.model.*;
 /** Extend an opening invitation only on the partner's actual return. */
 final class ReturnedSuitRecovery {
   static final String OPTION = "mighty.experimental.returnedSuitRecovery";
-  static final String SIDE = "mighty.experimental.sideAceReturnRecovery";
+  static final String SIDE = PersonalStrategyDefaults.SIDE_ACE_RECOVERY;
   private ReturnedSuitRecovery() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
-    boolean side = Boolean.getBoolean(SIDE);
+    boolean side = PersonalStrategyDefaults.enabled(SIDE);
     if ((!Boolean.getBoolean(OPTION) && !side) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || !view.hand().contains(Joker.INSTANCE)
         || view.hand().size() < 4 || (!view.trick().isEmpty() && facts.conditions().jokerCalled())) return Optional.empty();

@@ -13,7 +13,9 @@ import org.junit.jupiter.api.parallel.Resources;
 class PersonalStrategyDefaultsTest {
   @Test void adoptedPoliciesDefaultOnAndExplicitOffSeparatesCacheKeys() {
     for (String key : List.of(PersonalStrategyDefaults.D15_R, PersonalStrategyDefaults.D08_R2,
-        PersonalStrategyDefaults.D16, PersonalStrategyDefaults.D17, PersonalStrategyDefaults.D18, PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11, PersonalStrategyDefaults.D19)) {
+        PersonalStrategyDefaults.D16, PersonalStrategyDefaults.D17, PersonalStrategyDefaults.D18, PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11, PersonalStrategyDefaults.D19,
+        PersonalStrategyDefaults.SIDE_ACE_RECOVERY, PersonalStrategyDefaults.COVERED_SINGLETON,
+        PersonalStrategyDefaults.LOW_SIDE_RETURN, PersonalStrategyDefaults.SHED_ON_RETURN)) {
       String previous = System.getProperty(key);
       try {
         System.clearProperty(key);

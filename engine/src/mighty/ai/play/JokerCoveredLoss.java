@@ -1,6 +1,7 @@
 package mighty.ai.play;
 
 import java.util.List;
+import mighty.ai.PersonalStrategyDefaults;
 import java.util.Optional;
 import mighty.game.Role;
 import mighty.game.action.Action;
@@ -13,13 +14,13 @@ import mighty.model.*;
 /** Resolve a singleton while Joker still covers a return, then shed the
  * remaining loser if partner wins and offers a free discard. */
 final class JokerCoveredLoss {
-  static final String LEAD = "mighty.experimental.jokerCoveredSingleton";
-  static final String SHED = "mighty.experimental.shedOnLowReturn";
+  static final String LEAD = PersonalStrategyDefaults.COVERED_SINGLETON;
+  static final String SHED = PersonalStrategyDefaults.SHED_ON_RETURN;
   private JokerCoveredLoss() {}
 
   static Optional<PlayDecision> choose(View v, PlayFacts facts, List<Action> legal) {
     boolean lead = v.trick().isEmpty();
-    if (!Boolean.getBoolean(lead ? LEAD : SHED) || v.role() != Role.DECLARER
+    if (!PersonalStrategyDefaults.enabled(lead ? LEAD : SHED) || v.role() != Role.DECLARER
         || v.contract().trump() != Trump.NO_TRUMP || v.contract().points() >= 20
         || v.hand().size() < 4 || !v.hand().contains(Joker.INSTANCE)
         || !v.publicCardHistory().hasBeenPlayed(Rules.mighty(Trump.NO_TRUMP))

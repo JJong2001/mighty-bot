@@ -3,6 +3,7 @@ package mighty.ai.play.friend;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import mighty.ai.PersonalStrategyDefaults;
 import java.util.Map;
 import java.util.Optional;
 import mighty.ai.play.FriendSupportIntent;
@@ -149,12 +150,12 @@ final class FriendReturnPlan {
     return new TrumpReturn(outside, Map.copyOf(opponents), lastDeclarerTrump, continues);
   }
 
-  static final String LOW_SIDE = "mighty.experimental.lowSideReturn";
+  static final String LOW_SIDE = PersonalStrategyDefaults.LOW_SIDE_RETURN;
 
   // Cashing a side ace once does not by itself ask for a high-card signal.
   static Optional<PlayDecision> lowSideReturn(View view, PlayFacts facts, Suit suit,
       List<Action> returning) {
-    if (!Boolean.getBoolean(LOW_SIDE) || view.contract().trump() != Trump.NO_TRUMP
+    if (!PersonalStrategyDefaults.enabled(LOW_SIDE) || view.contract().trump() != Trump.NO_TRUMP
         || view.contract().points() == 20 || !view.trick().isEmpty()
         || !view.publicCardHistory().hasBeenPlayed(Rules.mighty(Trump.NO_TRUMP))
         || FriendSupportIntent.returnSuit(view).filter(suit::equals).isPresent()

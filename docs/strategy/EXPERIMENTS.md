@@ -184,3 +184,7 @@ User approved D18-R, D20-R and F11 ON by default. Legacy D20 stays OFF; revised 
 주공은 사이드 A를 먼저 쓰고 다른 문양의 A프를 찾았을 때, 돌아온 문양에 마이티로 한 바퀴를 더 돌리고 K를 낸 뒤 외부 상위를 다시 본다. 조커콜 카드를 직접 갖고 조커 회수가 가능한 시점에는 먼저 맞는 수를 검토한다. 프렌드는 주공이 한 번 걷은 사이드 A만 보고 그 문양의 불확실한 점수카드로 반환할 필요가 없다. 주공은 낮은 반환에 마지막 물패를 털어도 허용 실점을 지킬 수 있는지 본다.
 
 적용은 [제한된 조건의 실험](../testing/fifteen-fight/phase36/side-return.md)으로 분리했다. 초구 승구와 명시적 반환 요청, 일반 탑 반환을 구분한다. 개별 행동의 일반적인 칩 우위는 미확정이다.
+
+## 3.6차 후속 개인판 채택
+
+직전 네 가지 운영 옵션 sideAceReturnRecovery, jokerCoveredSingleton, lowSideReturn, shedOnLowReturn을 기본 ON으로 채택했다. 실전·경량 공통이며 각 옵션에 mighty.experimental. 접두어를 붙여 개별 해제할 수 있다. 아래 [추가 검증](../testing/fifteen-fight/phase36/side-return.md)에서 손패를 바꿔도 결합 효과의 방향은 유지됐다. 사용자 운영 재현과 손익을 함께 고려한 결정이며 네 규칙 각각의 수익 우위가 확정된 것은 아니다. 선행 준비 실험 및 일반 returnedSuitRecovery 설정은 유지한다.
