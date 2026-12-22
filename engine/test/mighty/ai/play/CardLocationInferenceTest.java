@@ -115,7 +115,7 @@ class CardLocationInferenceTest {
   }
 
   @Test
-  void spadeVoidBehindCanStillOvertakeWithMighty() {
+  void ordinaryDiscardOnSpadesRulesOutMightyBehindJoker() {
     var history =
         List.of(row(1, Trump.NO_TRUMP, p(0, "S5"), p(1, "H2"), p(2, "SK"), p(3, "S3"), p(4, "S4")));
     var v =
@@ -124,7 +124,7 @@ class CardLocationInferenceTest {
             0,
             Trump.NO_TRUMP,
             15,
-            "H3 H4 H5 C2 C3 C4 D2 D3 D4",
+            "HA HK HQ C2 C3 CA DA DK D4",
             "D5 D6 D7",
             new CardFriend(card("SA")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
@@ -135,7 +135,7 @@ class CardLocationInferenceTest {
                 p(3, "H6"),
                 p(4, "H7")));
     var facts = new PlayFacts(v);
-    assertFalse(facts.isSecured(facts.currentWinner().orElseThrow()));
+    assertTrue(facts.isSecured(facts.currentWinner().orElseThrow()));
   }
 
   @Test
@@ -156,7 +156,12 @@ class CardLocationInferenceTest {
   }
 
   @Test
-  void ordinaryVoidDoesNotExcludeMighty() {
+  void ordinaryDiscardOnSpadesExcludesMightyButJokerRemainsLegal() {
+    var follow = mighty.game.rule.LegalActions.legalActions(new mighty.game.rule.LegalActionContext(
+        List.of(card("SA"), card("H2"), Joker.INSTANCE), Trump.NO_TRUMP,
+        new mighty.game.TrickNumber(1), List.of(p(0, "SK"))));
+    assertEquals(java.util.Set.of(card("SA"), Joker.INSTANCE),
+        follow.stream().map(mighty.game.action.Action::card).collect(java.util.stream.Collectors.toSet()));
     var history =
         List.of(row(1, Trump.NO_TRUMP, p(0, "SK"), p(1, "H2"), p(2, "S2"), p(3, "S3"), p(4, "S4")));
     var v =
@@ -165,15 +170,16 @@ class CardLocationInferenceTest {
             0,
             Trump.NO_TRUMP,
             15,
-            "HA H3 H4 H5 C2 C3 C4 D2 D3",
+            "HA HK HQ H5 CA CK C4 DA JK",
             "D4 D5 D6",
-            SpecialFriend.NONE,
-            NoFriend.INSTANCE,
+            new CardFriend(card("SA")),
+            UnrevealedFriend.INSTANCE,
             history,
             List.of());
     var locations = new PlayFacts(v).locations();
     assertFalse(locations.possibleHolders(card("SQ")).contains(new Seat(1)));
-    assertTrue(locations.possibleHolders(card("SA")).contains(new Seat(1)));
+    assertFalse(locations.possibleHolders(card("SA")).contains(new Seat(1)));
+    assertTrue(locations.possibleHolders(card("SA")).contains(new Seat(2)));
     assertTrue(locations.possibleHolders(card("D4")).isEmpty());
   }
 

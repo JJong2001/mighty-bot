@@ -27,7 +27,7 @@ class ColleaguePlayFeedbackTest {
         view(
             0, 0, trump, 16, "HA HK HQ H7 H8 C2 C3 D2 D3", "C4 D4 S2",
             new CardFriend(Joker.INSTANCE), UnrevealedFriend.INSTANCE,
-            List.of(row(1, trump, p(0, "SA"), p(1, "C5"), p(2, "CJ"), p(3, "CK"), p(4, "CA"))),
+            List.of(row(1, trump, p(0, "SA"), p(1, "S3"), p(2, "S4"), p(3, "S5"), p(4, "S6"))),
             List.of());
     var selected = policy.choose(view);
     assertFalse(trump.matches(((StandardCard) selected.card()).suit()));
@@ -74,7 +74,7 @@ class ColleaguePlayFeedbackTest {
             p(3, "H4"), p(4, "H5"));
     return view(
         2, 0, trump, 16, "S4 D3 D5 D8 C3 CJ CK CA JK", "",
-        new CardFriend(card("SA")),
+            mightyPlayed ? mighty.game.friend.SpecialFriend.NONE : new CardFriend(card("SA")),
         mightyPlayed ? NoFriend.INSTANCE : UnrevealedFriend.INSTANCE,
         List.of(first), List.of(p(0, "D10"), p(1, "D4")));
   }
