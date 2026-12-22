@@ -136,7 +136,7 @@ public final class PreparationPlanner {
       return DiscardPlanExplorer.emergencyKeeping(view);
     }
     if (candidates.isEmpty()) throw new IllegalStateException("No exact plan for " + contract);
-    return PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, candidates));
+    return PromotionFriendComparison.refineSampled(view, explorer.sampled(view, candidates));
   }
 
   /** More expensive contract comparisons, reserved for confirmed scoring. */
@@ -153,7 +153,7 @@ public final class PreparationPlanner {
       return sampledWithSharedOpening(view, awarded);
     var explorer = new DiscardPlanExplorer();
     var options = explorer.sampledCandidates(view, awarded);
-    var baseline = PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, options));
+    var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, options));
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
     var order = DiscardPlanExplorer.preference(view);
@@ -164,7 +164,7 @@ public final class PreparationPlanner {
           && (c.purpose().route() == DiscardPlanExplorer.Route.CONCEDE
               || c.purpose().route() == DiscardPlanExplorer.Route.RUN))
           .min(order).map(DiscardPlanExplorer.Candidate::plan)
-          .map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+          .map(plan -> PromotionFriendComparison.refineSampled(view, plan))
           .ifPresent(finalists::add);
     }
     Optional<PreparationPlan> alternateDenomination = Optional.empty();
@@ -182,7 +182,7 @@ public final class PreparationPlanner {
                 current, view.hand(), c.plan()))
             .min(order).map(PreparationPlanner::executablePlan);
         full.filter(plan -> NoTrumpJokerOpening.permits(plan, retained(view.hand(), plan.discarded())))
-            .map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+            .map(plan -> PromotionFriendComparison.refineSampled(view, plan))
             .ifPresent(finalists::add);
       }
     }
@@ -230,14 +230,14 @@ public final class PreparationPlanner {
               && card.suit() != c.purpose().primary()).isPresent())
           .min(order).orElse(direct);
     }
-    return Optional.of(PromotionFriendComparison.preferLowOpening(view, executablePlan(candidate)));
+    return Optional.of(PromotionFriendComparison.refineSampled(view, executablePlan(candidate)));
   }
 
   private static PreparationPlan sampledWithSharedOpening(DiscardView view, Bid awarded) {
     var plan = new DiscardPlanExplorer().sampled(view, awarded);
-    // The fast bidding loop uses the same deterministic opening policy as the
-    // live planner, without running the optional paired trial in each inner deal.
-    return PromotionFriendComparison.preferLowOpening(view, plan);
+    // Fast bidding retains the same opening candidates, with only the bounded
+    // D19 comparison rather than the complete live paired confirmation.
+    return PromotionFriendComparison.refineSampled(view, plan);
   }
 
   public PreparationPlan choose(DiscardView view) {
@@ -937,6 +937,27 @@ public final class PreparationPlanner {
   /**
    * 버림만 입력받은 경우에도 최종 노기루의 프렌드와 조커콜 계획을 같은 패로 확정합니다.
    */
+  /** Retained-hand development partnership with its coherent opening. */
+  public Optional<PreparationPlan> finalDevelopmentFriend(FriendView view) {
+    return developmentFriendPlan(view,friend.chooseBaseline(view));
+  }
+
+  static Optional<PreparationPlan> developmentFriendPlan(FriendView view,FriendSelection selection) {
+    if(view.contract().trump()==Trump.NO_TRUMP || !mighty.ai.PersonalStrategyDefaults.enabled(
+        mighty.ai.PersonalStrategyDefaults.D19))return Optional.empty();
+    var seen=new ArrayList<Card>(view.hand());seen.addAll(view.discardedCards());
+    var discardView=new DiscardView(view.self(),view.contract(),seen,view.auction());
+    var baseline=plan(view.contract(),view.discardedCards(),selection);
+    var preferred=PromotionFriendComparison.preferLowOpening(discardView,baseline);
+    if(!PromotionFriendComparison.developmentEligible(discardView,preferred))return Optional.empty();
+    // Keep the already valid ordinary friend choice on timeout at a stateless
+    // friend stage, rather than replacing it with an unpriced Joker.
+    var group=PromotionFriendComparison.developmentGroup(seen,preferred,preferred.openingLead().orElseThrow());
+    var current=group.stream().filter(c->c.plan().friend().equals(selection))
+        .map(PromotionFriendComparison.Candidate::plan).findFirst();
+    if(current.isEmpty())return Optional.empty();
+    return Optional.of(PromotionFriendComparison.chooseSampledDevelopment(discardView,current.get()).withExactFriend());
+  }
   public PreparationPlan finalNoTrumpFriend(FriendView view) {
     var candidate = plan(view.contract(), view.discardedCards(), friend.choose(view));
     var selected = qualifyNoTrump(view.hand(), candidate).orElse(candidate);

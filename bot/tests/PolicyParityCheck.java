@@ -303,6 +303,7 @@ public final class PolicyParityCheck {
     verifyPublicChipSnapshot();
     verifyPreparedContractHandoff();
     verifyNoTrumpConnectionPlan();
+    verifyDevelopmentFriendHandoff();
     verifyDiscardContractContext();
     var contested = request("before", "JK SK S5 S3 D10 HA HK HQ H2 CK");
     contested.put("contract", Map.of("points", 17, "trump", "N"));
@@ -653,6 +654,19 @@ public final class PolicyParityCheck {
     System.out.println("Public chip snapshot: 1 passed.");
   }
 
+  private static void verifyDevelopmentFriendHandoff() {
+    var req=request("friend","D9 D5 SA HK DA D4 D7 DQ H4 D2");
+    req.put("roundId","d19-stateless-friend");
+    req.put("contract",Map.of("points",16,"trump","D"));
+    req.put("discarded",List.of("C9","CJ","CQ"));
+    req.put("auction",List.of(Map.of("color","Red","type","bid","points",16,"trump","D")));
+    var pick=BotBridge.choose(req);
+    require(Set.of("FIRST","JK","HA").contains(pick.get("friend")));
+    req.put("phase","play");req.put("declarer","Red");
+    req.put("friend",pick.get("friend"));req.put("history",List.of());req.put("trick",List.of());
+    var play=BotBridge.choose(req);
+    require("H4".equals(play.get("card")));
+  }
   private static void verifyPreparedContractHandoff() {
     var self = new Seat(0);
     var order = List.of("Red", "Blue", "White", "Green", "Yellow");

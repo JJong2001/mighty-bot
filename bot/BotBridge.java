@@ -328,6 +328,12 @@ public final class BotBridge {
           throw new IllegalArgumentException("프렌드를 정하기 전에 준비 계획의 공약을 적용해야 합니다.");
         }
         FriendSelection f = PREPARATIONS.promotionPlan(str(req, "roundId"), order, view)
+            .or(() -> POLICIES.preparation().finalDevelopmentFriend(view).map(plan -> {
+              var seen=new ArrayList<>(view.hand());seen.addAll(view.discardedCards());
+              PREPARATIONS.remember(str(req,"roundId"),order,
+                  new DiscardView(self,view.contract(),seen,view.auction()),view.contractHistory(),plan,List.of());
+              return plan;
+            }))
             .map(PreparationPlan::friend)
             .orElseGet(() -> FRIEND.choose(view));
         out.put("type", "friend");

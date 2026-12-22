@@ -39,3 +39,4 @@
 -Dmighty.experimental.oppositionDefenseDeadline=false
 -Dmighty.experimental.oppositionResidualSuit=false
 -Dmighty.experimental.declarerEarlyLossTiming=true
+-Dmighty.experimental.openingFriendDevelopment=true

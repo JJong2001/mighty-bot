@@ -27,6 +27,12 @@ public final class RuleFriendPolicy implements FriendPolicy {
   @Override
   public FriendSelection choose(FriendView view) {
     Objects.requireNonNull(view);
+    var selected = chooseBaseline(view);
+    return PreparationPlanner.developmentFriendPlan(view,selected)
+        .map(PreparationPlan::friend).orElse(selected);
+  }
+
+  FriendSelection chooseBaseline(FriendView view) {
     var selected = chooseRaw(view);
     return NoTrumpJokerOpening.requiresWinner(view.contract(), selected)
             && NoTrumpJokerOpening.winner(view.hand(), view.discardedCards()).isEmpty()

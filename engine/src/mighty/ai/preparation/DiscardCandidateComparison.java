@@ -58,7 +58,7 @@ final class DiscardCandidateComparison {
     var kept = new ArrayList<>(view.hand());
     kept.removeAll(discarded);
     var selection =
-        friends.choose(friendView(view, view.contract(), List.of(view.contract()), kept, discarded));
+        friends.chooseBaseline(friendView(view, view.contract(), List.of(view.contract()), kept, discarded));
     var plan = new PreparationPlan(view.contract(), discarded, selection, "");
     return expectedScores.evaluate(
         view.contract(), view.hand(), plan, relativeAuction(view.self(), view.auction()));

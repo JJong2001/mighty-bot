@@ -118,7 +118,12 @@ public final class RoundPreparation {
       submit.apply(plan.friend());
       plan.openingLead().ifPresent(card -> round.planOpeningLeads(actor, card, plan.secondLead(), plan.lateTossMain()));
     } else {
-      submit.apply(friendPolicy.choose(view));
+      var development=planner.finalDevelopmentFriend(view);
+      if(development.isPresent()) {
+        var plan=development.get();
+        submit.apply(plan.friend());
+        plan.openingLead().ifPresent(card->round.planOpeningLeads(actor,card,plan.secondLead(),plan.lateTossMain()));
+      } else submit.apply(friendPolicy.choose(view));
     }
   }
 

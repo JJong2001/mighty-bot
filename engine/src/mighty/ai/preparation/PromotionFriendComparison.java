@@ -37,6 +37,7 @@ import mighty.model.Trump;
 /** Experimental paired comparison of joint opening and friend plans after discard selection. */
 final class PromotionFriendComparison {
   static final String FLAG = "mighty.ai.promotionFriend";
+  static final String DEVELOPMENT = mighty.ai.PersonalStrategyDefaults.D19;
   private static final CardFriend JOKER_FRIEND = new CardFriend(Joker.INSTANCE);
   private static final int SCREEN_PAIRS = 10;
   private static final int CONFIRM_PAIRS = 32;
@@ -56,6 +57,11 @@ final class PromotionFriendComparison {
     if (!allowTrials || !Boolean.parseBoolean(System.getProperty(FLAG, "true"))) return preferred;
     long budgetMillis = Math.max(0L,
         Math.min(30_000L, Long.getLong(FLAG + ".budgetMillis", DEFAULT_BUDGET_MILLIS)));
+    var developmentBase=developmentBase(view,baseline,preferred);
+    if (developmentEligible(view, developmentBase)) {
+      return developmentStudy(view, developmentBase, false, budgetMillis * 1_000_000L)
+          .map(DevelopmentStudy::selected).orElse(developmentBase);
+    }
     return study(view, preferred, SCREEN_PAIRS, CONFIRM_PAIRS, budgetMillis * 1_000_000L)
         .map(Study::selected).orElse(preferred);
   }
@@ -94,6 +100,147 @@ final class PromotionFriendComparison {
       return new PreparationPlan(baseline.contract(), baseline.discarded(), JOKER_FRIEND,
           "No secure opening: retain Mighty and lead low with Joker friend.", Optional.of(lead));
     }).orElse(baseline);
+  }
+
+  // D19 compares actual legal partnerships, not a prescribed trick sequence.
+  private static final int FAST_PAIRS = 3;
+  private static final long FAST_NANOS = 250_000_000L;
+  private record DevelopmentKey(List<Card> seen, PreparationPlan base,List<PublicBid> auction,
+      ChipEvaluation.Frame ledger, java.util.Map<String,String> options) {}
+  private static final java.util.Map<DevelopmentKey,PreparationPlan> DEVELOPMENT_CACHE =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  static boolean developmentEligible(DiscardView view, PreparationPlan preferred) {
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(DEVELOPMENT)
+        || !Boolean.parseBoolean(System.getProperty(FLAG,"true"))
+        || view.mode()!=mighty.game.GameMode.FIVE_PLAYER
+        || !view.contract().equals(preferred.contract())
+        || preferred.contract().trump()==Trump.NO_TRUMP
+        || preferred.friend()==SpecialFriend.NONE || preferred.secondLead().isPresent()
+        || view.hand().contains(Joker.INSTANCE)) return false;
+    var frame=ChipEvaluation.current();
+    if(frame!=null && frame.table().active().size()!=5) return false;
+    var trump=preferred.contract().trump();
+    var kept=retained(view.hand(),preferred);
+    if(!kept.contains(Rules.mighty(trump))) return false;
+    // A cashable ordinary side top is a different family, even if it can be
+    // ruffed in an extreme deal. The Mighty is deliberately not such a top.
+    for(var suit:Suit.values()) if(!trump.matches(suit)
+        && DiscardLine.analyze(suit,trump,kept,preferred.discarded()).tops()>0) return false;
+    return developmentOpening(view,preferred).isPresent();
+  }
+
+  private static Optional<StandardCard> developmentOpening(DiscardView view,PreparationPlan base) {
+    return alternatives(view.hand(),base).stream()
+        .filter(c->JOKER_FRIEND.equals(c.plan().friend()))
+        .sorted(Comparator.<Candidate>comparingInt(c->c.promoted().size()).reversed()
+            .thenComparing(c->!c.plan().openingLead().equals(base.openingLead()))
+            .thenComparingInt(c->c.plan().openingLead().orElseThrow().rank().value())
+            .thenComparing(c->c.plan().openingLead().orElseThrow().toCode()))
+        .flatMap(c->c.plan().openingLead().stream()).findFirst();
+  }
+  static PreparationPlan developmentBase(DiscardView view,PreparationPlan baseline,PreparationPlan preferred) {
+    // The earlier structural/settlement stage may already have selected FIRST
+    // or the named blocker. Do not reset a valid paired arm to Joker just
+    // because a subsequent optional comparison is incomplete.
+    if (!developmentEligible(view,preferred) || baseline.openingLead().isEmpty()) return preferred;
+    var group=developmentGroup(view.hand(),baseline,baseline.openingLead().orElseThrow());
+    return group.stream().anyMatch(c->samePlay(baseline,c.plan()))
+        ? baseline.withExactFriend() : preferred;
+  }
+  static PreparationPlan refineSampled(DiscardView view, PreparationPlan baseline) {
+    var preferred=preferLowOpening(view,baseline);
+    return chooseSampledDevelopment(view,developmentBase(view,baseline,preferred));
+  }
+
+  static PreparationPlan chooseSampledDevelopment(DiscardView view,PreparationPlan preferred) {
+    if(!developmentEligible(view,preferred))return preferred;
+    var key=new DevelopmentKey(view.hand().stream().sorted(Comparator.comparing(Card::toCode)).toList(),
+        preferred,view.auction(),ChipEvaluation.cacheKey(),mighty.ai.evaluation.EvaluationOptions.snapshot());
+    var cached=DEVELOPMENT_CACHE.get(key);
+    if(cached!=null)return cached;
+    var result=developmentStudy(view,preferred,true,FAST_NANOS);
+    if(result.isEmpty())return preferred; // never promote on an incomplete pair
+    if(DEVELOPMENT_CACHE.size()>512)DEVELOPMENT_CACHE.clear();
+    DEVELOPMENT_CACHE.putIfAbsent(key,result.get().selected());
+    return result.get().selected();
+  }
+
+  record DevelopmentStudy(PreparationPlan selected,int pairs,List<PreparationPlan> plans,List<Metrics> scores) {}
+
+  static List<Candidate> developmentGroup(List<Card> seen, PreparationPlan base, StandardCard lead) {
+    var route=promotion(seen,base,lead);
+    if(route.isEmpty())return List.of();
+    var opt=route.orElseThrow();
+    var joker=opt.withPlan(opt.plan().withExactFriend());
+    var first=opt.withPlan(plan(base,lead,true).withExactFriend());
+    var named=opt.withPlan(new PreparationPlan(base.contract(),base.discarded(),
+        new CardFriend(opt.blocker()),"D19: compare named development honor",Optional.of(lead)).withExactFriend());
+    return List.of(joker,first,named);
+  }
+
+  static Optional<DevelopmentStudy> developmentStudy(DiscardView view,PreparationPlan preferred,
+      boolean quick,long budgetNanos) {
+    long start=System.nanoTime();
+    if(!developmentEligible(view,preferred)||outOfTime(start,budgetNanos))return Optional.empty();
+    var sim=new Simulation(view,preferred);
+    var lead=developmentOpening(view,preferred).orElseThrow();
+    var base=new Arm(preferred,preferred.openingLead().flatMap(opening->promotion(view.hand(),preferred,opening)));
+    var arms=new ArrayList<Arm>();arms.add(base);
+    // Nested lightweight decisions price only the preferred structural lead;
+    // live can screen other viable directions on the same sample.
+    var leads=quick?List.of(lead):alternatives(view.hand(),preferred).stream()
+        .flatMap(c->c.plan().openingLead().stream()).distinct().toList();
+    for(var opening:leads)for(var candidate:developmentGroup(view.hand(),preferred,opening))
+      addIfDifferent(arms,candidate);
+    if(arms.size()<2)return Optional.empty();
+    int pairs=quick?FAST_PAIRS:SCREEN_PAIRS;
+    var screen=draws(sim.unseen(),sim.key(),"D19-screen",pairs);
+    var sampled=sample(sim,arms,screen,start,budgetNanos,true);
+    if(sampled.isEmpty())return Optional.empty();
+    if(quick)return Optional.of(selectDevelopment(arms,sampled.get(),pairs));
+    int best=0;
+    for(int i=1;i<arms.size();i++)
+      if(compareScreen(sampled.get().get(i),sampled.get().get(best))>0)best=i;
+    var chosenLead=arms.get(best).plan().openingLead().filter(opening->promotion(view.hand(),preferred,opening).isPresent()).orElse(lead);
+    var finalists=new ArrayList<Arm>();finalists.add(base);
+    for(var candidate:developmentGroup(view.hand(),preferred,chosenLead))addIfDifferent(finalists,candidate);
+    var confirmation=draws(sim.unseen(),sim.key(),"D19-confirm",CONFIRM_PAIRS+SCREEN_PAIRS)
+        .stream().filter(pool->!screen.contains(pool)).limit(CONFIRM_PAIRS).toList();
+    if(confirmation.size()!=CONFIRM_PAIRS)return Optional.empty();
+    return sample(sim,finalists,confirmation,start,budgetNanos,true)
+        .map(list->selectDevelopment(finalists,list,CONFIRM_PAIRS));
+  }
+
+  private static DevelopmentStudy selectDevelopment(List<Arm> arms,List<List<Trial>> trials,int pairs) {
+    int best=0;
+    for(int i=1;i<arms.size();i++){
+      if(!developmentGain(trials.get(0),trials.get(i),pairs))continue;
+      if(compareScreen(trials.get(i),trials.get(best))>0)best=i;
+    }
+    var chosen=arms.get(best).plan();
+    if(best!=0)chosen=chosen.withExactFriend();
+    var summary=new DevelopmentStudy(chosen,pairs,arms.stream().map(Arm::plan).toList(),
+        trials.stream().map(PromotionFriendComparison::metrics).toList());
+    TRACE.fine(()->"D19_DEVELOPMENT_FRIEND "+summary);
+    return summary;
+  }
+
+  static boolean developmentGain(List<Trial> baseline,List<Trial> alternative,int pairs) {
+    if(pairs<3||baseline.size()!=pairs||alternative.size()!=pairs)return false;
+    var old=metrics(baseline);var newer=metrics(alternative);
+    // Joker friend has zero enemy-Joker interruptions by definition. A
+    // first-trick friend can profitably accept that risk; do not compare a
+    // route-specific resource count as if it were an extra contract failure.
+    if(newer.severeFailures()>old.severeFailures())return false;
+    int gain=0,best=0;
+    for(int i=0;i<pairs;i++){
+      int delta=alternative.get(i).settlement()-baseline.get(i).settlement();
+      gain+=delta;best=Math.max(best,delta);
+    }
+    // An improvement must survive removal of its most favourable pair.
+    // The exact sequence of A removal or promotion is diagnostic, not a veto.
+    return gain>best;
   }
 
   static boolean certainOpening(List<Card> seen, Trump trump, StandardCard lead) {
@@ -281,6 +428,11 @@ final class PromotionFriendComparison {
 
   private static Optional<List<List<Trial>>> sample(Simulation sim, List<Arm> arms,
       List<List<Card>> draws, long start, long budgetNanos) {
+    return sample(sim,arms,draws,start,budgetNanos,false);
+  }
+
+  private static Optional<List<List<Trial>>> sample(Simulation sim, List<Arm> arms,
+      List<List<Card>> draws, long start, long budgetNanos, boolean development) {
     var samples = arms.stream().map(arm -> new ArrayList<Trial>()).toList();
     var service = new RoundService(new RuleDiscardPolicy(), new RuleFriendPolicy(),
         new RulePlayPolicy()::chooseForContractTrial);
@@ -289,7 +441,7 @@ final class PromotionFriendComparison {
         if (outOfTime(start, budgetNanos)) return Optional.empty();
         try (var allocation = ChipEvaluation.withDraw(pool, sim.key())) {
           for (int i = 0; i < arms.size(); i++) {
-            var trial = play(service, arms.get(i), sim, pool, start, budgetNanos);
+            var trial = play(service, arms.get(i), sim, pool, start, budgetNanos, development);
             if (trial.isEmpty()) return Optional.empty();
             samples.get(i).add(trial.orElseThrow());
           }
@@ -300,7 +452,7 @@ final class PromotionFriendComparison {
   }
 
   private static Optional<Trial> play(RoundService service, Arm arm, Simulation sim,
-      List<Card> pool, long start, long budgetNanos) {
+      List<Card> pool, long start, long budgetNanos, boolean development) {
     var plan = arm.plan();
     var round = PreparedRoundEvaluator.createRound(sim.kept(), plan.contract(), plan.discarded(), pool, sim.auction());
     var self = round.declarer();
@@ -314,7 +466,7 @@ final class PromotionFriendComparison {
     if (outOfTime(start, budgetNanos)) return Optional.empty();
     var result = round.result().orElseThrow();
     return Optional.of(new Trial(ChipEvaluation.projection(result, solo, self).immediate(),
-        arm.route().filter(route -> routeCompleted(round, route)).isPresent(),
+        arm.route().filter(route -> development ? developmentCompleted(round, route) : routeCompleted(round, route)).isPresent(),
         result.teamPoints() <= plan.contract().points() - 10,
         recovery(round.history(), self, result.friend(), plan.contract().trump())));
   }
@@ -346,6 +498,22 @@ final class PromotionFriendComparison {
       if (isTrump(card, trump)) drew = true;
     }
     return false;
+  }
+
+  static boolean developmentCompleted(RoundState round,Candidate candidate) {
+    var history=round.history();if(history.isEmpty())return false;
+    var self=round.declarer();var friend=round.result().orElseThrow().friend();
+    var first=history.get(0);
+    boolean blockerRemoved=first.cards().stream().anyMatch(p->p.action().card().equals(candidate.blocker()));
+    boolean alliedEntry=friend.filter(first.winner()::equals).isPresent();
+    boolean alliedRuff=alliedEntry&&first.cards().stream().filter(p->p.seat().equals(first.winner()))
+        .anyMatch(p->isTrump(p.action().card(),round.contract().trump()));
+    boolean developed=history.stream().skip(1).anyMatch(t->t.winner().equals(self)
+        && t.cards().stream().anyMatch(p->p.seat().equals(self)&&candidate.promoted().contains(p.action().card())));
+    boolean recovery=history.stream().skip(1).limit(4).anyMatch(t->t.winner().equals(self));
+    boolean friendReturn=history.stream().skip(1).limit(3).anyMatch(t->friend.filter(t.leader()::equals).isPresent()
+        && isTrump(t.cards().get(0).action().card(),round.contract().trump()));
+    return developed && (blockerRemoved || recovery) || alliedRuff && friendReturn && recovery;
   }
 
   enum Recovery { NO_INTERRUPTION, QUICK, STALLED }
