@@ -41,7 +41,7 @@ class JournalTest {
     var publicReview = journal.reviews();
     assertEquals(1, publicReview.size());
     assertTrue(publicReview.get(0).publicOnly());
-    assertFalse(publicReview.get(0).snapshot().containsKey("hand"));
+    assertEquals(Map.of("currentBid", "13:HEART"), publicReview.get(0).snapshot());
     assertFalse(publicReview.get(0).reason().contains("hidden reasoning"));
     assertTrue(publicReview.get(0).alternatives().isEmpty());
     journal.gameEvent("game-a", "result", "finished");
