@@ -85,6 +85,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (settingPoint.isPresent()) return validate(facts, settingPoint.get());
     var mainFirst = NoTrumpMainFirstMightyCall.choose(view, facts);
     if (mainFirst.isPresent()) return validate(facts, mainFirst.get());
+    var returned = ReturnedSuitRecovery.choose(view, facts, legal);
+    if (returned.isPresent()) return validate(facts, returned.get());
     var selected = TrumpJokerFriendHandoff.apply(view, facts,
         () -> compareNormalRecommendation(view, facts, legal, traced));
     return validate(facts, mighty.ai.play.friend.MightyFriendLateWinnerManagement.protect(view, facts, TurnTrace.changed(view, "F08 uncertain trump point support", selected,
@@ -303,6 +305,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (settingPoint.isPresent()) return validate(facts, settingPoint.get()).action();
     var mainFirst = NoTrumpMainFirstMightyCall.choose(view, facts);
     if (mainFirst.isPresent()) return validate(facts, mainFirst.get()).action();
+    var returned = ReturnedSuitRecovery.choose(view, facts, legal);
+    if (returned.isPresent()) return validate(facts, returned.get()).action();
     if (OppositionSuitSharing.applies(view)) {
       var baseline = shareOppositionSuits(view, facts, fastDecision(view, facts, legal, false));
       return manageJoker(view, facts, legal, baseline).action();

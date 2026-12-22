@@ -167,6 +167,7 @@ public final class PreparationPlanner {
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
     addFriendRecoveryFinalists(view, options, finalists);
+    int friendScreenEnd = finalists.size();
     var order = DiscardPlanExplorer.preference(view);
     if (compareContracts && baseline.contract().equals(current)
         && current.trump() == Trump.NO_TRUMP
@@ -194,7 +195,13 @@ public final class PreparationPlanner {
     Optional<PreparationPlan> alternateDenomination = Optional.empty();
     if (compareContracts && baseline.contract().points() < Bid.MAX_POINTS) {
       alternateDenomination = midrangeAlternative(view, awarded, explorer, ordinaryOptions, baseline)
-          .filter(plan -> !finalists.contains(plan));
+          // A short friend screen does not replace the independent denomination proof.
+          .filter(plan -> !finalists.contains(plan)
+              || (Boolean.getBoolean("mighty.experimental.preserveDenominationProof")
+                  && Boolean.getBoolean(NoTrumpNamedAceAlternatives.OPTION)
+                  && !plan.equals(baseline) && finalists.subList(1, friendScreenEnd).contains(plan)
+                  && plan.contract().equals(current)
+                  && current.trump() == Trump.NO_TRUMP));
       // Only trial admitted, executable plans: one suited and one no-trump full bid.
       // A tied structural loss estimate admits comparison; it does not imply a sweep.
       for (boolean noTrump : new boolean[] {false, true}) {

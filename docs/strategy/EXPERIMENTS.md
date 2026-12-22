@@ -171,3 +171,10 @@ User approved D18-R, D20-R and F11 ON by default. Legacy D20 stays OFF; revised 
 
 ### D04-R2 (Phase 3.5)
 - mighty.experimental.noTrumpNamedAceAlternatives: default OFF. Bounded direct named-A, side cash then call, and first-trick same-burial alternatives subject to paired settlement. See [D04-R2](../testing/fifteen-fight/d04-r2-direct-named-ace.md). Distinct from existing D04 play switch; timed live sensitivity and independent uncertainty remain.
+
+## 개인판 3.6차 실험 (2e8e40e 기준)
+
+- S06-R 경량 준비에서 노프렌드와 초구프의 대응 검증을 먼저 끝내고 지정프와 비교한다. 같은 8배분과 한도를 쓴다. 완료한 판단의 보존과 처리 시간 단축은 구별한다.
+- D04-R2의 8배분 후보 비교는 기루·노기루 간 별도 확증을 대체하지 않는다. 기존 16노가 예선에 포함되더라도 중복 제거로 확증을 잃지 않게 한다.
+- 주공이 노기루에서 초구로 연 문양을 친구가 반환할 때 마이티로 회수하고 A를 낸 뒤 외부 상위를 다시 본다. 남은 사이드 물패 회수에 마이티가 필요할 수도 있다. 조건 확대와 기본 채택은 보류한다.
+- 세 실험 모두 기본 OFF. [재현 조건과 반례](../testing/fifteen-fight/phase36/README.md)

@@ -113,12 +113,35 @@ public final class PreparedRoundEvaluator {
     return joint.map(plan -> new JointChoice(plan, true)).orElseGet(() -> new JointChoice(legacy, false));
   }
 
+  private static boolean stagedRecovery(List<PreparationPlan> plans, List<Bid> history, List<Card> seen) {
+    if (!Boolean.getBoolean("mighty.experimental.stagedFriendRecovery")
+        || plans.size() != 3 || history.isEmpty() || plans.get(0).friend() != SpecialFriend.NONE
+        || plans.get(1).friend() != SpecialFriend.FIRST_TRICK
+        || !(plans.get(2).friend() instanceof CardFriend)) return false;
+    var current = history.get(history.size() - 1);
+    return current.trump() == Trump.NO_TRUMP && current.points() < Bid.MAX_POINTS
+        && plans.stream().allMatch(p -> p.contract().equals(current) && p.publicReturn().isEmpty()
+            && !NoTrumpRebidRisk.requiresMidrangeConfirmation(current, seen, p))
+        && plans.stream().skip(1).allMatch(p -> "FRIEND_RECOVERY".equals(p.reason()));
+  }
+
   public PreparationPlan compareSampledFinalists(List<Bid> history, List<Card> seen,
       List<PreparationPlan> finalists, Optional<PreparationPlan> alternateDenomination,
       List<PublicBid> auction, boolean confirmed) {
     long deadline = nanoTime.getAsLong() + CHOICE_BUDGET_NANOS;
-    var selected = chooseDiscard(history, seen, finalists, auction,
-        confirmed ? ComparisonMode.SAMPLED : ComparisonMode.SAMPLED_SOLO, deadline);
+    var mode = confirmed ? ComparisonMode.SAMPLED : ComparisonMode.SAMPLED_SOLO;
+    PreparationPlan selected;
+    if (stagedRecovery(finalists, history, seen)) {
+      // Same eight deals and deadline. A timeout preserves the last completed
+      // duel. The second duel reuses the winner's exact trial on each deal.
+      var memo = new PreparationReplayMemo();
+      var incumbent = chooseDiscard(history, seen, finalists.subList(0, 2), auction,
+          mode, deadline, memo);
+      selected = chooseDiscard(history, seen, List.of(incumbent, finalists.get(2)), auction,
+          mode, deadline, memo);
+    } else {
+      selected = chooseDiscard(history, seen, finalists, auction, mode, deadline);
+    }
     // Keep the existing full-contract refinement. If it kept a non-full
     // contract, spend the remaining budget checking one other denomination.
     if (!confirmed || selected.contract().points() == Bid.MAX_POINTS || alternateDenomination.isEmpty())
