@@ -13,6 +13,34 @@ import mighty.model.Trump;
 import org.junit.jupiter.api.Test;
 
 class D16SideLossTest {
+  @Test void lightPolicyTakesSecuredOrdinaryFriendReturnAndRetainsJoker() {
+    var nt=Trump.NO_TRUMP;
+    var prefix=List.of(
+        row(1,nt,p(0,"HA"),p(1,"H7"),p(2,"H8"),p(3,"H3"),p(4,"H5")),
+        row(2,nt,p(0,"C2"),p(1,"C8"),p(2,"CA"),p(3,"C5"),p(4,"C4")),
+        row(3,nt,p(2,"CQ"),p(3,"C9"),p(4,"D6"),p(0,"C3"),p(1,"D5")),
+        row(4,nt,p(2,"CJ"),p(3,"S5"),p(4,"D7"),p(0,"C6"),p(1,"H9")));
+    var now=List.of(p(2,"C10"),p(3,"S9"),p(4,"DQ"));
+    var secured=view(0,0,nt,16,"CK H6 H4 SA JK S4","DK DJ SJ",
+        new CardFriend(card("CA")),new RevealedFriend(new Seat(2)),prefix,now);
+    var insecure=view(0,0,nt,16,"C7 H6 H4 SA JK S4","DK DJ SJ",
+        new CardFriend(card("CA")),new RevealedFriend(new Seat(2)),prefix,now);
+    var key=NoTrumpSideLoss.OPTION;
+    var saved=System.getProperty(key);
+    try {
+      var policy=new RulePlayPolicy();
+      System.setProperty(key,"false");
+      assertEquals(card("JK"),policy.chooseForContractTrial(secured).card());
+      var insecureBaseline=policy.chooseForContractTrial(insecure);
+      System.setProperty(key,"true");
+      assertEquals(card("CK"),policy.chooseForContractTrial(secured).card());
+      assertEquals(card("CK"),policy.choose(secured).card());
+      assertEquals(insecureBaseline,policy.chooseForContractTrial(insecure));
+    } finally {
+      if(saved==null)System.clearProperty(key);else System.setProperty(key,saved);
+    }
+  }
+
   @Test void preservesImmediateJokerPromotionRatherThanTakingAnEarlierLoss() {
     var nt=Trump.NO_TRUMP;
     var prefix=List.of(

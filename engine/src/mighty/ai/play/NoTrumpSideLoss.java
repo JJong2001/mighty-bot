@@ -16,6 +16,7 @@ import mighty.game.round.RoundResult;
 import mighty.game.rule.Rules;
 import mighty.game.rule.TrickConditions;
 import mighty.game.trick.PublicTrick;
+import mighty.game.trick.PublicPlay;
 import mighty.model.Card;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
@@ -43,6 +44,10 @@ final class NoTrumpSideLoss {
     int opposition = history.stream().filter(t -> !facts.teams().isAlly(t.winner()))
         .mapToInt(PublicTrick::points).sum();
     int budget = RoundResult.TOTAL_CARD_POINTS - view.contract().points() - opposition;
+    if (!view.trick().isEmpty() && baseline.action().card() == Joker.INSTANCE) {
+      var cover = conserveJokerOnFriendRun(view, facts, legal);
+      if (cover.isPresent()) return cover.orElseThrow();
+    }
     if (budget <= 0) return baseline;
 
     if (!view.trick().isEmpty()) return onBuriedVoid(view, facts, legal, baseline, own, budget);
@@ -73,6 +78,36 @@ final class NoTrumpSideLoss {
         "D16: budgeted low lead; reserve both controls for lawful recovery", true)).orElse(baseline);
   }
 
+  private static Optional<PlayDecision> conserveJokerOnFriendRun(
+      View view, PlayFacts facts, List<Action> legal) {
+    var conditions = facts.conditions();
+    if (conditions.jokerCalled() || conditions.leadSuit() == null || !facts.allyWinning()) return Optional.empty();
+    var leader = view.trick().get(0);
+    var friend = facts.teams().friendSeat().orElseThrow();
+    if (!leader.seat().equals(friend) || !(leader.action() instanceof StandardPlay lead)
+        || lead.call()) return Optional.empty();
+    var history = view.context().history();
+    if (history.isEmpty()) return Optional.empty();
+    var previous = history.get(history.size()-1);
+    if (!previous.winner().equals(friend) || !previous.leader().equals(friend)
+        || !(previous.cards().get(0).action() instanceof StandardPlay prev)
+        || prev.call() || prev.card().suit() != conditions.leadSuit()) return Optional.empty();
+
+    var mighty = Rules.mighty(Trump.NO_TRUMP);
+    var following = view.hand().stream().filter(c -> c instanceof StandardCard s
+        && !s.equals(mighty) && s.suit() == conditions.leadSuit()).toList();
+    // Taking with the only ordinary follower exhausts the established suit.
+    // Keep both specials for the remaining loose cards in other directions.
+    if (following.size() != 1 || view.hand().stream().filter(c -> c instanceof StandardCard s
+        && !s.equals(mighty) && s.suit() != conditions.leadSuit() && !facts.isSuitTop(s))
+        .map(c -> ((StandardCard)c).suit()).distinct().count() < 2) return Optional.empty();
+    return legal.stream().filter(a -> a instanceof StandardPlay s && !s.call()
+        && s.card().equals(following.get(0)) && facts.isSuitTop(s.card()))
+        .filter(facts.winningActions()::contains)
+        .filter(a -> facts.isSecured(new PublicPlay(view.self(),a)))
+        .findFirst().map(a -> new PlayDecision(a,
+            "D16: secured ordinary cover exhausts friend suit while preserving Joker", true));
+  }
   private static boolean readyJokerRun(View view, PlayFacts facts, Suit suit) {
     var own = view.hand().stream().filter(c -> c instanceof StandardCard s
         && s.suit() == suit && !s.equals(Rules.mighty(Trump.NO_TRUMP)))
