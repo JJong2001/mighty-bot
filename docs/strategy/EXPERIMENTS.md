@@ -158,3 +158,5 @@ D15-R, D08-R2, D16, D17은 각각 기본 OFF. 기존 D15·D08-R 및 다른 기�
 - mighty.experimental.noTrumpMainControlMightyCall: 기본 OFF. 외부 메인 일반 카드가 모두 소진된 시점(메인 선소진과 구별), 조커 회수 여력이 있는 경우의 사이드 점수카드 호출. 기존 D20 후반 경로도 포함하며 기존 D20 중복 활성화 불필요. F11과 결합 권고, 옵션 기본값 자체는 변경하지 않음.
 - F11은 D20-R ON일 때 공개된 마이티 진입·조커 회수 후 마지막 비점수 보존을 추가. D18-R 기존 적용 범위 유지.
 - [최종 1차 운영 연구](../testing/fifteen-fight/d20-r-main-control.md).
+### Phase 1 adoption (2026-12-23)
+User approved D18-R, D20-R and F11 ON by default. Legacy D20 stays OFF; revised D20-R includes its fallback. Historical trial setting above is superseded. No other strategy or time limit changes. See docs/testing/fifteen-fight/phase1-adoption.md.

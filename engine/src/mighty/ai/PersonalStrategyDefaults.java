@@ -23,7 +23,7 @@ public final class PersonalStrategyDefaults {
   public static final String F02 = PREFIX + "noTrumpJokerOpeningWinnerRequired";
   public static final String B08_R2 = PREFIX + "noTrumpRebidPriority";
 
-  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, D18, D19, F01, F02, B08_R2);
+  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, D18, D18_R, D20_R, F11, D19, F01, F02, B08_R2);
 
   private PersonalStrategyDefaults() {}
 
@@ -53,7 +53,7 @@ public final class PersonalStrategyDefaults {
         "oppositionSuitSharing", "jointContractPlanning", "preserveOperationalBurials",
         "sharedPreparationDeadline", "cacheCompletedRiskProofs",
         "oppositionDefenseDeadline", "oppositionResidualSuit", "weakNoTrumpRuffAlternative",
-        "declarerEarlyLossTimingExtended", "noTrumpMainFirstMightyCall", "noTrumpMainControlMightyCall", "mightyFriendLateWinnerManagement"}) {
+        "noTrumpMainFirstMightyCall"}) {
       options.put(PREFIX + name, Boolean.getBoolean(PREFIX + name));
     }
     // The refined branch bypasses the legacy yield branch when both are requested.

@@ -108,7 +108,7 @@ class D18EarlyLossTimingTest {
       System.setProperty(key,"false");
       assertEquals(card("CK"),policy.choose(v).card());
       assertEquals(card("CK"),policy.chooseForContractTrial(v).card());
-      System.setProperty(key,"true");
+      System.clearProperty(key); // Ordinary launcher uses the adopted default.
       assertEquals(card("D2"),policy.choose(v).card());
       assertEquals(card("D2"),policy.chooseForContractTrial(v).card());
     } finally {

@@ -32,7 +32,7 @@ final class EarlyLossTiming {
   private EarlyLossTiming() {}
 
   static PlayDecision prefer(View view, PlayFacts facts, List<Action> legal, PlayDecision baseline) {
-    boolean extended = Boolean.getBoolean(EXTENDED_OPTION) && view.hand().size() > 5;
+    boolean extended = PersonalStrategyDefaults.enabled(EXTENDED_OPTION) && view.hand().size() > 5;
     if (!(extended || PersonalStrategyDefaults.enabled(OPTION)) || view.role() != Role.DECLARER
         || !view.trick().isEmpty() || !extended && view.trickNumber().isFirst()
         || view.hand().size() < 2 || !extended && view.hand().size() > 5 || view.contract().points() == 20

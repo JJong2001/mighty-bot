@@ -59,7 +59,7 @@ class MightyFriendLateWinnerManagementTest {
     try {
       System.setProperty(OPTION,"false");
       assertEquals(water,MightyFriendLateWinnerManagement.protect(v,facts,new PlayDecision(water,"control")).action());
-      System.setProperty(OPTION,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.
       assertEquals(card("HQ"),MightyFriendLateWinnerManagement.protect(v,facts,new PlayDecision(water,"control")).action().card());
       var policy=new RulePlayPolicy();
       assertEquals(card("HQ"),policy.choose(v).card());
@@ -72,7 +72,7 @@ class MightyFriendLateWinnerManagementTest {
     var top=f.legalActions().stream().filter(a->a.card().equals(card("HA"))).findFirst().orElseThrow();
     var old=System.getProperty(OPTION);
     try {
-      System.setProperty(OPTION,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.
       var actual=MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(top,"control")).action();
       assertNotEquals(top,actual);
       assertEquals(0,actual.card().points());
@@ -83,7 +83,7 @@ class MightyFriendLateWinnerManagementTest {
     var point=f.legalActions().stream().filter(a->a.card().equals(card("HQ"))).findFirst().orElseThrow();
     var old=System.getProperty(OPTION);
     try {
-      System.setProperty(OPTION,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.
       assertEquals(card("S9"),MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(point,"control")).action().card());
     } finally {if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);}
   }
@@ -112,7 +112,7 @@ class MightyFriendLateWinnerManagementTest {
   @Test void takesPenultimateSideInvitationButDoesNotCoverSecuredAce() {
     var old=System.getProperty(OPTION);
     try {
-      System.setProperty(OPTION,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.
       for(boolean secured:List.of(false,true)) {
         var v=directPenultimateCall(secured);var f=new PlayFacts(v);
         var passing=f.legalActions().stream().filter(a->a.card().equals(card("C9"))).findFirst().orElseThrow();
@@ -128,7 +128,7 @@ class MightyFriendLateWinnerManagementTest {
     var mighty=f.legalActions().stream().filter(a->a.card().equals(card("SA"))).findFirst().orElseThrow();
     var old=System.getProperty(OPTION);
     try {
-      System.setProperty(OPTION,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.
       assertEquals(mighty,MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(mighty,"control")).action());
     } finally {if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);}
   }
@@ -152,7 +152,7 @@ class MightyFriendLateWinnerManagementTest {
     var key="mighty.experimental.noTrumpMainControlMightyCall";
     var old=System.getProperty(OPTION);var previous=System.getProperty(key);
     try {
-      System.setProperty(OPTION,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.
       var v=mainControlInvitation(false);var facts=new PlayFacts(v);
       var passing=facts.legalActions().stream().filter(a->a.card().equals(card("D3"))).findFirst().orElseThrow();
       for(boolean enabled:List.of(false,true)){
@@ -196,7 +196,7 @@ class MightyFriendLateWinnerManagementTest {
     var key="mighty.experimental.noTrumpMainControlMightyCall";
     var old=System.getProperty(OPTION);var prev=System.getProperty(key);
     try{
-      System.setProperty(OPTION,"true");System.setProperty(key,"true");
+      System.clearProperty(OPTION); // Ordinary launcher uses the adopted default.System.setProperty(key,"true");
       assertEquals(card("DJ"),new RulePlayPolicy().choose(v).card());
       assertEquals(card("DJ"),new RulePlayPolicy().chooseForContractTrial(v).card());
       System.setProperty(key,"false");

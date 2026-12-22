@@ -2,6 +2,7 @@ package mighty.ai.play.friend;
 
 import java.util.Comparator;
 import java.util.List;
+import mighty.ai.PersonalStrategyDefaults;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlayFacts;
 import mighty.ai.play.PlaySupport;
@@ -22,12 +23,12 @@ public final class MightyFriendLateWinnerManagement {
   private MightyFriendLateWinnerManagement() {}
 
   public static PlayDecision protect(View view, PlayFacts facts, PlayDecision selected) {
-    if (Boolean.getBoolean(OPTION) && Boolean.getBoolean(MAIN_CONTROL)) {
+    if (PersonalStrategyDefaults.enabled(OPTION) && PersonalStrategyDefaults.enabled(MAIN_CONTROL)) {
       var adjusted = mainControlResponse(view, facts, selected);
       if (adjusted != selected) return adjusted;
     }
     var mighty = Rules.mighty(view.contract().trump());
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.FRIEND
+    if (!PersonalStrategyDefaults.enabled(OPTION) || view.role() != Role.FRIEND
         || view.contract().trump() != Trump.NO_TRUMP
         || !(view.friendSelection() instanceof CardFriend friend) || !friend.card().equals(mighty)
         || view.trick().isEmpty() || !view.trick().get(0).seat().equals(view.context().declarer())

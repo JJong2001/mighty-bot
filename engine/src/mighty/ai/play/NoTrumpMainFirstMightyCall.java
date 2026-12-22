@@ -1,6 +1,7 @@
 package mighty.ai.play;
 
 import java.util.*;
+import mighty.ai.PersonalStrategyDefaults;
 import mighty.game.Role;
 import mighty.game.action.*;
 import mighty.game.friend.CardFriend;
@@ -21,7 +22,7 @@ public final class NoTrumpMainFirstMightyCall {
   private NoTrumpMainFirstMightyCall() {}
 
   public static Optional<PlayDecision> choose(View view, PlayFacts facts) {
-    boolean revised = Boolean.getBoolean(NoTrumpMainControlMightyCall.OPTION);
+    boolean revised = PersonalStrategyDefaults.enabled(NoTrumpMainControlMightyCall.OPTION);
     if (revised) {
       var continuation = NoTrumpMainControlMightyCall.afterCall(view, facts);
       if (continuation.isPresent()) return continuation;

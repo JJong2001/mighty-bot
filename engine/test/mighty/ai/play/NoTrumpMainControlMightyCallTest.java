@@ -45,6 +45,7 @@ class NoTrumpMainControlMightyCallTest {
     assertEquals(0,new PlayFacts(v2).cards().outsideCount(mighty.model.Suit.HEART));
     with(false,true,()->expect(v2,"HQ"));
     with(true,false,()->{expect(v1,"HK");expect(v2,"DT");});
+    with(true,false,()->{System.clearProperty(R);System.clearProperty(OLD);expect(v1,"HK");expect(v2,"DT");});
   }
   @Test void retainsJokerForRecoveryAndCashesMainAfterward(){
     var v=replay(AWARD,B,M,HANDS,MUD,List.of(ONE,TWO,THREE),List.of(p(1,"D9"),p(2,"DA"),p(3,"DQ"),p(4,"DJ")));

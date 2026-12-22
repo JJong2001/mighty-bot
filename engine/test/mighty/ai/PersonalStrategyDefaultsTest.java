@@ -13,7 +13,7 @@ import org.junit.jupiter.api.parallel.Resources;
 class PersonalStrategyDefaultsTest {
   @Test void adoptedPoliciesDefaultOnAndExplicitOffSeparatesCacheKeys() {
     for (String key : List.of(PersonalStrategyDefaults.D15_R, PersonalStrategyDefaults.D08_R2,
-        PersonalStrategyDefaults.D16, PersonalStrategyDefaults.D17, PersonalStrategyDefaults.D18, PersonalStrategyDefaults.D19)) {
+        PersonalStrategyDefaults.D16, PersonalStrategyDefaults.D17, PersonalStrategyDefaults.D18, PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11, PersonalStrategyDefaults.D19)) {
       String previous = System.getProperty(key);
       try {
         System.clearProperty(key);
@@ -31,8 +31,8 @@ class PersonalStrategyDefaultsTest {
     }
   }
 
-  @Test void newPlayOptionsDefaultOffAndHaveIndependentCacheKeys() {
-    var keys = List.of(PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11);
+  @Test void legacyD20StaysOffAndCanBeOverridden() {
+    var keys = List.of(PersonalStrategyDefaults.D20);
     var prior = new java.util.HashMap<String, String>();
     for (var key : keys) { prior.put(key, System.getProperty(key)); System.clearProperty(key); }
     try {
