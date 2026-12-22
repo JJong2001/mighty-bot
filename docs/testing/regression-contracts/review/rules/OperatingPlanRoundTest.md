@@ -4,10 +4,10 @@
 |---|---|---|
 | jointSpecialFriendReturnsSpadeAndUsesJokerForAnotherSuit() | 수정 | 삽K 선을 강제한 합성 실험에서 마쪼프가 마이티로 받고 삽2를 돌려 주공이 3구를 열어야 한다. 선을 못 잡아도 통과하던 조건을 고쳤다. |
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[10] | 유지 | E0은 다리J와 삽4 강제 후 바로 뒤의 삽K가 이미 승구를 줘 조커가 10구까지 남는 대조다. |
-| followsTheOperatingPlanAcrossFriendSeats(String, int)[11] | 보류 | D0 바로 뒤 다리A프의 지원으로 삽·다리 연결을 시도한다. 조커 미통제 지정은 확인 중이다. |
-| followsTheOperatingPlanAcrossFriendSeats(String, int)[12] | 보류 | D1 두 번째 응수자에게 다리A가 있을 때 같은 지정이 성립하는지 검토한다. |
-| followsTheOperatingPlanAcrossFriendSeats(String, int)[13] | 보류 | D2 뒤에서 두 번째 다리A프 배분도 조커에 맞을 수 있어 곱노 허용 조건을 검토한다. |
-| followsTheOperatingPlanAcrossFriendSeats(String, int)[14] | 보류 | D3 막자리 다리A프도 일반 상위 연결과 조커 통제를 구분해야 한다. |
+| followsTheOperatingPlanAcrossFriendSeats(String, int)[11] | 수정 | D0 주공 바로 뒤 다리A프가 다리 KQJ8을 연결한다. 계획과 지정이 함께 바뀌어도 잡도록 A 지정과 이 배분의 성공을 확인한다. |
+| followsTheOperatingPlanAcrossFriendSeats(String, int)[12] | 수정 | D1 두 번째 응수자에게 다리A를 배정한 경우에도 솔로 바꾸지 않고 A를 지정해 완주하는지 본다. |
+| followsTheOperatingPlanAcrossFriendSeats(String, int)[13] | 수정 | D2 뒤에서 두 번째 다리A프가 일반 상위를 연결하므로 조커 위험만 보고 조커프로 바뀌지 않도록 지정을 직접 검사한다. |
+| followsTheOperatingPlanAcrossFriendSeats(String, int)[14] | 수정 | D3 막자리에서도 삽 AKQJ와 끌 AK만으로 솔을 택하지 않고 다리A를 지정해 성공하는지 본다. |
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[1] | 유지 | A0 바로 뒤 조커프가 삽K를 들었어도 주공 자력 순회가 끝난 9구까지 기다린다. |
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[2] | 유지 | A1 앞에 한 명이 있는 조커프가 다리 순회를 호출로 오인하지 않는지 본다. |
 | followsTheOperatingPlanAcrossFriendSeats(String, int)[3] | 유지 | A2 네 번째 자리 조커프도 다리 AKQJ 진행을 침범하지 않고 9구에 돕는다. |

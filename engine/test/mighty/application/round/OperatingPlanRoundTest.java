@@ -124,6 +124,9 @@ class OperatingPlanRoundTest {
     var selection =
         new RuleFriendPolicy().choose(new FriendView(new Seat(0), contract, own, buried));
     assertEquals(new CardFriend(plan.friend()), selection);
+    if (name.equals("D")) {
+      assertEquals(new CardFriend(CardParser.parse("DA")), selection);
+    }
     Map<Seat, List<Card>> hands = new LinkedHashMap<>();
     hands.put(new Seat(0), own);
     int offset = 0;
