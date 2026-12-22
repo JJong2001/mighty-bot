@@ -51,7 +51,9 @@ class FriendTrumpEntryAuditTest {
     var noLead=trick(1,0,2,"D5 D3 DA D8 D9");
     assertEquals(Optional.empty(),FriendTrumpEntryAudit.observe(RESULT,List.of(noLead)));
     var nt=new RoundResult(SELF,new Bid(15,Trump.NO_TRUMP),RESULT.friend(),RESULT.captured(),0);
-    assertEquals(Optional.empty(),FriendTrumpEntryAudit.observe(nt,List.of(noLead)));
+    var first = trick(1, 0, 1, "D5 DA D7 D8 D9");
+    var returned = trick(2, 1, 0, "H3 H5 H6 H7 SA");
+    assertEquals(Optional.empty(), FriendTrumpEntryAudit.observe(nt, List.of(first, returned)));
   }
 
   @Test

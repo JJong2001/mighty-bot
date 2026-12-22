@@ -37,7 +37,8 @@ class TrumpInsuranceComparisonTest {
 
   @Test void aTrueAlternateRunStaysAvailableAtSeventeenAndCleanMainAtNineteen() {
     var seventeen = CardParser.parseList("SA S8 HA HK HQ HJ DA C9 CA JK C2 D2 D3");
-    var candidate = plan(NT17, "C2 D2 D3");
+    var candidate = new PreparationPlan(NT17, CardParser.parseList("C2 D2 D3"),
+        new CardFriend(CardParser.parse("CK")), "test");
     var evidence = TrumpInsuranceComparison.analyze(CLUB, seventeen, candidate);
     assertEquals(Suit.HEART, evidence.main().suit());
     assertEquals(4, evidence.main().cards().topRun());
@@ -45,14 +46,15 @@ class TrumpInsuranceComparisonTest {
 
     var nineteen = CardParser.parseList("SA SK SQ HA HK HQ HJ H10 DA JK C2 C3 D2");
     assertFalse(NoTrumpRebidRisk.requiresPreparedConfirmation(HEART, nineteen,
-        plan(NT19, "C2 C3 D2")));
+        new PreparationPlan(NT19, CardParser.parseList("C2 C3 D2"),
+            mighty.game.friend.SpecialFriend.NONE, "test")));
   }
 
   @Test void plannedMainYieldRecoveredByFriendDoesNotCountAsCollapse() {
     var decl = new Seat(0);
     var fr = new Seat(1);
     var result = new RoundResult(decl, NT19, Optional.of(fr),
-        Map.of(decl, 12, fr, 3, new Seat(2), 5, new Seat(3), 0, new Seat(4), 0), 0);
+        Map.of(decl, 11, fr, 3, new Seat(2), 5, new Seat(3), 0, new Seat(4), 0), 1);
     var history = List.of(
         new PublicTrick(new TrickNumber(1),
             List.of(p(0,"H4"),p(1,"H2"),p(2,"HK"),p(3,"H3"),p(4,"H5")),new Seat(2)),
@@ -64,7 +66,7 @@ class TrumpInsuranceComparisonTest {
             List.of(p(1,"H7"),p(2,"H9"),p(3,"HJ"),p(4,"H6"),p(0,"HA")),decl),
         new PublicTrick(new TrickNumber(5),
             List.of(p(0,"H10"),p(1,"C2"),p(2,"C3"),p(3,"C4"),p(4,"C5")),decl));
-    var prep = new PreparationPlan(NT19, CardParser.parseList("D5 D6 D7"),
+    var prep = new PreparationPlan(NT19, CardParser.parseList("D5 D6 HQ"),
         new CardFriend(CardParser.parse("DA")), "", Optional.of((StandardCard) CardParser.parse("H4")));
     var audit = TrumpInsuranceComparison.audit(result, history, Suit.HEART, prep,
         CardParser.parseList("H4 H8 HA H10 D2 D8 DJ SA SK SQ"));

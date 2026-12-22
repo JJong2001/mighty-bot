@@ -13,7 +13,8 @@ class PreparedEndingPreferenceTest {
             32, new PreparedRoundEvaluator.Outcome(-40, false, -40, Optional.of(true)));
     assertFalse(
         PreparedRoundEvaluator.prefersEnding(
-            bankrupt, Collections.nCopies(32, outcome(-40, false))));
+            bankrupt, Collections.nCopies(32,
+                new PreparedRoundEvaluator.Outcome(-40, false, -40, Optional.of(false)))));
   }
 
   private PreparedRoundEvaluator.Outcome outcome(int payment, boolean end) {
@@ -48,7 +49,7 @@ class PreparedEndingPreferenceTest {
   @Test
   void largerPossibleLossBlocksTheEndingPreference() {
     var gamble = new ArrayList<>(Collections.nCopies(32, outcome(50, true)));
-    gamble.set(0, outcome(-100, false));
+    gamble.set(0, new PreparedRoundEvaluator.Outcome(-100, false, -100, Optional.of(false)));
     assertFalse(
         PreparedRoundEvaluator.prefersEnding(gamble, Collections.nCopies(32, outcome(70, false))));
   }
