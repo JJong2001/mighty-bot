@@ -31,8 +31,8 @@ class PersonalStrategyDefaultsTest {
     }
   }
 
-  @Test void legacyD20StaysOffAndCanBeOverridden() {
-    var keys = List.of(PersonalStrategyDefaults.D20);
+  @Test void newResearchAndLegacyD20StayOffAndCanBeOverridden() {
+    var keys = List.of(PersonalStrategyDefaults.D20, "mighty.experimental.noTrumpOrdinaryRaiseProof", "mighty.experimental.weakNoTrumpRecoveryAlternatives");
     var prior = new java.util.HashMap<String, String>();
     for (var key : keys) { prior.put(key, System.getProperty(key)); System.clearProperty(key); }
     try {
