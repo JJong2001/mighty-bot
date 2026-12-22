@@ -31,6 +31,7 @@ class BaselinePreparationTest {
           new BaselineDiscardPolicy()
               .choose(new DiscardView(new Seat(0), new Bid(13, trump), cards));
       assertEquals(3, discarded.size());
+      assertEquals(3, java.util.Set.copyOf(discarded).size());
       assertTrue(cards.containsAll(discarded));
       assertFalse(discarded.contains(Rules.mighty(trump)));
       assertFalse(discarded.contains(Joker.INSTANCE));
