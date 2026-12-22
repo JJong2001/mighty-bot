@@ -42,8 +42,8 @@ class AuctionDealWeightsTest {
 
   @Test
   void ignoresOwnBidsPassesAndLowOffersAndAvoidsCountingOneBidderTwice() {
-    var none = AuctionDealWeights.from(List.of(offer(SELF, 20, Trump.HEART),
-        new PublicBid(OTHER, BidPass.INSTANCE), offer(THIRD, 14, Trump.DIAMOND)), SELF);
+    var none = AuctionDealWeights.from(List.of(offer(THIRD, 14, Trump.DIAMOND),
+        offer(SELF, 15, Trump.HEART), new PublicBid(OTHER, BidPass.INSTANCE)), SELF);
     assertFalse(none.hasEvidence());
     assertEquals(1.0, none.weight(Map.of()));
 
@@ -58,7 +58,7 @@ class AuctionDealWeightsTest {
   @Test
   void bankNormalizesKeepsPositiveSupportAndShrinksConcentratedEvidence() {
     var evidence = AuctionDealWeights.from(List.of(offer(OTHER, 17, Trump.HEART),
-        offer(THIRD, 17, Trump.DIAMOND)), SELF);
+        offer(THIRD, 18, Trump.DIAMOND)), SELF);
     var high = Map.of(OTHER, CardParser.parseList("HA HK HQ HJ H10 H2 SA JK C6 C7"),
         THIRD, CardParser.parseList("DA DK DQ DJ D10 D2 CA CK S6 S7"));
     var low = Map.of(OTHER, CardParser.parseList("C2 C3 C4 C5 C6 C7 C8 C9 CJ CQ"),
