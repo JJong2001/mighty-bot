@@ -1515,8 +1515,8 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("반환할 기루 경로가 없는 친구의 반복 사이드는 A보다 마이티를 사용한다")
-  void declarerUsesMightyOnRepeatedSideReturn() {
+  @DisplayName("막자리 주공은 트A로 확정 승리하고 마이티를 남긴다")
+  void declarerUsesOrdinaryAceOnRepeatedSideReturn() {
     var first = row(1, Trump.SPADE, p(0, "HK"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
     var second = row(2, Trump.SPADE, p(0, "S2"), p(1, "JK"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
     View v =
@@ -1531,7 +1531,7 @@ class OperatingPlanTest {
             new RevealedFriend(new Seat(1)),
             List.of(first, second),
             List.of(p(1, "H6"), p(2, "HJ"), p(3, "H7"), p(4, "H8")));
-    assertEquals(card("DA"), policy.choose(v).card());
+    assertEquals(card("HA"), policy.choose(v).card());
   }
 
   @Test
