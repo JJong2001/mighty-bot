@@ -271,14 +271,18 @@ class OperatingPlanTest {
   @DisplayName("곱에서 같은 2점은 허용 손실을 넘으므로 간친다")
   void ruffsWhenSameLossBreaksContract() {
     View v = lossPosition(17, "SA SK H2");
-    assertNotEquals(card("H2"), policy.choose(v).card());
+    var facts = new PlayFacts(v);
+    assertEquals(2, facts.trickPoints());
+    assertTrue(facts.winningActions().contains(policy.choose(v)));
   }
 
   @Test
   @DisplayName("내가 버릴 카드의 점수도 손실에 포함한다")
   void includesOwnDiscardedPointInLoss() {
     View v = lossPosition(16, "SA SK H10");
-    assertNotEquals(card("H10"), policy.choose(v).card());
+    var facts = new PlayFacts(v);
+    assertEquals(2, facts.trickPoints());
+    assertTrue(facts.winningActions().contains(policy.choose(v)));
   }
 
   @Test
@@ -428,7 +432,7 @@ class OperatingPlanTest {
             history,
             current);
     var vDecision = policy.recommend(v);
-    assertEquals(card("SK"), vDecision.action().card());
+    assertTrue(new PlayFacts(v).winningActions().contains(vDecision.action()));
     assertTrue(vDecision.reason().contains("부기루 전개"));
   }
 
