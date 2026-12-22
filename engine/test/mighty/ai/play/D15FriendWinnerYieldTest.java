@@ -63,6 +63,57 @@ class D15FriendWinnerYieldTest {
     });
   }
 
+  @Test void refinementKeepsExistingOrdinaryYieldInReferenceDeal() {
+    var award = new mighty.game.bidding.Bid(16, NT);
+    var first = row(1,NT,p(0,"C3"),p(1,"C9"),p(2,"CK"),p(3,"CQ"),p(4,"C2"));
+    // Swap the buried and received cards to use the fixture's fixed-kitty mechanism;
+    // final hand and burial preserve the original public/play state.
+    var normalized = replay(award, award, SpecialFriend.FIRST_TRICK,
+        List.of("C7 JK CA C6 C3 SA C8 H6 C5 CJ","S2 S8 C9 S7 S10 S6 H4 DJ C10 HJ",
+            "CK DQ D2 DA D4 SK D7 H10 H8 H2","H3 D6 H9 D9 S9 HA SJ CQ SQ D8",
+            "HK D5 C2 DK D10 C4 D3 S3 H7 S4"),
+        "HQ S5 H5", List.of(first), List.of(p(2,"DA"),p(3,"D6"),p(4,"D3")));
+    var oldR=System.getProperty(NoTrumpFriendWinnerYield.REFINED);
+    var oldD=System.getProperty(YIELD);
+    try {
+      System.clearProperty(NoTrumpFriendWinnerYield.REFINED);
+      System.clearProperty(YIELD);
+      var policy=new RulePlayPolicy();
+      var live=policy.choose(normalized);
+      var cheap=policy.chooseForContractTrial(normalized);
+      var facts=new PlayFacts(normalized);
+      assertTrue(facts.passingActions(facts.legalActions()).contains(live));
+      assertTrue(facts.passingActions(facts.legalActions()).contains(cheap));
+      System.setProperty(YIELD,"true");
+      assertBoth(normalized,"C5");
+      System.setProperty(NoTrumpFriendWinnerYield.REFINED,"true");
+      assertEquals(live,policy.choose(normalized));
+      assertEquals(cheap,policy.chooseForContractTrial(normalized));
+    } finally {
+      restore(NoTrumpFriendWinnerYield.REFINED,oldR); restore(YIELD,oldD);
+    }
+  }
+
+
+  @Test void refinementAvoidsActualCoverWithoutTradingAProvenMaster() {
+    var v=at(OWN,List.of(entry()),p(3,"CK"),p(4,"H6"));
+    var facts=new PlayFacts(v);
+    var legal=facts.legalActions();
+    var proposed=new PlayDecision(legal.stream().filter(a -> a.card().equals(card("SA")))
+        .findFirst().orElseThrow(),"attempted cover");
+    assertEquals(card("C4"),NoTrumpFriendWinnerYield.refine(v,facts,legal,() -> proposed)
+        .action().card());
+
+    var master=view(0,0,NT,16,"SA SK S9 HA H4 CA D6 D7 JK",BURIED,
+        SpecialFriend.FIRST_TRICK,new RevealedFriend(new Seat(3)),List.of(entry()),
+        List.of(p(3,"CK"),p(4,"H6")));
+    var mf=new PlayFacts(master);
+    var cover=new PlayDecision(mf.legalActions().stream().filter(a -> a.card().equals(card("SA")))
+        .findFirst().orElseThrow(),"only master can follow suit");
+    assertSame(cover,NoTrumpFriendWinnerYield.refine(master,mf,mf.legalActions(),() -> cover));
+  }
+
+
   private static mighty.game.trick.PublicTrick entry(){
     return row(1,NT,p(0,"C3"),p(1,"D5"),p(2,"C7"),p(3,"CQ"),p(4,"C8"));
   }

@@ -16,10 +16,30 @@ import mighty.model.Trump;
 /** D15: allow a publicly secured friend trick to stand without spending a master. */
 final class NoTrumpFriendWinnerYield {
   static final String OPTION = "mighty.experimental.declarerFriendWinnerYield";
+  static final String REFINED = "mighty.experimental.declarerFriendWinnerYieldRefined";
   private NoTrumpFriendWinnerYield() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+    return Boolean.getBoolean(OPTION) ? candidate(view, facts, legal, false) : Optional.empty();
+  }
+
+  static PlayDecision refine(View view, PlayFacts facts, List<Action> legal,
+                             java.util.function.Supplier<PlayDecision> usual) {
+    var proposed = candidate(view, facts, legal, true);
+    var original = usual.get();
+    if (proposed.isEmpty() || !facts.winningActions().contains(original.action())) return original;
+    return TurnTrace.changed(view, "D15-R secured friend yield", original,
+        proposed.orElseThrow());
+  }
+
+  private static boolean ordinary(Action action) {
+    return action instanceof StandardPlay p && !p.call()
+        && !p.card().equals(Rules.mighty(Trump.NO_TRUMP));
+  }
+
+  private static Optional<PlayDecision> candidate(View view, PlayFacts facts, List<Action> legal,
+                                                  boolean preserveWinners) {
+    if (view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || view.trick().isEmpty())
       return Optional.empty();
     var friend = facts.teams().friendSeat();
@@ -45,7 +65,8 @@ final class NoTrumpFriendWinnerYield {
     // Keep established winners. Among ordinary non-winners, transfer points
     // safely; among equivalent zero-point cards prefer retaining the rank.
     return facts.passingActions(legal).stream()
-        .filter(a -> a instanceof StandardPlay p && !p.call() && !p.card().equals(mighty))
+        .filter(NoTrumpFriendWinnerYield::ordinary)
+        .filter(a -> !preserveWinners || !facts.isSuitTop(a.card()))
         .min(Comparator.<Action>comparingInt(a -> facts.isSuitTop(a.card()) ? 1 : 0)
             .thenComparingInt(a -> -a.card().points())
             .thenComparingInt(a -> ((StandardCard)a.card()).rank().value()))

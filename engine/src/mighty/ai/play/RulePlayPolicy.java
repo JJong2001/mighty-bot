@@ -139,8 +139,16 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision compareScoreOpportunity(View view, PlayFacts facts, List<Action> legal) {
+    if (Boolean.getBoolean(NoTrumpFriendWinnerYield.REFINED)) {
+      return NoTrumpFriendWinnerYield.refine(view, facts, legal,
+          () -> compareScoreOpportunityCore(view, facts, legal));
+    }
     var yield = NoTrumpFriendWinnerYield.choose(view, facts, legal);
     if (yield.isPresent()) return yield.orElseThrow();
+    return compareScoreOpportunityCore(view, facts, legal);
+  }
+
+  private PlayDecision compareScoreOpportunityCore(View view, PlayFacts facts, List<Action> legal) {
     var unblock = FriendStrategy.unblock(view, facts, legal);
     if (unblock.isPresent()) return unblock.get();
     var draw = MightyDrawPlay.choose(view, facts, legal);
@@ -171,6 +179,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (run.isPresent()) return run.get();
     var rotation = NoTrumpMightyRotation.choose(view, facts, legal);
     if (rotation.isPresent()) return rotation.orElseThrow();
+    var directedRotation = NoTrumpMightyJokerRotation.choose(view, facts, legal);
+    if (directedRotation.isPresent()) return directedRotation.orElseThrow();
     var recoveryWithMainToDevelop = NoTrumpFriendReturnRecovery.choose(view, facts, legal);
     if (recoveryWithMainToDevelop.isPresent()) return recoveryWithMainToDevelop.get();
     if (view.role() == Role.DECLARER && !view.trick().isEmpty()
@@ -318,8 +328,15 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision fastDecision(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
-    return NoTrumpFriendWinnerYield.choose(view, facts, legal)
-        .or(() -> FriendStrategy.unblock(view, facts, legal))
+    if (Boolean.getBoolean(NoTrumpFriendWinnerYield.REFINED)) {
+      return NoTrumpFriendWinnerYield.refine(view, facts, legal,
+          () -> fastDecisionCore(view, facts, legal, planOpposition));
+    }
+    return NoTrumpFriendWinnerYield.choose(view, facts, legal).orElseGet(() -> fastDecisionCore(view, facts, legal, planOpposition));
+  }
+
+  private PlayDecision fastDecisionCore(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
+    return FriendStrategy.unblock(view, facts, legal)
         .or(() -> MightyDrawPlay.choose(view, facts, legal))
         .or(() -> MightyDrawJokerPlay.choose(view, facts, legal))
         .or(() -> NoTrumpMidTossPlay.choose(view, facts, legal))
@@ -333,6 +350,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
         .or(() -> NoTrumpMightyRotation.choose(view, facts, legal))
+        .or(() -> NoTrumpMightyJokerRotation.choose(view, facts, legal))
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
@@ -501,6 +519,7 @@ public final class RulePlayPolicy implements PlayPolicy {
         .or(() -> finishNoTrumpRun(view, facts, legal))
         .or(() -> preparedOpening(view, legal))
         .or(() -> NoTrumpMightyRotation.choose(view, facts, legal))
+        .or(() -> NoTrumpMightyJokerRotation.choose(view, facts, legal))
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
