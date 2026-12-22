@@ -1,0 +1,2146 @@
+{
+  "ordinals": 24,
+  "failed": [],
+  "groups": {
+    "sampled-prep/live/all": [
+      {
+        "label": "BASE",
+        "games": 20,
+        "mean": 9.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 20,
+        "mean": 9.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 20,
+        "mean": 9.5,
+        "makes": 9,
+        "paired": [
+          20,
+          -0.2,
+          -0.6185999999999998,
+          0.21859999999999985
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 20,
+        "mean": 10.3,
+        "makes": 9,
+        "paired": [
+          20,
+          0.6,
+          -0.6558000000000007,
+          1.8558000000000008
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 20,
+        "mean": 9.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 20,
+        "mean": 10.1,
+        "makes": 9,
+        "paired": [
+          20,
+          0.4,
+          -0.9444679667750399,
+          1.7444679667750398
+        ],
+        "wins": 1,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 20,
+        "mean": 10.1,
+        "makes": 9,
+        "paired": [
+          20,
+          0.4,
+          -0.9444679667750399,
+          1.7444679667750398
+        ],
+        "wins": 1,
+        "losses": 1,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/live/trump": [
+      {
+        "label": "BASE",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/trial/all": [
+      {
+        "label": "BASE",
+        "games": 20,
+        "mean": 11.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 20,
+        "mean": 11.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 20,
+        "mean": 11.5,
+        "makes": 9,
+        "paired": [
+          20,
+          -0.2,
+          -0.6185999999999998,
+          0.21859999999999985
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 20,
+        "mean": 11.9,
+        "makes": 9,
+        "paired": [
+          20,
+          0.2,
+          -0.2185999999999999,
+          0.6185999999999999
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 20,
+        "mean": 11.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 20,
+        "mean": 11.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          -0.6073687165921017,
+          0.6073687165921017
+        ],
+        "wins": 1,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 20,
+        "mean": 11.7,
+        "makes": 9,
+        "paired": [
+          20,
+          0,
+          -0.6073687165921017,
+          0.6073687165921017
+        ],
+        "wins": 1,
+        "losses": 1,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/trial/trump": [
+      {
+        "label": "BASE",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 3,
+        "mean": -12.666666666666666,
+        "makes": 0,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/live/all": [
+      {
+        "label": "BASE",
+        "games": 12,
+        "mean": -10.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 12,
+        "mean": -10.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 12,
+        "mean": -8.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          2,
+          -2.402,
+          6.402
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 12,
+        "mean": -10.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 12,
+        "mean": -10.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 12,
+        "mean": -8.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          2,
+          -2.402,
+          6.402
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 12,
+        "mean": -8.666666666666666,
+        "makes": 2,
+        "paired": [
+          12,
+          2,
+          -2.402,
+          6.402
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/live/17NT": [
+      {
+        "label": "BASE",
+        "games": 7,
+        "mean": -13.714285714285714,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 7,
+        "mean": -13.714285714285714,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 7,
+        "mean": -10.285714285714286,
+        "makes": 1,
+        "paired": [
+          7,
+          3.4285714285714284,
+          -4.961142857142857,
+          11.818285714285715
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 7,
+        "mean": -13.714285714285714,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 7,
+        "mean": -13.714285714285714,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 7,
+        "mean": -10.285714285714286,
+        "makes": 1,
+        "paired": [
+          7,
+          3.4285714285714284,
+          -4.961142857142857,
+          11.818285714285715
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 7,
+        "mean": -10.285714285714286,
+        "makes": 1,
+        "paired": [
+          7,
+          3.4285714285714284,
+          -4.961142857142857,
+          11.818285714285715
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/live/17NT": [
+      {
+        "label": "BASE",
+        "games": 7,
+        "mean": 22.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 7,
+        "mean": 22.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 7,
+        "mean": 22.285714285714285,
+        "makes": 4,
+        "paired": [
+          7,
+          -0.5714285714285714,
+          -1.969714285714286,
+          0.8268571428571432
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 7,
+        "mean": 22.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 7,
+        "mean": 22.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 7,
+        "mean": 22.285714285714285,
+        "makes": 4,
+        "paired": [
+          7,
+          -0.5714285714285714,
+          -1.969714285714286,
+          0.8268571428571432
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 7,
+        "mean": 22.285714285714285,
+        "makes": 4,
+        "paired": [
+          7,
+          -0.5714285714285714,
+          -1.969714285714286,
+          0.8268571428571432
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/trial/all": [
+      {
+        "label": "BASE",
+        "games": 12,
+        "mean": -10,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 12,
+        "mean": -10,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 12,
+        "mean": -7.666666666666667,
+        "makes": 2,
+        "paired": [
+          12,
+          2.3333333333333335,
+          -2.802333333333334,
+          7.469000000000001
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 12,
+        "mean": -10,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 12,
+        "mean": -10,
+        "makes": 2,
+        "paired": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 12,
+        "mean": -7.666666666666667,
+        "makes": 2,
+        "paired": [
+          12,
+          2.3333333333333335,
+          -2.802333333333334,
+          7.469000000000001
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 12,
+        "mean": -7.666666666666667,
+        "makes": 2,
+        "paired": [
+          12,
+          2.3333333333333335,
+          -2.802333333333334,
+          7.469000000000001
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/trial/17NT": [
+      {
+        "label": "BASE",
+        "games": 7,
+        "mean": -12.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 7,
+        "mean": -12.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 7,
+        "mean": -8.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          4,
+          -5.788,
+          13.788
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 7,
+        "mean": -12.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 7,
+        "mean": -12.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 7,
+        "mean": -8.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          4,
+          -5.788,
+          13.788
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 7,
+        "mean": -8.571428571428571,
+        "makes": 1,
+        "paired": [
+          7,
+          4,
+          -5.788,
+          13.788
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/trial/17NT": [
+      {
+        "label": "BASE",
+        "games": 7,
+        "mean": 27.428571428571427,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 7,
+        "mean": 27.428571428571427,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 7,
+        "mean": 26.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          -0.5714285714285714,
+          -1.969714285714286,
+          0.8268571428571432
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 7,
+        "mean": 27.428571428571427,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 7,
+        "mean": 27.428571428571427,
+        "makes": 4,
+        "paired": [
+          7,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 7,
+        "mean": 26.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          -0.5714285714285714,
+          -1.969714285714286,
+          0.8268571428571432
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 7,
+        "mean": 26.857142857142858,
+        "makes": 4,
+        "paired": [
+          7,
+          -0.5714285714285714,
+          -1.969714285714286,
+          0.8268571428571432
+        ],
+        "wins": 0,
+        "losses": 1,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/live/conditional": [
+      {
+        "label": "BASE",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/live/conditional": [
+      {
+        "label": "BASE",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/trial/conditional": [
+      {
+        "label": "BASE",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 2,
+        "mean": -10,
+        "makes": 0,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/trial/conditional": [
+      {
+        "label": "BASE",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 2,
+        "mean": -28,
+        "makes": 1,
+        "paired": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/live/15trump": [
+      {
+        "label": "BASE",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/trial/15trump": [
+      {
+        "label": "BASE",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 5,
+        "mean": 6,
+        "makes": 3,
+        "paired": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/live/16NT": [
+      {
+        "label": "BASE",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/live/16NT": [
+      {
+        "label": "BASE",
+        "games": 3,
+        "mean": 32.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 3,
+        "mean": 32.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 3,
+        "mean": 32.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 3,
+        "mean": 36.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          4,
+          -13.212,
+          21.212
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 3,
+        "mean": 32.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 3,
+        "mean": 36.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          4,
+          -13.212,
+          21.212
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 3,
+        "mean": 36.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          4,
+          -13.212,
+          21.212
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "fixed/trial/16NT": [
+      {
+        "label": "BASE",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 3,
+        "mean": -4,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ],
+    "sampled-prep/trial/16NT": [
+      {
+        "label": "BASE",
+        "games": 3,
+        "mean": 35.333333333333336,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D15R",
+        "games": 3,
+        "mean": 35.333333333333336,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D08R2",
+        "games": 3,
+        "mean": 35.333333333333336,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D16",
+        "games": 3,
+        "mean": 36.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          1.3333333333333333,
+          -4.404000000000001,
+          7.070666666666667
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "D17",
+        "games": 3,
+        "mean": 35.333333333333336,
+        "makes": 1,
+        "paired": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO",
+        "games": 3,
+        "mean": 36.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          1.3333333333333333,
+          -4.404000000000001,
+          7.070666666666667
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      },
+      {
+        "label": "COMBO_B08R",
+        "games": 3,
+        "mean": 36.666666666666664,
+        "makes": 1,
+        "paired": [
+          3,
+          1.3333333333333333,
+          -4.404000000000001,
+          7.070666666666667
+        ],
+        "wins": 1,
+        "losses": 0,
+        "preparationChanges": 0
+      }
+    ]
+  }
+}
