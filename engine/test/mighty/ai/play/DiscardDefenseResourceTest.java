@@ -158,8 +158,8 @@ class DiscardDefenseResourceTest {
         List.of(row(1, Trump.HEART, p(0, "C2"), p(1, "SA"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
     for (String[] shape :
         List.of(
-            new String[] {"DK D2 S10 SJ SQ C10 CJ CQ H2", "D2", "4"},
-            new String[] {"DK D2 D3 SJ SQ C10 CJ CQ H2", "D2", "0"})) {
+            new String[] {"DK D2 H3 H4 H5 C10 CJ CQ H2", "D2", "4"},
+            new String[] {"DK D2 D3 H4 H5 C10 CJ CQ H2", "D2", "0"})) {
       var v =
           view(
               4,
