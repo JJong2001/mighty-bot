@@ -1,0 +1,210 @@
+{
+  "defaultPort": true,
+  "port": 18743,
+  "bridgeSha256": "87632894da3285f31e67e738e273490eb0a2e60ea61a63bfa605188921aee47c",
+  "health": {
+    "asyncDecisions": true,
+    "buildSha256": "87632894da3285f31e67e738e273490eb0a2e60ea61a63bfa605188921aee47c",
+    "engineVersion": "1.0.4",
+    "ok": true,
+    "policy": "rule",
+    "service": "mighty-bot-bridge",
+    "strategyOptions": {
+      "mighty.ai.promotionFriend": true,
+      "mighty.experimental.auctionPosterior": true,
+      "mighty.experimental.auctionPosteriorHybrid": true,
+      "mighty.experimental.cacheCompletedRiskProofs": false,
+      "mighty.experimental.contextualAuction": true,
+      "mighty.experimental.declarerEarlyLossTiming": true,
+      "mighty.experimental.declarerFriendWinnerYield": false,
+      "mighty.experimental.declarerFriendWinnerYieldRefined": true,
+      "mighty.experimental.declarerJokerManagement": false,
+      "mighty.experimental.declarerMightyJokerRotation": true,
+      "mighty.experimental.declarerMightyRotation": false,
+      "mighty.experimental.declarerNoTrumpSideLoss": true,
+      "mighty.experimental.declarerOrderedFullReturn": false,
+      "mighty.experimental.friendEntryPlanning": false,
+      "mighty.experimental.friendFullAwardReturn": true,
+      "mighty.experimental.friendJokerManagement": false,
+      "mighty.experimental.friendOrderedFullReturn": false,
+      "mighty.experimental.jointContractPlanning": false,
+      "mighty.experimental.noTrumpDeficitHonorFriend": false,
+      "mighty.experimental.noTrumpJokerFriendTiming": true,
+      "mighty.experimental.noTrumpJokerOpeningWinnerRequired": true,
+      "mighty.experimental.noTrumpJokerOrdinaryReturn": true,
+      "mighty.experimental.noTrumpJokerReturnSignal": false,
+      "mighty.experimental.noTrumpLongMainFullReturn": true,
+      "mighty.experimental.noTrumpMidToss": true,
+      "mighty.experimental.noTrumpMidTossFriend": true,
+      "mighty.experimental.noTrumpNamedAcePromotion": false,
+      "mighty.experimental.noTrumpOpeningHonorSignal": false,
+      "mighty.experimental.noTrumpRebidPaths": false,
+      "mighty.experimental.noTrumpRebidPriority": true,
+      "mighty.experimental.noTrumpRebidRevised": false,
+      "mighty.experimental.openingFriendDevelopment": true,
+      "mighty.experimental.oppositionAttackRefresh": true,
+      "mighty.experimental.oppositionDefenseDeadline": false,
+      "mighty.experimental.oppositionForecast": true,
+      "mighty.experimental.oppositionGuardHandoff": true,
+      "mighty.experimental.oppositionJokerManagement": false,
+      "mighty.experimental.oppositionResidualSuit": false,
+      "mighty.experimental.oppositionSuitSharing": false,
+      "mighty.experimental.preserveOperationalBurials": false,
+      "mighty.experimental.sharedPreparationDeadline": false,
+      "mighty.experimental.splitFifteenEntry": true,
+      "mighty.experimental.trialJokerRecovery": false,
+      "mighty.experimental.trumpJokerFriendWaitForCall": true,
+      "mighty.experimental.weakNoTrumpRuffAlternative": false
+    },
+    "version": 1
+  },
+  "bid": {
+    "bidCeilings": [
+      {
+        "points": 17,
+        "trump": "D"
+      },
+      {
+        "points": 15,
+        "trump": "N"
+      }
+    ],
+    "points": 16,
+    "requestId": "6322fadc-ba99-4f30-bcc4-c9698dc0c57f",
+    "trump": "N",
+    "type": "bid"
+  },
+  "wait": {
+    "card": "H2",
+    "jokerCall": false,
+    "reason": "F01: save the Joker until the declarer's lead asks for help.",
+    "requestId": "a5db0312-8523-491f-aee3-0eef8507577a",
+    "type": "play"
+  },
+  "answer": {
+    "card": "JK",
+    "jokerCall": false,
+    "reason": "F01: answer the declarer's public lead with the Joker.",
+    "requestId": "3fe9aa4a-f213-44a0-939c-458c1d3f27dc",
+    "type": "play"
+  },
+  "friend": {
+    "friend": "SA",
+    "requestId": "1c03a67f-6e9c-48db-8f51-f2a279eca790",
+    "type": "friend"
+  },
+  "earlyLoss": {
+    "card": "D2",
+    "jokerCall": false,
+    "reason": "D18: last loose card before point concentration; 16 public-compatible deals, delayed minus early defensive exposure=18, current ceiling=4, budget=4, paired chip gain=20/6",
+    "requestId": "3c4829b6-2691-4528-bf8f-f81cbe2ca209",
+    "type": "play"
+  },
+  "b09MightyOpening": {
+    "card": "DK",
+    "jokerCall": false,
+    "reason": "준비 계획의 초구 카드로 지정 프렌드를 찾습니다.",
+    "requestId": "9ba2012d-555c-432b-b247-bb476b9b33b3",
+    "type": "play"
+  },
+  "noDonate": {
+    "card": "C8",
+    "jokerCall": false,
+    "reason": "뒤 상위에 질 점수를 추가하지 않고 점수의 보호 물패와 주공 운영 문양을 구분해 따릅니다. 제출 후 문양 받침과 이후 간 기회를 비교해 수비를 보존합니다.",
+    "requestId": "153ad943-c9d1-4fc9-8159-482d0d5ab622",
+    "type": "play"
+  },
+  "d19Friend": {
+    "friend": "JK",
+    "requestId": "299b62bf-969b-4348-8af6-01bf884c209f",
+    "type": "friend"
+  },
+  "d19Opening": {
+    "card": "H4",
+    "jokerCall": false,
+    "reason": "준비 계획의 초구 카드로 지정 프렌드를 찾습니다.",
+    "requestId": "8de5f3b8-1f2e-43b2-a7d3-86ac10451966",
+    "type": "play"
+  },
+  "sideReturnAttempts": [
+    {
+      "discard": {
+        "cards": [
+          "C2",
+          "D2",
+          "D5"
+        ],
+        "declarations": [
+          {
+            "points": 20,
+            "trump": "H"
+          },
+          {
+            "points": 20,
+            "trump": "N"
+          }
+        ],
+        "plannedContract": {
+          "points": 20,
+          "trump": "N"
+        },
+        "requestId": "63ad0516-b420-4d2e-a390-61f3d7b41c06",
+        "type": "discard"
+      },
+      "elapsedMs": 3425
+    }
+  ],
+  "sideReturn": {
+    "discard": {
+      "cards": [
+        "C2",
+        "D2",
+        "D5"
+      ],
+      "declarations": [
+        {
+          "points": 20,
+          "trump": "H"
+        },
+        {
+          "points": 20,
+          "trump": "N"
+        }
+      ],
+      "plannedContract": {
+        "points": 20,
+        "trump": "N"
+      },
+      "requestId": "63ad0516-b420-4d2e-a390-61f3d7b41c06",
+      "type": "discard"
+    },
+    "history": [
+      {
+        "trump": "H",
+        "points": 17
+      },
+      {
+        "points": 20,
+        "trump": "H"
+      },
+      {
+        "points": 20,
+        "trump": "N"
+      }
+    ],
+    "friend": {
+      "friend": "FIRST",
+      "requestId": "7105afad-d5ab-45bf-8d1b-83b54d5d15e0",
+      "type": "friend"
+    },
+    "opening": {
+      "card": "S2",
+      "jokerCall": false,
+      "reason": "초구 프렌드로 사이드 상위를 빼는 준비 계획을 실행합니다.",
+      "requestId": "db9096d1-affa-4f3d-abcc-240d1aa1d627",
+      "type": "play"
+    }
+  },
+  "zipSha256": "906d702ec21e68b01bc3adcfe079d46c9e134286e133c4e888ec761f9b96ad09",
+  "zipBytes": 16302988
+}
