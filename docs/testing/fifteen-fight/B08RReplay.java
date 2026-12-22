@@ -46,6 +46,7 @@ public final class B08RReplay {
   }
   private static void mode(String arm, Seat actor) {
     final boolean me = ME.equals(actor);
+    System.setProperty(NoTrumpRebidRevised.PRIORITY, Boolean.toString(me && arm.equals("R2")));
     System.setProperty(NoTrumpRebidPaths.PROPERTY, Boolean.toString(me && arm.equals("B")));
     System.setProperty("mighty.experimental.noTrumpRebidRevised",
         Boolean.toString(me && (arm.equals("C") || arm.equals("E"))));
@@ -244,7 +245,7 @@ public final class B08RReplay {
     }
     int fresh = Integer.parseInt(args[2]), budget = Integer.parseInt(args[3]);
     var arms = List.of(args[4].split(","));
-    if (!Set.of("A","B","C","D","E","F","P0","KEEP","CONVERT","DIRECT").containsAll(arms)) throw new IllegalArgumentException(args[4]);
+    if (!Set.of("R2","A","B","C","D","E","F","P0","KEEP","CONVERT","DIRECT").containsAll(arms)) throw new IllegalArgumentException(args[4]);
     var wanted = Set.of(args[5].split(","));
     var recorded = new HashMap<String,String[]>();
     if (args.length>6) for (var line : Files.readAllLines(Path.of(args[6]))) {

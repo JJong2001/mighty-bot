@@ -99,7 +99,7 @@ final class AuctionContinuation {
     return lightPolicy(focus, RuleBiddingPolicy::openingRoll);
   }
 
-  private static Function<BiddingView, BiddingAction> lightPolicy(
+  static Function<BiddingView, BiddingAction> lightPolicy(
       Seat focus, java.util.function.ToIntFunction<BiddingView> roll) {
     Map<List<Card>, EarlyAuctionPlan.HandPlan> early = new HashMap<>();
     Map<List<Card>, List<BidAssessment>> full = new HashMap<>();

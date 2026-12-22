@@ -35,7 +35,7 @@ public final class PersonalStrategyDefaults {
     options.computeIfPresent(PREFIX + "oppositionAttackRefresh",
         (key, requested) -> requested && options.get(PREFIX + "oppositionForecast"));
     for (var name : new String[] {
-        "noTrumpRebidRevised", "noTrumpRebidPaths", "declarerFriendWinnerYield",
+        "noTrumpRebidPriority", "noTrumpRebidRevised", "noTrumpRebidPaths", "declarerFriendWinnerYield",
         "declarerMightyRotation", "trialJokerRecovery", "declarerJokerManagement",
         "friendJokerManagement", "oppositionJokerManagement", "noTrumpDeficitHonorFriend",
         "friendOrderedFullReturn", "declarerOrderedFullReturn", "noTrumpOpeningHonorSignal",

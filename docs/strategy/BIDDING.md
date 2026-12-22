@@ -84,3 +84,8 @@ screen of common deals. A supplemental 16 must clear both pass and the best
 ordinary route on those same deals, without an observed main-suit collapse
 causing a backrun. An interrupted prefix keeps the established action. This
 does not change the personal 14/15 opening split or preparation after award.
+## B08-R2 개인판 첫 재입찰 실험
+
+내 첫 선언이 15노이고 상대가 16기루로 밟은 5인전에서만 적용한다. 자기 10장과 공개 이력으로 기존 B08-R의 자격 및 선점 판정을 재사용한다. 자격이 있으면 16노, 선점 판정이면 주력 17기루를 합법 후보 안에서 우선한다. 미달이나 범위 밖이면 기존 정책에 맡긴다. 이후 경쟁과 바닥 전환은 별도 판단이다. 상대 성향에 따라 내 정책을 바꾸지 않는다.
+
+기본 OFF인 mighty.experimental.noTrumpRebidPriority로 분리했다. 16개 검토 패의 첫 행동 재현과 새 배분의 경량 정산은 [B08-R2 파일럿](../testing/fifteen-fight/b08r2-pilot.md) 참고. 독립 손패에서의 손실 허용 범위와 후속 경쟁은 미확정이다.

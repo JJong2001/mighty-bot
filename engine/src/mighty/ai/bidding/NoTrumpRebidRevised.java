@@ -21,6 +21,18 @@ import mighty.model.Trump;
 /** B08-R: keep the auction action and the possible contract after award separate. */
 public final class NoTrumpRebidRevised {
   public static final String PROPERTY = "mighty.experimental.noTrumpRebidRevised";
+  public static final String PRIORITY = "mighty.experimental.noTrumpRebidPriority";
+
+  // B08-R2 changes only the first response. Later competition and preparation
+  // deliberately use the caller's existing profile, including the B08-R switch.
+  static Optional<BidOffer> priorityResponse(BiddingView view, PublicBid standing, List<BidOffer> legal) {
+    if (!Boolean.getBoolean(PRIORITY) || !(standing.action() instanceof BidOffer offer)
+        || offer.bid().points() != 16) return Optional.empty();
+    return assessDecision(view, standing).filter(Assessment::eligible)
+        .map(a -> new BidOffer(a.preemption() ? conversion(a) : SIXTEEN))
+        .filter(legal::contains);
+  }
+
   static final Bid SIXTEEN = new Bid(16, Trump.NO_TRUMP);
   private static final Bid FIFTEEN = new Bid(15, Trump.NO_TRUMP);
 
@@ -146,7 +158,11 @@ public final class NoTrumpRebidRevised {
   }
 
   static Optional<Assessment> atDecision(BiddingView view, PublicBid standing) {
-    if (!enabled() || view.hand().size() != 10 || standing.seat().equals(view.self())
+    return enabled() ? assessDecision(view, standing) : Optional.empty();
+  }
+
+  private static Optional<Assessment> assessDecision(BiddingView view, PublicBid standing) {
+    if (view.hand().size() != 10 || standing.seat().equals(view.self())
         || view.bidding().participants().format() != DealFormat.FIVE_PLAYER_OPENING
         || !(standing.action() instanceof BidOffer rival)
         || rival.bid().trump() == Trump.NO_TRUMP || rival.bid().points() < 16

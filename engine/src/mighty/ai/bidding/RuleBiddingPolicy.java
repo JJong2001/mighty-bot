@@ -336,6 +336,13 @@ public final class RuleBiddingPolicy implements BiddingPolicy {
     if (legal.isEmpty()) return BidPass.INSTANCE;
     var standing = view.bidding().highestBid();
     Bid publicBid = standing.map(entry -> ((BidOffer) entry.action()).bid()).orElse(null);
+    var priority = standing.flatMap(top -> NoTrumpRebidRevised.priorityResponse(view, top, legal));
+    if (priority.isPresent()) {
+      var choice = priority.orElseThrow();
+      logCandidates(List.of(choice));
+      fallback.set(choice);
+      return choice;
+    }
     var revision = standing.flatMap(top -> NoTrumpRebidRevised.atDecision(view, top));
     if (revision.isPresent()) {
       var pertinent = standing.orElseThrow();
