@@ -83,20 +83,21 @@ class AllSuitInferenceTest {
   @Test
   void sameTeamPointSupportDoesNotBecomeForcedConsumption() {
     var h =
-        List.of(row(1, Trump.HEART, p(2, "CA"), p(3, "C3"), p(4, "C4"), p(0, "C2"), p(1, "SA")));
+        List.of(row(1, Trump.HEART, p(2, "D6"), p(3, "D7"), p(4, "D8"), p(0, "D9"), p(1, "DA")),
+            row(2, Trump.HEART, p(1, "SA"), p(2, "SK"), p(3, "S4"), p(4, "S5"), p(0, "S6")));
     var v =
         view(
             1,
             2,
             Trump.HEART,
             16,
-            "D2 D3 D4 D5 H2 H3 H4 H5 H6",
+            "D2 D3 D4 D5 H2 H3 H4 H5",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(1)),
             h,
             List.of());
-    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(2), Suit.CLUB).isEmpty());
+    assertTrue(new PlayFacts(v).behavior().expensiveFollow(new Seat(2), Suit.SPADE).isEmpty());
   }
 
   @Test
@@ -168,14 +169,18 @@ class AllSuitInferenceTest {
             new PublicPlay(
                 new Seat(4),
                 new mighty.game.action.StandardPlay(new StandardCard(suit, Rank.FOUR), false)));
+    var first = suit == Suit.CLUB
+        ? row(1, trump, p(0, "DA"), p(1, "D2"), p(2, "D3"), p(3, "D4"), p(4, "D5"))
+        : row(1, trump, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     Set<Card> used = new HashSet<>();
+    first.cards().forEach(play -> used.add(play.action().card()));
     plays.forEach(play -> used.add(play.action().card()));
     used.add(new StandardCard(suit, Rank.FIVE));
     used.add(new StandardCard(suit, Rank.KING));
     String own =
         mighty.game.deal.DeckFactory.create().stream()
             .filter(c -> !used.contains(c))
-            .limit(9)
+            .limit(8)
             .map(Card::toCode)
             .collect(java.util.stream.Collectors.joining(" "));
     var v =
@@ -188,7 +193,7 @@ class AllSuitInferenceTest {
             "",
             new CardFriend(ma),
             new RevealedFriend(new Seat(1)),
-            List.of(new PublicTrick(new TrickNumber(1), plays, new Seat(1))),
+            List.of(first, new PublicTrick(new TrickNumber(2), plays, new Seat(1))),
             List.of());
     var f = new PlayFacts(v);
     assertTrue(f.behavior().expensiveFollow(new Seat(2), suit).isPresent());
