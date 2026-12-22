@@ -1,0 +1,2402 @@
+{
+  "hands": 4,
+  "naturalOwn15NT": 1,
+  "handTypes": {
+    "BOUNDARY": 1,
+    "ENTRY": 1,
+    "PASS_GUARD": 1,
+    "PREEMPT": 1
+  },
+  "last": [
+    "{PASS_GUARD=1, PREEMPT=1, ENTRY=1, BOUNDARY=1}"
+  ],
+  "unfinished": 0,
+  "by": {
+    "B_SINGLE/00": {
+      "all": {
+        "n": 8,
+        "hands": 4,
+        "A": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 15.125,
+          "delta": 0.375,
+          "board95": [
+            0,
+            1.125
+          ],
+          "hand95": [
+            0,
+            1.125
+          ],
+          "handAverage": 0.375,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "equivalent",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "-": 6,
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 6,
+            "F": 1,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 1.5,
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        }
+      },
+      "changed": {
+        "n": 1,
+        "hands": 1,
+        "A": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "16:NO_TRUMP": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 4584.2059,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -1,
+          "delta": 3,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 3,
+          "margins": null,
+          "first": {
+            "PASS": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "F": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 275.78,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "17:CLUB": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 1.1844,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        }
+      },
+      "ownNatural": {
+        "n": 2,
+        "hands": 1,
+        "A": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        }
+      },
+      "natural": {
+        "n": 2,
+        "hands": 2,
+        "A": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -5.5,
+          "delta": 1.5,
+          "board95": [
+            0,
+            3
+          ],
+          "hand95": [
+            0,
+            3
+          ],
+          "handAverage": 1.5,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "loss-bounded",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "F": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        }
+      }
+    },
+    "B_SINGLE/01": {
+      "all": {
+        "n": 8,
+        "hands": 4,
+        "A": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 15.125,
+          "delta": 0.375,
+          "board95": [
+            0,
+            1.125
+          ],
+          "hand95": [
+            0,
+            1.125
+          ],
+          "handAverage": 0.375,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "equivalent",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "-": 6,
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 6,
+            "F": 1,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 1.5,
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        }
+      },
+      "changed": {
+        "n": 1,
+        "hands": 1,
+        "A": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "16:NO_TRUMP": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 4584.2059,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -1,
+          "delta": 3,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 3,
+          "margins": null,
+          "first": {
+            "PASS": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "F": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 275.78,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "17:CLUB": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 1.1844,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        }
+      },
+      "ownNatural": {
+        "n": 2,
+        "hands": 1,
+        "A": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        }
+      },
+      "natural": {
+        "n": 2,
+        "hands": 2,
+        "A": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -5.5,
+          "delta": 1.5,
+          "board95": [
+            0,
+            3
+          ],
+          "hand95": [
+            0,
+            3
+          ],
+          "handAverage": 1.5,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "loss-bounded",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "F": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        }
+      }
+    },
+    "B_SINGLE/10": {
+      "all": {
+        "n": 8,
+        "hands": 4,
+        "A": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 15.125,
+          "delta": 0.375,
+          "board95": [
+            0,
+            1.125
+          ],
+          "hand95": [
+            0,
+            1.125
+          ],
+          "handAverage": 0.375,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "equivalent",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "-": 6,
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 6,
+            "F": 1,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 1.5,
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        }
+      },
+      "changed": {
+        "n": 1,
+        "hands": 1,
+        "A": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "16:NO_TRUMP": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 4584.2059,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -1,
+          "delta": 3,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 3,
+          "margins": null,
+          "first": {
+            "PASS": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "F": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 275.78,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "17:CLUB": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 1.1844,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        }
+      },
+      "ownNatural": {
+        "n": 2,
+        "hands": 1,
+        "A": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        }
+      },
+      "natural": {
+        "n": 2,
+        "hands": 2,
+        "A": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -5.5,
+          "delta": 1.5,
+          "board95": [
+            0,
+            3
+          ],
+          "hand95": [
+            0,
+            3
+          ],
+          "handAverage": 1.5,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "loss-bounded",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "F": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        }
+      }
+    },
+    "B_SINGLE/11": {
+      "all": {
+        "n": 8,
+        "hands": 4,
+        "A": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 15.125,
+          "delta": 0.375,
+          "board95": [
+            0,
+            1.125
+          ],
+          "hand95": [
+            0,
+            1.125
+          ],
+          "handAverage": 0.375,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "equivalent",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "-": 6,
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 6,
+            "F": 1,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 1.5,
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 14.75,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "-": 6,
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 7,
+            "O": 1
+          },
+          "makes": 6,
+          "back": 0,
+          "contract": {
+            "16:DIAMOND": [
+              3,
+              2,
+              0
+            ],
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              2,
+              2,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ],
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170009": 0,
+            "98170038": 0,
+            "98170726": 0
+          }
+        }
+      },
+      "changed": {
+        "n": 1,
+        "hands": 1,
+        "A": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "16:NO_TRUMP": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 4584.2059,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -1,
+          "delta": 3,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 3,
+          "margins": null,
+          "first": {
+            "PASS": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "F": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 275.78,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -4,
+          "delta": 0,
+          "board95": null,
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "17:CLUB": 1
+          },
+          "attack": 1,
+          "counter": 0,
+          "role": {
+            "D": 1
+          },
+          "makes": 0,
+          "back": 0,
+          "contract": {
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 1.1844,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170038": 0
+          }
+        }
+      },
+      "ownNatural": {
+        "n": 2,
+        "hands": 1,
+        "A": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "B": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        },
+        "C": {
+          "chip": 28,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": null,
+          "handAverage": 0,
+          "margins": null,
+          "first": {
+            "-": 2
+          },
+          "attack": 0,
+          "counter": 0,
+          "role": {
+            "D": 2
+          },
+          "makes": 2,
+          "back": 0,
+          "contract": {
+            "15:NO_TRUMP": [
+              1,
+              1,
+              0
+            ],
+            "17:NO_TRUMP": [
+              1,
+              1,
+              0
+            ]
+          },
+          "ms": null,
+          "p95": null,
+          "stop": {},
+          "handDelta": {
+            "98170726": 0
+          }
+        }
+      },
+      "natural": {
+        "n": 2,
+        "hands": 2,
+        "A": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "16:NO_TRUMP": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 2292.15865,
+          "p95": 4584.2059,
+          "stop": {
+            "EXTRA_LIMIT": 1,
+            "NORMAL": 1
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        },
+        "B": {
+          "chip": -5.5,
+          "delta": 1.5,
+          "board95": [
+            0,
+            3
+          ],
+          "hand95": [
+            0,
+            3
+          ],
+          "handAverage": 1.5,
+          "margins": {
+            "1": "loss-bounded",
+            "2": "loss-bounded",
+            "0.5": "loss-bounded"
+          },
+          "first": {
+            "PASS": 2
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "F": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "16:HEART": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 137.92874999999998,
+          "p95": 275.78,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 3
+          }
+        },
+        "C": {
+          "chip": -7,
+          "delta": 0,
+          "board95": [
+            0,
+            0
+          ],
+          "hand95": [
+            0,
+            0
+          ],
+          "handAverage": 0,
+          "margins": {
+            "1": "equivalent",
+            "2": "equivalent",
+            "0.5": "equivalent"
+          },
+          "first": {
+            "17:CLUB": 1,
+            "PASS": 1
+          },
+          "attack": 2,
+          "counter": 0,
+          "role": {
+            "D": 1,
+            "O": 1
+          },
+          "makes": 1,
+          "back": 0,
+          "contract": {
+            "18:SPADE": [
+              1,
+              1,
+              0
+            ],
+            "17:CLUB": [
+              1,
+              0,
+              0
+            ]
+          },
+          "ms": 0.6530499999999999,
+          "p95": 1.1844,
+          "stop": {
+            "NORMAL": 2
+          },
+          "handDelta": {
+            "98170000": 0,
+            "98170038": 0
+          }
+        }
+      }
+    }
+  },
+  "forced": {
+    "00": null,
+    "01": null
+  },
+  "losses": [],
+  "gains": []
+}
