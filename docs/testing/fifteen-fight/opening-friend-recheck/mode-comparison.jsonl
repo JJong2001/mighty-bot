@@ -1,0 +1,14 @@
+{"bid":15,"arm":"FIRST","n":64,"quick":4.125,"live":4.1875,"sameSettlement":56,"quickWin":38,"liveWin":36}
+{"bid":15,"arm":"JOKER","n":64,"quick":2.90625,"live":3.5,"sameSettlement":57,"quickWin":36,"liveWin":38}
+{"bid":15,"arm":"ACE","n":64,"quick":2.65625,"live":2.65625,"sameSettlement":59,"quickWin":33,"liveWin":32}
+{"bid":16,"arm":"FIRST","n":64,"quick":3.28125,"live":3.53125,"sameSettlement":56,"quickWin":31,"liveWin":30}
+{"bid":16,"arm":"JOKER","n":64,"quick":-0.0625,"live":0.65625,"sameSettlement":57,"quickWin":20,"liveWin":22}
+{"bid":16,"arm":"ACE","n":64,"quick":0.90625,"live":0.875,"sameSettlement":56,"quickWin":24,"liveWin":23}
+{"bid":15,"len":4,"n":16,"F":-6.25,"J":-5,"A":-8.125}
+{"bid":15,"len":5,"n":16,"F":5.375,"J":4.125,"A":2.5}
+{"bid":15,"len":6,"n":16,"F":7.625,"J":9.375,"A":7.75}
+{"bid":15,"len":7,"n":16,"F":10,"J":5.5,"A":8.5}
+{"bid":16,"len":4,"n":16,"F":-8.625,"J":-8.5,"A":-12}
+{"bid":16,"len":5,"n":16,"F":5.125,"J":1.25,"A":0}
+{"bid":16,"len":6,"n":16,"F":7.875,"J":6.5,"A":8.125}
+{"bid":16,"len":7,"n":16,"F":9.75,"J":3.375,"A":7.375}
