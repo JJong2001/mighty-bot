@@ -418,5 +418,12 @@ class HighNoTrumpTest {
                 ctx.playOrder(), ctx.declarer(), ctx.friendStatus(), ctx.history(), contracts),
             List.of());
     assertEquals(card(expected), new RulePlayPolicy().choose(v).card());
+    if (signals.equals("SPADE HEART")) {
+      var withoutSpades = view(1, 0, Trump.NO_TRUMP, 20, "D8 D10 HK H2 D2 D4 D6 C2 C3", "",
+          base.friendSelection(), ctx.friendStatus(), ctx.history(), List.of());
+      var fallback = new View(withoutSpades.self(), withoutSpades.privateInfo(), withoutSpades.role(),
+          withoutSpades.contract(), withoutSpades.friendSelection(), v.context(), List.of());
+      assertEquals(card("HK"), new RulePlayPolicy().choose(fallback).card());
+    }
   }
 }

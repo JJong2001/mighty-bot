@@ -19,4 +19,4 @@ a637fcd.csv 기준. 후보 검사는 최종 선택과 구분한다.
 | actualRoundCarriesFullAnnouncementsIntoFriendPlay() | 유지 | 실제 곱노 낙찰 뒤 풀삽·풀트·풀노 이력과 삽Q 지정이 공개 관측으로 전달되고 끝까지 진행되는지 확인한다. |
 | cashesTopsBeforeHandingLeadToClubBidder() | 유지 | 상대 덜끌을 이용한 덜노 위임에서 다리 AK를 선취하고 끌2로 넘긴 후 프렌드가 끌K를 잇는다. 상대 비딩 한 건은 신호만 떼어 낸 입력이다. |
 | friendReturnsFirstAvailablePublicSignal(String, String)[1] | 유지 | 풀트 단일 신호면 삽Q프가 트K로 높은 반환을 해 주공의 주력 승구와 연결한다. |
-| friendReturnsFirstAvailablePublicSignal(String, String)[2] | 보류 | 풀삽·풀트에서 실제 삽 호출을 받은 Q프가 삽T로 돌리는 기존 검사다. 주공이 마이티를 삽에 직접 쓸 수 있을 때의 트K 우선과 충돌 가능성이 있어 질문했다. |
+| friendReturnsFirstAvailablePublicSignal(String, String)[2] | 수정 | 풀삽·풀트·풀노에서 삽3의 실제 호출에 삽Q프가 승리했다. 사용자 확인에 따라 삽T 우선이며 삽이 없으면 트K로 돌리는 반례도 추가했다. |
