@@ -2177,7 +2177,7 @@ class OperatingPlanTest {
             0,
             Trump.SPADE,
             16,
-            "HA H5 D2 D3 C6 C7 S2 S3",
+            "HA H5 D2 S4 S5 S6 S2 S3",
             "",
             new CardFriend(card("DA")),
             new RevealedFriend(new Seat(1)),
@@ -2278,10 +2278,10 @@ class OperatingPlanTest {
     var contract = new mighty.game.bidding.Bid(16, Trump.HEART);
     var first = row(1, Trump.HEART, p(0, "D2"), p(1, "D3"), p(2, "DA"), p(3, "D7"), p(4, "D8"));
     var v = replay(contract, contract, new CardFriend(card("D3")),
-        List.of("D2 S2 S3 H5 H6 DK DQ D4 D5 D6",
+        List.of("D2 S2 S3 H5 H6 DK DQ HA HK HJ",
             "D3 CK SA S4 S5 S6 S7 S8 S9 S10",
-            "DA C2 SJ SQ SK HA H2 H3 H4 H7",
-            "D7 C3 H8 H9 H10 HJ HQ HK D9 D10",
+            "DA C2 SJ SQ SK D4 H2 H3 H4 H7",
+            "D7 C3 H8 H9 H10 D5 HQ D6 D9 D10",
             "D8 C4 DJ CA C5 C6 C7 CJ CQ JK"), "C8 C9 C10", List.of(first),
         List.of(p(2, "C2"), p(3, "C3"), p(4, "C4")));
     assertEquals(new RevealedFriend(new Seat(1)), v.context().friendStatus());
@@ -2357,14 +2357,14 @@ class OperatingPlanTest {
             0,
             Trump.HEART,
             16,
-            "S2 S10 SJ D5 DK C3 C4 C6 CQ C8",
+            "S2 S10 SJ D5 DK C3 C4 C6 CQ",
             "",
             new CardFriend(card("DK")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
-            List.of(),
+            List.of(row(1, Trump.HEART, p(0, "CA"), p(1, "C8"), p(2, "C5"), p(3, "C7"), p(4, "C9"))),
             List.of(p(0, "H2")));
     Card chosen = policy.choose(v).card();
-    assertTrue(List.of(card("C3"), card("C4"), card("C6"), card("C8")).contains(chosen));
+    assertTrue(List.of(card("C3"), card("C4"), card("C6")).contains(chosen));
   }
 
   private View operatingFriendPair(String pair, boolean queenSpent) {
