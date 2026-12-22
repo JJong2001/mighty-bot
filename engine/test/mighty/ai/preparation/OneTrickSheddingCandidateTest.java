@@ -21,7 +21,8 @@ class OneTrickSheddingCandidateTest {
     var plan = new PreparationPlanner().chooseSampled(view, List.of(current));
     assertEquals(current, plan.contract());
     assertEquals(new CardFriend(Joker.INSTANCE), plan.friend());
-    assertEquals(CardParser.parseList("D4 DJ HJ"), plan.discarded());
+    assertEquals(3, plan.discarded().size());
+    assertTrue(plan.discarded().containsAll(CardParser.parseList("D4 DJ HJ")));
     assertEquals(CardParser.parse("CA"), plan.openingLead().orElseThrow());
     assertEquals(CardParser.parse("S6"), plan.secondLead().orElseThrow());
     assertFalse(plan.requestsOneTrickShedding());

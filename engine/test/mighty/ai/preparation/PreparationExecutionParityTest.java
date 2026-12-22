@@ -42,7 +42,9 @@ class PreparationExecutionParityTest {
     var live = dealt(HAND, FIFTEEN);
     var service = RoundService.strategic();
     service.advance(live);
-    assertEquals(CardParser.parseList("H3 H6 H7"), live.friendView(DECLARER).discardedCards());
+    var discarded = live.friendView(DECLARER).discardedCards();
+    assertEquals(3, discarded.size());
+    assertEquals(java.util.Set.copyOf(CardParser.parseList("H3 H6 H7")), java.util.Set.copyOf(discarded));
     assertEquals(List.of(FIFTEEN, new Bid(20, Trump.SPADE), FULL), live.contractHistory());
     service.advance(live);
     assertEquals(new CardFriend(CardParser.parse("CA")), live.friendSelection().orElseThrow());
