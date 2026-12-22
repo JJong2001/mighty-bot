@@ -58,7 +58,8 @@ class TumbleNoTrumpPlayTest {
     var prepared = new DiscardView(new Seat(0), CONTRACT, CardParser.parseList(SEEN));
     var plans = PreparedCandidateFixture.plans(prepared, CONTRACT);
     assertTrue(plans.stream().anyMatch(p -> p.contract().equals(CONTRACT)
-            && p.friend().equals(ACE) && Set.copyOf(p.discarded()).equals(Set.copyOf(buried))),
+            && p.friend().equals(ACE) && Set.copyOf(p.discarded()).equals(Set.copyOf(buried))
+            && p.openingLead().equals(Optional.of(card("C6")))),
         () -> "The verified tumble operation must reach comparison without forcing final selection: " + plans);
   }
 
@@ -204,6 +205,8 @@ class TumbleNoTrumpPlayTest {
             UnrevealedFriend.INSTANCE,
             List.of(),
             List.of());
+    assertTrue(TumbleNoTrumpPlan.find(
+        BiddingHand.from(ordinary.hand()), CardParser.parseList("C2 C4 S2"), new Bid(17, NT)).isEmpty());
     assertFalse(new RulePlayPolicy().recommend(ordinary).reason().contains("우당탕탕"));
   }
 
