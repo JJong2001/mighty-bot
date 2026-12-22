@@ -146,7 +146,7 @@ class NoTrumpPlannerTest {
         20,
         mighty.ai.planning.distribution.NoTrumpDistributionEvaluator.qualifyingContract(
             hand, support));
-    assertEquals(CardParser.parse("SA"), support.friend());
+    assertEquals(mighty.game.friend.SpecialFriend.FIRST_TRICK, support.plan().selection());
   }
 
   @Test
