@@ -243,7 +243,7 @@ class DeclarerStrategyTest {
   }
 
   @Test
-  @DisplayName("자력 초구가 있으면 마이티 대신 사이드 K로 반환 경로를 알린다")
+  @DisplayName("조커프에서 삽K로 초구를 이겨 마이티를 남긴다")
   void usesNaturalOpening() {
     View view =
         view(
