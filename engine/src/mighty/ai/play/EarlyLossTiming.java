@@ -27,13 +27,15 @@ import mighty.model.*;
 /** D18: pay for the last loose card before defenders can concentrate their points. */
 final class EarlyLossTiming {
   static final String OPTION = PersonalStrategyDefaults.D18;
+  static final String EXTENDED_OPTION = "mighty.experimental.declarerEarlyLossTimingExtended";
   private static final int SAMPLES = 16;
   private EarlyLossTiming() {}
 
   static PlayDecision prefer(View view, PlayFacts facts, List<Action> legal, PlayDecision baseline) {
-    if (!PersonalStrategyDefaults.enabled(OPTION) || view.role() != Role.DECLARER
-        || !view.trick().isEmpty() || view.trickNumber().isFirst()
-        || view.hand().size() < 2 || view.hand().size() > 5 || view.contract().points() == 20
+    boolean extended = Boolean.getBoolean(EXTENDED_OPTION) && view.hand().size() > 5;
+    if (!(extended || PersonalStrategyDefaults.enabled(OPTION)) || view.role() != Role.DECLARER
+        || !view.trick().isEmpty() || !extended && view.trickNumber().isFirst()
+        || view.hand().size() < 2 || !extended && view.hand().size() > 5 || view.contract().points() == 20
         || !(view.context().friendStatus() instanceof RevealedFriend
             || view.context().friendStatus() instanceof NoFriend)) return baseline;
     var trump = view.contract().trump();
@@ -64,7 +66,7 @@ final class EarlyLossTiming {
     boolean ownMighty = view.hand().contains(mighty);
     // Joker is inactive in the last trick; a live gun may also force it out
     // before its intended recovery. Reserve a genuine legal way back to lead.
-    if (joker && (view.hand().size() < 3 || outside.contains(Rules.gun(trump)))) return baseline;
+    if (joker && (view.hand().size() < 3 || (!extended || !ownMighty) && outside.contains(Rules.gun(trump)))) return baseline;
     if (ownMighty && joker && normal.size() == 1) return baseline;
     if (trump == Trump.NO_TRUMP && !ownMighty && !joker) return baseline;
     if (trump != Trump.NO_TRUMP && !ownMighty && !joker
@@ -137,7 +139,8 @@ final class EarlyLossTiming {
     // decide whether the ally/defender reactions make it worthwhile.
     int pairedGain = 0, best = 0, paired = 0, favorable = 0, unfavorable = 0;
     var policy = new RulePlayPolicy();
-    for (var world : worlds.subList(0, Math.min(6, worlds.size()))) {
+    int confirmationSamples = extended ? 4 : 6;
+    for (var world : worlds.subList(0, Math.min(confirmationSamples, worlds.size()))) {
       int[] pair = replayPair(view, seats, world, baseline.action(), candidate.orElseThrow(), policy);
       if (pair == null) continue;
       if (pair[2] < pair[1]) return baseline; // never introduce a contract failure in confirmation
@@ -148,11 +151,11 @@ final class EarlyLossTiming {
       best = Math.max(best,delta);
       paired++;
     }
-    if (paired < Math.min(6, count) || pairedGain <= 0
+    if (paired < Math.min(confirmationSamples, count) || pairedGain <= 0
         || (!known && (pairedGain <= best || favorable <= unfavorable))) return baseline;
     // The pressure estimate only generates an arm; it does not override a
     // better confirmed cash-and-return plan or force concessions on ties.
-    return new PlayDecision(candidate.orElseThrow(), "D18: last loose card before point concentration; "
+    return new PlayDecision(candidate.orElseThrow(), (extended ? "D18-R: early loose card before point concentration; " : "D18: last loose card before point concentration; ")
         + count + " public-compatible deals, delayed minus early defensive exposure=" + gain
         + ", current ceiling=" + ceiling + ", budget=" + budget + ", paired chip gain=" + pairedGain + "/" + paired, true);
   }
@@ -238,13 +241,29 @@ final class EarlyLossTiming {
   }
 
   private static boolean canKeep(List<StandardCard> hand, StandardCard reserve, List<Suit> cash, int i) {
+    int[] counts = new int[Suit.values().length];
+    for (var card : hand) counts[card.suit().ordinal()]++;
+    counts[reserve.suit().ordinal()]--;
+    return keepCounts(counts, reserve.suit().ordinal(), cash, i, new HashMap<>());
+  }
+
+  /** Following obligations depend on suits, not ranks. Avoid factorial rank permutations. */
+  private static boolean keepCounts(int[] counts, int reserve, List<Suit> cash, int i,
+      Map<String, Boolean> memo) {
     if (i == cash.size()) return true;
-    for (var play : following(hand, cash.get(i))) {
-      if (play.equals(reserve)) continue;
-      var rest = new ArrayList<>(hand);
-      rest.remove(play);
-      if (canKeep(rest, reserve, cash, i+1)) return true;
+    int lead = cash.get(i) == null ? -1 : cash.get(i).ordinal();
+    String key = i + ":" + Arrays.toString(counts);
+    var cached = memo.get(key);
+    if (cached != null) return cached;
+    boolean follow = lead >= 0 && (counts[lead] > 0 || lead == reserve);
+    for (int s=0;s<counts.length;s++) {
+      if (counts[s] == 0 || follow && s != lead) continue;
+      counts[s]--;
+      boolean possible = keepCounts(counts, reserve, cash, i+1, memo);
+      counts[s]++;
+      if (possible) { memo.put(key,true); return true; }
     }
+    memo.put(key,false);
     return false;
   }
 

@@ -98,6 +98,45 @@ class D18EarlyLossTimingTest {
     assertEquals(baseline,EarlyLossTiming.prefer(v,f,f.legalActions(),baseline));
   }
 
+  @Test void extendedOptionCanPayBeforeTheLastFiveCards() {
+    var v=position(Trump.CLUB,15,TRUMP_HANDS,trumpHistory().subList(0,4));
+    assertEquals(6,v.hand().size());
+    var policy=new RulePlayPolicy();
+    var key=EarlyLossTiming.EXTENDED_OPTION;
+    var prior=System.getProperty(key);
+    try {
+      System.setProperty(key,"false");
+      assertEquals(card("CK"),policy.choose(v).card());
+      assertEquals(card("CK"),policy.chooseForContractTrial(v).card());
+      System.setProperty(key,"true");
+      assertEquals(card("D2"),policy.choose(v).card());
+      assertEquals(card("D2"),policy.chooseForContractTrial(v).card());
+    } finally {
+      if(prior==null)System.clearProperty(key);else System.setProperty(key,prior);
+    }
+  }
+
+  @Test void representativeOpeningAlreadyUsesEarlyLossWithoutExperimentalOption() {
+    var v=view(0,0,Trump.NO_TRUMP,16,"SA D2 HA CA CK CQ CJ C10 C9 JK","S2 H2 D3",
+        mighty.game.friend.SpecialFriend.NONE,mighty.game.friend.NoFriend.INSTANCE,List.of(),List.of());
+    var policy=new RulePlayPolicy();
+    var key=EarlyLossTiming.EXTENDED_OPTION;
+    var prior=System.getProperty(key);
+    try {
+      for(boolean enabled:List.of(false,true)){
+        System.setProperty(key,Boolean.toString(enabled));
+        assertEquals(card("D2"),policy.choose(v).card());
+        assertEquals(card("D2"),policy.chooseForContractTrial(v).card());
+      }
+      var full=view(0,0,Trump.NO_TRUMP,20,"SA D2 HA CA CK CQ CJ C10 C9 JK","S2 H2 D3",
+          mighty.game.friend.SpecialFriend.NONE,mighty.game.friend.NoFriend.INSTANCE,List.of(),List.of());
+      var facts=new PlayFacts(full);
+      var cash=new PlayDecision(facts.legalActions().stream().filter(a->a.card().equals(card("CA"))).findFirst().orElseThrow(),"cash");
+      assertEquals(cash,EarlyLossTiming.prefer(full,facts,facts.legalActions(),cash));
+    } finally {
+      if(prior==null)System.clearProperty(key);else System.setProperty(key,prior);
+    }
+  }
   @Test void hiddenSwapDoesNotChangeSamePublicDecision() {
     var original=position(Trump.NO_TRUMP,16,NT_HANDS,ntHistory());
     var other=new ArrayList<>(NT_HANDS);
