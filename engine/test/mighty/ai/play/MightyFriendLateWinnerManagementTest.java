@@ -132,4 +132,77 @@ class MightyFriendLateWinnerManagementTest {
       assertEquals(mighty,MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(mighty,"control")).action());
     } finally {if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);}
   }
+
+  private View mainControlInvitation(boolean secured) {
+    var hands=List.of(
+        "HA HK HQ H9 H7 H4 H3 "+(secured?"DA":"D10")+" D5 JK",
+        "H8 SA D3 D6 C7 CQ SJ H6 D9 S10",
+        "H5 CJ S6 C6 C4 "+(secured?"D10":"DA")+" S7 C2 SQ D7",
+        "C5 HJ SK H2 DK DQ S8 C9 CK D8",
+        "C8 CA S9 H10 C3 D4 DJ S3 S4 C10");
+    var history=List.of(
+        row(1,NT,p(0,"HA"),p(1,"H8"),p(2,"H5"),p(3,"H2"),p(4,"H10")),
+        row(2,NT,secured ? new mighty.game.trick.PublicPlay(new mighty.game.Seat(0),new mighty.game.action.JokerLead(mighty.model.Suit.HEART)) : p(0,"HK"),p(1,"H6"),p(2,"S7"),p(3,"HJ"),p(4,"C8")));
+    var bid=new Bid(17,NT);
+    return replay(bid,bid,new CardFriend(card("SA")),hands,"S5 S2 D2",history,
+        List.of(p(0,secured?"DA":"D10")));
+  }
+
+  @Test void mainControlSideInviteUsesPublicHistoryAndPreservesSecuredAce() {
+    var key="mighty.experimental.noTrumpMainControlMightyCall";
+    var old=System.getProperty(OPTION);var previous=System.getProperty(key);
+    try {
+      System.setProperty(OPTION,"true");
+      var v=mainControlInvitation(false);var facts=new PlayFacts(v);
+      var passing=facts.legalActions().stream().filter(a->a.card().equals(card("D3"))).findFirst().orElseThrow();
+      for(boolean enabled:List.of(false,true)){
+        System.setProperty(key,Boolean.toString(enabled));
+        var expected=card(enabled?"SA":"D3");
+        assertEquals(expected,MightyFriendLateWinnerManagement.protect(v,facts,new PlayDecision(passing,"control")).action().card());
+      }
+      assertEquals(card("SA"),new RulePlayPolicy().choose(v).card());
+      assertEquals(card("SA"),new RulePlayPolicy().chooseForContractTrial(v).card());
+      var secured=mainControlInvitation(true);var sf=new PlayFacts(secured);
+      var mighty=sf.legalActions().stream().filter(a->a.card().equals(card("SA"))).findFirst().orElseThrow();
+      // The public Joker was already spent in this negative-control replay.
+      assertTrue(sf.allyWinning() && sf.isSecured(sf.currentWinner().orElseThrow()));
+      assertNotEquals(card("SA"),MightyFriendLateWinnerManagement.protect(secured,sf,new PlayDecision(mighty,"control")).action().card());
+      assertNotEquals(card("SA"),new RulePlayPolicy().choose(secured).card());
+      assertNotEquals(card("SA"),new RulePlayPolicy().chooseForContractTrial(secured).card());
+      System.setProperty(OPTION,"false");
+      assertEquals(passing,MightyFriendLateWinnerManagement.protect(v,facts,new PlayDecision(passing,"control")).action());
+    } finally {
+      if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);
+      if(previous==null)System.clearProperty(key);else System.setProperty(key,previous);
+    }
+  }
+  @Test void preservesLastNonpointAfterEarlyMightyAndJokerRecovery() {
+    var hands=List.of(
+      "CA CK CQ CJ C8 C6 C4 HK H3 JK",
+      "DJ S6 C2 DQ S3 D9 SA DK CT C7",
+      "H8 D7 DT D3 S7 S2 C3 DA HJ D5",
+      "HT D2 H7 H2 C5 S5 ST C9 SJ S9",
+      "D4 S4 H5 HQ H9 SK SQ S8 H4 HA");
+    var history=List.of(
+      row(1,NT,p(0,"CA"),p(1,"CT"),p(2,"C3"),p(3,"C5"),p(4,"D4")),
+      row(2,NT,p(0,"CK"),p(1,"C7"),p(2,"S2"),p(3,"C9"),p(4,"S4")),
+      row(3,NT,p(0,"CQ"),p(1,"C2"),p(2,"S7"),p(3,"D2"),p(4,"H4")),
+      row(4,NT,p(0,"HK"),p(1,"SA"),p(2,"H8"),p(3,"H2"),p(4,"H5")),
+      row(5,NT,p(1,"DK"),p(2,"DA"),p(3,"HT"),p(4,"S8"),p(0,"JK")),
+      row(6,NT,p(0,"CJ"),p(1,"S3"),p(2,"HJ"),p(3,"H7"),p(4,"H9")),
+      row(7,NT,p(0,"C8"),p(1,"S6"),p(2,"D3"),p(3,"S9"),p(4,"SQ")));
+    var bid=new Bid(17,NT);
+    var v=replay(new Bid(15,Trump.DIAMOND),bid,new CardFriend(card("SA")),hands,"D8 H6 D6",history,List.of(p(0,"C6")));
+    var key="mighty.experimental.noTrumpMainControlMightyCall";
+    var old=System.getProperty(OPTION);var prev=System.getProperty(key);
+    try{
+      System.setProperty(OPTION,"true");System.setProperty(key,"true");
+      assertEquals(card("DJ"),new RulePlayPolicy().choose(v).card());
+      assertEquals(card("DJ"),new RulePlayPolicy().chooseForContractTrial(v).card());
+      System.setProperty(key,"false");
+      var f=new PlayFacts(v);var zero=f.legalActions().stream().filter(a->a.card().equals(card("D9"))).findFirst().orElseThrow();
+      assertEquals(zero,MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(zero,"control")).action());
+    }finally{if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);
+      if(prev==null)System.clearProperty(key);else System.setProperty(key,prev);}
+  }
 }

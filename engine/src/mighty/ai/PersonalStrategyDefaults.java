@@ -15,6 +15,7 @@ public final class PersonalStrategyDefaults {
   public static final String D18 = PREFIX + "declarerEarlyLossTiming";
   public static final String D18_R = PREFIX + "declarerEarlyLossTimingExtended";
   public static final String D20 = PREFIX + "noTrumpMainFirstMightyCall";
+  public static final String D20_R = PREFIX + "noTrumpMainControlMightyCall";
   public static final String F11 = PREFIX + "mightyFriendLateWinnerManagement";
   public static final String D19 = PREFIX + "openingFriendDevelopment";
 
@@ -52,7 +53,7 @@ public final class PersonalStrategyDefaults {
         "oppositionSuitSharing", "jointContractPlanning", "preserveOperationalBurials",
         "sharedPreparationDeadline", "cacheCompletedRiskProofs",
         "oppositionDefenseDeadline", "oppositionResidualSuit", "weakNoTrumpRuffAlternative",
-        "declarerEarlyLossTimingExtended", "noTrumpMainFirstMightyCall", "mightyFriendLateWinnerManagement"}) {
+        "declarerEarlyLossTimingExtended", "noTrumpMainFirstMightyCall", "noTrumpMainControlMightyCall", "mightyFriendLateWinnerManagement"}) {
       options.put(PREFIX + name, Boolean.getBoolean(PREFIX + name));
     }
     // The refined branch bypasses the legacy yield branch when both are requested.

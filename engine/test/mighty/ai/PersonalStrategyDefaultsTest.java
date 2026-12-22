@@ -32,7 +32,7 @@ class PersonalStrategyDefaultsTest {
   }
 
   @Test void newPlayOptionsDefaultOffAndHaveIndependentCacheKeys() {
-    var keys = List.of(PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20, PersonalStrategyDefaults.F11);
+    var keys = List.of(PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11);
     var prior = new java.util.HashMap<String, String>();
     for (var key : keys) { prior.put(key, System.getProperty(key)); System.clearProperty(key); }
     try {

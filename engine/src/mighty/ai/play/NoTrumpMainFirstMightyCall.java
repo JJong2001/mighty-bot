@@ -21,7 +21,12 @@ public final class NoTrumpMainFirstMightyCall {
   private NoTrumpMainFirstMightyCall() {}
 
   public static Optional<PlayDecision> choose(View view, PlayFacts facts) {
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+    boolean revised = Boolean.getBoolean(NoTrumpMainControlMightyCall.OPTION);
+    if (revised) {
+      var continuation = NoTrumpMainControlMightyCall.afterCall(view, facts);
+      if (continuation.isPresent()) return continuation;
+    }
+    if (!(revised || Boolean.getBoolean(OPTION)) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || view.contract().points() >= 20
         || !view.trick().isEmpty()
         || !(view.friendSelection() instanceof CardFriend friend)
@@ -78,6 +83,11 @@ public final class NoTrumpMainFirstMightyCall {
       if (topRun < ordered.size() && outside.stream().filter(
           o -> o.rank().value() > ordered.get((int)topRun).rank().value()).count() > 3)
         return Optional.empty();
+    }
+
+    if (revised) {
+      var earlier = NoTrumpMainControlMightyCall.beforeCall(view, facts, main, mainCards, sideCards);
+      if (earlier.isPresent()) return earlier;
     }
 
     // Leave a distinct opportunity for the Mighty friend and final card;
