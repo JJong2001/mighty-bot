@@ -83,7 +83,8 @@ class RuleDealMissPolicyTest {
     var state =
         BiddingState.start(
             new DealParticipants(DealFormat.FIVE_PLAYER_OPENING, seats), new Seat(0));
-    var hand = CardParser.parseList("SA S2 D2 D3 D4 H2 H3 H4 C2 C3");
+    var hand = CardParser.parseList("S3 S2 D2 D3 D4 H2 H3 H4 C2 C3");
+    assertTrue(new RuleDealMissPolicy().shouldDeclare(new BiddingView(new Seat(0), hand, 6, state)));
     assertFalse(
         new RuleDealMissPolicy().shouldDeclare(new BiddingView(new Seat(0), hand, 5, state)));
     state =
@@ -125,7 +126,7 @@ class RuleDealMissPolicyTest {
   }
 
   @Test
-  @DisplayName("조커와 점수 있는 4장 문양은 입찰하고 상한을 넘으면 패스한다")
+  @DisplayName("조커와 받침 있는 트A로 패를 유지하고 다리 네 장으로 첫 입찰과 곱노 응수를 구분한다")
   void keepsFourCardJokerHandForBiddingOrPassing() {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var state =
