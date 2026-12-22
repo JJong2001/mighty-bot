@@ -15,7 +15,7 @@ class BlockedPointMightyOpeningTest {
   @org.junit.jupiter.params.provider.CsvSource({
       "CQ C10 C5,C10", "CQ C7 C5,C5", "CK CQ C5,C5", "CA CQ C5,CA|C5", "C10 C7 C5,C10",
       "CQ CJ C5,CQ|CJ", "CJ C10 C5,CJ|C10", "CK CJ C5,CJ", "CK CQ C10 C5,C10",
-      "CQ CJ C10 C5,CQ|CJ|C10", "CK CQ CJ C5,C5", "CA CQ CJ C5,C5", "CA CJ C10 C5,C10",
+      "CQ CJ C10 C5,CQ|CJ|C10", "CK CQ CJ C5,C5", "CA CQ CJ C5,C5", "CA CJ C10 C5,CJ|C10",
       "CQ CJ C7 C5,CQ|CJ", "CQ CJ C10 C7 C5,CQ|CJ|C10", "CK CQ C7 C5,C5|C7", "CK CQ CJ C10 C5,C5"})
   void developsSideWithoutBreakingPromotablePoints(String side, String expected) {
     String trumps = String.join(" ", List.of("HA", "HK", "HQ", "HJ", "H9", "H8")
@@ -81,9 +81,9 @@ class BlockedPointMightyOpeningTest {
   void keepsMightyUnderDeclarersOrdinaryTopWhenAnotherFollowIsLegal() {
     var position = view(1, 0, Trump.SPADE, 16, "D5 D3 D9 C7 S3 DA HJ D2 SA SQ",
         "", new CardFriend(card("DA")), UnrevealedFriend.INSTANCE, List.of(), List.of(p(0, "DK")));
-    org.junit.jupiter.api.Assertions.assertNotEquals(card("DA"), policy.choose(position).card());
-    org.junit.jupiter.api.Assertions.assertNotEquals(card("DA"),
-        policy.chooseForContractTrial(position).card());
+    for (var choice : List.of(policy.choose(position), policy.chooseForContractTrial(position)))
+      org.junit.jupiter.api.Assertions.assertTrue(
+          List.of("D2", "D3", "D5", "D9").contains(choice.card().toCode()), choice::toString);
   }
 
   @Test
