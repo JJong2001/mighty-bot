@@ -40,7 +40,9 @@ class NoTrumpRebidRiskTest {
     var established = CardParser.parseList("S7 SK D3 D5 D7 D9 DA C2 C7 CQ CK CA JK");
     assertFalse(NoTrumpRebidRisk.requiresConfirmation(DIAMOND, established, upgrade()));
     var ownsBoth = CardParser.parseList("S7 SA D3 D5 D7 D9 DA C2 C7 CJ CQ CK JK");
-    assertFalse(NoTrumpRebidRisk.requiresConfirmation(DIAMOND, ownsBoth, upgrade()));
+    var withClubAceFriend = new PreparationPlan(NO_TRUMP, upgrade().discarded(),
+        new CardFriend(CardParser.parse("CA")), "", upgrade().openingLead());
+    assertFalse(NoTrumpRebidRisk.requiresConfirmation(DIAMOND, ownsBoth, withClubAceFriend));
   }
 
   @Test
