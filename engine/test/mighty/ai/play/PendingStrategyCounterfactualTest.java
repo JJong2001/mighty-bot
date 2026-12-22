@@ -199,8 +199,12 @@ class PendingStrategyCounterfactualTest {
     var history = List.of(row(1,trump,p(0,"D3"),p(1,"DK"),p(2,"D4"),p(3,"D5"),p(4,"D6")));
     var current = List.of(p(1,"C2"),p(2,"C3"),p(3,"C6"),p(4,"C7"));
     var known = new String[]{"SA C4 C5 C8 CA DQ DA HJ JK","","","",""};
-    compare(new Tape(56,bid,bid,new CardFriend(card("DK")),completed(known,"S2 S3 H2",history,current),
-        "S2 S3 H2",history,current,"SA","CA"),true);
+    var hands = completed(known,"S2 S3 H2",history,current);
+    // 막자리에서 끌8도 이긴다. 같은 공개 이력과 배분으로 마이티와 끌A를 모두 아끼는 수도 비교한다.
+    for (String winner : List.of("SA", "C8")) {
+      compare(new Tape(56,bid,bid,new CardFriend(card("DK")),hands,
+          "S2 S3 H2",history,current,winner,"CA"),true);
+    }
   }
 
   @Test
