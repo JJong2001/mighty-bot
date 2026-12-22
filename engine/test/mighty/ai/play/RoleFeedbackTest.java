@@ -60,6 +60,9 @@ class RoleFeedbackTest {
             new Context(order, new Seat(0), status, history),
             List.of(trick));
     var seen = new HashSet<Card>();
+    if (info instanceof DeclarerInfo declarer) {
+      seen.addAll(declarer.discardedCards());
+    }
     for (Card c : view.hand()) {
       assertTrue(seen.add(c));
     }
@@ -299,7 +302,7 @@ class RoleFeedbackTest {
             0,
             Trump.HEART,
             17,
-            "H2 H3 H4 H5 H6 H7 CA CK D2 D3",
+            "HA HK HQ H5 H6 H7 CA CK D2 D3",
             new CardFriend(card("SA")),
             UnrevealedFriend.INSTANCE,
             List.of());
@@ -316,7 +319,7 @@ class RoleFeedbackTest {
             0,
             Trump.SPADE,
             17,
-            "SA S4 H2 H3 H4 H5 D2 D3 D4",
+            "SA S4 S5 S8 S9 S10 H2 H3 D2",
             new CardFriend(card("CA")),
             new RevealedFriend(new Seat(1)),
             history,
@@ -778,10 +781,10 @@ class RoleFeedbackTest {
               1,
               Trump.SPADE,
               17,
-              "DA S2 H2 H3 H4 H5 C2 C3 D2 D3",
+              "DA S2 H2 H3 H4 H5 C6 D2 D3",
               mighty(),
               UnrevealedFriend.INSTANCE,
-              List.of(),
+              opening(),
               p(0, lead));
       assertEquals(card(lead.equals("SK") ? "S2" : "DA"), policy.choose(view).card(), lead);
     }
@@ -1062,7 +1065,7 @@ class RoleFeedbackTest {
             "JK HQ H2 SK SQ D2 D3 C6 C7",
             new CardFriend(card("JK")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
-            opening(),
+            List.of(row(Trump.NO_TRUMP, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"))),
             p(0, "H3"));
     assertEquals(card("JK"), policy.choose(view).card());
   }
