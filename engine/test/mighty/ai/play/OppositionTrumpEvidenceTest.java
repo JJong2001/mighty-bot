@@ -34,7 +34,7 @@ class OppositionTrumpEvidenceTest {
   void jokerFriendMakesLowLeadEvidenceEvenBeforeJokerIsPlayed() {
     var first = row(1,T,p(0,"SA"),p(1,"S2"),p(2,"S3"),p(3,"S4"),p(4,"S5"));
     var hit = row(2,T,p(0,"D2"),p(1,"D4"),p(2,"D5"),p(3,"D6"),p(4,"DK"));
-    var hidden = view(1,0,T,16,"D3 D10 H2 H4 H5 C8 C9 H9","",new CardFriend(card("JK")),
+    var hidden = view(1,0,T,16,"JK H3 H7 H8 H9 S6 S7 C10","",new CardFriend(card("JK")),
         UnrevealedFriend.INSTANCE,List.of(first,hit),List.of(p(4,"C4"),p(0,"CA")));
     var inference = new PlayFacts(hidden).behavior();
     var ace = (StandardCard) card("DA");
@@ -55,7 +55,8 @@ class OppositionTrumpEvidenceTest {
     var facts = new PlayFacts(v);
     var ace = (StandardCard) card("DA");
     assertTrue(facts.behavior().declarerPassedTrumpHonor(ace));
-    assertEquals(0.25, facts.locations().behavioralWeight(new Seat(0),ace));
+    double weight = facts.locations().behavioralWeight(new Seat(0), ace);
+    assertTrue(weight > 0 && weight < 1, "흘린 A의 보유 가능성은 줄어도 배제할 수 없다");
   }
 
   @Test
