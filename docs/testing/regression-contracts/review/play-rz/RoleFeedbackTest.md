@@ -15,7 +15,7 @@
 | joinsFirstFriend() | 유지 | 초구프 미정일 때 삽2에 삽K로 참여해 승리 기회를 잡는다. |
 | feedsDecisivePoint() | 유지 | 홉트솔은 야당 2점이면 실패하므로 막자리 K를 A에 싣는다. 솔 입찰 검증은 아니다. |
 | declarerAceOpening() | 수정 | 트 물패 여섯 장이던 곱트에 AKQ를 보완해 끌A 선취 원리를 유지한다. |
-| declarerRecoversActualEnemyWinner() | 수정 | 삽 두 장인 곱삽을 여섯 장으로 바꿨다. 프렌드 반환을 Q가 덮었으므로 막자리 A가 필요하다. |
+| declarerRecoversActualEnemyWinner() | 수정 | 곱삽 주공 삽 AJT9854 트A 끌 T3에서 끌T를 마이티프에게 맡긴다. 삽2 반환에 Q·6·7이 나오면 막자리 A로 이긴 후 빵을 쏠 수 있다. 기존 삽 A4 및 중간안 AT9854는 외부 물패와 마쪼 때문에 낙찰·선 회수 계획이 빈약했다. |
 | mightyFriendSecuresGunConnection() | 유지 | 풀노 주공이 끌A 후 콜을 했으므로 마이티프가 즉시 선을 잇는다. |
 | doesNotTreatOpeningQueenAsSecuredWithMightyUnseen() | 유지 | 뒤 마이티가 가능한 트Q는 승리 확정이 아니다. 합법 행동까지 본다. |
 | pointHeavyOppositionFeedsSecuredAlly() | 유지 | 막자리에서 야당 마이티에 점수를 하나 보태는 합법 53장 사례다. |

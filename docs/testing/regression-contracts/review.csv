@@ -1213,7 +1213,7 @@
 "mighty.ai.play.RoleFeedbackTest","attacksOpeningTenWithSmallestWinner()","야당은 초구 T에 JKA 중 최소 승리 J를 낸다","기존 동작","유지","트T에 J가 이길 수 있어 K와 A까지 노출할 이유가 없다.","play-rz/RoleFeedbackTest.md#L50"
 "mighty.ai.play.RoleFeedbackTest","capturesDeclarerKingAtLastSeat()","주공의 마지막 자리 K는 야당 A로 확실히 잡는다","기존 동작","유지","막자리 삽A로 주공 K를 확실하게 잡는다.","play-rz/RoleFeedbackTest.md#L53"
 "mighty.ai.play.RoleFeedbackTest","declarerAceOpening()","마이티 프렌드의 주공 AK 초구는 K 대신 A다","기존 동작","수정","트 물패 여섯 장이던 곱트에 AKQ를 보완해 끌A 선취 원리를 유지한다.","play-rz/RoleFeedbackTest.md#L17"
-"mighty.ai.play.RoleFeedbackTest","declarerRecoversActualEnemyWinner()","친구 반환을 야당 Q가 덮으면 주공은 기루 A로 잡는다","기존 동작","수정","삽 두 장인 곱삽을 여섯 장으로 바꿨다. 프렌드 반환을 Q가 덮었으므로 막자리 A가 필요하다.","play-rz/RoleFeedbackTest.md#L18"
+"mighty.ai.play.RoleFeedbackTest","declarerRecoversActualEnemyWinner()","친구 반환을 야당 Q가 덮으면 주공은 기루 A로 잡는다","기존 동작","수정","곱삽 주공 삽 AJT9854 트A 끌 T3에서 끌T를 마이티프에게 맡긴다. 삽2 반환에 Q·6·7이 나오면 막자리 A로 이긴 후 빵을 쏠 수 있다. 기존 삽 A4 및 중간안 AT9854는 외부 물패와 마쪼 때문에 낙찰·선 회수 계획이 빈약했다.","play-rz/RoleFeedbackTest.md#L18"
 "mighty.ai.play.RoleFeedbackTest","declarerTakesUnsecuredFriendReturn()","친구의 낮은 반환이 아직 선두여도 주공 K로 받아쓴다","기존 동작","유지","기루A 승자가 다시 6을 반환한 공개 신호로 같은 편을 추정하며 K로 선을 잡는다.","play-rz/RoleFeedbackTest.md#L22"
 "mighty.ai.play.RoleFeedbackTest","declarerUsesTopInsteadOfTemporaryWinner()","친구 반환은 T의 임시 역전보다 외부 Q를 막을 K로 받아쓴다","기존 동작","유지","뒤의 Q 가능성 때문에 임시 승리인 삽J나 T 대신 K로 회수한다.","play-rz/RoleFeedbackTest.md#L34"
 "mighty.ai.play.RoleFeedbackTest","doesNotRuffDeclarerAce()","초구 주공 A에 낮은 기루로 간치지 않고 사이드 점수를 싣는다","기존 동작","유지","주공 끌A에 간을 치지 않고 트 연속 점수의 T를 지원한다.","play-rz/RoleFeedbackTest.md#L24"

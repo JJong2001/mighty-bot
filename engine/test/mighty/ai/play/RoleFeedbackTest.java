@@ -313,14 +313,14 @@ class RoleFeedbackTest {
   @DisplayName("친구 반환을 야당 Q가 덮으면 주공은 기루 A로 잡는다")
   void declarerRecoversActualEnemyWinner() {
     var history =
-        List.of(row(Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5")));
+        List.of(row(Trump.SPADE, p(0, "C10"), p(1, "DA"), p(2, "C4"), p(3, "C5"), p(4, "C6")));
     View view =
         v(
             0,
             Trump.SPADE,
             17,
-            "SA S4 S5 S8 S9 S10 H2 H3 D2",
-            new CardFriend(card("CA")),
+            "SA SJ S10 S9 S8 S5 S4 HA C3",
+            new CardFriend(card("DA")),
             new RevealedFriend(new Seat(1)),
             history,
             p(1, "S2"),
