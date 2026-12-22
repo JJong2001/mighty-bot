@@ -38,3 +38,4 @@
 -Dmighty.experimental.cacheCompletedRiskProofs=false
 -Dmighty.experimental.oppositionDefenseDeadline=false
 -Dmighty.experimental.oppositionResidualSuit=false
+-Dmighty.experimental.declarerEarlyLossTiming=true

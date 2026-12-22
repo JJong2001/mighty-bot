@@ -12,12 +12,13 @@ public final class PersonalStrategyDefaults {
   public static final String D08_R2 = PREFIX + "declarerMightyJokerRotation";
   public static final String D16 = PREFIX + "declarerNoTrumpSideLoss";
   public static final String D17 = PREFIX + "noTrumpLongMainFullReturn";
+  public static final String D18 = PREFIX + "declarerEarlyLossTiming";
 
   public static final String F01 = PREFIX + "trumpJokerFriendWaitForCall";
   public static final String F02 = PREFIX + "noTrumpJokerOpeningWinnerRequired";
   public static final String B08_R2 = PREFIX + "noTrumpRebidPriority";
 
-  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, F01, F02, B08_R2);
+  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, D18, F01, F02, B08_R2);
 
   private PersonalStrategyDefaults() {}
 

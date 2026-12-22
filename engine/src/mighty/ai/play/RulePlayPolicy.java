@@ -280,6 +280,16 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private Action contractTrial(View view, PlayFacts facts, List<Action> legal) {
+    return contractTrial(view, facts, legal, true);
+  }
+
+  Action chooseForEarlyLossTrial(View view) {
+    checkCancellation();
+    var facts = new PlayFacts(view, reuse);
+    return contractTrial(view, facts, policyCandidates(view, facts), false);
+  }
+
+  private Action contractTrial(View view, PlayFacts facts, List<Action> legal, boolean earlyLoss) {
     if (OppositionSuitSharing.applies(view)) {
       var baseline = shareOppositionSuits(view, facts, fastDecision(view, facts, legal, false));
       return manageJoker(view, facts, legal, baseline).action();
@@ -292,18 +302,26 @@ public final class RulePlayPolicy implements PlayPolicy {
         baseline = trialJokerRecovery(view, facts, legal, baseline);
       }
       baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, baseline);
-      return validate(facts, sideLoss(view, facts, legal, manageJoker(view, facts, legal, baseline))).action();
+      var managed = manageJoker(view, facts, legal, baseline);
+      return validate(facts, earlyLoss ? sideLoss(view, facts, legal, managed) : sideLossLegacy(view, facts, legal, managed)).action();
     }
     var baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, fastDecision(view, facts, legal, false));
     if (Boolean.getBoolean(TRIAL_JOKER_RECOVERY) && baseline.action().card() == Joker.INSTANCE
         && view.role() == Role.DECLARER && view.contract().trump() == Trump.NO_TRUMP
         && !view.trick().isEmpty() && !view.context().history().isEmpty())
       baseline = trialJokerRecovery(view, facts, legal, baseline);
-    return sideLoss(view, facts, legal, baseline).action();
+    return (earlyLoss ? sideLoss(view, facts, legal, baseline) : sideLossLegacy(view, facts, legal, baseline)).action();
   }
 
   private static PlayDecision sideLoss(View view, PlayFacts facts, List<Action> legal,
                                        PlayDecision baseline) {
+    var existing = sideLossLegacy(view, facts, legal, baseline);
+    return TurnTrace.changed(view, "D18 early unavoidable loss", existing,
+        EarlyLossTiming.prefer(view, facts, legal, existing));
+  }
+
+  private static PlayDecision sideLossLegacy(View view, PlayFacts facts, List<Action> legal,
+                                             PlayDecision baseline) {
     var promoted = NoTrumpMightyJokerRotation.preserveAfterPromotion(view, facts, legal, baseline);
     if (promoted.isPresent())
       return TurnTrace.changed(view, "D08-R2 already promoted", baseline, promoted.orElseThrow());
