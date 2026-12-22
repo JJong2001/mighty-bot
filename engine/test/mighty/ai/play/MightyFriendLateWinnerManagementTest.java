@@ -87,6 +87,42 @@ class MightyFriendLateWinnerManagementTest {
       assertEquals(card("S9"),MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(point,"control")).action().card());
     } finally {if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);}
   }
+  private View directPenultimateCall(boolean secured) {
+    var hands=List.of(
+        "DA DK DQ D9 D7 D5 D2 "+(secured?"CA":"CK")+" C3 JK",
+        "D4 C8 SK HJ HQ S3 H8 H6 SQ D10",
+        "HA H10 HK H3 DJ C6 H5 D8 C10 H9",
+        "CJ C9 D3 S9 SJ CQ C7 S5 SA H7",
+        "S2 S10 C4 D6 C5 S7 H4 "+(secured?"CK":"CA")+" S8 S4");
+    var history=List.of(row(1,NT,p(0,"DA"),p(1,"D4"),p(2,"D8"),p(3,"D3"),p(4,"D6")),
+        row(2,NT,p(0,"DK"),p(1,"D10"),p(2,"DJ"),p(3,"CJ"),p(4,"S2")),
+        row(3,NT,p(0,"DQ"),p(1,"H6"),p(2,"H3"),p(3,"H7"),p(4,"H4")),
+        row(4,NT,p(0,"D9"),p(1,"C8"),p(2,"H5"),p(3,"SJ"),p(4,"S4")),
+        row(5,NT,p(0,"D7"),p(1,"S3"),p(2,"H9"),p(3,"S5"),p(4,"C4")),
+        row(6,NT,p(0,"D5"),p(1,"H8"),p(2,"C6"),p(3,"S9"),p(4,"C5")),
+        row(7,NT,p(0,"D2"),p(1,"HJ"),p(2,"C10"),p(3,"CQ"),p(4,"S8")),
+        row(8,NT,new mighty.game.trick.PublicPlay(new mighty.game.Seat(0),
+                new mighty.game.action.JokerLead(mighty.model.Suit.DIAMOND)),
+            p(1,"HQ"),p(2,"H10"),p(3,"C7"),p(4,"S7")));
+    var bid=new Bid(17,NT);
+    return replay(bid,bid,new CardFriend(card("SA")),hands,"S6 C2 H2",history,
+        List.of(p(0,secured?"CA":"CK"),p(1,"SQ"),p(2,"HK")));
+  }
+
+  @Test void takesPenultimateSideInvitationButDoesNotCoverSecuredAce() {
+    var old=System.getProperty(OPTION);
+    try {
+      System.setProperty(OPTION,"true");
+      for(boolean secured:List.of(false,true)) {
+        var v=directPenultimateCall(secured);var f=new PlayFacts(v);
+        var passing=f.legalActions().stream().filter(a->a.card().equals(card("C9"))).findFirst().orElseThrow();
+        var expected=card(secured?"C9":"SA");
+        assertEquals(expected,MightyFriendLateWinnerManagement.protect(v,f,new PlayDecision(passing,"control")).action().card());
+        assertEquals(expected,new RulePlayPolicy().choose(v).card());
+        assertEquals(expected,new RulePlayPolicy().chooseForContractTrial(v).card());
+      }
+    } finally {if(old==null)System.clearProperty(OPTION);else System.setProperty(OPTION,old);}
+  }
   @Test void doesNotLowerAWinningPlayOrConsumeMighty() {
     var v=running(17);var f=new PlayFacts(v);
     var mighty=f.legalActions().stream().filter(a->a.card().equals(card("SA"))).findFirst().orElseThrow();
