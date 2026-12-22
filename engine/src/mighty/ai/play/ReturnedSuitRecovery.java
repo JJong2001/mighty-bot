@@ -14,14 +14,23 @@ import mighty.model.*;
 /** Extend an opening invitation only on the partner's actual return. */
 final class ReturnedSuitRecovery {
   static final String OPTION = "mighty.experimental.returnedSuitRecovery";
+  static final String SIDE = "mighty.experimental.sideAceReturnRecovery";
   private ReturnedSuitRecovery() {}
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
-    if (!Boolean.getBoolean(OPTION) || view.role() != Role.DECLARER
+    boolean side = Boolean.getBoolean(SIDE);
+    if ((!Boolean.getBoolean(OPTION) && !side) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || !view.hand().contains(Joker.INSTANCE)
         || view.hand().size() < 4 || (!view.trick().isEmpty() && facts.conditions().jokerCalled())) return Optional.empty();
     var history = view.context().history();
     if (history.isEmpty()) return Optional.empty();
+    var opening = history.get(0);
+    boolean afterAce = side && history.size() > 1 && opening.leader().equals(view.self())
+        && opening.winner().equals(view.self())
+        && opening.cards().get(0).action() instanceof StandardPlay cash
+        && cash.card().rank() == Rank.ACE && !cash.card().equals(Rules.mighty(Trump.NO_TRUMP));
+    if (!afterAce && !Boolean.getBoolean(OPTION)) return Optional.empty();
+    if (afterAce) history = history.subList(1, history.size());
     var first = history.get(0);
     if (!first.leader().equals(view.self()) || first.winner().equals(view.self())
         || !facts.teams().isAlly(first.winner())
@@ -29,25 +38,30 @@ final class ReturnedSuitRecovery {
         || lead.card().points() != 0 || lead.call()) return Optional.empty();
     var suit = lead.card().suit();
     var mighty = Rules.mighty(Trump.NO_TRUMP);
+    if (afterAce && (!(view.friendSelection() instanceof mighty.game.friend.CardFriend friend)
+        || !(friend.card() instanceof StandardCard named) || named.rank() != Rank.ACE
+        || named.suit() != suit || first.cards().stream().noneMatch(p ->
+            p.seat().equals(first.winner()) && p.action().card().equals(named)))) return Optional.empty();
+    var cashRank = afterAce ? Rank.KING : Rank.ACE;
     if (suit == mighty.suit()) return Optional.empty();
     var held = SuitDevelopment.analyze(view, facts, suit).held();
     if (held.size() < 2) return Optional.empty();
     var top = held.get(0);
     if (!view.trick().isEmpty()) {
-      if (!view.hand().contains(mighty) || top.rank() != Rank.ACE || held.size() < 3
+      if (!view.hand().contains(mighty) || top.rank() != cashRank || held.size() < 3
           || !view.trick().get(0).seat().equals(first.winner())
           || facts.conditions().leadSuit() != suit || facts.isAllyTrickSecured()
           || history.stream().anyMatch(t -> !t.winner().equals(first.winner()))
           || !threat(facts, held.get(1))) return Optional.empty();
       return legal.stream().filter(a -> a.card().equals(mighty) && facts.winningActions().contains(a)
           && facts.isSecured(new PublicPlay(view.self(), a))).findFirst()
-          .map(a -> new PlayDecision(a, "Recover the returned suit with Mighty, retaining its Ace.", true));
+          .map(a -> new PlayDecision(a, "Recover the returned suit with Mighty, retaining its top.", true));
     }
     int i = history.size() - 1;
     var last = history.get(i);
     boolean cashed = last.leader().equals(view.self()) && last.winner().equals(view.self())
         && last.cards().get(0).action().card() instanceof StandardCard ace
-        && ace.rank() == Rank.ACE && ace.suit() == suit;
+        && ace.rank() == cashRank && ace.suit() == suit;
     if (cashed) i--;
     if (i < 1) return Optional.empty();
     var recovery = history.get(i);
@@ -57,10 +71,10 @@ final class ReturnedSuitRecovery {
         || returned.card().suit() != suit
         || recovery.cards().stream().noneMatch(p -> p.seat().equals(view.self())
             && p.action().card().equals(mighty))) return Optional.empty();
-    if (!cashed && top.rank() != Rank.ACE) return Optional.empty();
+    if (!cashed && top.rank() != cashRank) return Optional.empty();
     if (cashed && threat(facts, top)) {
       return legal.stream().filter(a -> a instanceof JokerLead j && j.declaredSuit() == suit)
-          .findFirst().map(a -> new PlayDecision(a, "An opposing blocker can still survive the Ace.", true));
+          .findFirst().map(a -> new PlayDecision(a, "An opposing blocker can still survive the cash.", true));
     }
     if (facts.cards().outsideCards(suit).stream().anyMatch(c -> c.rank().value() > top.rank().value()))
       return Optional.empty();

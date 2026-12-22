@@ -85,6 +85,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (settingPoint.isPresent()) return validate(facts, settingPoint.get());
     var mainFirst = NoTrumpMainFirstMightyCall.choose(view, facts);
     if (mainFirst.isPresent()) return validate(facts, mainFirst.get());
+    var cover = JokerCoveredLoss.choose(view, facts, legal);
+    if (cover.isPresent()) return validate(facts, cover.get());
     var returned = ReturnedSuitRecovery.choose(view, facts, legal);
     if (returned.isPresent()) return validate(facts, returned.get());
     var selected = TrumpJokerFriendHandoff.apply(view, facts,
@@ -305,6 +307,8 @@ public final class RulePlayPolicy implements PlayPolicy {
     if (settingPoint.isPresent()) return validate(facts, settingPoint.get()).action();
     var mainFirst = NoTrumpMainFirstMightyCall.choose(view, facts);
     if (mainFirst.isPresent()) return validate(facts, mainFirst.get()).action();
+    var cover = JokerCoveredLoss.choose(view, facts, legal);
+    if (cover.isPresent()) return validate(facts, cover.get()).action();
     var returned = ReturnedSuitRecovery.choose(view, facts, legal);
     if (returned.isPresent()) return validate(facts, returned.get()).action();
     if (OppositionSuitSharing.applies(view)) {

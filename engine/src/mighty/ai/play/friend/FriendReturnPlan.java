@@ -50,6 +50,8 @@ final class FriendReturnPlan {
           || (view.contract().trump().matches(suit) && !trumpReturn(view, facts).continues())) {
         continue;
       }
+      var low = lowSideReturn(view, facts, suit, returning);
+      if (low.isPresent()) return low;
       var ordinaryReturn = PlaySupport.highest(returning);
       return NoTrumpFallbackReturn.choose(view, facts, ordinary, Optional.of(ordinaryReturn))
           .or(() -> Optional.of(new PlayDecision(ordinaryReturn,
@@ -145,5 +147,32 @@ final class FriendReturnPlan {
       continues = false;
     }
     return new TrumpReturn(outside, Map.copyOf(opponents), lastDeclarerTrump, continues);
+  }
+
+  static final String LOW_SIDE = "mighty.experimental.lowSideReturn";
+
+  // Cashing a side ace once does not by itself ask for a high-card signal.
+  static Optional<PlayDecision> lowSideReturn(View view, PlayFacts facts, Suit suit,
+      List<Action> returning) {
+    if (!Boolean.getBoolean(LOW_SIDE) || view.contract().trump() != Trump.NO_TRUMP
+        || view.contract().points() == 20 || !view.trick().isEmpty()
+        || !view.publicCardHistory().hasBeenPlayed(Rules.mighty(Trump.NO_TRUMP))
+        || FriendSupportIntent.returnSuit(view).filter(suit::equals).isPresent()
+        || PublicContractHistory.suitsMostRecentFirst(view.context().contractHistory()).contains(suit))
+      return Optional.empty();
+    var high = PlaySupport.highest(returning).card();
+    if (high.points() == 0 || facts.isSuitTop(high)) return Optional.empty();
+    var leads = view.context().history().stream()
+        .filter(t -> t.leader().equals(view.context().declarer()))
+        .filter(t -> t.cards().get(0).action() instanceof StandardPlay p && p.card().suit() == suit)
+        .toList();
+    if (leads.size() != 1 || !leads.get(0).winner().equals(view.context().declarer())
+        || !(leads.get(0).cards().get(0).action() instanceof StandardPlay ace)
+        || ace.card().rank() != mighty.model.Rank.ACE
+        || ace.card().equals(Rules.mighty(Trump.NO_TRUMP))) return Optional.empty();
+    return returning.stream().filter(a -> a instanceof StandardPlay p && !p.call()
+            && p.card().points() == 0 && p.card().suit() == suit)
+        .min(java.util.Comparator.comparingInt(a -> ((StandardCard)a.card()).rank().value()))
+        .map(a -> new PlayDecision(a, "Return low after the side Ace to avoid exposing a point.", true));
   }
 }
