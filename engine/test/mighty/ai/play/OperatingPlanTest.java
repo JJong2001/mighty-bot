@@ -668,12 +668,12 @@ class OperatingPlanTest {
             0,
             Trump.SPADE,
             16,
-            "DA S2 H2 H3 H4 C6 C7 C8 C9",
+            "DA SA SQ SJ S10 S9 S8 H2 C6",
             "D8 D9 D10",
             new CardFriend(card("JK")),
             UnrevealedFriend.INSTANCE,
             List.of(first),
-            List.of(p(1, "SK"), p(2, "D2"), p(3, "D3"), p(4, "D4")));
+            List.of(p(1, "SK"), p(2, "S2"), p(3, "S3"), p(4, "S4")));
     assertTrue(new PlayFacts(v).teams().isAlly(new Seat(1)));
     assertSame(UnrevealedFriend.INSTANCE, v.context().friendStatus());
   }
@@ -689,7 +689,7 @@ class OperatingPlanTest {
             Trump.SPADE,
             16,
             "S2 H2 H3 H4 C6 C7 C8 C9 D2",
-            "D8 D9 D10",
+            "",
             new CardFriend(card("JK")),
             UnrevealedFriend.INSTANCE,
             List.of(first),
@@ -709,7 +709,7 @@ class OperatingPlanTest {
             Trump.SPADE,
             16,
             "DA SA SK S2 H2 H3 C6 C7 C8",
-            "D8 D9 D10",
+            "",
             SpecialFriend.NONE,
             NoFriend.INSTANCE,
             List.of(first),
@@ -721,15 +721,15 @@ class OperatingPlanTest {
   @Test
   @DisplayName("전체 두 기루에서 사이드가 약하면 내 강한 마지막 기루도 회수용으로 남긴다")
   void keepsStrongLastTrumpWhenSidesAreWeak() {
-    String owned = "SA C2 H2 D2", buried = "D8 D9 D10";
+    String owned = "SA C2 H2 D2", buried = "HJ D9 D10";
     var history =
         List.of(
             row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S10"), p(3, "D4"), p(4, "D5")),
             row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
             row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
-            row(4, Trump.SPADE, p(0, "HK"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
-            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
-            row(6, Trump.SPADE, p(0, "HJ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
+            row(4, Trump.SPADE, p(0, "HA"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(0, "HK"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(6, Trump.SPADE, p(0, "HQ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
@@ -749,15 +749,15 @@ class OperatingPlanTest {
   @Test
   @DisplayName("내 기루가 더 강하고 사이드 AK 연결을 누를 수 있으면 상대 기루를 뺀다")
   void extractsLastWeakerTrumpForConnectedSide() {
-    String owned = "SA CA CK C2", buried = "D8 D9 D10";
+    String owned = "SA CA CK C2", buried = "HJ H2 D10";
     var history =
         List.of(
             row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S10"), p(3, "D4"), p(4, "D5")),
             row(2, Trump.SPADE, p(0, "SQ"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
             row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
-            row(4, Trump.SPADE, p(0, "HK"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
-            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
-            row(6, Trump.SPADE, p(0, "HJ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
+            row(4, Trump.SPADE, p(0, "HA"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(0, "HK"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(6, Trump.SPADE, p(0, "HQ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
@@ -800,15 +800,15 @@ class OperatingPlanTest {
   @Test
   @DisplayName("사이드 AK가 강해도 상대 기루가 더 강하면 사이드를 먼저 쓴다")
   void playsSideBeforeLosingLastTrumpLead() {
-    String owned = "S2 CA CK C2", buried = "D8 D9 D10";
+    String owned = "S2 CA CK C2", buried = "HJ H2 D10";
     var history =
         List.of(
             row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "S10"), p(3, "D4"), p(4, "D5")),
             row(2, Trump.SPADE, p(0, "SK"), p(1, "SQ"), p(2, "S3"), p(3, "S4"), p(4, "S5")),
             row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "S7"), p(3, "S8"), p(4, "S9")),
-            row(4, Trump.SPADE, p(0, "HK"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
-            row(5, Trump.SPADE, p(0, "HQ"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
-            row(6, Trump.SPADE, p(0, "HJ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
+            row(4, Trump.SPADE, p(0, "HA"), p(1, "H3"), p(2, "H4"), p(3, "H5"), p(4, "H6")),
+            row(5, Trump.SPADE, p(0, "HK"), p(1, "H7"), p(2, "H8"), p(3, "H9"), p(4, "H10")),
+            row(6, Trump.SPADE, p(0, "HQ"), p(1, "D6"), p(2, "C3"), p(3, "DJ"), p(4, "DQ")));
     View v =
         view(
             0,
