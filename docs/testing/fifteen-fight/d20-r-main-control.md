@@ -50,3 +50,5 @@ C-B 최대 악화 실전 -12칩(44→32, 모두 성공): 대표 D seed 23220031,
 ## 확인 및 자료
 최종 고유 관련 테스트 58개 통과. 브리지 policyParity/decisionStatusCheck 통과. 병행 연산 중 한 차례 공약 선택 비교 오차가 있었으나 모든 대국 종료 후 동일 조건에서 통과; 시간 민감 비교에서 발생한 불일치로 기록하며 변경된 신규 플래그 기본은 OFF이고 입찰/준비 코드는 변경하지 않음. 실행기 교체, 전체 회귀, 푸시 없음.
 원자료 matched-final.zip, 요약 summary.csv, parity.csv, phase1-parity.csv, E5-before-and-after.tsv, 전체 악화 기보 worst.json/worst.md. 재현 D20RReplay.java, SummarizeD20R.ps1, RenderD20RWorst.ps1. Phase1Replay.java와 함께 컴파일하여 D20RReplay 32 live rep 0 A,B,C,D,TOPS 등으로 실행.
+## Settlement clarification (phase 1 adoption)
+The representative 56.325 mean mixes 32 16NT declared-solo rounds (119.50) with 128 17NT Mighty-friend rounds (40.53125, maximum 44). See [per-contract reconciliation](phase1-adoption.md) and d20r-data/settlement-by-contract.csv. All 3,840 replay settlements were independently reconciled. The figures above are historic, pre-adoption research settings.
