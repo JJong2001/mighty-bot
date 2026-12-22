@@ -1,0 +1,30 @@
+> Task :compileJava UP-TO-DATE
+> Task :processResources NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar UP-TO-DATE
+> Task :compileTestJava
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses
+
+> Task :test
+
+PairedRecoveryFallbackInvariantTest > riskFallbackCannotReturnAnUnpricedNewNamedAceArm() FAILED
+    org.opentest4j.AssertionFailedError: expected: <PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, S4], friend=FIRST_TRICK, reason=FIRST_TRICK, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=false]> but was: <PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[D2, D3, S4], friend=CardFriend[card=CA], reason=NAMED_ACE_DIRECT, openingLead=Optional[C6], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=true]>
+        at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)
+        at app//mighty.ai.preparation.PairedRecoveryFallbackInvariantTest.riskFallbackCannotReturnAnUnpricedNewNamedAceArm(PairedRecoveryFallbackInvariantTest.java:46)
+
+1 test completed, 1 failed
+
+> Task :test FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':test'.
+> There were failing tests. See the report at: file:///C:/Users/user/Documents/Codex/mighty-personal-strategy/engine/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 9s
+5 actionable tasks: 2 executed, 3 up-to-date

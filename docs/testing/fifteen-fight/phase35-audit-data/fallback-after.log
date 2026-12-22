@@ -1,0 +1,37 @@
+> Task :compileJava
+> Task :processResources NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses UP-TO-DATE
+> Task :test
+> Task :bridge:compileJava UP-TO-DATE
+> Task :bridge:processResources NO-SOURCE
+> Task :bridge:classes UP-TO-DATE
+> Task :bridge:botJar
+> Task :bridge:compileTestJava NO-SOURCE
+> Task :bridge:processTestResources NO-SOURCE
+> Task :bridge:testClasses UP-TO-DATE
+> Task :bridge:test NO-SOURCE
+> Task :launcher:compileJava UP-TO-DATE
+> Task :launcher:processResources NO-SOURCE
+> Task :launcher:classes UP-TO-DATE
+> Task :launcher:compileTestJava NO-SOURCE
+> Task :launcher:processTestResources NO-SOURCE
+> Task :launcher:testClasses UP-TO-DATE
+> Task :launcher:test NO-SOURCE
+> Task :bridge:compileParityJava UP-TO-DATE
+> Task :bridge:processParityResources NO-SOURCE
+> Task :bridge:parityClasses UP-TO-DATE
+
+> Task :bridge:policyParity
+Public chip snapshot: 1 passed.
+PASS: shared bidding/discard/friend/play policies, current declarer opening, public contract history
+
+> Task :bridge:decisionStatusCheck
+PASS queued/calculating/completed/failed states, duplicate suppression, and public return
+
+BUILD SUCCESSFUL in 50s
+11 actionable tasks: 6 executed, 5 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
