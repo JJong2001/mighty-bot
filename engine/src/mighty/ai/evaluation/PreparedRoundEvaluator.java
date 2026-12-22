@@ -129,6 +129,21 @@ public final class PreparedRoundEvaluator {
         ComparisonMode.CONFIRM_MIDRANGE, deadline);
   }
 
+  private static boolean sameMightyCashAlternatives(List<Card> seen,
+      PreparationPlan cash, PreparationPlan alternative) {
+    if (cash.contract().trump() == Trump.NO_TRUMP
+        || !cash.contract().equals(alternative.contract())
+        || !cash.friend().equals(alternative.friend())
+        || !cash.discarded().equals(alternative.discarded())
+        || cash.secondLead().isEmpty() || !cash.secondLead().equals(alternative.secondLead())
+        || cash.openingLead().equals(alternative.openingLead())) return false;
+    var kept = new ArrayList<>(seen);
+    kept.removeAll(cash.discarded());
+    return cash.openingLead().isPresent()
+        && cash.openingLead().equals(mighty.ai.planning.SideSupport.mightySingletonCash(
+            kept, cash.discarded(), cash.contract().trump(), cash.friend()));
+  }
+
   private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_MIDRANGE }
 
   private static final long CHOICE_BUDGET_NANOS = 2_000_000_000L;
@@ -291,6 +306,13 @@ public final class PreparedRoundEvaluator {
         && (plans.get(best).friend() == SpecialFriend.NONE
             || plans.get(best).discarded().contains(mighty.game.rule.Rules.gun(Trump.NO_TRUMP)))
         && !PairedSettlementComparison.hasClearGain(samples.get(0), samples.get(best))) {
+      best = 0;
+    }
+    // Same-burial openings both retain the same cards and ally. Replace the structural
+    // cash-and-void default only on meaningful paired gain, not the largest raw sum.
+    if (best != 0 && sameMightyCashAlternatives(seen, baseline, plans.get(best))
+        && (completed < sampleLimit || !PairedSettlementComparison.hasClearGain(samples.get(0), samples.get(best)))) {
+      trace.fine("INSUFFICIENT_MIGHTY_CASH_GAIN draws=" + completed);
       best = 0;
     }
     var ledger = ChipEvaluation.current();

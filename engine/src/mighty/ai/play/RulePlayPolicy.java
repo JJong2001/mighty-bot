@@ -636,10 +636,28 @@ public final class RulePlayPolicy implements PlayPolicy {
                 : "사이드 A로 확보한 선에서 준비한 문양으로 지정 프렌드를 찾습니다.", true));
       }
     }
+    if (view.trickNumber().value() == 2 && info.openingLead().isEmpty()
+        && view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend) {
+      var first = view.context().history().get(0);
+      if (first.leader().equals(view.self()) && first.winner().equals(view.self())
+          && first.cards().get(0).action().card() instanceof StandardCard opened) {
+        var preOpening = new java.util.ArrayList<>(view.hand());
+        preOpening.add(opened);
+        if (mighty.ai.planning.SideSupport.mightySingletonCash(
+            preOpening, info.discardedCards(), trump, view.friendSelection()).filter(opened::equals).isPresent()) {
+          return mighty.ai.planning.SideSupport.lowTrumpDraw(view.hand(), trump)
+              .map(card -> new StandardPlay(card, false)).filter(legal::contains)
+              .map(action -> new PlayDecision(action, "Draw trump after the allied-Mighty singleton cash.", true));
+        }
+      }
+    }
     if (!view.trickNumber().isFirst()) {
       return Optional.empty();
     }
-    return info.openingLead().map(card -> new StandardPlay(card, false))
+    // Unprepared playback still recognizes the same tactical route as preparation.
+    var lead = info.openingLead().or(() -> mighty.ai.planning.SideSupport.mightySingletonCash(
+        view.hand(), info.discardedCards(), trump, view.friendSelection()));
+    return lead.map(card -> new StandardPlay(card, false))
         .filter(legal::contains)
         .map(action -> new PlayDecision(action, info.secondLead().isPresent()
             ? "사이드 A로 초구를 확보해 프렌드의 별도 승구를 준비합니다."
@@ -661,6 +679,18 @@ public final class RulePlayPolicy implements PlayPolicy {
         || !(view.friendSelection() instanceof CardFriend friend)
         || !friend.card().equals(Rules.mighty(view.contract().trump()))) {
       return Optional.empty();
+    }
+    // The called Mighty is the only higher diamond/spade honor in this line.
+    // Do not spend it to protect an ordinary master against a merely possible ruff.
+    // A ruff already on the table or a forced Mighty stays with the existing response.
+    if (view.contract().trump() != Trump.NO_TRUMP
+        && friend.card() instanceof StandardCard mighty && lead.card().suit() == mighty.suit()
+        && lead.card().rank() == Rank.KING
+        && facts.currentWinner().filter(w -> w.equals(view.trick().get(0))).isPresent()) {
+      var ordinary = PlaySupport.ordinary(legal, view).stream()
+          .filter(a -> !facts.winningActions().contains(a)).toList();
+      if (!ordinary.isEmpty()) return Optional.of(new PlayDecision(
+          PlaySupport.cheapest(ordinary, view), "Preserve the called Mighty below a winning allied master.", true));
     }
     if (lead.card().points() > 0
         && (view.contract().trump() == Trump.NO_TRUMP

@@ -49,6 +49,17 @@ class WeakNoTrumpRuffAlternativeTest {
       assertTrue(ContractChangeRules.canChange(NT,NT,SPADE,GamePhase.DISCARD));
       assertFalse(options(cards,false).stream().anyMatch(c->c.plan().contract().equals(SPADE)));
       assertFalse(options(cards,true).stream().anyMatch(c->c.plan().contract().equals(SPADE)));
+      for (boolean sampled : List.of(false,true)) {
+        var ps=options(cards,sampled).stream().filter(c->c.plan().contract().equals(NT))
+            .filter(c->c.plan().friend().equals(new CardFriend(CardParser.parse("SA"))))
+            .filter(c->Set.copyOf(c.plan().discarded()).equals(Set.copyOf(CardParser.parseList("D2 C3 C4"))))
+            .toList();
+        assertTrue(ps.stream().anyMatch(c->c.purpose().route()==DiscardPlanExplorer.Route.MAIN_MIGHTY_INVITATION
+            && c.plan().openingLead().filter(x->x.suit()==Suit.SPADE).isPresent()));
+        assertTrue(ps.stream().anyMatch(c->c.plan().openingLead().filter(x->x.equals(CardParser.parse("HA"))).isPresent()
+            && c.plan().secondLead().filter(x->x.suit()==Suit.SPADE).isPresent()));
+        assertFalse(ps.stream().anyMatch(c->c.plan().openingLead().filter(x->x.equals(CardParser.parse("H6"))).isPresent()));
+      }
     });
     withOption(true,()->{
       var cards=view(WEAK);

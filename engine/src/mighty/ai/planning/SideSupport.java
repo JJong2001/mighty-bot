@@ -17,6 +17,39 @@ public final class SideSupport {
 
   }
 
+
+  /** An ordinary master below the allied Mighty cashes without spending the friend.
+   * Keep the other side master as re-entry, and create a void before drawing trump.
+   * This is only a route when trump still needs help; an enemy first-trick ruff is possible. */
+  public static Optional<StandardCard> mightySingletonCash(List<Card> hand, List<Card> buried,
+      Trump trump, FriendSelection friend) {
+    if (trump == Trump.NO_TRUMP) return Optional.empty();
+    var mighty = Rules.mighty(trump);
+    if (!friend.equals(new CardFriend(mighty))) return Optional.empty();
+    var held = hand.stream().filter(StandardCard.class::isInstance)
+        .map(StandardCard.class::cast).toList();
+    var side = held.stream().filter(c -> c.suit() == mighty.suit()).toList();
+    if (side.size() != 1 || side.get(0).rank() != Rank.KING) return Optional.empty();
+    var trumps = held.stream().filter(c -> trump.matches(c.suit())).toList();
+    // At least a follow-up trump and meaningful length after initiating the draw.
+    if (trumps.size() < 4 || trumps.stream().noneMatch(c -> c.points() == 0)) return Optional.empty();
+    var highest = trumps.stream().mapToInt(c -> c.rank().value()).max().orElseThrow();
+    var known = new HashSet<Card>(hand);
+    known.addAll(buried);
+    var trumpSuit = trumps.get(0).suit();
+    long higher = Arrays.stream(Rank.values()).filter(r -> r.value() > highest)
+        .map(r -> new StandardCard(trumpSuit, r)).filter(c -> !known.contains(c)).count();
+    if (higher < 2) return Optional.empty();
+    boolean reserve = held.stream().anyMatch(c -> !trump.matches(c.suit()) && c.suit() != mighty.suit()
+        && c.rank() == Rank.ACE);
+    return reserve ? Optional.of(side.get(0)) : Optional.empty();
+  }
+
+  public static Optional<StandardCard> lowTrumpDraw(List<Card> hand, Trump trump) {
+    return hand.stream().filter(StandardCard.class::isInstance).map(StandardCard.class::cast)
+        .filter(c -> trump.matches(c.suit()) && c.points() == 0)
+        .min(Comparator.comparingInt(c -> c.rank().value()));
+  }
   public static Optional<StandardCard> opening(List<Card> hand, List<Card> buried, Trump trump,
       FriendSelection friend) {
     if (trump == Trump.NO_TRUMP) {

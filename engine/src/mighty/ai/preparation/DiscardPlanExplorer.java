@@ -1067,10 +1067,24 @@ final class DiscardPlanExplorer {
 
     void request(CardFriend friend) {
       if (nt && main.tops() == 0 && !main.developable()) {
+        offerMainMightyInvitation(friend);
         return;
       }
+      var singletonCash = SideSupport.mightySingletonCash(kept, buried, trump, friend)
+          .filter(openings::contains);
+      singletonCash.ifPresent(card -> SideSupport.lowTrumpDraw(kept, trump).ifPresent(draw -> {
+        offer(Route.SPECIAL, null, friend, card, draw, false);
+        // Compare the other independent side master without cashing our void card.
+        // Preserve each distinct reserve suit; the same-burial routes are not interchangeable.
+        for (var reserve : sides) {
+          if (reserve.suit() != card.suit() && reserve.high().rank() == Rank.ACE)
+            offer(Route.SIDE_ENTRY, reserve.suit(), friend, reserve.high(), draw, false);
+        }
+      }));
       var support = SideSupport.opening(kept, buried, trump, friend).filter(openings::contains);
-      support.ifPresent(card -> offer(Route.DEVELOP, card.suit(), friend, card, null, false));
+      support.filter(card -> singletonCash.isEmpty() || card.points() > 0
+              || hasIndependentSideDevelopment(card.suit(), friend))
+          .ifPresent(card -> offer(Route.DEVELOP, card.suit(), friend, card, null, false));
       if (!joker && friend.card().equals(Rules.mighty(trump)) && kept.contains(gun)
           && sideTop != null) {
         offer(Route.CALL_JOKER, null, friend, sideTop, gun, true);
@@ -1104,10 +1118,14 @@ final class DiscardPlanExplorer {
         if (!line.hasWater() || line.low().equals(gun) && !joker) {
           continue;
         }
-        if (line.developable() || supported(line.suit(), friend)) {
+        // Keep a real side run or public support evidence, but do not value a speculative
+        // low invitation under our only re-entry as if it were an independent opening win.
+        boolean sideInvitation = singletonCash.isEmpty() || line.tops() == 0
+            || hasIndependentSideDevelopment(line.suit(), friend);
+        if (sideInvitation && (line.developable() || supported(line.suit(), friend))) {
           offer(Route.DEVELOP, line.suit(), friend, line.low(), null, false);
         }
-        if (line.tops() > 0) {
+        if (line.tops() > 0 && sideInvitation) {
           offer(Route.RECOVER, line.suit(), friend, line.low(), null, false);
         }
         if (!nt && line.size() == 1) {
@@ -1117,16 +1135,30 @@ final class DiscardPlanExplorer {
       if (sideTop == null && main.hasWater()) {
         offer(Route.SPECIAL, null, friend, main.low(), null, false);
       }
-      if (Boolean.getBoolean(WEAK_NO_TRUMP_RUFF_ALTERNATIVE) && nt
-          && joker && !mighty && friend.card().equals(Rules.mighty(trump))
-          && sideTop != null && main.size() > kept.size() / 2
-          && main.tops() == 0 && main.blockers() >= 2) {
-        var invitation = NoTrumpOpeningPlanner.plan(BiddingHand.from(kept), buried, friend,
-            view.contract().points(), List.of(view.contract()));
-        if (invitation.purpose() == NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND)
-          invitation.opening().filter(card -> card.suit() == main.suit() && card.points() == 0)
-              .ifPresent(card -> offer(Route.MAIN_MIGHTY_INVITATION, null, friend, card, null, false));
-      }
+      // Keep the existing top-first alternative ahead on an untested tie.
+      offerMainMightyInvitation(friend);
+    }
+
+    private void offerMainMightyInvitation(CardFriend friend) {
+      if (!needsMightyInMain(friend)) return;
+      var invitation = NoTrumpOpeningPlanner.plan(BiddingHand.from(kept), buried, friend,
+          view.contract().points(), List.of(view.contract()));
+      if (invitation.purpose() == NoTrumpOpeningPlan.Purpose.REQUEST_FRIEND)
+        invitation.opening().filter(card -> card.suit() == main.suit() && card.points() == 0)
+            .ifPresent(card -> offer(Route.MAIN_MIGHTY_INVITATION, null, friend, card, null, false));
+    }
+
+    private boolean hasIndependentSideDevelopment(Suit suit, FriendSelection friend) {
+      var line = lines.get(suit.ordinal());
+      return line.promoted() >= 2 || supported(suit, friend);
+    }
+
+    private boolean needsMightyInMain(FriendSelection friend) {
+      return nt && view.contract().trump() == Trump.NO_TRUMP
+          && view.contract().points() >= 16 && view.contract().points() < Bid.MAX_POINTS
+          && joker && !mighty && friend.equals(new CardFriend(Rules.mighty(trump)))
+          && main.size() > kept.size() / 2 && main.tops() == 0 && main.blockers() >= 2
+          && sideTop != null && sides.stream().noneMatch(line -> line.tops() >= 3);
     }
 
     boolean supported(Suit suit, FriendSelection friend) {
@@ -1158,6 +1190,7 @@ final class DiscardPlanExplorer {
     void offer(Route route, Suit side, FriendSelection friend, StandardCard first,
         StandardCard second, boolean call) {
       if (first == null || first.equals(second) || !openings.contains(first)
+          || needsMightyInMain(friend) && spendsMightyOnSide(nt, main.suit(), route, friend, first, second)
           || NoTrumpJokerOpening.requiresWinner(bids.get(0), friend)
               && !NoTrumpJokerOpening.wins(kept, buried, first)) {
         return;
