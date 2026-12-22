@@ -58,13 +58,13 @@ class OperatingPrinciplesAuditTest {
   @Test void openingAceIndicatesMightyFriendWithoutRevealingTheSeat() {
     var friend = new CardFriend(card("SA"));
     var pending = mighty.game.friend.UnrevealedFriend.INSTANCE;
-    var opening = view(4, 0, Trump.HEART, 17, "CA SA H3 H5 D5 D6 D7 D8 C3 S6", "",
-        friend, pending, List.of(), List.of(p(0, "C2"), p(1, "C5"), p(2, "C6"), p(3, "C7")));
+    var opening = view(1, 0, Trump.HEART, 17, "CA SA H3 H5 DA DK DQ D8 C3 S6", "",
+        friend, pending, List.of(), List.of(p(0, "C2")));
     assertEquals(card("CA"), traced("mighty friend response", opening).action().card());
 
     var history = List.of(row(1, Trump.HEART, p(0, "C2"), p(1, "CA"),
         p(2, "C5"), p(3, "C6"), p(4, "C7")));
-    var declarer = view(0, 0, Trump.HEART, 17, "H2 H4 HQ D2 D3 D4 D9 S2 S3", "S4 C8 C9",
+    var declarer = view(0, 0, Trump.HEART, 17, "H2 H4 HQ D2 HJ HK HA JK S3", "S4 C8 C9",
         friend, pending, history, List.of(p(1, "DA"), p(2, "D5"), p(3, "D6"), p(4, "D7")));
     assertSame(pending, declarer.context().friendStatus());
     var knowledge = new PlayFacts(declarer).teams();
