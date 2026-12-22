@@ -103,9 +103,12 @@ class NoTrumpRebidRevisedTest {
   @Test void defaultIsOffAndOptInReachesMatchedComparisonAtNormalEntry() {
     var property = NoTrumpRebidRevised.PROPERTY;
     var old = System.getProperty(property);
+    var priority = NoTrumpRebidRevised.PRIORITY;
+    var oldPriority = System.getProperty(priority);
     try {
       System.clearProperty(property);
       assertFalse(NoTrumpRebidRevised.enabled());
+      System.setProperty(priority, "false");
       System.setProperty(property, "true");
       var view = new BiddingView(SELF, CardParser.parseList("SA S4 DA DQ D8 H9 CA C8 C2 JK"), 40,
           auction(DIAMOND));
@@ -115,6 +118,8 @@ class NoTrumpRebidRevisedTest {
       assertTrue(trace.counts.get(AuctionDiagnostics.Counter.BASE_PAIRS.ordinal()) > 0, trace.additional);
       assertTrue(trace.additional.startsWith("B08-R"), trace.additional);
     } finally {
+      if (oldPriority == null) System.clearProperty(priority);
+      else System.setProperty(priority, oldPriority);
       if (old == null) System.clearProperty(property);
       else System.setProperty(property, old);
     }

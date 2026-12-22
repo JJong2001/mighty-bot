@@ -89,3 +89,6 @@ does not change the personal 14/15 opening split or preparation after award.
 내 첫 선언이 15노이고 상대가 16기루로 밟은 5인전에서만 적용한다. 자기 10장과 공개 이력으로 기존 B08-R의 자격 및 선점 판정을 재사용한다. 자격이 있으면 16노, 선점 판정이면 주력 17기루를 합법 후보 안에서 우선한다. 미달이나 범위 밖이면 기존 정책에 맡긴다. 이후 경쟁과 바닥 전환은 별도 판단이다. 상대 성향에 따라 내 정책을 바꾸지 않는다.
 
 기본 OFF인 mighty.experimental.noTrumpRebidPriority로 분리했다. 16개 검토 패의 첫 행동 재현과 새 배분의 경량 정산은 [B08-R2 파일럿](../testing/fifteen-fight/b08r2-pilot.md) 참고. 독립 손패에서의 손실 허용 범위와 후속 경쟁은 미확정이다.
+
+### 개인판 채택 후속
+B08-R2 첫 응수 우선 옵션은 사용자 선택으로 개인판에서 기본 ON으로 전환했다. 앞의 OFF는 독립 검증 당시의 상태다. 기존 B08-R/B08은 OFF, 이후 공약 변경·입찰 제한은 보존한다. [실행판과 검증](../testing/fifteen-fight/f01-f02-b08r2-personal-release.md).

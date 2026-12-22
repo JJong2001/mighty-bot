@@ -131,6 +131,10 @@ public final class PreparationPlanner {
       candidates = explorer.candidatesForContract(view, contract, contract).stream()
           .filter(c -> c.plan().publicReturn().isEmpty()).toList();
     }
+    if (candidates.isEmpty()
+        && NoTrumpJokerOpening.requiresWinner(contract, new CardFriend(Joker.INSTANCE))) {
+      return DiscardPlanExplorer.emergencyKeeping(view);
+    }
     if (candidates.isEmpty()) throw new IllegalStateException("No exact plan for " + contract);
     return PromotionFriendComparison.preferLowOpening(view, explorer.sampled(view, candidates));
   }
@@ -177,7 +181,8 @@ public final class PreparationPlanner {
             .filter(c -> !mighty.ai.evaluation.NoTrumpRebidRisk.requiresFastFallback(
                 current, view.hand(), c.plan()))
             .min(order).map(PreparationPlanner::executablePlan);
-        full.map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
+        full.filter(plan -> NoTrumpJokerOpening.permits(plan, retained(view.hand(), plan.discarded())))
+            .map(plan -> PromotionFriendComparison.preferLowOpening(view, plan))
             .ifPresent(finalists::add);
       }
     }
@@ -271,6 +276,7 @@ public final class PreparationPlanner {
             .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
         .map(PreparationPlanner::executablePlan)
+        .filter(p -> NoTrumpJokerOpening.permits(p, retained(view.hand(), p.discarded())))
         .toList();
     final List<PreparationPlan> plans;
     var entry = retainedEntry(view, history.isEmpty() ? List.of(awarded, current) : history);
@@ -283,7 +289,7 @@ public final class PreparationPlanner {
         if (!alternative.equals(named)) combined.add(alternative);
       }
       plans = List.copyOf(combined);
-    } else plans = ranked;
+    } else plans = ranked.isEmpty() ? List.of(DiscardPlanExplorer.emergencyKeeping(view)) : ranked;
     if (current.trump() == Trump.NO_TRUMP && plans.size() == 1
         && plans.get(0).contract().equals(current)
         && qualifyNoTrump(view.hand(), plans.get(0)).isEmpty()) {
@@ -319,7 +325,9 @@ public final class PreparationPlanner {
 
   public PreparationPlan withOptionalNoTrumpPlans(DiscardView view, List<Bid> history,
       PreparationPlan base, boolean quick) {
-    var selected = withMidToss(view, history, base, quick);
+    var contextual = withMidToss(view, history, base, quick);
+    var selected = NoTrumpJokerOpening.finish(contextual,
+        retained(view.hand(), contextual.discarded()));
     boolean namedAce = Boolean.getBoolean(FRIEND_ENTRY_PLANNING);
     boolean deficitHonor = Boolean.getBoolean(DeficitHonorFriend.OPTION);
     if ((!namedAce && !deficitHonor) || history.isEmpty()) return selected;
@@ -342,7 +350,7 @@ public final class PreparationPlanner {
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), selected, entries, quick);
     if (deficitHonor && !deficitEntries.isEmpty()) trace.fine(() -> "D13 selected="
         + DeficitHonorFriend.REASON.equals(compared.reason()) + " plan=" + compared);
-    return compared;
+    return NoTrumpJokerOpening.finish(compared, retained(view.hand(), compared.discarded()));
   }
 
   /** Same public plan selection in live preparation and the hypothetical award. */
@@ -435,6 +443,12 @@ public final class PreparationPlanner {
 
   private static Optional<PreparationPlan> qualifyNoTrump(
       List<Card> seen, PreparationPlan candidate) {
+    var qualified = qualifyNoTrumpCore(seen, candidate);
+    return qualified.map(plan -> NoTrumpJokerOpening.finish(plan, retained(seen, plan.discarded())));
+  }
+
+  private static Optional<PreparationPlan> qualifyNoTrumpCore(
+      List<Card> seen, PreparationPlan candidate) {
     if (candidate.contract().trump() != Trump.NO_TRUMP) {
       return Optional.of(candidate);
     }
@@ -473,6 +487,9 @@ public final class PreparationPlanner {
         return Optional.of(new PreparationPlan(candidate.contract(), candidate.discarded(),
             candidate.friend(), "초구 일반 A로 선을 확보하고 2구에 조커콜을 실행합니다.",
             opener, Optional.of(gun)));
+      }
+      if (NoTrumpJokerOpening.requiresWinner(candidate.contract(), new CardFriend(joker))) {
+        return Optional.of(candidate);
       }
       return Optional.of(plan(candidate.contract(), candidate.discarded(), new CardFriend(joker)));
     }
@@ -922,7 +939,8 @@ public final class PreparationPlanner {
    */
   public PreparationPlan finalNoTrumpFriend(FriendView view) {
     var candidate = plan(view.contract(), view.discardedCards(), friend.choose(view));
-    return qualifyNoTrump(view.hand(), candidate).orElse(candidate);
+    var selected = qualifyNoTrump(view.hand(), candidate).orElse(candidate);
+    return NoTrumpJokerOpening.finish(selected, view.hand());
   }
 
   /**

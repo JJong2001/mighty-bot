@@ -20,6 +20,7 @@ import mighty.game.deal.DealFormat;
 import mighty.game.deal.DealParticipants;
 import org.junit.jupiter.api.Test;
 
+@org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
 class EstablishedNoTrumpRebidTest {
   private static final Seat SELF = new Seat(0);
   private static final Seat RIVAL = new Seat(1);
@@ -83,7 +84,15 @@ class EstablishedNoTrumpRebidTest {
 
   @Test
   void defendsFifteenNoTrumpWithSixteenNoTrump() {
-    assertRebid(afterSixteenHearts(), 16);
+    var key=NoTrumpRebidRevised.PRIORITY;
+    var saved=System.getProperty(key);
+    try {
+      System.setProperty(key, "false");
+      assertRebid(afterSixteenHearts(), 16);
+    } finally {
+      if(saved==null) System.clearProperty(key);
+      else System.setProperty(key,saved);
+    }
   }
 
   private static void assertRebid(BiddingState auction, int points) {

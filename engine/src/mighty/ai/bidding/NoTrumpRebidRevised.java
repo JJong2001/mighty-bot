@@ -21,12 +21,12 @@ import mighty.model.Trump;
 /** B08-R: keep the auction action and the possible contract after award separate. */
 public final class NoTrumpRebidRevised {
   public static final String PROPERTY = "mighty.experimental.noTrumpRebidRevised";
-  public static final String PRIORITY = "mighty.experimental.noTrumpRebidPriority";
+  public static final String PRIORITY = mighty.ai.PersonalStrategyDefaults.B08_R2;
 
   // B08-R2 changes only the first response. Later competition and preparation
   // deliberately use the caller's existing profile, including the B08-R switch.
   static Optional<BidOffer> priorityResponse(BiddingView view, PublicBid standing, List<BidOffer> legal) {
-    if (!Boolean.getBoolean(PRIORITY) || !(standing.action() instanceof BidOffer offer)
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(PRIORITY) || !(standing.action() instanceof BidOffer offer)
         || offer.bid().points() != 16) return Optional.empty();
     return assessDecision(view, standing).filter(Assessment::eligible)
         .map(a -> new BidOffer(a.preemption() ? conversion(a) : SIXTEEN))

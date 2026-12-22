@@ -27,10 +27,18 @@ public final class RuleFriendPolicy implements FriendPolicy {
   @Override
   public FriendSelection choose(FriendView view) {
     Objects.requireNonNull(view);
+    var selected = chooseRaw(view);
+    return NoTrumpJokerOpening.requiresWinner(view.contract(), selected)
+            && NoTrumpJokerOpening.winner(view.hand(), view.discardedCards()).isEmpty()
+        ? SpecialFriend.FIRST_TRICK : selected;
+  }
+
+  private FriendSelection chooseRaw(FriendView view) {
     // 외부 마이티를 부를 수 있으면 별도 지원 후보의 기대값 비교보다 우선합니다.
     var mighty = Rules.mighty(view.contract().trump());
     if (!owns(view, mighty)) {
       if (view.contract().trump() == Trump.NO_TRUMP
+          && !NoTrumpJokerOpening.requiresWinner(view.contract(), new CardFriend(Joker.INSTANCE))
           && RecoverySequence.mightyFriendOpening(view.hand(), view.discardedCards()).isEmpty()
           && MightyDrawPlan.find(view.hand(), view.discardedCards())
               .filter(path -> path.allows(view.contract())).isPresent()) {

@@ -13,7 +13,11 @@ public final class PersonalStrategyDefaults {
   public static final String D16 = PREFIX + "declarerNoTrumpSideLoss";
   public static final String D17 = PREFIX + "noTrumpLongMainFullReturn";
 
-  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17);
+  public static final String F01 = PREFIX + "trumpJokerFriendWaitForCall";
+  public static final String F02 = PREFIX + "noTrumpJokerOpeningWinnerRequired";
+  public static final String B08_R2 = PREFIX + "noTrumpRebidPriority";
+
+  private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, F01, F02, B08_R2);
 
   private PersonalStrategyDefaults() {}
 
@@ -35,7 +39,7 @@ public final class PersonalStrategyDefaults {
     options.computeIfPresent(PREFIX + "oppositionAttackRefresh",
         (key, requested) -> requested && options.get(PREFIX + "oppositionForecast"));
     for (var name : new String[] {
-        "noTrumpRebidPriority", "noTrumpRebidRevised", "noTrumpRebidPaths", "declarerFriendWinnerYield",
+        "noTrumpRebidRevised", "noTrumpRebidPaths", "declarerFriendWinnerYield",
         "declarerMightyRotation", "trialJokerRecovery", "declarerJokerManagement",
         "friendJokerManagement", "oppositionJokerManagement", "noTrumpDeficitHonorFriend",
         "friendOrderedFullReturn", "declarerOrderedFullReturn", "noTrumpOpeningHonorSignal",

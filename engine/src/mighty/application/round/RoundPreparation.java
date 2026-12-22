@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import mighty.ai.preparation.FriendPolicy;
+import mighty.ai.preparation.NoTrumpJokerOpening;
 import mighty.ai.preparation.PreparationPlanner;
 import mighty.ai.preparation.PreparationDeclarations;
 import mighty.ai.preparation.PreparationPlan;
@@ -67,7 +68,9 @@ public final class RoundPreparation {
     var actor = round.currentSeat().orElseThrow();
     var history = round.contractHistory();
     var view = round.friendView(actor);
-    var plan = pending.get(round);
+    var pendingPlan = pending.get(round);
+    var plan = pendingPlan != null && pendingPlan.contract().equals(view.contract())
+        ? NoTrumpJokerOpening.finish(pendingPlan, view.hand()) : pendingPlan;
     if (plan != null) {
       if (!Set.copyOf(plan.discarded()).equals(Set.copyOf(view.discardedCards()))) {
         throw new IllegalStateException("선택한 버림과 공약이 실제 준비 상태와 다릅니다.");

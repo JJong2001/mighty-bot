@@ -29,7 +29,22 @@ class MightyDrawPlanTest {
     assertFalse(path.allows(new Bid(17, Trump.DIAMOND)));
     var all = new ArrayList<>(kept);
     all.addAll(BURIED);
-    var plans = new DiscardPlanExplorer().explore(new DiscardView(new Seat(0), BID, all), BID);
+    var key = mighty.ai.PersonalStrategyDefaults.F02;
+    var old = System.getProperty(key);
+    var view = new DiscardView(new Seat(0), BID, all);
+    try {
+      System.setProperty(key, "true");
+      assertTrue(new DiscardPlanExplorer().explore(view, BID).stream()
+          .noneMatch(c -> c.purpose().route() == DiscardPlanExplorer.Route.DRAW_MIGHTY));
+      System.setProperty(key, "false");
+      assertLegacyDraw(view);
+    } finally {
+      if (old == null) System.clearProperty(key); else System.setProperty(key, old);
+    }
+  }
+
+  private static void assertLegacyDraw(DiscardView view) {
+    var plans = new DiscardPlanExplorer().explore(view, BID);
     assertTrue(
         plans.stream().anyMatch(c -> c.purpose().route() == DiscardPlanExplorer.Route.DRAW_MIGHTY
             && c.plan().friend().equals(new CardFriend(Joker.INSTANCE))

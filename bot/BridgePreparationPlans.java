@@ -77,7 +77,7 @@ final class BridgePreparationPlans {
         || !pending.discarded().equals(Set.copyOf(view.discardedCards()))
         || !pending.history().equals(view.contractHistory())
         || !pending.auction().equals(view.auction())) return Optional.empty();
-    return Optional.of(pending.plan());
+    return Optional.of(mighty.ai.preparation.NoTrumpJokerOpening.finish(pending.plan(), view.hand()));
   }
 
   Optional<ContractResolution> resume(String roundId, List<String> order, FriendView view) {
@@ -132,12 +132,13 @@ final class BridgePreparationPlans {
     return new Key(
         roundId, List.copyOf(order), self, Set.copyOf(seen),
         roundId.isBlank() ? List.copyOf(auction) : List.of(),
-        mighty.game.round.ChipEvaluation.cacheKey());
+        mighty.game.round.ChipEvaluation.cacheKey(),
+        mighty.ai.evaluation.EvaluationOptions.snapshot());
   }
 
   private record Key(
       String roundId, List<String> order, Seat self, Set<Card> seen, List<PublicBid> auction,
-      mighty.game.round.ChipEvaluation.Frame ledger) {}
+      mighty.game.round.ChipEvaluation.Frame ledger, java.util.Map<String, String> options) {}
 
   private record Pending(
       long created, Bid contract, Set<Card> discarded, int originalHistorySize, List<Bid> history,

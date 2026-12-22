@@ -382,9 +382,16 @@ public final class BotBridge {
           }
         }
         var earlyPlan = history.size() <= 1 ? openingPlan : Optional.<PreparationPlan>empty();
+        Optional<mighty.model.StandardCard> cachedLead = earlyPlan.flatMap(PreparationPlan::openingLead);
+        if (self.equals(declarer) && history.isEmpty() && cachedLead.isEmpty()
+            && mighty.ai.preparation.NoTrumpJokerOpening.requiresWinner(bid, selectedFriend)) {
+          // Stateless friend requests have no pending discard plan. Match the
+          // independent first winner returned by finalNoTrumpFriend.
+          cachedLead = mighty.ai.preparation.NoTrumpJokerOpening.winner(hand, buried);
+        }
         PrivateInfo info =
             self.equals(declarer)
-                ? new DeclarerInfo(hand, buried, earlyPlan.flatMap(PreparationPlan::openingLead),
+                ? new DeclarerInfo(hand, buried, cachedLead,
                     earlyPlan.flatMap(PreparationPlan::secondLead),
                     openingPlan.flatMap(PreparationPlan::lateTossMain))
                 : new NonDeclarerInfo(hand);

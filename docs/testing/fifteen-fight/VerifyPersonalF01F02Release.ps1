@@ -1,0 +1,70 @@
+param([Parameter(Mandatory)][string]$App,[Parameter(Mandatory)][string]$Zip,[Parameter(Mandatory)][string]$Evidence)
+$ErrorActionPreference='Stop'
+$App=(Resolve-Path -LiteralPath $App).Path
+$Evidence=(Resolve-Path -LiteralPath $Evidence).Path
+$jar=Join-Path $App 'app/bot-bridge.jar'
+$hash=(Get-FileHash -LiteralPath $jar -Algorithm SHA256).Hash.ToLowerInvariant()
+$overrides=@('JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','JDK_JAVA_OPTIONS')|Where-Object {![string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_))}
+if($overrides){throw "Inherited JVM options: $($overrides -join ', ')"}
+if(!(Select-String -LiteralPath (Join-Path $App 'app/updates.properties') -Pattern '^manifestUrl=$' -Quiet) -or (Test-Path -LiteralPath (Join-Path $App 'app/updates/active-version'))){throw 'Unexpected update configuration'}
+$port=18743
+$normal=!(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+if(!$normal){$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$l.Start();$port=$l.LocalEndpoint.Port;$l.Stop()}
+$base="http://127.0.0.1:$port"
+$launch=@{FilePath=(Join-Path $App 'MightyBot.exe');WorkingDirectory=$App;WindowStyle='Hidden';PassThru=$true;RedirectStandardOutput=(Join-Path $Evidence 'launcher-stdout.txt');RedirectStandardError=(Join-Path $Evidence 'launcher-stderr.txt')}
+if(!$normal){$launch.ArgumentList=@("$port")}
+$colors=@('Red','Blue','White','Green','Yellow')
+function Req($phase,$actor,$hand){@{requestId=[guid]::NewGuid().ToString();phase=$phase;self=$actor;hand=($hand -split ' ');order=$colors;active=$colors;score=40}}
+function Card($seat,$card){@{color=$seat;card=$card}}
+function Ask($req){Invoke-RestMethod "$base/act" -Method Post -ContentType 'application/json' -Headers @{'X-Mighty-Bridge'='1'} -Body ($req|ConvertTo-Json -Depth 12 -Compress) -TimeoutSec 35}
+$p=Start-Process @launch
+$child=$null
+try{
+  $health=$null
+  for($i=0;$i -lt 60 -and !$health;$i++){Start-Sleep -Milliseconds 250;try{$health=Invoke-RestMethod "$base/health" -TimeoutSec 2}catch{}}
+  if(!$health -or $health.buildSha256 -ne $hash){throw 'Running engine hash did not match package'}
+  $pidOnPort=(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop|Select-Object -First 1).OwningProcess
+  $owned=Get-CimInstance Win32_Process -Filter "ProcessId=$pidOnPort"
+  if(!$owned -or $owned.ExecutablePath -ne (Join-Path $App 'runtime/bin/java.exe')){throw 'Listener did not come from packaged runtime'}
+  $child=$owned.ProcessId
+  $on=@('trumpJokerFriendWaitForCall','noTrumpJokerOpeningWinnerRequired','noTrumpRebidPriority','declarerFriendWinnerYieldRefined','declarerMightyJokerRotation','declarerNoTrumpSideLoss','noTrumpLongMainFullReturn','contextualAuction','splitFifteenEntry','auctionPosterior','auctionPosteriorHybrid','noTrumpJokerFriendTiming','noTrumpJokerOrdinaryReturn','noTrumpMidTossFriend','friendFullAwardReturn','noTrumpMidToss','oppositionForecast','oppositionAttackRefresh','oppositionGuardHandoff')
+  foreach($n in $on){if($health.strategyOptions."mighty.experimental.$n" -ne $true){throw "Default not ON: $n"}}
+  foreach($n in @('noTrumpRebidRevised','noTrumpRebidPaths')){if($health.strategyOptions."mighty.experimental.$n" -ne $false){throw "Default not OFF: $n"}}
+  if($health.strategyOptions.'mighty.ai.promotionFriend' -ne $true){throw 'promotionFriend lost'}
+  $q=Req 'bidding' 'Red' 'H7 C10 DK D6 D4 DA C2 SA HA D2'
+  $q.opening='Red'
+  $q.auction=@(@{color='Red';type='bid';points=15;trump='N'},@{color='Blue';type='bid';points=16;trump='S'},@{color='White';type='pass'},@{color='Green';type='pass'},@{color='Yellow';type='pass'})
+  $b=Ask $q
+  if($b.type -ne 'bid' -or $b.points -ne 16 -or $b.trump -ne 'N'){throw 'B08-R2 HTTP fixture did not rebid 16NT'}
+  $q=Req 'play' 'Green' 'JK D10 D3 H2 C7 S2 S3 D5 H3'
+  $q.contract=@{points=16;trump='D'};$q.declarer='Red';$q.friend='JK'
+  $q.history=@(@{number=1;winner='Yellow';plays=@((Card Red C2),(Card Blue C6),(Card White C4),(Card Green C5),(Card Yellow CA))})
+  $q.trick=@((Card Yellow HA),(Card Red HJ),(Card Blue HK),(Card White HQ))
+  $wait=Ask $q
+  if($wait.card -ne 'H2'){throw "F01 wait smoke chose $($wait.card)"}
+  $q.requestId=[guid]::NewGuid().ToString();$q.hand='JK D10 D3 C7 S2 S3 H3 H4' -split ' '
+  $q.history+=@{number=2;winner='Red';plays=@((Card Yellow HA),(Card Red SA),(Card Blue HK),(Card White HQ),(Card Green H2))}
+  $q.trick=@((Card Red D2),(Card Blue DQ),(Card White D4))
+  $answer=Ask $q
+  if($answer.card -ne 'JK'){throw "F01 call smoke chose $($answer.card)"}
+  $q=Req 'friend' 'Red' 'C8 S4 H4 D4 HJ H10 HA H3 D6 D9';$q.contract=@{points=16;trump='N'};$q.discarded=@('C4','C2','S10')
+  $safe=Ask $q
+  if($safe.type -ne 'friend' -or $safe.friend -eq 'JK'){throw 'F02 smoke allowed Joker friend without a secure opener'}
+  $zipfile=[IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Zip).Path)
+  try{
+    $entry=$zipfile.Entries|Where-Object {$_.FullName.Replace('\','/') -eq 'MightyBot/app/bot-bridge.jar'}
+    if(!$entry){throw 'ZIP has no engine'}
+    $stream=$entry.Open()
+    try{$zh=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant()}finally{$stream.Dispose()}
+    if($hash -ne $zh){throw 'ZIP engine differs from package'}
+  }finally{$zipfile.Dispose()}
+  $raw=[IO.File]::ReadAllBytes((Join-Path $App 'MightyBot.exe'));$pe=[BitConverter]::ToInt32($raw,0x3c)
+  if([BitConverter]::ToUInt16($raw,$pe+4) -ne 0x8664){throw 'Launcher is not x64'}
+  $result=[ordered]@{defaultPort=$normal;port=$port;bridgeSha256=$hash;health=$health;bid=$b;wait=$wait;answer=$answer;friend=$safe;
+    zipSha256=(Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash.ToLowerInvariant();zipBytes=(Get-Item -LiteralPath $Zip).Length}
+  $result|ConvertTo-Json -Depth 15|Set-Content -LiteralPath (Join-Path $Evidence 'package-smoke.json') -Encoding utf8
+  $result|ConvertTo-Json -Depth 15
+}finally{
+  if($child){Stop-Process -Id $child -ErrorAction SilentlyContinue}
+  if($p -and !$p.HasExited){Stop-Process -Id $p.Id -ErrorAction SilentlyContinue}
+}

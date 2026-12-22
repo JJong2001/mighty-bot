@@ -256,7 +256,7 @@ final class DiscardPlanExplorer {
         if (draw) {
           offerCall(bids, kept, buried, lines, result);
           offerDraw(bids, kept, buried, lines, result);
-          if (view.contract().equals(MightyDrawJokerPlan.CONTRACT)) {
+          if (view.contract().equals(MightyDrawJokerPlan.CONTRACT) && !NoTrumpJokerOpening.requiresWinner(view.contract(), new CardFriend(Joker.INSTANCE))) {
             MightyDrawJokerPlan.opening(kept, buried).ifPresent(first -> {
               var bid = view.contract();
               var friend = new CardFriend(Joker.INSTANCE);
@@ -369,6 +369,11 @@ final class DiscardPlanExplorer {
           .map(DiscardPlanExplorer::pressurePlan).toList();
       if(pair.size()==2 && !new Actions(pair.get(0)).equals(new Actions(pair.get(1)))) extra.addAll(pair);
     }
+    // Recheck after pressure-plan rewrites and additional shortlisting.
+    distinct.values().removeIf(c -> !NoTrumpJokerOpening.permits(c.plan(),
+        retained(seen, c.plan().discarded())));
+    if (extra != null) extra.removeIf(c -> !NoTrumpJokerOpening.permits(c.plan(),
+        retained(seen, c.plan().discarded())));
     if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
     if (distinct.values().stream().allMatch(c -> c.plan().publicReturn().isPresent())) {
       var fallback = emergency(view, awarded, seen);
@@ -412,7 +417,8 @@ final class DiscardPlanExplorer {
     var friend = new CardFriend(Joker.INSTANCE);
     int entries = lines.stream().filter(l -> l != primary).mapToInt(DiscardLine::tops).sum();
     for (var bid : bids) {
-      if (!path.allows(bid)) {
+      if (!path.allows(bid) || NoTrumpJokerOpening.requiresWinner(bid, friend)
+          && !NoTrumpJokerOpening.wins(kept, buried, path.leads().get(0))) {
         continue;
       }
       var key = new Purpose(bid, primary.suit(), Route.DRAW_MIGHTY, null, friend, Set.of());
@@ -573,9 +579,24 @@ final class DiscardPlanExplorer {
   }
 
   // 수행 상한을 넘긴 강제 공약에서도 특수 카드를 보존하고 합법적인 준비를 끝낸다.
+  private static List<Card> retained(List<Card> seen, List<Card> buried) {
+    var kept = new ArrayList<>(seen);
+    kept.removeAll(buried);
+    return kept;
+  }
+
+  static PreparationPlan emergencyKeeping(DiscardView view) {
+    return emergency(view, view.contract(), view.hand(), true).plan();
+  }
+
   private static Candidate emergency(DiscardView view, Bid awarded, List<Card> seen) {
+    return emergency(view, awarded, seen, false);
+  }
+
+  private static Candidate emergency(DiscardView view, Bid awarded, List<Card> seen,
+      boolean keepContract) {
     Bid bid = view.contract();
-    if (bid.trump() == Trump.NO_TRUMP && !seen.contains(Joker.INSTANCE)
+    if (!keepContract && bid.trump() == Trump.NO_TRUMP && !seen.contains(Joker.INSTANCE)
         && !seen.contains(Rules.mighty(bid.trump()))) {
       bid = Arrays.stream(Trump.values()).filter(t -> t != Trump.NO_TRUMP)
           .flatMap(t -> contracts(awarded, view.contract(), t).stream().limit(1))
@@ -606,8 +627,9 @@ final class DiscardPlanExplorer {
         .stream().filter(StandardPlay.class::isInstance).map(StandardPlay.class::cast)
         .map(StandardPlay::card).min(Comparator.comparing((StandardCard c) -> c.equals(mighty))
             .thenComparingInt(Card::points).thenComparingInt(c -> c.rank().value()));
-    var plan = new PreparationPlan(bid, buried, friend, "HANDOFF", first);
-    return new Candidate(new Purpose(bid, main.suit(), Route.HANDOFF, null, friend, Set.of()), plan,
+    var plan = NoTrumpJokerOpening.finish(new PreparationPlan(bid, buried, friend, "HANDOFF", first),
+        kept);
+    return new Candidate(new Purpose(bid, main.suit(), Route.HANDOFF, null, plan.friend(), Set.of()), plan,
         false, lines, 1, main.loose(), buried.stream().mapToInt(Card::points).sum(),
         lines.stream().filter(l -> l != main).mapToInt(DiscardLine::tops).sum(),
         main.outside().size());
@@ -1122,7 +1144,9 @@ final class DiscardPlanExplorer {
 
     void offer(Route route, Suit side, FriendSelection friend, StandardCard first,
         StandardCard second, boolean call) {
-      if (first == null || first.equals(second) || !openings.contains(first)) {
+      if (first == null || first.equals(second) || !openings.contains(first)
+          || NoTrumpJokerOpening.requiresWinner(bids.get(0), friend)
+              && !NoTrumpJokerOpening.wins(kept, buried, first)) {
         return;
       }
       boolean solo = friend == SpecialFriend.NONE;

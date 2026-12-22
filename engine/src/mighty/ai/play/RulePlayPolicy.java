@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import mighty.ai.play.declarer.DeclarerStrategy;
 import mighty.ai.play.friend.FriendStrategy;
+import mighty.ai.play.friend.TrumpJokerFriendHandoff;
 import mighty.ai.play.opposition.OppositionStrategy;
 import mighty.ai.play.opposition.OppositionFutureForecast;
 import mighty.ai.play.opposition.OppositionOptions;
@@ -80,6 +81,12 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
                                            boolean traced) {
+    return validate(facts, TrumpJokerFriendHandoff.apply(view, facts,
+        () -> compareNormalRecommendation(view, facts, legal, traced)));
+  }
+
+  private PlayDecision compareNormalRecommendation(View view, PlayFacts facts, List<Action> legal,
+                                                  boolean traced) {
     var baseline = compareScoreOpportunity(view, facts, legal);
     baseline = TurnTrace.changed(view, "D09 declarer opening signal", baseline,
         NoTrumpOpeningHonorSignal.prefer(view, legal, baseline));
@@ -264,17 +271,20 @@ public final class RulePlayPolicy implements PlayPolicy {
   static final String TRIAL_JOKER_RECOVERY = "mighty.experimental.trialJokerRecovery";
 
   public Action chooseForContractTrial(View view) {
+    checkCancellation();
+    var facts = new PlayFacts(view, reuse);
+    var legal = policyCandidates(view, facts);
+    if (view.role() != Role.FRIEND) return contractTrial(view, facts, legal);
+    return validate(facts, TrumpJokerFriendHandoff.apply(view, facts,
+        () -> new PlayDecision(contractTrial(view, facts, legal), "Contract trial."))).action();
+  }
+
+  private Action contractTrial(View view, PlayFacts facts, List<Action> legal) {
     if (OppositionSuitSharing.applies(view)) {
-      checkCancellation();
-      var facts = new PlayFacts(view, reuse);
-      var legal = policyCandidates(view, facts);
       var baseline = shareOppositionSuits(view, facts, fastDecision(view, facts, legal, false));
       return manageJoker(view, facts, legal, baseline).action();
     }
     if (enabledJokerExperiment(view) && view.hand().contains(Joker.INSTANCE)) {
-      checkCancellation();
-      var facts = new PlayFacts(view, reuse);
-      var legal = policyCandidates(view, facts);
       var baseline = fastDecision(view, facts, legal, false);
       if (Boolean.getBoolean(TRIAL_JOKER_RECOVERY) && baseline.action().card() == Joker.INSTANCE
           && view.role() == Role.DECLARER && view.contract().trump() == Trump.NO_TRUMP
@@ -284,9 +294,6 @@ public final class RulePlayPolicy implements PlayPolicy {
       baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, baseline);
       return validate(facts, sideLoss(view, facts, legal, manageJoker(view, facts, legal, baseline))).action();
     }
-    checkCancellation();
-    var facts = new PlayFacts(view, reuse);
-    var legal = policyCandidates(view, facts);
     var baseline = NoTrumpOpeningHonorSignal.prefer(view, legal, fastDecision(view, facts, legal, false));
     if (Boolean.getBoolean(TRIAL_JOKER_RECOVERY) && baseline.action().card() == Joker.INSTANCE
         && view.role() == Role.DECLARER && view.contract().trump() == Trump.NO_TRUMP

@@ -20,6 +20,20 @@ class MightyDrawJokerPreparationTest {
 
   @Test void keepsTheNewRouteAsAnExplicitSameContractCandidate() {
     var view = new DiscardView(new Seat(0), NT, CardParser.parseList(HAND));
+    var key = mighty.ai.PersonalStrategyDefaults.F02;
+    var old = System.getProperty(key);
+    try {
+      System.setProperty(key, "true");
+      // Leading SK to draw an unaccounted Mighty intentionally exposes the first lead.
+      assertNoRoute(NT, HAND);
+      System.setProperty(key, "false");
+      assertLegacyCandidate(view);
+    } finally {
+      if (old == null) System.clearProperty(key); else System.setProperty(key, old);
+    }
+  }
+
+  private static void assertLegacyCandidate(DiscardView view) {
     var plans = new DiscardPlanExplorer().explore(view, NT);
     var route = plans.stream().map(DiscardPlanExplorer.Candidate::plan)
         .filter(p -> p.reason().equals(ROUTE)).findFirst().orElseThrow();
