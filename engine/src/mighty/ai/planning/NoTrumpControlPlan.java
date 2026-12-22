@@ -31,28 +31,8 @@ public record NoTrumpControlPlan(
       List<Card> own, Collection<? extends Card> removed, Suit primary) {
     var control = HoldingControl.analyze(own, List.copyOf(removed), Trump.NO_TRUMP, primary);
     var mighty = Rules.mighty(Trump.NO_TRUMP);
-    var outside =
-        DeckFactory.create().stream()
-            .filter(c -> !own.contains(c) && !removed.contains(c) && !c.equals(mighty))
-            .toList();
-    int external =
-        (int)
-            outside.stream()
-                .filter(c -> c instanceof StandardCard s && s.suit() == primary)
-                .count();
     int rounds = control.topRun() + (own.contains(Joker.INSTANCE) ? 1 : 0);
-    // 프렌드의 자리도 배분 공간에 포함합니다. 세 야당의 잔존 장수 기대값 합은
-    // 가장 긴 야당 문양의 잔존 위협을 낙관하지 않는 상계입니다.
-    double residual = 0;
-    int capacity = Math.min(10, outside.size());
-    for (int count = rounds + 1; count <= Math.min(external, capacity); count++) {
-      residual +=
-          3
-              * (count - rounds)
-              * choose(external, count)
-              * choose(outside.size() - external, capacity - count)
-              / choose(outside.size(), capacity);
-    }
+    double residual = sweepResidual(own, removed, primary, rounds);
     Set<Suit> entries = new HashSet<>();
     boolean sideLoss = false;
     for (Suit suit : Suit.values()) {
@@ -73,6 +53,30 @@ public record NoTrumpControlPlan(
             && sideLoss
             && residual < 1;
     return new NoTrumpControlPlan(primary, control, residual, run, entries);
+  }
+
+  /** Remaining outside-suit exposure when Joker is reserved for re-entry. */
+  public static double naturalSweepResidual(List<Card> own, Collection<? extends Card> removed,
+      Suit primary) {
+    var control = HoldingControl.analyze(own, List.copyOf(removed), Trump.NO_TRUMP, primary);
+    return sweepResidual(own, removed, primary, control.topRun());
+  }
+
+  private static double sweepResidual(List<Card> own, Collection<? extends Card> removed,
+      Suit primary, int rounds) {
+    var mighty=Rules.mighty(Trump.NO_TRUMP);
+    var outside=DeckFactory.create().stream()
+        .filter(c->!own.contains(c)&&!removed.contains(c)&&!c.equals(mighty)).toList();
+    int external=(int)outside.stream().filter(c->c instanceof StandardCard s&&s.suit()==primary).count();
+    int capacity=Math.min(10,outside.size());
+    // The ally seat is part of the forty unknown cards; sum the three opponents
+    // expected excess lengths as a conservative upper estimate of residual pressure.
+    double residual=0;
+    for(int count=rounds+1;count<=Math.min(external,capacity);count++){
+      residual+=3*(count-rounds)*choose(external,count)
+          *choose(outside.size()-external,capacity-count)/choose(outside.size(),capacity);
+    }
+    return residual;
   }
 
   /**

@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import mighty.ai.preparation.*;
 import mighty.ai.planning.NamedKingEntryPlan;
+import mighty.ai.planning.MightySideResolution;
 import mighty.application.round.RoundPreparation;
 import mighty.application.round.RoundService;
 import mighty.game.*;
@@ -129,6 +130,22 @@ public final class PreparedRoundEvaluator {
         ComparisonMode.CONFIRM_MIDRANGE, deadline);
   }
 
+  /** Separate bounded paired screen and independent risk proof for an
+   * operationally distinct side resolution. Keep the already-priced plan
+   * if either fixed sample cannot finish or the evidence is insufficient. */
+  public PreparationPlan compareMightySideResolution(List<Bid> history,List<Card> seen,
+      PreparationPlan baseline,List<PreparationPlan> alternatives,List<PublicBid> auction) {
+    if(alternatives.isEmpty()) return baseline;
+    var finalists=new ArrayList<PreparationPlan>();finalists.add(baseline);
+    alternatives.stream().filter(p->!p.equals(baseline)).forEach(finalists::add);
+    if(finalists.size()==1) return baseline;
+    long deadline=nanoTime.getAsLong()+CHOICE_BUDGET_NANOS;
+    var candidate=chooseDiscard(history,seen,finalists,auction,ComparisonMode.SIDE_RESOLUTION_SCREEN,deadline);
+    if(candidate.equals(baseline)) return baseline;
+    return chooseDiscard(history,seen,List.of(baseline,candidate),auction,
+        ComparisonMode.CONFIRM_SIDE_RESOLUTION,nanoTime.getAsLong()+CHOICE_BUDGET_NANOS);
+  }
+
   private static boolean sameMightyCashAlternatives(List<Card> seen,
       PreparationPlan cash, PreparationPlan alternative) {
     if (cash.contract().trump() == Trump.NO_TRUMP
@@ -144,7 +161,7 @@ public final class PreparedRoundEvaluator {
             kept, cash.discarded(), cash.contract().trump(), cash.friend()));
   }
 
-  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_RETURN_QUICK, CONFIRM_RETURN_LIVE, CONFIRM_MIDRANGE }
+  private enum ComparisonMode { LIVE, SAMPLED_SOLO, SAMPLED, CONFIRM_FULL_NT, CONFIRM_RETURN_QUICK, CONFIRM_RETURN_LIVE, CONFIRM_MIDRANGE, SIDE_RESOLUTION_SCREEN, CONFIRM_SIDE_RESOLUTION }
 
   private static final long CHOICE_BUDGET_NANOS = 2_000_000_000L;
   private static final Bid FULL_NO_TRUMP = new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP);
@@ -174,6 +191,7 @@ public final class PreparedRoundEvaluator {
     var key = seen.stream().map(Card::toCode).sorted().toList().toString();
     var random = new Random((mode == ComparisonMode.CONFIRM_RETURN_QUICK || mode == ComparisonMode.CONFIRM_RETURN_LIVE)
         ? key.hashCode() ^ 0x2f4a219b
+        : mode == ComparisonMode.CONFIRM_SIDE_RESOLUTION ? key.hashCode() ^ 0x3af820d1
         : mode == ComparisonMode.CONFIRM_FULL_NT ? key.hashCode() ^ 0x4f2b38a1 : key.hashCode());
     var unseen = DeckFactory.create().stream().filter(c -> !seen.contains(c)).toList();
     // For a named ordinary-card handoff, reduce accidental imbalance in
@@ -201,6 +219,7 @@ public final class PreparedRoundEvaluator {
     int sampleLimit = mode == ComparisonMode.CONFIRM_RETURN_LIVE ? 4
         : mode == ComparisonMode.CONFIRM_MIDRANGE ? 32
         : mode == ComparisonMode.CONFIRM_FULL_NT || mode == ComparisonMode.CONFIRM_RETURN_QUICK
+            || mode == ComparisonMode.CONFIRM_SIDE_RESOLUTION
             || (mode == ComparisonMode.SAMPLED && includesFull && plans.stream().noneMatch(p -> p.publicReturn().isPresent())) ? 24 : 8;
     var playPolicy = mode == ComparisonMode.CONFIRM_FULL_NT || mode == ComparisonMode.CONFIRM_RETURN_LIVE
         ? ROUND_SERVICE : CONTRACT_TRIAL_SERVICE;
@@ -283,11 +302,14 @@ public final class PreparedRoundEvaluator {
       for (int i = 1; i < plans.size(); i++) {
         boolean changesContract = mode != ComparisonMode.SAMPLED_SOLO
             && !plans.get(i).contract().equals(plans.get(best).contract());
-        if (((changesContract || plans.get(i).publicReturn().isPresent()) && backruns[i] > backruns[best])
+        if (((changesContract || plans.get(i).publicReturn().isPresent() || MightySideResolution.ROUTE.equals(plans.get(i).reason())) && backruns[i] > backruns[best])
             || risks.get(i).needsConfirmationOver(risks.get(best)))
           continue;
-        if (!PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
+        boolean firstSideChallenger = mode==ComparisonMode.SIDE_RESOLUTION_SCREEN && best==0;
+        if (firstSideChallenger ? totals[i]<=totals[best]
+            : !PairedSettlementComparison.hasClearGain(samples.get(best), samples.get(i))) continue;
         var candidate = plans.get(i);
+
         if (mode == ComparisonMode.SAMPLED && candidate.contract().equals(FULL_NO_TRUMP)) {
           // Confirm a fast 20NT winner on fresh deals using actual play. If the
           // restricted trial cannot finish, keep the best already-tested fallback.
@@ -299,6 +321,7 @@ public final class PreparedRoundEvaluator {
         }
         best = i;
       }
+
       return plans.get(best);
     }
     int best = 0;

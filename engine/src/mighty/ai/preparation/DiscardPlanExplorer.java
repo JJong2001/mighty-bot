@@ -8,6 +8,7 @@ import mighty.ai.planning.SuitFriendPlan;
 import mighty.ai.planning.NoTrumpSoloPlan;
 import mighty.ai.planning.SideSupport;
 import mighty.ai.planning.MightyDrawPlan;
+import mighty.ai.planning.MightySideResolution;
 import mighty.ai.evaluation.NoTrumpRebidRisk;
 import mighty.ai.planning.MightyDrawJokerPlan;
 import mighty.ai.planning.NamedKingEntryPlan;
@@ -52,7 +53,7 @@ final class DiscardPlanExplorer {
 
   enum Route {
     CONNECTED_ENTRY, MIGHTY_DRAW_JOKER, NAMED_ACE_PROMOTION, LONG_MAIN_FULL_RETURN, NAMED_KING_ENTRY, ONE_TRICK_SHEDDING, NO_TRUMP_TOSS,
-    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY, MAIN_MIGHTY_INVITATION}
+    RUN, CONCEDE, CALL_TOP, FIRST_TRICK, SPECIAL, SIDE_ENTRY, CALL_JOKER, DEVELOP, LEAD_RUN, RECOVER, VOID, HANDOFF, TRUMP_RETURN, TWO_SUITS, JOKER_LOSS, DRAW_MIGHTY, MAIN_MIGHTY_INVITATION, MIGHTY_SIDE_RESOLUTION}
 
   record Purpose(Bid contract, Suit primary, Route route, Suit side, FriendSelection friend,
                  Set<Suit> cleared) {
@@ -137,6 +138,17 @@ final class DiscardPlanExplorer {
               card.rank() == Rank.ACE && card.suit() != main(c).suit()).isPresent())
           .filter(c -> c.plan().secondLead().filter(main(c).low()::equals).isPresent())
           .findFirst().orElse(shedding);
+    }
+    if (best.plan().contract().equals(view.contract())
+        && view.contract().trump()==Trump.NO_TRUMP) {
+      var ordinary=best;
+      best=options.stream()
+          .filter(c->c.purpose().route()==Route.MIGHTY_SIDE_RESOLUTION)
+          .filter(c->c.plan().contract().equals(ordinary.plan().contract()))
+          .filter(c->c.plan().friend().equals(ordinary.plan().friend()))
+          .filter(c->c.plan().discarded().equals(ordinary.plan().discarded()))
+          .filter(c->c.estimatedLosses()<=ordinary.estimatedLosses())
+          .min(order).orElse(best);
     }
     if (view.contract().trump() != Trump.NO_TRUMP || view.contract().points() != 15) {
       return best.plan();
@@ -1084,6 +1096,12 @@ final class DiscardPlanExplorer {
             offer(Route.SIDE_ENTRY, reserve.suit(), friend, reserve.high(), draw, false);
         }
       }));
+      // A poor side card can be resolved by the allied Mighty even if there
+      // is no promotion or public bid in that side. Price the independent
+      // main with Joker reserved for recovery; normal main-call routes stay.
+      if (nt) for (var entry : MightySideResolution.openings(kept,buried,main.suit(),friend)) {
+        offer(Route.MIGHTY_SIDE_RESOLUTION,entry.suit(),friend,entry,null,false);
+      }
       var support = SideSupport.opening(kept, buried, trump, friend).filter(openings::contains);
       support.filter(card -> singletonCash.isEmpty() || card.points() > 0
               || hasIndependentSideDevelopment(card.suit(), friend))
@@ -1199,7 +1217,7 @@ final class DiscardPlanExplorer {
         return;
       }
       boolean solo = friend == SpecialFriend.NONE;
-      int help = solo ? 0 : supported(side == null ? main.suit() : side, friend) ? 2 : 1;
+      int help = solo ? 0 : route == Route.MIGHTY_SIDE_RESOLUTION ? 1 : supported(side == null ? main.suit() : side, friend) ? 2 : 1;
       // 주력의 여러 상위를 지우는 데 특수카드가 모두 필요하면 상대 입찰만으로
       // 그 프렌드가 다른 문양의 물패까지 처리한다고 가정하지 않는다.
       if (nt && help > 1 && main.blockers() >= 2 && main.tops() == 0
@@ -1218,7 +1236,7 @@ final class DiscardPlanExplorer {
       }
       int controls = (mighty ? 1 : 0) + (joker ? 1 : 0);
       int entry = route == Route.CONCEDE || route == Route.ONE_TRICK_SHEDDING ? 1 : 0;
-      int uncovered = Math.max(0, main.blockers() - Math.max(0, controls - entry));
+      int uncovered = Math.max(0, main.blockers() - (route == Route.MIGHTY_SIDE_RESOLUTION ? 0 : Math.max(0, controls - entry)));
       int sideLosses = losses;
       // A completed line absorbs the low entry and at most one other water.
       int relief = route == Route.ONE_TRICK_SHEDDING ? 2 : route == Route.NO_TRUMP_TOSS ? 1 : help;
@@ -1231,7 +1249,7 @@ final class DiscardPlanExplorer {
       boolean coversSide = side != null && side != main.suit()
           && (lines.get(side.ordinal()).blockers() > 0
               || spendsMightyOnSide(nt, main.suit(), route, friend, first, second));
-      int sweeps = Math.max(0, controls - entry) + (specialFriend && !coversSide ? 1 : 0);
+      int sweeps = route == Route.MIGHTY_SIDE_RESOLUTION ? 0 : Math.max(0, controls - entry) + (specialFriend && !coversSide ? 1 : 0);
       int projectedLosses = (nt || main.tops() > 0) && main.exposedContinuation(sweeps)
           ? Math.max(losses, Math.max(0, sideLosses - help) + 1) : losses;
       SuitedReturnPressure returnPressure = route == Route.NAMED_KING_ENTRY && !nt
@@ -1245,6 +1263,7 @@ final class DiscardPlanExplorer {
       if (returnPressure != null && returnPressure.friendMayReturn() > 0)
         projectedLosses = namedMainConcessions + namedSideConcessions;
       for (var bid : bids) {
+        if (route == Route.MIGHTY_SIDE_RESOLUTION && bid.points() == Bid.MAX_POINTS) continue;
         if (route == Route.JOKER_LOSS && !NoTrumpSoloPlan.supports(bid)) {
           continue;
         }
@@ -1356,9 +1375,10 @@ final class DiscardPlanExplorer {
   // Even if an ace remains there, the Mighty has not drawn a main-suit card.
   static boolean spendsMightyOnSide(boolean noTrump, Suit primary, Route route,
       FriendSelection friend, StandardCard first, StandardCard second) {
-    return noTrump && (route == Route.DEVELOP || route == Route.RECOVER)
+    return noTrump && (route == Route.DEVELOP || route == Route.RECOVER || route == Route.MIGHTY_SIDE_RESOLUTION)
         && friend.equals(new CardFriend(Rules.mighty(Trump.NO_TRUMP)))
-        && second == null && first.suit() != primary && first.points() == 0;
+        && second == null && first.suit() != primary
+        && (first.points() == 0 || route == Route.MIGHTY_SIDE_RESOLUTION);
   }
 
   private static DiscardLine main(Candidate c) {

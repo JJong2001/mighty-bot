@@ -153,7 +153,11 @@ public final class PreparationPlanner {
       return sampledWithSharedOpening(view, awarded);
     var explorer = new DiscardPlanExplorer();
     var options = explorer.sampledCandidates(view, awarded);
-    var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, options));
+    var sideResolutions = compareContracts ? sideResolutionRepresentatives(view,options) : List.<PreparationPlan>of();
+    var ordinaryOptions = sideResolutions.isEmpty() ? options : options.stream()
+        .filter(c->c.purpose().route()!=DiscardPlanExplorer.Route.MIGHTY_SIDE_RESOLUTION).toList();
+    if (ordinaryOptions.isEmpty()) ordinaryOptions=options;
+    var baseline = PromotionFriendComparison.refineSampled(view, explorer.sampled(view, ordinaryOptions));
     var finalists = new ArrayList<PreparationPlan>();
     finalists.add(baseline);
     var order = DiscardPlanExplorer.preference(view);
@@ -169,7 +173,7 @@ public final class PreparationPlanner {
     }
     Optional<PreparationPlan> alternateDenomination = Optional.empty();
     if (compareContracts && baseline.contract().points() < Bid.MAX_POINTS) {
-      alternateDenomination = midrangeAlternative(view, awarded, explorer, options, baseline)
+      alternateDenomination = midrangeAlternative(view, awarded, explorer, ordinaryOptions, baseline)
           .filter(plan -> !finalists.contains(plan));
       // Only trial admitted, executable plans: one suited and one no-trump full bid.
       // A tied structural loss estimate admits comparison; it does not imply a sweep.
@@ -190,10 +194,30 @@ public final class PreparationPlanner {
       options.stream().filter(c -> c.plan().publicReturn().isPresent()).min(order)
           .map(PreparationPlanner::executablePlan).ifPresent(finalists::add);
     }
+    // Compare the legal levels of this distinct operating plan, not just
+    // the structurally lowest opposite-denomination contract. Keep the
+    // ordinary alternative in the same paired screen.
+    if (!sideResolutions.isEmpty()) {
+      alternateDenomination.filter(p->!finalists.contains(p)).ifPresent(finalists::add);
+      sideResolutions.stream().filter(p->!finalists.contains(p)).forEach(finalists::add);
+    }
     if (finalists.size() == 1 && alternateDenomination.isEmpty()) return baseline;
     return preparedScores.compareSampledFinalists(history.isEmpty() ? List.of(current) : history,
         view.hand(), finalists, alternateDenomination,
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), compareContracts);
+  }
+
+  private static List<PreparationPlan> sideResolutionRepresentatives(DiscardView view,
+      List<DiscardPlanExplorer.Candidate> candidates) {
+    var order=DiscardPlanExplorer.preference(view);
+    var byContract=new TreeMap<Integer,DiscardPlanExplorer.Candidate>();
+    for(var c:candidates) {
+      if(c.purpose().route()!=DiscardPlanExplorer.Route.MIGHTY_SIDE_RESOLUTION) continue;
+      byContract.merge(c.plan().contract().points(),c,(a,b)->order.compare(a,b)<=0?a:b);
+    }
+    // All legal midrange levels of one representative route. The usual
+    // normal evaluation retains the existing operational alternatives.
+    return byContract.values().stream().map(PreparationPlanner::executablePlan).toList();
   }
 
   static Optional<PreparationPlan> midrangeAlternative(DiscardView view, Bid awarded,
@@ -271,7 +295,11 @@ public final class PreparationPlanner {
     if (trace.isLoggable(java.util.logging.Level.FINE)) {
       candidates.forEach(c -> trace.fine(c::describe));
     }
-    var ranked = candidates.stream()
+    var sideResolutions = jointEnabled ? List.<PreparationPlan>of() : sideResolutionRepresentatives(view,candidates);
+    var ordinary = sideResolutions.isEmpty() ? candidates : candidates.stream()
+        .filter(c->c.purpose().route()!=DiscardPlanExplorer.Route.MIGHTY_SIDE_RESOLUTION).toList();
+    if(ordinary.isEmpty()) ordinary=candidates;
+    var ranked = ordinary.stream()
         .sorted(Comparator.comparing((DiscardPlanExplorer.Candidate c) -> c.plan().publicReturn().isPresent())
             .thenComparing(c -> !c.plan().contract().equals(current))
             .thenComparing(DiscardPlanExplorer.preference(view)))
@@ -320,7 +348,10 @@ public final class PreparationPlanner {
     var refined = PromotionFriendComparison.refine(view, selected,
         declarations.stream().distinct().count() == 1);
     trace.fine(() -> "FINAL_PREPARATION " + refined);
-    return withOptionalNoTrumpPlans(view, declarations, refined, false);
+    var priced = withOptionalNoTrumpPlans(view, declarations, refined, false);
+    var finalPlan=preparedScores.compareMightySideResolution(declarations,view.hand(),priced,sideResolutions,relativeAuction);
+    if (!sideResolutions.isEmpty()) trace.fine(() -> "FINAL_SIDE_RESOLUTION baseline="+priced+" selected="+finalPlan);
+    return finalPlan;
   }
 
   public PreparationPlan withOptionalNoTrumpPlans(DiscardView view, List<Bid> history,

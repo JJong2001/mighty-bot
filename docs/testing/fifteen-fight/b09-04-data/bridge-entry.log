@@ -1,0 +1,5 @@
+DISCARD 4691 {requestId=538d9019-537e-4388-818b-3f0f9965b4ae, type=discard, cards=[C3, H3, H4], declarations=[], plannedContract={points=15, trump=D}}
+DISCARD 4180 {requestId=25cc83bf-951b-46ef-a8a0-b2614446ac8b, type=discard, cards=[C3, H3, H4], declarations=[{points=17, trump=N}], plannedContract={points=17, trump=N}}
+FRIEND {requestId=eb2931d7-8c02-49f1-ad20-a53a4cf58eb7, type=friend, friend=SA}
+PLAY {requestId=dc85b266-aa4b-415c-b9c5-a13bd5a5b854, reason=준비 계획의 초구 카드로 지정 프렌드를 찾습니다., type=play, card=S2, jokerCall=false}
+VERIFIED
