@@ -27,6 +27,8 @@ class DevelopmentResourceBudgetTest {
             List.of());
     var f = new PlayFacts(v);
     var plan = SuitDevelopment.analyze(v, f, Suit.CLUB);
+    var free = ControlRecoveryPlan.development(v, f, plan, card("SA"));
+    assertTrue(free.routes().stream().anyMatch(x -> x.card() instanceof Joker));
     var r = ControlRecoveryPlan.development(v, f, plan, card("SA"), Set.of(Joker.INSTANCE));
     assertTrue(
         r.routes().stream().noneMatch(x -> x.card() instanceof Joker),

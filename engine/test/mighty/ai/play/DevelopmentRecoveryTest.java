@@ -19,6 +19,7 @@ class DevelopmentRecoveryTest {
     var f = new PlayFacts(unsafe);
     var plan = SuitDevelopment.analyze(unsafe, f, Suit.HEART);
     var recovery = ControlRecoveryPlan.development(unsafe, f, plan, card("CA"));
+    assertTrue(recovery.routes().stream().anyMatch(r -> r.card() instanceof Joker));
     assertTrue(
         recovery.routes().stream()
             .filter(r -> r.card() instanceof Joker)
