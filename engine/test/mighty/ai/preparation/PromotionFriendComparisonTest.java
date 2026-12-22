@@ -121,7 +121,7 @@ class PromotionFriendComparisonTest {
         List.of(play(0,"H4"), new mighty.game.trick.PublicPlay(enemy, new mighty.game.action.JokerFollow()),
             play(2,"H6"),play(3,"H7"),play(4,"H8")), enemy);
     var other = new mighty.game.trick.PublicTrick(new mighty.game.TrickNumber(3),
-        List.of(play(1,"C4"),play(2,"C5"),play(3,"C6"),play(4,"C7"),play(0,"C8")), new Seat(4));
+        List.of(play(1,"C4"),play(2,"C5"),play(3,"C6"),play(4,"C7"),play(0,"C2")), new Seat(4));
     var recovered = new mighty.game.trick.PublicTrick(new mighty.game.TrickNumber(4),
         List.of(play(4,"D4"),play(0,"DK"),play(1,"D6"),play(2,"D7"),play(3,"D8")), declarer);
     assertEquals(PromotionFriendComparison.Recovery.QUICK, PromotionFriendComparison.recovery(
