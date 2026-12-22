@@ -160,3 +160,8 @@ D15-R, D08-R2, D16, D17은 각각 기본 OFF. 기존 D15·D08-R 및 다른 기�
 - [최종 1차 운영 연구](../testing/fifteen-fight/d20-r-main-control.md).
 ### Phase 1 adoption (2026-12-23)
 User approved D18-R, D20-R and F11 ON by default. Legacy D20 stays OFF; revised D20-R includes its fallback. Historical trial setting above is superseded. No other strategy or time limit changes. See docs/testing/fifteen-fight/phase1-adoption.md.
+
+### Phase 2 results (2026-12-23)
+- B09-06 mighty.experimental.noTrumpOrdinaryRaiseProof: default OFF; ordinary NT same-multiplier raises gain paired risk confirmation, no penalty duplication. Fixed samples showed no autonomous selection gain.
+- B09-01-R mighty.experimental.weakNoTrumpRecoveryAlternatives: default OFF; legal minimum suited recovery candidate with visible unresolved main structure, fast unpriced selection excluded. Live candidate admission can fail external replays; research results do not support adoption.
+- Phase 1 defaults D18-R/D20-R/F11 remain ON; legacy D20 OFF. User decision pending for any phase-2 changes. See docs/testing/fifteen-fight/phase2-contract-evaluation.md.
