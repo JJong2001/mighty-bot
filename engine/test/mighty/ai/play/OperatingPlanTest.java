@@ -1439,16 +1439,16 @@ class OperatingPlanTest {
             Trump.SPADE,
             17,
             "H2 HJ HQ S2 S3 D2 D3 C6 C7",
-            "H8 H9 C10",
+            "",
             new CardFriend(card("DA")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "H5")));
-    assertEquals(card("HQ"), policy.choose(v).card());
+    assertEquals(card("HJ"), policy.choose(v).card());
   }
 
   @Test
-  @DisplayName("짧은 사이드 점수도 야당 선두에 지원해 주공의 값싼 흘리기를 막는다")
+  @DisplayName("주공이 뒤에 있고 승리가 불확실하면 유일한 트K를 보존한다")
   void scarceSidePointWaitsForBetterOpportunity() {
     var first = row(1, Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
     View v =
@@ -1458,12 +1458,12 @@ class OperatingPlanTest {
             Trump.SPADE,
             17,
             "H2 HK S2 S3 D2 D3 C6 C7 C8",
-            "H8 H9 C10",
+            "",
             new CardFriend(card("DA")),
             mighty.game.friend.UnrevealedFriend.INSTANCE,
             List.of(first),
             List.of(p(1, "H5")));
-    assertEquals(card("HK"), policy.choose(v).card());
+    assertEquals(card("H2"), policy.choose(v).card());
   }
 
   @Test
