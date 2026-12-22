@@ -218,7 +218,7 @@ class PendingAuctionComparisonTest {
     assertEquals(target, sample, "표본 미달 row=" + id + " attempts=" + attempts);
     assertEquals(target, better + tie + worse);
     System.out.printf("BID_PAIR row=%d qualified=%s enrichedStandingSuit=%s attempts=%d left=%s right=%s n=%d better=%d tie=%d worse=%d delta=%d declares=%d/%d ownWins=%d/%d%n",
-        id,qualifyRival,enrichedClubs,attempts,left,right,sample,better,tie,worse,delta,leftAward,rightAward,leftWin,rightWin);
+        id,qualifyRival && standing.points() > Bid.MIN_POINTS,enrichedClubs,attempts,left,right,sample,better,tie,worse,delta,leftAward,rightAward,leftWin,rightWin);
   }
 
   private static Deal deal(Seat actor,List<Card> hand,long seed) {
