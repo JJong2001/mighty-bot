@@ -48,6 +48,8 @@ class OppositionConnectedYieldTest {
         assertTrue(facts.locations().possibleHolders(ace).contains(new Seat(0)));
         assertTrue(facts.locations().behavioralWeight(new Seat(0), ace)
             < facts.locations().behavioralWeight(new Seat(4), ace));
+      } else {
+        assertTrue(facts.locations().possibleHolders(ace).isEmpty());
       }
       var decision = new RulePlayPolicy().recommend(view);
       System.out.printf("Second draw after %s: %s (%s), A holders=%s%n", won,
