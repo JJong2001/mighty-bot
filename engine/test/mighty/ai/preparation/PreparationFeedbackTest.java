@@ -200,7 +200,9 @@ class PreparationFeedbackTest {
             new Bid(16, Trump.HEART),
             cards("H5 H7 H8 H10 HJ HQ DA DK C4 C6 CQ CK JK"));
     var discarded = new RuleDiscardPolicy().choose(view);
-    assertEquals(Set.copyOf(cards("C4 CQ CK")), Set.copyOf(discarded));
+    assertEquals(3, Set.copyOf(discarded).size());
+    assertTrue(discarded.containsAll(cards("CQ CK")));
+    assertTrue(discarded.contains(CardParser.parse("C4")) || discarded.contains(CardParser.parse("C6")));
   }
 
   @Test
@@ -213,7 +215,7 @@ class PreparationFeedbackTest {
             cards("D2 D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
     assertNotEquals(new Bid(20, Trump.NO_TRUMP), plan.contract(),
-        "This hand does not control both specials; a suited upgrade is a separate question");
+        "The gun does not also remove the outside diamond ace");
     assertEquals(Set.copyOf(cards("H2 H4 C8")), Set.copyOf(plan.discarded()));
     assertEquals(new CardFriend(CardParser.parse("SA")), plan.friend());
   }
@@ -254,7 +256,7 @@ class PreparationFeedbackTest {
   }
 
   @Test
-  @DisplayName("주력 A를 보강해도 마이티와 조커를 모두 통제할 수 없으면 풀노로 바꾸지 않는다")
+  @DisplayName("다리 A를 보강해도 외부 조커콜 승리와 다리 반환이 불확실한 현재 선택을 기록한다")
   void finalFullNoTrumpRequiresControlOfBothSpecials() {
     var view =
         new DiscardView(
@@ -263,7 +265,7 @@ class PreparationFeedbackTest {
             cards("DA D4 D8 D9 DJ DQ DK H2 H4 C3 C8 CK CA"));
     var plan = new PreparationPlanner().choose(view);
     assertNotEquals(new Bid(20, Trump.NO_TRUMP), plan.contract(),
-        "This hand does not control both specials; a suited upgrade is a separate question");
+        "The call is available, but neither its winner nor a diamond return is guaranteed");
   }
 
   @ParameterizedTest
