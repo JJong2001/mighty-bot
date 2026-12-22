@@ -168,3 +168,6 @@ User approved D18-R, D20-R and F11 ON by default. Legacy D20 stays OFF; revised 
 
 ### S06-R (Phase 3.5)
 - mighty.experimental.noTrumpFriendRecoveryAlternatives: default OFF. Bounded first-trick/named top gapped own-top NT handoff candidates, require paired settlement against legacy fallback. See [S06-R](../testing/fifteen-fight/s06-r-friend-recovery.md). Cold fast preparation can time out, no adoption yet.
+
+### D04-R2 (Phase 3.5)
+- mighty.experimental.noTrumpNamedAceAlternatives: default OFF. Bounded direct named-A, side cash then call, and first-trick same-burial alternatives subject to paired settlement. See [D04-R2](../testing/fifteen-fight/d04-r2-direct-named-ace.md). Distinct from existing D04 play switch; timed live sensitivity and independent uncertainty remain.

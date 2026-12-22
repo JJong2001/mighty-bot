@@ -1,0 +1,9 @@
+
+name                                                  tests failures errors
+----                                                  ----- -------- ------
+mighty.ai.PersonalStrategyDefaultsTest                3     0        0
+mighty.ai.preparation.NamedAcePromotionCandidateTest  2     0        0
+mighty.ai.preparation.NoTrumpFriendRecoveryTest       2     0        0
+mighty.ai.preparation.NoTrumpNamedAceAlternativesTest 3     0        0
+
+10/10 selected tests, bridge policyParity PASS (shared bidding/discard/friend/play, current declarer opening, history), decisionStatusCheck PASS. BUILD SUCCESSFUL 44s.
