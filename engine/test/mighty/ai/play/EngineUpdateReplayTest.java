@@ -26,6 +26,7 @@ class EngineUpdateReplayTest {
       pool.removeAll(own);
       pool.removeAll(kitty);
       Collections.shuffle(pool, new Random(seed));
+      var partnerSeats = new java.util.HashSet<Integer>();
       for (int rotation = 0; rotation < 4; rotation++) {
         var rotated = new ArrayList<>(pool);
         Collections.rotate(rotated, rotation * 10);
@@ -46,6 +47,7 @@ class EngineUpdateReplayTest {
         }
         assertEquals(50, turns);
         var result = round.result().orElseThrow();
+        partnerSeats.add(result.friend().orElseThrow().index());
         int nominal = RoundSettlement.nominal(result, false).get(new Seat(0));
         // 잔액 정보가 없는 비교이므로 실제 칩 정산을 명목 정산으로 가장하지 않습니다.
         System.out.println(
@@ -64,6 +66,7 @@ class EngineUpdateReplayTest {
                 + " trace="
                 + trace.hashCode());
       }
+      assertEquals(java.util.Set.of(1, 2, 3, 4), partnerSeats);
     }
   }
 }
