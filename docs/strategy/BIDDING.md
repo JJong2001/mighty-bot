@@ -92,3 +92,7 @@ does not change the personal 14/15 opening split or preparation after award.
 
 ### 개인판 채택 후속
 B08-R2 첫 응수 우선 옵션은 사용자 선택으로 개인판에서 기본 ON으로 전환했다. 앞의 OFF는 독립 검증 당시의 상태다. 기존 B08-R/B08은 OFF, 이후 공약 변경·입찰 제한은 보존한다. [실행판과 검증](../testing/fifteen-fight/f01-f02-b08r2-personal-release.md).
+
+### B09-01: 장문양과 실제 승구
+
+노기루에서 막힌 장문양을 평가할 때 사이드에서 사용할 마이티는 주력 제거로 중복 계산하지 않는다. 경쟁 상대의 사이드 입찰만으로 프렌드가 그 문양을 반환하거나 별도 승구를 줄 것으로 보지 않는다. 비교용 18기루 보험 후보와 직접 메인 호출은 기본 OFF이다. [B09-01 재현과 독립 실칩 비교](../testing/fifteen-fight/b09-01-weak-no-trump.md).
