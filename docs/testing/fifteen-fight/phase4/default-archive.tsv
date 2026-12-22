@@ -1,0 +1,5 @@
+PLAN	archive	live	3	2226	PreparationPlan[contract=Bid[points=16, trump=NO_TRUMP], discarded=[CQ, H5, H6], friend=FIRST_TRICK, reason=FRIEND_RECOVERY, openingLead=Optional[D3], secondLead=Optional.empty, publicReturn=Optional.empty, midTossRecovery=Optional.empty, exactFriend=true]	[SA, DA, SQ, H5, S6, D3, JK, H6, H7, CQ, D5, D6, SK]
+R	archive	live	3	0	false	-20	11	false	Bid[points=16, trump=NO_TRUMP]	Optional[FIRST_TRICK]
+R	archive	live	3	0	true	-20	11	false	Bid[points=16, trump=NO_TRUMP]	Optional[FIRST_TRICK]
+R	archive	live	3	1	false	-8	14	false	Bid[points=16, trump=NO_TRUMP]	Optional[FIRST_TRICK]
+R	archive	live	3	1	true	-8	14	false	Bid[points=16, trump=NO_TRUMP]	Optional[FIRST_TRICK]

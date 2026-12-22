@@ -1,0 +1,337 @@
+METHOD	same Java RNG layouts per index; strictly serial profile lease; timed worker joined; simulated rivals may inherit caller profile
+START	0	84323000	base	first=1	layout=-1391009466
+ACT	0	BID	1	000000000	BidOffer[bid=Bid[points=13, trump=DIAMOND]]	NORMAL	183
+ACT	0	BID	2	000000000	INSTANCE	NORMAL	78
+ACT	0	BID	3	000000000	BidOffer[bid=Bid[points=15, trump=SPADE]]	NORMAL	33
+ACT	0	BID	4	000000000	INSTANCE	EXTRA_LIMIT	6031
+ACT	0	BID	0	000000000	INSTANCE	NORMAL	4
+ACT	0	BID	1	000000000	INSTANCE	NORMAL	4
+ACT	0	BEFORE_KITTY	3	000000000	Bid[points=15, trump=SPADE]	Optional.empty	2
+ACT	0	DISCARD	3	000000000	Bid[points=15, trump=SPADE]	Optional.empty	2146
+ACT	0	FRIEND	3	000000000	Bid[points=15, trump=SPADE]	Optional[CardFriend[card=JK]]	4
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D7, call=false]]	1
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D3, call=false]]	2
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=DK, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D8, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D2, call=false]]	0
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C4, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C7, call=false]]	4
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=CA, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CJ, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S2, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=JokerFollow[]]	1
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S7, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S5, call=false]]	1
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S6, call=false]]	1
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SA, call=false]]	1
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D4, call=false]]	1
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S10, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=SJ, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S3, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S8, call=false]]	0
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D6, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D9, call=false]]	1
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=SQ, call=false]]	1
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=DA, call=false]]	2
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=CK, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C6, call=false]]	0
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C8, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C10, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C3, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H4, call=false]]	234
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H9, call=false]]	0
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=HA, call=false]]	4
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H10, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H6, call=false]]	0
+ACT	0	PLAY	0	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=H5, call=false]]	1
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HJ, call=false]]	2
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H7, call=false]]	1
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SK, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DQ, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	setting-or-terminal	0
+RESULT	0	base	3	4	Bid[points=15, trump=SPADE]	Bid[points=15, trump=SPADE]	17	[-6, -6, -6, 12, 6]	[-6, -6, -6, 12, 6]	8909
+START	0	84323000	solo	first=1	layout=-1391009466
+ACT	0	BID	1	000000000	BidOffer[bid=Bid[points=13, trump=DIAMOND]]	NORMAL	70
+ACT	0	BID	2	000000000	INSTANCE	NORMAL	17
+ACT	0	BID	3	000000000	BidOffer[bid=Bid[points=15, trump=SPADE]]	NORMAL	8
+ACT	0	BID	4	000000000	INSTANCE	EXTRA_LIMIT	6036
+ACT	0	BID	0	111111000	INSTANCE	NORMAL	122
+ACT	0	BID	1	000000000	INSTANCE	NORMAL	111
+ACT	0	BEFORE_KITTY	3	000000000	Bid[points=15, trump=SPADE]	Optional.empty	0
+ACT	0	DISCARD	3	000000000	Bid[points=15, trump=SPADE]	Optional.empty	2070
+ACT	0	FRIEND	3	000000000	Bid[points=15, trump=SPADE]	Optional[CardFriend[card=JK]]	1
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D7, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D3, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=DK, call=false]]	1
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D8, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D2, call=false]]	1
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C4, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C7, call=false]]	1
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=CA, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CJ, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S2, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=JokerFollow[]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S7, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S5, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S6, call=false]]	5
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SA, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D4, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S10, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=SJ, call=false]]	1
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S3, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S8, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D6, call=false]]	1
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D9, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=SQ, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=DA, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=CK, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C6, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C8, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C10, call=false]]	0
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C3, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H4, call=false]]	232
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H9, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=HA, call=false]]	2
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H10, call=false]]	1
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H6, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=H5, call=false]]	0
+ACT	0	PLAY	1	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HJ, call=false]]	3
+ACT	0	PLAY	2	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H7, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SK, call=false]]	0
+ACT	0	PLAY	4	000000000	Bid[points=15, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DQ, call=false]]	0
+ACT	0	PLAY	3	000000000	Bid[points=15, trump=SPADE]	setting-or-terminal	0
+RESULT	0	solo	3	4	Bid[points=15, trump=SPADE]	Bid[points=15, trump=SPADE]	17	[-6, -6, -6, 12, 6]	[-6, -6, -6, 12, 6]	8713
+START	0	84323000	all	first=1	layout=-1391009466
+ACT	0	BID	1	111111000	BidOffer[bid=Bid[points=13, trump=DIAMOND]]	NORMAL	4
+ACT	0	BID	2	111111000	INSTANCE	NORMAL	2
+ACT	0	BID	3	111111000	BidOffer[bid=Bid[points=15, trump=SPADE]]	NORMAL	2
+ACT	0	BID	4	111111000	INSTANCE	EXTRA_LIMIT	6160
+ACT	0	BID	0	111111000	INSTANCE	NORMAL	2
+ACT	0	BID	1	111111000	INSTANCE	NORMAL	1
+ACT	0	BEFORE_KITTY	3	111111000	Bid[points=15, trump=SPADE]	Optional.empty	0
+ACT	0	DISCARD	3	111111000	Bid[points=17, trump=SPADE]	Optional.empty	2042
+ACT	0	FRIEND	3	111111000	Bid[points=17, trump=SPADE]	Optional[CardFriend[card=JK]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=CA, call=false]]	0
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C6, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C9, call=false]]	1
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C4, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C7, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S2, call=false]]	0
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SA, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S7, call=false]]	0
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S5, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S6, call=false]]	1
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S8, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D4, call=false]]	0
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S10, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=SQ, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=DA, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SK, call=false]]	4
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=DQ, call=false]]	1
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D6, call=false]]	2
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=SJ, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=CK, call=false]]	1
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C5, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C8, call=false]]	0
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C10, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C3, call=false]]	1
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H4, call=false]]	1
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=JokerFollow[]]	0
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=H5, call=false]]	0
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H10, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H6, call=false]]	0
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D3, call=false]]	2
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=DK, call=false]]	1
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D10, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D2, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D7, call=false]]	0
+ACT	0	PLAY	0	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]]	0
+ACT	0	PLAY	1	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HJ, call=false]]	0
+ACT	0	PLAY	2	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D5, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S3, call=false]]	0
+ACT	0	PLAY	4	111111000	Bid[points=17, trump=SPADE]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CJ, call=false]]	0
+ACT	0	PLAY	3	111111000	Bid[points=17, trump=SPADE]	setting-or-terminal	0
+RESULT	0	all	3	4	Bid[points=15, trump=SPADE]	Bid[points=17, trump=SPADE]	18	[-9, -9, -9, 18, 9]	[-9, -9, -9, 18, 9]	8255
+START	1	84323001	solo	first=1	layout=1155386088
+ACT	1	BID	1	000000000	BidOffer[bid=Bid[points=15, trump=DIAMOND]]	NORMAL	2
+ACT	1	BID	2	000000000	INSTANCE	NORMAL	5
+ACT	1	BID	3	000000000	INSTANCE	NORMAL	0
+ACT	1	BID	4	000000000	INSTANCE	EXTRA_LIMIT	6005
+ACT	1	BID	0	111111000	INSTANCE	EXTRA_LIMIT	6387
+ACT	1	BEFORE_KITTY	1	000000000	Bid[points=15, trump=DIAMOND]	Optional.empty	0
+ACT	1	DISCARD	1	000000000	Bid[points=15, trump=DIAMOND]	Optional.empty	1097
+ACT	1	FRIEND	1	000000000	Bid[points=15, trump=DIAMOND]	Optional[CardFriend[card=SA]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C9, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C7, call=false]]	1
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=DK, call=false]]	1
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C5, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=SA, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D3, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DA, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=JokerFollow[]]	424
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D10, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D9, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H4, call=false]]	1
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H10, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=HA, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S2, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H7, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S5, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S7, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S10, call=false]]	3
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SJ, call=false]]	1
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C8, call=false]]	1
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C3, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HQ, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=HJ, call=false]]	1
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SK, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CA, call=false]]	2
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C10, call=false]]	1
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DJ, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S6, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S3, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DQ, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D2, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D7, call=false]]	3
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S4, call=false]]	1
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CJ, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S9, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H5, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=HK, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S8, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H8, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D5, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D8, call=false]]	1
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H2, call=false]]	2
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D4, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H6, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H9, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CK, call=false]]	9
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D6, call=false]]	6
+RESULT	1	solo	1	0	Bid[points=15, trump=DIAMOND]	Bid[points=15, trump=DIAMOND]	8	[-7, -14, 7, 7, 7]	[-7, -14, 7, 7, 7]	13996
+START	1	84323001	all	first=1	layout=1155386088
+ACT	1	BID	1	111111000	BidOffer[bid=Bid[points=15, trump=DIAMOND]]	NORMAL	1
+ACT	1	BID	2	111111000	INSTANCE	NORMAL	5
+ACT	1	BID	3	111111000	INSTANCE	NORMAL	0
+ACT	1	BID	4	111111000	INSTANCE	EXTRA_LIMIT	6004
+ACT	1	BID	0	111111000	INSTANCE	EXTRA_LIMIT	6005
+ACT	1	BEFORE_KITTY	1	111111000	Bid[points=15, trump=DIAMOND]	Optional.empty	0
+ACT	1	DISCARD	1	111111000	Bid[points=15, trump=DIAMOND]	Optional.empty	707
+ACT	1	FRIEND	1	111111000	Bid[points=15, trump=DIAMOND]	Optional[CardFriend[card=SA]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C9, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C7, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=DK, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C5, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=SA, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D3, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DA, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=JokerFollow[]]	255
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D10, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D9, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H4, call=false]]	2
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H10, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=HA, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S2, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H7, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S5, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S7, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S10, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SJ, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C8, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C3, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HQ, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=HJ, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SK, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CA, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C10, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DJ, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S6, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S3, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DQ, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D2, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D7, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S4, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CJ, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S9, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H5, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=HK, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S8, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H8, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D5, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D8, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H2, call=false]]	0
+ACT	1	PLAY	2	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D4, call=false]]	0
+ACT	1	PLAY	3	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H6, call=false]]	0
+ACT	1	PLAY	4	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H9, call=false]]	0
+ACT	1	PLAY	0	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CK, call=false]]	0
+ACT	1	PLAY	1	111111000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D6, call=false]]	0
+RESULT	1	all	1	0	Bid[points=15, trump=DIAMOND]	Bid[points=15, trump=DIAMOND]	8	[-7, -14, 7, 7, 7]	[-7, -14, 7, 7, 7]	13009
+START	1	84323001	base	first=1	layout=1155386088
+ACT	1	BID	1	000000000	BidOffer[bid=Bid[points=15, trump=DIAMOND]]	NORMAL	1
+ACT	1	BID	2	000000000	INSTANCE	NORMAL	0
+ACT	1	BID	3	000000000	INSTANCE	NORMAL	0
+ACT	1	BID	4	000000000	INSTANCE	EXTRA_LIMIT	6002
+ACT	1	BID	0	000000000	INSTANCE	EXTRA_LIMIT	6003
+ACT	1	BEFORE_KITTY	1	000000000	Bid[points=15, trump=DIAMOND]	Optional.empty	0
+ACT	1	DISCARD	1	000000000	Bid[points=15, trump=DIAMOND]	Optional.empty	849
+ACT	1	FRIEND	1	000000000	Bid[points=15, trump=DIAMOND]	Optional[CardFriend[card=SA]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=C9, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=C7, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=DK, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C5, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=SA, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=D3, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DA, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=JokerFollow[]]	265
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D10, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=D9, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=H4, call=false]]	3
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H10, call=false]]	1
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=HA, call=false]]	1
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S2, call=false]]	1
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H7, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=SQ, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S5, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=S7, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S10, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SJ, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=C8, call=false]]	1
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C3, call=false]]	3
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=HQ, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=HJ, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=SK, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=CA, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=C10, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DJ, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S6, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=S3, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=DQ, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D2, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=D7, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=S4, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CJ, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=H3, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=S9, call=false]]	1
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H5, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=HK, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=S8, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H8, call=false]]	2
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CQ, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D5, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D8, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H2, call=false]]	0
+ACT	1	PLAY	2	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=2], action=StandardPlay[card=D4, call=false]]	0
+ACT	1	PLAY	3	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=3], action=StandardPlay[card=H6, call=false]]	0
+ACT	1	PLAY	4	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=4], action=StandardPlay[card=H9, call=false]]	0
+ACT	1	PLAY	0	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=0], action=StandardPlay[card=CK, call=false]]	0
+ACT	1	PLAY	1	000000000	Bid[points=15, trump=DIAMOND]	PublicPlay[seat=Seat[index=1], action=StandardPlay[card=D6, call=false]]	0
+RESULT	1	base	1	0	Bid[points=15, trump=DIAMOND]	Bid[points=15, trump=DIAMOND]	8	[-7, -14, 7, 7, 7]	[-7, -14, 7, 7, 7]	13163
