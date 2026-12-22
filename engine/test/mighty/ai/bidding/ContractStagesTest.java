@@ -80,7 +80,8 @@ class ContractStagesTest {
   }
 
   @Test
-  void sampledPreparationNeverRanksAllDiscardCombinations() {
+  @org.junit.jupiter.api.DisplayName("표본 준비에서 닷다리를 유지하고 관측한 13장 중 서로 다른 세 장을 묻는다")
+  void sampledPreparationKeepsTheAwardAndDiscardsThreeDistinctCards() {
     var cards = CardParser.parseList("S2 S3 S8 S9 SK D2 D5 D8 DJ C9");
     var kitty = CardParser.parseList("H4 D7 DA");
     var award = new Bid(15, Trump.DIAMOND);
@@ -91,6 +92,7 @@ class ContractStagesTest {
     var plan = BidExpectedScoreEvaluator.sampledPreparation(round, award, award);
     assertEquals(award, plan.contract());
     assertEquals(3, plan.discarded().size());
+    assertEquals(3, plan.discarded().stream().distinct().count());
     assertTrue(round.discardView(SELF).hand().containsAll(plan.discarded()));
   }
 }
