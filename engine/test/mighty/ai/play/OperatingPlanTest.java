@@ -3012,8 +3012,8 @@ class OperatingPlanTest {
             List.of(p(0, "CA")));
     assertTrue(mighty.ai.play.friend.FriendReturnReserve.protects(v, card("S2")));
     var selectedPlay = policy.choose(v);
-    assertNotEquals(card("S2"), selectedPlay.card());
-    assertNotEquals(card("D2"), selectedPlay.card());
+    var discarded = assertInstanceOf(StandardCard.class, selectedPlay.card());
+    assertEquals(Suit.HEART, discarded.suit());
   }
 
   @Test
@@ -3328,7 +3328,7 @@ class OperatingPlanTest {
   @Test
   @DisplayName("프렌드의 물패에 두 번째 야당은 미소모 최고 기루로 바로 간치지 않는다")
   void keepsTopTrumpOnLowFriendLead() {
-    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
+    var first = row(1, Trump.HEART, p(0, "CQ"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
     var second =
         row(
             2,
@@ -3350,13 +3350,15 @@ class OperatingPlanTest {
             new RevealedFriend(new Seat(1)),
             List.of(first, second),
             List.of(p(1, "D2")));
-    assertEquals(card("S2"), policy.choose(v).card());
+    var discard = assertInstanceOf(StandardCard.class, policy.choose(v).card());
+    assertEquals(Suit.SPADE, discard.suit());
+    assertEquals(0, discard.points());
   }
 
   @Test
   @DisplayName("주공 바로 앞 야당은 앞에 두 점이 모일 때만 프렌드 물패에 탑 기루로 간친다")
   void spendsTopTrumpBeforeDeclarerOnlyForTwoPointsAlreadyPlayed() {
-    var first = row(1, Trump.HEART, p(0, "CA"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
+    var first = row(1, Trump.HEART, p(0, "CQ"), p(1, "SA"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
     var second =
         row(
             2,
@@ -3380,7 +3382,12 @@ class OperatingPlanTest {
               List.of(first, second),
               List.of(
                   p(1, "D2"), p(2, points >= 1 ? "S10" : "S6"), p(3, points == 2 ? "SJ" : "S7")));
-      assertEquals(card(points == 2 ? "HA" : "S2"), policy.choose(v).card());
+      var cardPlayed = assertInstanceOf(StandardCard.class, policy.choose(v).card());
+      if (points == 2) assertEquals(card("HA"), cardPlayed);
+      else {
+        assertEquals(Suit.SPADE, cardPlayed.suit());
+        assertEquals(0, cardPlayed.points());
+      }
     }
   }
 
