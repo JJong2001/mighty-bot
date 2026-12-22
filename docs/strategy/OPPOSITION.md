@@ -70,3 +70,7 @@
 -Dmighty.experimental.oppositionAttackRefresh=false,
 -Dmighty.experimental.oppositionGuardHandoff=false를 사용한다.
 진단 플래그의 기본값과 공통 전망이 적용되는 최종 추천 경로는 바꾸지 않는다.
+
+### 확정 실패점을 즉시 싣기 (F10)
+공개 정보상 야당 승구가 확정되고 지금 자신의 점수카드 한 장으로 공약 실패를 확정할 수 있으면 먼저 싣는다. 미래 AK 보존 또는 뒤 야당이 실어 줄 가능성으로 미루지 않는다. 합법 추종과 남은 여당의 추월 가능성은 반드시 확인한다. 실전과 경량 평가 모두 적용한다. 관련 검사: OppositionGuaranteedSetPointTest, DecisiveTrumpGuardTest.
+상세: docs/testing/fifteen-fight/f10-guaranteed-set-point.md.

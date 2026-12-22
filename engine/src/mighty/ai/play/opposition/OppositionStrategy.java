@@ -33,6 +33,33 @@ public final class OppositionStrategy implements RoleStrategy {
         : OppositionFollowStrategy.choose(view, facts, legal, planAttack);
   }
 
+  /** Capturing the setting point now outranks preserving even a connected top-card guard.
+   * Only use established public teams and a trick that no remaining government player can win. */
+  public static Optional<PlayDecision> guaranteedSetPoint(View view, PlayFacts facts) {
+    if (view.role() != mighty.game.Role.OPPOSITION || view.trick().isEmpty()
+        || !(view.context().friendStatus() instanceof mighty.game.friend.NoFriend
+            || view.context().friendStatus() instanceof mighty.game.friend.RevealedFriend)
+        || !facts.allyWinning()) return Optional.empty();
+    int captured = view.context().history().stream()
+        .filter(t -> facts.teams().isAlly(t.winner())).mapToInt(t -> t.points()).sum();
+    int needed = 21 - view.contract().points() - captured - facts.trickPoints();
+    if (needed != 1) return Optional.empty();
+    var winner = facts.currentWinner().orElseThrow();
+    return mighty.ai.play.PlaySupport.ordinary(facts.legalActions(), view).stream()
+        .filter(a -> a.card().points() >= needed)
+        .filter(a -> {
+          var after = facts.winningActions().contains(a)
+              ? new mighty.game.trick.PublicPlay(view.self(), a) : winner;
+          int strength = Rules.strength(after.action().card(), facts.conditions());
+          return facts.remainingSeats().stream().filter(seat -> !facts.teams().isAlly(seat))
+              .noneMatch(seat -> facts.cards().outsideCards().stream().anyMatch(card ->
+                  Rules.strength(card, facts.conditions()) > strength
+                      && facts.locations().mayPlay(seat, card, facts.conditions())));
+        })
+        .min(java.util.Comparator.<Action>comparingInt(a -> facts.resources().preservationCost(a.card()))
+            .thenComparingInt(a -> mighty.ai.play.PlaySupport.cost(a, view)))
+        .map(a -> new PlayDecision(a, "지금 점수를 실으면 공약 실패가 확정되므로 이후 승구 보존보다 우선합니다.", true));
+  }
   public static Optional<PlayDecision> lastJokerCapture(
       View view, PlayFacts facts, List<Action> legal) {
     return OppositionJokerPressure.lastCapture(view, facts, legal);

@@ -46,8 +46,8 @@ class DecisiveTrumpGuardTest {
     assertEquals(card(expected), new RulePlayPolicy().choose(view).card());
   }
 
-  @Test void game366PreservesThePointTrump() {
-    assertChoice(position(HAND, "SA", "JK", THIRD), "S9");
+  @Test void game366SetsImmediatelyRatherThanPreservingThePointTrump() {
+    assertChoice(position(HAND, "SA", "JK", THIRD), "HQ");
   }
 
   @Test void sideAceCanBeRuffed() {
@@ -66,7 +66,7 @@ class DecisiveTrumpGuardTest {
     assertChoice(position(HAND, "SA", "JK", "2:H6 3:H7 4:D4 0:C4 1:H10"), "HQ");
   }
 
-  @Test void ninthTrickCanSaveQueenAgainstAnInactiveLastTrickJoker() {
+  @Test void ninthTrickSecuresSetNowEvenAgainstAnInactiveLastTrickJoker() {
     var base = position(HAND, "SA", "H10", THIRD);
     var history = new ArrayList<>(base.context().history());
     for (String trick : List.of("4:DQ 0:D10 1:D3 2:D6 3:S9",
@@ -75,6 +75,6 @@ class DecisiveTrumpGuardTest {
     }
     var view = view(3, 1, Trump.HEART, 13, "HQ C6", "", new CardFriend(card("H10")),
         new RevealedFriend(new Seat(2)), history, plays("4:SQ 0:S8 1:D4 2:D7"));
-    assertChoice(view, "C6");
+    assertChoice(view, "HQ");
   }
 }

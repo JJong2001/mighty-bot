@@ -81,6 +81,8 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
                                            boolean traced) {
+    var settingPoint = OppositionStrategy.guaranteedSetPoint(view, facts);
+    if (settingPoint.isPresent()) return validate(facts, settingPoint.get());
     var selected = TrumpJokerFriendHandoff.apply(view, facts,
         () -> compareNormalRecommendation(view, facts, legal, traced));
     return validate(facts, TurnTrace.changed(view, "F08 uncertain trump point support", selected,
@@ -295,6 +297,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private Action contractTrial(View view, PlayFacts facts, List<Action> legal, boolean earlyLoss) {
+    var settingPoint = OppositionStrategy.guaranteedSetPoint(view, facts);
+    if (settingPoint.isPresent()) return validate(facts, settingPoint.get()).action();
     if (OppositionSuitSharing.applies(view)) {
       var baseline = shareOppositionSuits(view, facts, fastDecision(view, facts, legal, false));
       return manageJoker(view, facts, legal, baseline).action();
@@ -375,6 +379,8 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   private PlayDecision fastDecision(View view, PlayFacts facts, List<Action> legal, boolean planOpposition) {
+    var settingPoint = OppositionStrategy.guaranteedSetPoint(view, facts);
+    if (settingPoint.isPresent()) return validate(facts, settingPoint.get());
     if (PersonalStrategyDefaults.enabled(NoTrumpFriendWinnerYield.REFINED)) {
       return NoTrumpFriendWinnerYield.refine(view, facts, legal,
           () -> fastDecisionCore(view, facts, legal, planOpposition));
