@@ -23,3 +23,40 @@
 - 선별: `TrumpJokerFriendHandoffTest`, `NoTrumpJokerOpeningTest`, `MightyDrawJokerPreparationTest`, `MightyDrawPlanTest`, `NoTrumpSideAcePreparationTest`, `B08R2Checks`, 기존 프렌드·승구·재입찰 전략 관련 검사. 브리지 `:bridge:policyParity`, `:bridge:decisionStatusCheck`.
 - 진단 자료: `TrumpJokerFriendReleaseReplay.java`는 16기루 낙찰·조커 지정·낮은 초구를 고정한 독립 배분에서 최초 야당 승구 이후 F01 OFF/ON 전체 구와 칩을 대응 재생한다. 전체 자연 입찰의 분포나 수익을 추정하는 실험은 아니다. `F02Probe.java`는 새 강제 노기루 배분에서 준비 및 플레이의 차이를 확인하는 비교용이다.
 - Windows 패키지: `bot/package_personal.ps1 -Jdk <JDK 17>`은 소스 커밋별 새 디렉터리와 ZIP을 만들고 기존 실행기 및 자동 업데이트 채널을 건드리지 않는다. `VerifyPersonalF01F02Release.ps1`로 번들 JAR 해시, Windows x64, 실행 중 전략 및 HTTP 응답을 확인한다.
+
+## 최종 검증 결과
+
+### F01 — 별도 배분의 전체 수순
+
+16기루 낙찰·조커 지정·낮은 초구를 고정하고, 야당이 초구를 실제로 이긴 배분만 비교했다. 실전 8판은 경량 24판의 표본과 일부 겹치므로 32개 독립 배분으로 합산하지 않았다.
+
+| 재생 방식 | 배분 | 수순 변경 | 2구 조커 OFF→ON | ON의 2구 조커 중 합법 강제콜 | 주공 실제 칩 합계 차이 |
+|---|---:|---:|---:|---:|---:|
+| 경량 플레이 | 24 | 16 | 18→6 | 6/6 | −24 |
+| 실전 플레이 | 8 | 4 | 6→3 | 3/3 | −20 |
+
+- `10981015` 실전: 야당 ♦K에 2구 조커 대신 보존, 주공 마이티로 회수 후 3구 ♥8 요청에 조커, 4구 ♣9 반환. 실칩 −4→−4. `10981108`에서는 2구 조커를 아꼈지만 5구 상대 조커콜로 강제 소모돼 −6→−10. `10981220`은 2구 마이티 회수 후 3구 낮은 ♥4에 요청대로 사용한 경로가 기존 6구 ♦4 응답보다 −18칩이었다. 강제한 운영 진단이므로 작은 표본의 손익을 전체 실전 기대값으로 해석하지 않는다.
+- `f01-f02-release-data/f01-trial.tsv.gz`·`f01-live.tsv.gz`에 정책별 모든 구 및 정산이 있다.
+
+### F02 — 대표판 98170005
+
+| 플레이 경로 | OFF | ON |
+|---|---|---|
+| 실전 준비 / 경량 플레이 | 조커프, ♥3 선출 → 상대 ♥2에 조커, 6점·−60칩 | 초구프, ♣2 선출, 8점·−32칩 |
+| 실전 준비 / 실전 플레이 | 조커프, ♥3 선출 → 상대 ♥2에 조커, 9점·−28칩 | 초구프, ♣2 선출, 8점·−32칩 |
+
+독립 강제 16노 진단 12판(자기 마이티·외부 조커 조건) 중 준비안 6판 변경, 주공 합계 −48→+30칩(개별 악화 있음), 금지한 최종 초구 경로 0건. 실전의 대표판과 경량·진단 표본을 섞지 않았다. [4개 대표 전체 수순, 12판 원표와 실행 방법](f02-opening-winner-validation.md).
+
+### B08-R2 / 관련 선별
+
+- JUnit 통합 선별 76/76, 브리지 정책/비동기 상태 2종 통과. 개인판 가드 8/8, A~P 무옵션 첫 응수 16/16(번들 엔진/Java에서도 16/16). G·H는 패스, E는 직접 17♦. 포착된 B 손패의 아카이브 ♣7/사용자 메모 ♣8 차이는 기존 보고서대로다.
+- 별도 준비 위험 검사 `NoTrumpRebidRiskTest.liveLedgerStillAllowsASeventeenNoTrumpWithAnEstablishedSide`는 변경 전 `5f4b707`과 최종 정책에서 모두 17노 기대에 16♣를 선택했다. 이전부터 실패한 검사로 두었고 전체 회귀는 하지 않았다.
+- 구현 커밋 `9a3cf941abd06997df985acd1bfe8081a1c16888`. 기본 활성 20 / 비활성 22의 [실행 중 옵션 전체 목록](f01-f02-release-data/strategy-options.json).
+
+### 패키지 검증
+
+- EXE: `outputs/MightyBot-Personal-9a3cf94-Windows-x64/MightyBot/MightyBot.exe`
+- ZIP: `outputs/MightyBot-Personal-9a3cf94-Windows-x64.zip` (16,273,961 bytes).
+- 실제 EXE를 인자 없이 기본 포트 18743으로 기동. 외부 JVM 덮어쓰기 세 환경 변수는 미설정, 업데이트 주소 비활성, 실행 중 Java는 해당 패키지 번들에 포함된 경로. `/health`의 엔진 해시와 번들 및 ZIP 엔진 해시가 동일했고, 전체 파일 해시도 116/116 일치했다. 실제 `/act`에서 B08-R2 16노, F01 대기 ♥2 및 호출 조커, F02 초구 승구 없는 조커프 제외(♠A 프렌드)를 확인했다. Tabletop UI 매치 접속까지 시험한 것은 아니다.
+- PE x64 확인. 브리지 SHA-256 `6da98ead7133bb274a4cb69b78af8e53fb8a7f8fcf7399f4b654c358c7d08f21`, ZIP SHA-256 `3f32c8bea0649afabf4c288e6462d6ab12380290ab660379d3148e836577c17a`.
+- 이전 실행기 폴더 보존, 기존 실행기 덮어쓰기·삭제·푸시 없이 새 패키지 생성.

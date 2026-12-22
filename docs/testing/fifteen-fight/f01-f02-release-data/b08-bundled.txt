@@ -1,0 +1,18 @@
+8/8
+A BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+B BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+C BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+D BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+E BidOffer[bid=Bid[points=17, trump=DIAMOND]] NORMAL
+F BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+G INSTANCE NORMAL
+H INSTANCE NORMAL
+I BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+J BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+K BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+L BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+M BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+N BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+O BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+P BidOffer[bid=Bid[points=16, trump=NO_TRUMP]] NORMAL
+16/16 using packaged personal defaults without flags
