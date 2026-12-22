@@ -112,16 +112,14 @@ class JokerResourceDecisionTest {
   @Test
   void afterMightyJokerCanCatchAnUpperAndKeepCoverForTheOther() {
     var h =
-        List.of(
-            row(1, Trump.HEART, p(0, "CA"), p(1, "C5"), p(2, "C6"), p(3, "C8"), p(4, "C7")),
-            row(2, Trump.HEART, p(0, "H4"), p(1, "H5"), p(2, "H6"), p(3, "SA"), p(4, "H7")));
+        List.of(row(1, Trump.HEART, p(0, "D8"), p(1, "D5"), p(2, "D6"), p(3, "SA"), p(4, "D7")));
     var v =
         view(
             1,
             0,
             Trump.HEART,
             16,
-            "HQ H2 JK D2 D3 D4 S2 S3",
+            "HQ H2 JK D2 D3 D4 S2 S3 C2",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(3)),
@@ -129,7 +127,15 @@ class JokerResourceDecisionTest {
             List.of(p(3, "HA"), p(4, "H8"), p(0, "H9")));
     var f = new PlayFacts(v);
     assertEquals(1, new CardResources(v, f).after(p(1, "JK").action(), Suit.HEART).maximumRounds());
-    assertEquals(Joker.INSTANCE, new RulePlayPolicy().choose(v).card());
+    assertEquals(card("H2"), new RulePlayPolicy().choose(v).card());
+    var next = view(
+        1, 0, Trump.HEART, 16, "HQ JK D2 D3 D4 S2 S3 C2", "",
+        new CardFriend(card("SA")), new RevealedFriend(new Seat(3)),
+        List.of(h.get(0), row(2, Trump.HEART, p(3, "HA"), p(4, "H8"), p(0, "H9"),
+            p(1, "H2"), p(2, "H3"))),
+        List.of(p(3, "H4"), p(4, "H5"), p(0, "HK")));
+    assertEquals(Joker.INSTANCE, new RulePlayPolicy().choose(next).card());
+    assertTrue(new PlayFacts(next).isSuitTop(card("HQ")));
   }
 
   @Test
