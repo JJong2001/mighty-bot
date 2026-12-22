@@ -14,7 +14,7 @@ a637fcd.csv 기준. 후보 검사는 최종 선택과 구분한다.
 | pointsAreProtectedUsingCurrentRankRatherThanAceKingNames(String, boolean)[2] | 유지 | 트 AK 두 점수만 남았어도 각각 이길 수 있어 조커로 보존한다. |
 | pointsAreProtectedUsingCurrentRankRatherThanAceKingNames(String, boolean)[3] | 유지 | 트K가 이미 빠진 AQ도 연속 승구라 같은 판단을 적용한다. |
 | waterLetsBothJokerAndPointTopRemain() | 유지 | 트 A2의 2를 내면 A와 조커를 모두 보존한다. |
-| afterMightyJokerCanCatchAnUpperAndKeepCoverForTheOther() | 수정 | 주공의 불법 트4 초구를 다리4로 변경했다. 마이티가 나간 뒤 조커로 트A를 잡으면 Q 위에 K만 남는다. |
+| afterMightyJokerCanCatchAnUpperAndKeepCoverForTheOther() | 수정 | 끌A 선취 뒤 트4에 마이티가 나오도록 해 기루가 이미 한 번 돈 원래 조건을 보존했다. 조커로 트A를 잡으면 Q 위에 K만 남는다. 다리8로 마이티를 부른 변형에서는 엔진이 트2를 낸다. |
 | concentratedHigherCardsNeedSeparateRoundsButUncertainDistributionHasABetterCase() | 유지 | 나머지 세 자리가 무기루면 AK가 한 자리로 몰려 트Q 승격에 두 번이 필요하다. 미확정 분포에서는 한 번도 가능하다. |
 | sameHandChangesJokerUseWhenOnlyPublicGunExposureChanges() | 유지 | 공개 끌3이 사라지면 빵 위험이 없어 트 Q23 보호보다 조커를 뒤에 쓰는 선택으로 바뀐다. |
 | independentPointControlProtectionAlsoAppliesToGovernmentRoles(Role)[1] | 유지 | 주공도 트A가 유일한 기루인데 야당 마이티가 지배하면 조커로 A를 살릴 수 있다. 역할 대조용 합성 패다. |

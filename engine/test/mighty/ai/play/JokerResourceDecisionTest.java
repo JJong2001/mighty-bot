@@ -112,14 +112,16 @@ class JokerResourceDecisionTest {
   @Test
   void afterMightyJokerCanCatchAnUpperAndKeepCoverForTheOther() {
     var h =
-        List.of(row(1, Trump.HEART, p(0, "D4"), p(1, "D5"), p(2, "D6"), p(3, "SA"), p(4, "D7")));
+        List.of(
+            row(1, Trump.HEART, p(0, "CA"), p(1, "C5"), p(2, "C6"), p(3, "C8"), p(4, "C7")),
+            row(2, Trump.HEART, p(0, "H4"), p(1, "H5"), p(2, "H6"), p(3, "SA"), p(4, "H7")));
     var v =
         view(
             1,
             0,
             Trump.HEART,
             16,
-            "HQ H2 JK D2 D3 D4 S2 S3 C2",
+            "HQ H2 JK D2 D3 D4 S2 S3",
             "",
             new CardFriend(card("SA")),
             new RevealedFriend(new Seat(3)),
