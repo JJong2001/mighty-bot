@@ -130,6 +130,8 @@ final class OppositionFollowStrategy {
         if (retained.isPresent()) {
           return retained.get();
         }
+        var pressure = OppositionPressure.shortSideFollow(view, facts, legal, chosen);
+        if (pressure.isPresent()) return pressure.get();
         return OppositionSupport.investInsteadOfCheapOvertake(view, facts, winners, chosen)
             .orElseGet(
                 () -> new PlayDecision(chosen, "문양과 숫자에 관계없이 여당의 현재 선두를 최소 일반 승리 카드로 공격합니다."));

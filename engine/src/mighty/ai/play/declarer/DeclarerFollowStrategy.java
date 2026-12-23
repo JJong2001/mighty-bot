@@ -412,9 +412,17 @@ final class DeclarerFollowStrategy {
               .filter(facts.winningActions()::contains)
               .findFirst();
       if (mightyAction.isPresent()) {
+        var safe = PlaySupport.ordinary(legal, view).stream()
+            .filter(facts.winningActions()::contains)
+            .filter(a -> facts.isSecured(new PublicPlay(view.self(), a)))
+            .toList();
+        if (!safe.isEmpty()) {
+          return Optional.of(new PlayDecision(PlaySupport.cheapest(safe, view),
+              "반복 반환에서 일반패로 승리가 확정되어 마이티를 남깁니다."));
+        }
         return Optional.of(
             new PlayDecision(
-                mightyAction.get(), "기루가 없는 친구의 반복 사이드 반환에 마이티를 사용해 간을 막고 이후 A를 남깁니다."));
+                mightyAction.get(), "반복 사이드 반환을 일반패로 확보할 수 없어 마이티로 회수합니다."));
       }
     }
     return Optional.empty();

@@ -80,6 +80,31 @@ final class OppositionPressure {
         .map(action -> new PlayDecision(action, "공개된 주공 운영 문양을 실제로 막을 높이와 장수가 있어 수비를 보존합니다."));
   }
 
+  /** 빈 사이드 구에서 뒤 주공이 같은 문양 상위로 덮을 수 있는 경우의 압박 비용. */
+  static Optional<PlayDecision> shortSideFollow(
+      View view, PlayFacts facts, List<Action> legal, Action chosen) {
+    var declarer = view.context().declarer();
+    var suit = facts.conditions().leadSuit();
+    if (facts.trickPoints() != 0 || !facts.remainingSeats().contains(declarer)
+        || !(chosen.card() instanceof StandardCard point) || point.suit() != suit
+        || point.points() == 0 || facts.isSuitTop(point)
+        || facts.cards().outsideCards(suit).stream().noneMatch(c ->
+            !c.equals(Rules.mighty(view.contract().trump()))
+                && c.rank().value() > point.rank().value()
+                && facts.locations().possibleHolders(c).contains(declarer))) return Optional.empty();
+    var side = PlaySupport.ordinary(legal, view).stream()
+        .filter(a -> ((StandardCard) a.card()).suit() == suit).toList();
+    if (side.size() > 3) return Optional.empty();
+    var low = side.stream().filter(a -> a.card().points() == 0)
+        .filter(a -> !facts.winningActions().contains(a)).toList();
+    if (low.isEmpty()) return Optional.empty();
+    if (side.stream().filter(a -> a.card().points() > 0).count() == 1)
+      return Optional.of(new PlayDecision(PlaySupport.cheapest(low, view),
+          "뒤 주공이 상위로 덮을 수 있어 무점수 구에 유일한 점수를 보존합니다."));
+    return Optional.of(new PlayDecision(chosen,
+        "짧은 사이드에서 낮은 점수로 압박하고 나머지 점수를 보존합니다.", true));
+  }
+
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
     if (view.trickNumber().value() != 1
         || view.contract().trump().matches(facts.conditions().leadSuit())

@@ -4464,4 +4464,24 @@ class OperatingPlanTest {
         context,
         trick);
   }
+
+  @Test
+  void repeatedSideReturnAlreadyRuffedNeedsMighty() {
+    var first = row(1, Trump.SPADE, p(0, "HK"), p(1, "H2"), p(2, "H3"), p(3, "H4"), p(4, "H5"));
+    var second = row(2, Trump.SPADE, p(0, "S2"), p(1, "JK"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
+    var v = view(0, 0, Trump.SPADE, 17, "DA HA SQ S6 C2 C3 D2 D3", "D8 D9 D10",
+        new CardFriend(card("JK")), new RevealedFriend(new Seat(1)), List.of(first, second),
+        List.of(p(1, "H6"), p(2, "HJ"), p(3, "H7"), p(4, "S7")));
+    assertEquals(card("DA"), policy.choose(v).card());
+  }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({"HA,H5", "HK,H10"})
+  void shortSideStillTakesWithTopOrAgainstPoint(String high, String lead) {
+    var first = row(1, Trump.SPADE, p(0, "C2"), p(1, "CA"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
+    var v = view(2, 0, Trump.SPADE, 17, "H2 " + high + " S2 S3 D2 D3 C6 C7 C8", "",
+        new CardFriend(card("DA")), UnrevealedFriend.INSTANCE, List.of(first),
+        List.of(p(1, lead)));
+    assertEquals(card(high), policy.choose(v).card());
+  }
 }

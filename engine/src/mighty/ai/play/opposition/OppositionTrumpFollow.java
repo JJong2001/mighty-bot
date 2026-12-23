@@ -108,7 +108,7 @@ final class OppositionTrumpFollow {
           winners.stream().filter(a -> facts.isSuitTop(a.card()) && a.card().points() > 0).toList();
       if (tops.size() >= 2) {
         return new PlayDecision(
-            PlaySupport.cheapest(tops, view), "연결 탑의 낮은 점수로 뒤 주공의 중간 승리를 막고 최고 탑과 받침을 남깁니다.");
+            PlaySupport.cheapest(tops, view), "연결 탑의 낮은 점수로 뒤 주공의 중간 승리를 막고 최고 탑과 받침을 남깁니다.", true);
       }
     }
     // 첫 순회의 적은 점수는 특수카드가 빠진 안전한 최고 기루로 나중에 크게 잡을 수 있습니다.
