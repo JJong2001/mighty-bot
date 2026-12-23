@@ -51,3 +51,28 @@
 - C18은 배분이 불가능한 테스트 6건을 교정했다. C22는 [마이티 위치 추론과 조커 회수](DECLARER.md)에 기본 적용했다.
 
 SupportTrialTest는 개별 판단과 일부 반례를 검사한다. 기존 추천이 이미 같은 수라면 변경 기록은 없다. 실전 발동 빈도와 전체 정산 개선은 미검증이다.
+
+## 개발통합 우선 검토 C30 · 9구 막자리 역산
+
+공동판 기본 OFF. 실전 검수는 `new RulePlayPolicy(true, NoTrumpTrial.OFF, Set.of(SupportTrial.C30))`로 실행한다. 90c7996의 SupportTrial 진입점을 사용한다. 별도 엔진에 이식할 때는 TrickContinuation의 compareAllFinishes를 실전 추천 최종 검증 직전에 호출한다. 내부 경량 정책이나 입찰에는 연결하지 않는다.
+
+기존 compareForcedFinish는 기존 선택보다 점수가 높은 일반 승리패만 비교하고 compareJokerTiming은 주공의 일부 상황만 다뤘다. 이번 확장은 프렌드 상태가 확정되고 본인 두 장만 남은 9구 막자리에서 모든 합법 수를 비교한다. 남의 실제 패는 참조하지 않는다. 기존 잔여 배분 검사와 마지막 조커 선언의 보수적 최악·최선 비교를 재사용한다. 가능한 배분 중 하나라도 아군 득점이 줄거나 비교 가능한 배분이 없으면 변경하지 않는다. 한 배분 이상에서 더 얻어야 한다. 8구의 일반적인 선 선택과 9구 앞자리는 범위 밖이다.
+
+### 재현과 결과
+
+engine에서 기본 Gradle compileJava 후 아래 명령을 실행한다. 종료 시드는 포함하지 않는다.
+
+```powershell
+javac -encoding UTF-8 -cp build/classes/java/main -d build/support benchmark/mighty/benchmark/SupportReplay.java
+java -cp "build/support;build/classes/java/main" mighty.benchmark.SupportReplay C30 0 160 policy
+java -cp "build/support;build/classes/java/main" mighty.benchmark.SupportReplay C30 0 4096
+```
+
+5인 고정 16공약, 짝수 시드는 노기루, 홀수는 기루 순환, 초구프, 바닥 세 장 그대로 묻기다. 44수까지 같은 진행에서 45번째 수만 바꾸고 이후 기존 봇으로 끝낸다. 정산은 행동자 명목 칩이다. 실전 낙찰 분포나 잔고·파산을 반영한 수익 추정은 아니다.
+
+| 앞선 44수 | 판수 | 변경 | 개선 | 동일한 변경 | 악화 | 정산 차이 합계 |
+|---|---:|---:|---:|---:|---:|---:|
+| 기존 실전 정책 | 160 | 9 | 4 | 5 | 0 | +38 |
+| 무작위 합법 수 | 4096 | 154 | 41 | 113 | 0 | +151 |
+
+기존 정책에서 시드 86 야당 +6, 98 주공 +28, 127·139 주공 각 +2였다. 15·25·42·106·158은 동일했다. 98은 16노 주공이 ♣9·조커·♣6·♣Q 뒤 ♥K와 ♦Q를 들었다. 남은 외부 카드는 ♦5·♦9·♣2·♣10이다. ♥K를 버리고 ♦Q를 남기면 마지막 다이아 선에 대응할 수 있다. 실제 정산은 −60에서 −32였다. 일부 시드가 겹치므로 두 행을 합산하지 않는다.

@@ -376,6 +376,17 @@ public final class TrickContinuation {
         "가능한 두 구의 배치를 비교해 팀 점수를 더 확보하는 조커 사용 순서를 택합니다.");
   }
 
+  /** 9구 막자리에서는 버림, 동점 카드, 특수카드도 동일한 잔여 배분마다 비교한다. */
+  PlayDecision compareAllFinishes(PlayDecision selected, List<Action> legal) {
+    if (view.trickNumber().value() != 9 || view.hand().size() != 2
+        || view.trick().size() != view.context().playOrder().seats().size() - 1
+        || view.context().friendStatus() instanceof mighty.game.friend.UnrevealedFriend
+        || view.role() == mighty.game.Role.UNDETERMINED || !legal.contains(selected.action()))
+      return selected;
+    return preferForcedFinish(selected, legal.stream().filter(a -> !a.equals(selected.action())).toList(),
+        "C30 가능한 모든 잔여 배분에서 팀 득점을 유지하고 일부에서 더 얻습니다.");
+  }
+
   private PlayDecision preferForcedFinish(PlayDecision selected, List<Action> candidates, String reason) {
     for (var candidate : candidates) {
       var evidence = new FinishEvidence();

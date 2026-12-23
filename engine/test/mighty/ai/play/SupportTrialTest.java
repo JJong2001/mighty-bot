@@ -92,4 +92,23 @@ class SupportTrialTest {
     assertEquals("JK", choose(v, "HQ", C16));
     assertEquals(card("JK"), new RulePlayPolicy(true, NoTrumpTrial.OFF, Set.of(C16)).choose(v).card());
   }
+
+  @Test
+  void ninthSeatSavesMightyForMorePointsAcrossAllDeals() {
+    var t = Trump.HEART;
+    var v = view(0, 0, t, 16, "S9 SA", "DQ H2 C5", SpecialFriend.FIRST_TRICK,
+        new RevealedFriend(new Seat(3)), List.of(
+            row(1,t,p(0,"D5"),p(1,"D3"),p(2,"DJ"),p(3,"HA"),p(4,"S10")),
+            row(2,t,p(3,"HQ"),p(4,"H8"),p(0,"HK"),p(1,"JK"),p(2,"HJ")),
+            row(3,t,p(1,"C10"),p(2,"CJ"),p(3,"C4"),p(4,"C3"),p(0,"C6")),
+            row(4,t,p(2,"S5"),p(3,"S7"),p(4,"S6"),p(0,"S4"),p(1,"SQ")),
+            row(5,t,p(1,"DA"),p(2,"D2"),p(3,"H3"),p(4,"H4"),p(0,"D9")),
+            row(6,t,p(4,"H10"),p(0,"D4"),p(1,"H6"),p(2,"D7"),p(3,"CQ")),
+            row(7,t,p(4,"S8"),p(0,"S2"),p(1,"DK"),p(2,"SJ"),p(3,"C7")),
+            row(8,t,p(2,"D6"),p(3,"C8"),p(4,"H7"),p(0,"D10"),p(1,"H9"))),
+        List.of(p(1,"CK"),p(2,"S3"),p(3,"C9"),p(4,"C2")));
+    assertEquals("S9", choose(v, "SA", C30));
+    assertEquals("S9", choose(v, "S9", C30));
+    assertEquals(card("S9"), new RulePlayPolicy(true, NoTrumpTrial.OFF, Set.of(C30)).choose(v).card());
+  }
 }

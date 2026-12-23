@@ -16,11 +16,18 @@ import mighty.model.StandardCard;
 
 /** 공동판 실전 검수용. 호출자가 지정한 항목만 적용한다. */
 public enum SupportTrial {
-  C14, C16, C17, C19, C20, C21;
+  C14, C16, C17, C19, C20, C21, C30;
 
   static PlayDecision refine(Set<SupportTrial> enabled, View v, PlayFacts f,
                              List<Action> legal, PlayDecision base) {
-    if (enabled.isEmpty() || v.role() == Role.DECLARER || legal.size() < 2
+    if (enabled.isEmpty()) return base;
+    if (enabled.contains(C30) && v.trickNumber().value() == 9 && f.remainingSeats().isEmpty()) {
+      return TurnTrace.changed(v, "C30", base,
+          new TrickContinuation(v, f).compareAllFinishes(base, f.legalActions()));
+    }
+    if (legal.size() < 2) return base;
+    if (enabled.size() == 1 && enabled.contains(C30)) return base;
+    if (v.role() == Role.DECLARER || legal.size() < 2
         || v.context().friendStatus() instanceof UnrevealedFriend) return base;
     var trump = v.contract().trump();
     var mighty = Rules.mighty(trump);
