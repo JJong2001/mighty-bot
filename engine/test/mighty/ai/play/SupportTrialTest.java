@@ -93,6 +93,66 @@ class SupportTrialTest {
     assertEquals(card("JK"), new RulePlayPolicy(true, NoTrumpTrial.OFF, Set.of(C16)).choose(v).card());
   }
 
+  private View diamonds(String hand, boolean friend, boolean allVoid, Trump trump) {
+    return view(1, 0, trump, 16, hand, "",
+        friend ? new CardFriend(card("SA")) : SpecialFriend.NONE,
+        friend ? UnrevealedFriend.INSTANCE : NoFriend.INSTANCE,
+        List.of(row(1, trump, p(0,"DA"), p(1,"D2"), p(2,"C6"), p(3,"C7"), p(4,allVoid ? "C8" : "D5")),
+            row(2, trump, p(0,"DK"), p(1,"D3"), p(2,"C9"), p(3,"C10"), p(4,allVoid ? "CJ" : "D6"))),
+        List.of(p(0,"HA")));
+  }
+
+  @Test
+  void lastGuardNeedsEvidenceAndNoTrump() {
+    String hand = "DQ D4 C2 C4 S2 S3 S4 S5";
+    var solo = diamonds(hand, false, true, NO_TRUMP);
+    assertEquals("C2", choose(solo, "D4", C27));
+    assertEquals("D4", choose(diamonds(hand, false, false, NO_TRUMP), "D4", C27));
+    assertEquals("D4", choose(diamonds(hand, false, true, Trump.HEART), "D4", C27));
+    assertEquals("DQ", choose(solo, "DQ", C23));
+    assertEquals("C2", choose(diamonds("DQ DJ C2 C4 S2 S3 S4 S5", false, true, NO_TRUMP), "DJ", C23));
+  }
+
+  @Test
+  void lastReturnNeedsEntryAndSingleton() {
+    var v = diamonds("SA D4 C2 C4 S2 S3 S4 S5", true, false, NO_TRUMP);
+    assertEquals("C2", choose(v, "D4", C24));
+    assertEquals("D4", choose(diamonds("SA D4 D7 C4 S2 S3 S4 S5", true, false, NO_TRUMP), "D4", C24));
+  }
+
+  @Test
+  void ruffNeedsAnEnemyThreat() {
+    String hand = "C4 D2 D3 D4 D5 D6 S2 S3 S4 S5";
+    var v = view(4, 0, Trump.CLUB, 16, hand, "", SpecialFriend.NONE, NoFriend.INSTANCE,
+        List.of(), List.of(p(0,"H2"), p(1,"HA"), p(2,"H3"), p(3,"H4")));
+    assertEquals("D2", choose(v, "C4", C25));
+    var risk = view(2, 0, Trump.CLUB, 16, "C4 D2 D3 D4 D5 D6 S2 S3 S4", "",
+        new CardFriend(card("D7")), new RevealedFriend(new Seat(4)),
+        List.of(row(1, Trump.CLUB, p(0,"D10"), p(1,"DA"), p(2,"D9"), p(3,"D8"), p(4,"D7"))),
+        List.of(p(1,"HA")));
+    assertEquals("C4", choose(risk, "C4", C25));
+  }
+
+  @Test
+  void hiddenFriendCanFollowBehindDeclarer() {
+    var v = view(1, 0, NO_TRUMP, 16, "SA H6 C2 C4 D2 D3 D4 D5 D6", "",
+        new CardFriend(card("SA")), UnrevealedFriend.INSTANCE,
+        List.of(row(1, NO_TRUMP, p(0,"C6"), p(1,"C7"), p(2,"CA"), p(3,"C8"), p(4,"C9"))),
+        List.of(p(2,"H2"), p(3,"H3"), p(4,"H4"), p(0,"HA")));
+    assertEquals("H6", choose(v, "SA", C26));
+    assertEquals("SA", choose(v, "SA", C25));
+  }
+
+  @Test
+  void declarerCanSupportFriendWithoutOvertaking() {
+    var v = view(0, 0, NO_TRUMP, 16, "HA H10 C6 C7 D2 D3 D4 D5 D6", "S2 S3 S4",
+        new CardFriend(card("HK")), new RevealedFriend(new Seat(2)),
+        List.of(row(1, NO_TRUMP, p(0,"C2"), p(1,"CA"), p(2,"C3"), p(3,"C4"), p(4,"C5"))),
+        List.of(p(1,"H2"), p(2,"HK"), p(3,"H4"), p(4,"H5")));
+    assertEquals("H10", choose(v, "HA", C29));
+    assertEquals("H10", choose(v, "H10", C29));
+  }
+
   @Test
   void ninthSeatSavesMightyForMorePointsAcrossAllDeals() {
     var t = Trump.HEART;
