@@ -1,5 +1,7 @@
 # Mighty Bot
 
+**[공통판 인수인계 · 2026-12-23](docs/strategy/COMMON_HANDOFF.md)** — 1~3차 검수, 기본 적용, OFF 실험 18개, 재현 방법과 미해결 검사
+
 공동 개발자는 [마이티 전략 지식 저장소](docs/strategy/README.md)와 [작업 지침](AGENTS.md)을 먼저 확인하세요.
 
 > **공동 개발 인계 · 노기루 주공 실험 5개 모두 기본 OFF** (2026-12-23)
