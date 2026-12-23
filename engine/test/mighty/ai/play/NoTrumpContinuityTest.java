@@ -136,4 +136,44 @@ class NoTrumpContinuityTest {
     assertTrue(winners.contains(observe.choose(v).card()));
     assertTrue(winners.contains(observe.chooseForContractTrial(v).card()));
   }
+
+  private final RulePlayPolicy early =
+      new RulePlayPolicy(true, new NoTrumpTrial(false, false, false, false, true));
+
+  private View third(String hand, String buried) {
+    return view(0, 0, NT, 17, hand, buried, SpecialFriend.FIRST_TRICK,
+        new RevealedFriend(new Seat(3)),
+        List.of(row(1, NT, p(0, "S3"), p(1, "S5"), p(2, "S8"), p(3, "SK"), p(4, "S9")),
+            row(2, NT, p(3, "S7"), p(4, "H5"), p(0, "SA"), p(1, "S2"), p(2, "S4"))),
+        List.of());
+  }
+
+  @Test
+  void yieldsOnlyWaterBeforeShowingHeartsWhenGunBuried() {
+    var v = third("H10 HJ HQ HK HA CA D5 JK", "D9 C3 CQ");
+    assertEquals(card("D5"), early.choose(v).card());
+    assertEquals(card("D5"), early.chooseForContractTrial(v).card());
+  }
+
+  @Test
+  void noForcedLossWithoutIndependentRecoveryOrWithTwoLosers() {
+    for (var v : List.of(third("H10 HJ HQ HK HA CA D5 JK", "D9 C2 CQ"),
+        third("H10 HJ HQ HK HA C4 D5 JK", "D9 C3 CQ"))) {
+      assertEquals(new RulePlayPolicy().choose(v), early.choose(v));
+      assertEquals(new RulePlayPolicy().chooseForContractTrial(v), early.chooseForContractTrial(v));
+    }
+  }
+
+  @Test
+  void doesNotStartEarlyLossAfterTwoPublicHeartLeads() {
+    var v = view(0, 0, NT, 17, "H10 HJ HQ CA D5 JK", "D9 C3 CQ",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(3)),
+        List.of(row(1, NT, p(0, "S3"), p(1, "S5"), p(2, "S8"), p(3, "SK"), p(4, "S9")),
+            row(2, NT, p(3, "S7"), p(4, "H5"), p(0, "SA"), p(1, "S2"), p(2, "S4")),
+            row(3, NT, p(0, "HA"), p(1, "H2"), p(2, "H7"), p(3, "H8"), p(4, "H9")),
+            row(4, NT, p(0, "HK"), p(1, "H3"), p(2, "D2"), p(3, "D3"), p(4, "D4"))),
+        List.of());
+    assertEquals(new RulePlayPolicy().choose(v), early.choose(v));
+    assertNotEquals(card("D5"), early.choose(v).card());
+  }
 }

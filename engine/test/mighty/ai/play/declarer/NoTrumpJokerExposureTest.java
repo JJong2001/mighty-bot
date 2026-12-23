@@ -46,6 +46,31 @@ class NoTrumpJokerExposureTest {
           + "1=DA 2=D8 3=D6 4=D3 0=DJ";
 
   @Test
+  void protectingJokerDoesNotAlsoPayForASecondReturn() {
+    var hands = HANDS.clone();
+    swap(hands, 1, "D5", 0, "SK");
+    var pos = position(round(hands, HISTORY.replace("1=SA", "1=SK"), "CA"));
+    assertEquals(1, NoTrumpLossTiming.independentReturns(pos.view(), pos.facts(), Set.of()));
+    assertEquals(0, NoTrumpLossTiming.independentReturns(pos.view(), pos.facts(),
+        Set.of(CardParser.parse("SA"))));
+    assertEquals(1, NoTrumpLossTiming.independentReturns(pos.view(), pos.facts(),
+        Set.of(CardParser.parse("JK"))));
+  }
+
+  @Test
+  void twoDistinctRecoveriesNeedTheGunRemovedAndBothCardsFree() {
+    var hands = HANDS.clone();
+    swap(hands, 1, "D5", 0, "SK");
+    swap(hands, 1, "D2", 4, "C3");
+    var pos = position(round(hands, HISTORY.replace("1=SA", "1=SK"), "CA"));
+    assertEquals(2, NoTrumpLossTiming.independentReturns(pos.view(), pos.facts(), Set.of()));
+    assertEquals(1, NoTrumpLossTiming.independentReturns(pos.view(), pos.facts(),
+        Set.of(CardParser.parse("SA"))));
+    assertEquals(0, NoTrumpLossTiming.independentReturns(pos.view(), pos.facts(),
+        Set.of(CardParser.parse("SA"), CardParser.parse("JK"))));
+  }
+
+  @Test
   void anOrdinarySurrenderAllowsTheWinnerToCallAndForceJoker() {
     var round = round(HANDS, HISTORY, "CA");
     assertEquals("D2", action(DeclarerLeadStrategy.choose(position(round))));

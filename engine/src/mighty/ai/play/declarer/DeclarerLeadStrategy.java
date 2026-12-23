@@ -91,9 +91,7 @@ final class DeclarerLeadStrategy {
         mighty.ai.play.ControlRecoveryPlan.supportedDevelopmentLead(
                 position.view(), position.facts(), position.legal(), planned)
             .orElse(planned);
-    return mighty.ai.play.ControlRecoveryPlan.preserveDevelopmentRecovery(
-            position.view(), position.facts(), position.legal(), planned)
-        .orElse(planned);
+    return DeclarerLeadSafety.resolveRecovery(planned, view, position.facts(), position.legal(), position.trial());
   }
 
   private static java.util.Optional<PlayDecision> resumeSideAfterTrumpDraw(DeclarerPosition position) {
