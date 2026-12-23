@@ -14,6 +14,7 @@ import mighty.game.Seat;
 import mighty.game.action.Action;
 import mighty.game.action.StandardPlay;
 import mighty.game.rule.Rules;
+import mighty.game.bidding.Bid;
 import mighty.game.bidding.PublicContractHistory;
 import mighty.game.observation.View;
 import mighty.model.Joker;
@@ -38,6 +39,7 @@ final class FriendReturnPlan {
       PublicContractHistory.suitOf(view.contract().trump()).ifPresent(suits::add);
     }
 
+    Optional<PlayDecision> fallback = Optional.empty();
     for (Suit suit : suits) {
       if (!FriendReturnSafety.allows(suit, view, facts)) {
         continue;
@@ -50,11 +52,30 @@ final class FriendReturnPlan {
           || (view.contract().trump().matches(suit) && !trumpReturn(view, facts).continues())) {
         continue;
       }
+      // 풀노에서 주공의 결장이 확인된 문양은 다른 반환 경로가 없을 때만 쓴다.
+      // 별도 20 문양 요청과 프렌드의 독립 승구는 앞 단계에서 이미 검토했다.
+      if (view.contract().trump() == Trump.NO_TRUMP && view.contract().points() == Bid.MAX_POINTS
+          && facts.cards().isVoid(view.context().declarer(), suit)
+          && returning.stream().noneMatch(facts::isMasterLead)) {
+        if (fallback.isEmpty()) {
+          var other = ordinary.stream().filter(a -> {
+            Suit candidate = ((StandardCard) a.card()).suit();
+            return !facts.cards().isVoid(view.context().declarer(), candidate)
+                && facts.locations().countRange(view.context().declarer(), candidate).maximum() > 0
+                && FriendReturnSafety.allows(candidate, view, facts)
+                && !FriendReturnSafety.risksMightyAttack(candidate, view, facts);
+          }).toList();
+          if (!other.isEmpty())
+            fallback = Optional.of(new PlayDecision(PlaySupport.cheapest(other, view),
+                "풀노에서 주공의 결장 문양을 피하고 일반패 회수가 가능한 문양으로 반환합니다."));
+        }
+        if (fallback.isPresent()) continue;
+      }
       return Optional.of(
           new PlayDecision(
               PlaySupport.highest(returning), "공개된 운영·요청 문양을 높은 카드부터 반환해 주공에게 서열을 알립니다."));
     }
-    return Optional.empty();
+    return fallback;
   }
 
   static Optional<PlayDecision> developedSide(View view, PlayFacts facts, List<Action> ordinary) {

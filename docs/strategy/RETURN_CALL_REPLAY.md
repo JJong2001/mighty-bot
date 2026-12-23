@@ -1,6 +1,6 @@
 # 검수 인계 2차 · 풀노 반환과 초구 조커
 
-기준은 공동판 7c19b0c다. 기존 공약과 플레이 정책, 검사의 기대값을 유지한다. 아래 칩은 미지급을 반영하지 않은 개인 명목 정산이다.
+아래 1·2절의 변경 전 기준은 공동판 7c19b0c다. 이후 기본 반환 변경은 3절에 기록했다. 기존 공약과 플레이 정책, 검사의 기대값을 유지한다. 아래 칩은 미지급을 반영하지 않은 개인 명목 정산이다.
 
 ## 1. 풀노 C0
 
@@ -45,6 +45,23 @@ OperatingPlanRoundTest.followsTheOperatingPlanAcrossFriendSeats의 C,0을 재구
 
 주공이 총을 들면 소진 경로에서 2구 지정 카드 공개가 64/64, 보존 경로에서는 0/64다. 총이 없으면 양쪽 모두 64/64다. 지정 공개가 같아도 이후 조커 사용과 선 이동이 달라진다. 예를 들어 ♦AKQ10987, ♣A프, ♣5, 시드 1은 보존 시 6구 ♦7을 프렌드가 조커로 잡은 뒤 돌려줄 ♦가 없어 10점에 그쳤다. 소진 시 20점이다. 초구 조커 규칙만으로 후속 손실을 설명하거나 손패를 구분할 수 없어 기본 정책 변경은 보류한다.
 
+## 3. 검수 후 기본 적용 · 풀노 결장 문양 후순위
+
+사용자는 이 상황에서 ♦ 또는 ♥를 반환한다. 16♠에서 20노로 바로 전환한 C0에는 20 문양 신호가 없다. 프렌드의 독립 승구와 기존 명시적 반환 요청이 먼저다. 일반 반환 후보 가운데 주공의 미추종이 확인된 문양은 다른 유효한 요청이나 일반 반환 가능성이 있는 문양이 있을 때 후순위로 둔다. 대안끼리는 기존 카드 비용을 쓴다. 주공이 실제로 어떤 A를 가졌는지 확인하지 않는다.
+
+기본 추천은 두 배패 모두 ♦3이었다. 원배패에서 17점 → 20점, 주공 −24 → +112칩, 프렌드 −12 → +56칩이다. ♥A 교환 반례는 15점 → 16점, 주공 −40 → −32칩이다. 별도로 20♥를 찍은 공개 이력을 넣으면 실전 추천과 경량 전개에서 모두 ♥로 반환한다. 기존 2구 조커콜 정책은 변경하지 않았다.
+
+returns 모드는 원배패의 첫 10수를 고정하고 2번의 ♣ 결장을 유지한 채 야당의 남은 24장만 다시 배분한다. 시드 1~16마다 원배패와 ♦A·♥A 교환형에서 기본 반환, ♣2, ♥5를 한 번씩 재생했다. 표는 각 16판의 성공 수와 주공 명목 칩 합계다. 같은 시드를 공유한 합성 비교이며 실제 출현 비율은 알 수 없다.
+
+| 주공 회수패 | 기존 ♣2 | 기본 선택 ♦3 | 대안 ♥5 |
+|---|---:|---:|---:|
+| ♦A | 12승 / +1096 | 15승 / +1616 | 12승 / +976 |
+| ♥A | 12승 / +1120 | 12승 / +1016 | 15승 / +1560 |
+
+♣2 대비 ♦3은 주공 정산 4판 개선, 26판 동일, 2판 악화였다. ♥A 교환형 시드 1과 14에서 각각 64칩과 48칩 감소했다. 두 문양 간 일반적인 우열이나 항상 증가하는 수익을 주장할 수 없다. 기본 추천은 특정 문양을 고정하지 않고 공개 정보와 프렌드 손패로 결정한다.
+
+기존 C0 검사를 포함한 관련 검사 42건이 통과했다. 경량 회귀 1,776건에서 기존 노기루 계획과 9구 조커 검사 두 건만 실패했다. 이전 결과와 겹치는 검사를 합산하지 않는다.
+
 ## 재현
 
 engine에서 JDK 17로 실행한다. 인자 없이 풀노를 실행하면 설명은 표준 오류, 결과는 표준 출력에 쓴다. 각 행은 시드, 경로, 여당 점수, 주공 칩, 프렌드 칩, 최초 콜 구, 지정 공개 구, 좌석과 카드 50수, 초구 두 번째 자리 기본 추천 순이다. 콜이 없으면 0이다.
@@ -55,6 +72,7 @@ javac -encoding UTF-8 -cp build/classes/java/main -d build/replay benchmark/migh
 java -cp "build/replay;build/classes/java/main" mighty.benchmark.ReturnCallReplay
 java -cp "build/replay;build/classes/java/main" mighty.benchmark.ReturnCallReplay 16
 java -cp "build/replay;build/classes/java/main" mighty.benchmark.ReturnCallReplay 16 strong
+java -cp "build/replay;build/classes/java/main" mighty.benchmark.ReturnCallReplay 16 returns
 ```
 
-관련 검사 OperatingPlanRoundTest, FriendControlPlanTest, AceFriendOpeningJokerTest, RoleStrategyUpdateTest 총 41건 중 C0 1건만 실패했다. 기존 17점 결과를 허용하도록 검사를 완화하지 않았다.
+변경 전 관련 검사 OperatingPlanRoundTest, FriendControlPlanTest, AceFriendOpeningJokerTest, RoleStrategyUpdateTest 총 41건 중 C0 1건만 실패했다. 기존 17점 결과를 허용하도록 검사를 완화하지 않았다.

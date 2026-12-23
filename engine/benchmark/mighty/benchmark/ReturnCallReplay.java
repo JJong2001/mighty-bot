@@ -54,6 +54,11 @@ public final class ReturnCallReplay {
   }
 
   static String play(Deal d, int seed, String variant, Map<Integer,String> changes, boolean trace) {
+    return replay(d,seed,variant,changes,trace,List.of());
+  }
+
+  static String replay(Deal d, int seed, String variant, Map<Integer,String> changes,
+                       boolean trace, List<String> prefix) {
     var r = d.start();
     var line = new StringJoiner("-");
     String recommended = "";
@@ -63,9 +68,9 @@ public final class ReturnCallReplay {
       var decision = policy.recommend(v);
       var a = decision.action();
       if (i == 1) recommended = a.card().toCode();
-      String code = changes.get(i);
+      String code = i < prefix.size() ? prefix.get(i) : changes.get(i);
       if (code != null) {
-        int expected = switch (i) {
+        int expected = i < prefix.size() ? (i < 5 ? i : (i+1)%5) : switch (i) {
           case 0, 14 -> 0;
           case 1, 10 -> 1;
           default -> throw new IllegalArgumentException("unknown intervention");
@@ -105,19 +110,59 @@ public final class ReturnCallReplay {
       throw new IllegalStateException("개입 전 공개 수순 불일치");
   }
 
+  // 첫 두 구를 고정하고 야당의 나머지 24장만 다시 배분한다. 2번은 ♣ 결장이다.
+  static void returns(int count) {
+    var base = deal("S3 S5 S7 S8 S10 SQ SK JK DA C5", "SA", "SA", 0);
+    var prefix = List.of("C5","SA","CJ","C4","C8","CA","H4","C6","C7","S3");
+    var shown = List.of("CJ H4","C4 C6","C8 C7");
+    for (int seed=1; seed<=count; seed++) {
+      var pool = new ArrayList<Card>();
+      for (int i=2; i<5; i++) pool.addAll(base.hands().get(seats.get(i)));
+      for (var cards : shown) pool.removeAll(CardParser.parseList(cards));
+      var random = new Random(seed);
+      Collections.shuffle(pool,random);
+      var hand = new LinkedHashMap<>(base.hands());
+      for (int i=2; i<5; i++) {
+        var cards = new ArrayList<>(CardParser.parseList(shown.get(i-2)));
+        boolean voidClub = i == 2;
+        cards.addAll(pool.stream().filter(c -> !voidClub
+            || !(c instanceof StandardCard s) || s.suit() != Suit.CLUB).limit(8).toList());
+        pool.removeAll(cards);
+        hand.put(seats.get(i),cards);
+      }
+      if (!pool.isEmpty()) throw new IllegalStateException();
+      var original = new Deal(hand, base.buried(), base.target());
+      for (var ace : List.of("DA","HA")) {
+        var d = ace.equals("DA") ? original : exchange(original,"DA","HA");
+        var line = replay(d,seed,ace+"auto",Map.of(),false,prefix);
+        samePrefix(line,replay(d,seed,ace+"club",Map.of(10,"C2"),false,prefix),10);
+        samePrefix(line,replay(d,seed,ace+"heart",Map.of(10,"H5"),false,prefix),10);
+      }
+    }
+  }
+
   public static void main(String[] args) {
+    if (args.length == 2 && args[1].equals("returns") && Integer.parseInt(args[0]) > 0) {
+      returns(Integer.parseInt(args[0]));
+      return;
+    }
     if (args.length > 2 || args.length == 2 && !args[1].equals("strong")
         || args.length > 0 && Integer.parseInt(args[0]) <= 0)
-      throw new IllegalArgumentException("[seedCount [strong]]");
+      throw new IllegalArgumentException("[seedCount [strong|returns]]");
     if (args.length == 0) {
       var d = deal("S3 S5 S7 S8 S10 SQ SK JK DA C5", "SA", "SA", 0);
       String base = play(d,0,"base",Map.of(),true);
-      for (String a: List.of("C2","D3","D6","D10","DJ","H5","HJ","HQ")) {
+      String swap = play(exchange(d,"DA","HA"),0,"swapBase",Map.of(),false);
+      samePrefix(base, swap, 11);
+      String club = play(d,0,"C2",Map.of(10,"C2"),false);
+      samePrefix(base, club, 10);
+      samePrefix(base, play(exchange(d,"DA","HA"),0,"swapC2",Map.of(10,"C2"),false),10);
+      for (String a: List.of("D3","D6","D10","DJ","H5","HJ","HQ")) {
         samePrefix(base, play(d,0,a,Map.of(10,a),false),10);
         samePrefix(base, play(exchange(d,"DA","HA"),0,"swap"+a,Map.of(10,a),false),10);
       }
       for (String a: List.of("S5","S7","S8","S10","SQ","SK","DA"))
-        samePrefix(base, play(d,0,"save"+a,Map.of(14,a),false),14);
+        samePrefix(club, play(d,0,"save"+a,Map.of(10,"C2",14,a),false),14);
       return;
     }
     for (int seed=0; seed<Integer.parseInt(args[0]); seed++) {

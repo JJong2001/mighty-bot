@@ -4,7 +4,14 @@ import static mighty.ai.play.PlayTestFixture.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import mighty.game.Seat;
+import mighty.game.bidding.Bid;
 import mighty.game.friend.CardFriend;
+import mighty.game.friend.RevealedFriend;
+import mighty.game.observation.Context;
+import mighty.game.observation.View;
+import mighty.model.StandardCard;
+import mighty.model.Suit;
 import mighty.game.friend.UnrevealedFriend;
 import mighty.model.Joker;
 import mighty.model.Trump;
@@ -41,6 +48,28 @@ class FriendControlPlanTest {
             "", new CardFriend(card(target)), UnrevealedFriend.INSTANCE, List.of(), List.of(p(0,"HA")));
         assertEquals(other.equals("C4"), policy.choose(v).card() == Joker.INSTANCE);
         assertEquals(other.equals("C4"), policy.chooseForContractTrial(v).card() == Joker.INSTANCE);
+      }
+    }
+  }
+
+  @Test
+  void fullNoTrumpAvoidsShownVoidButHonorsAnnouncedReturn() {
+    var nt = Trump.NO_TRUMP;
+    var first = row(1, nt, p(0,"C5"), p(1,"SA"), p(2,"CJ"), p(3,"C4"), p(4,"C8"));
+    var second = row(2, nt, p(1,"CA"), p(2,"H4"), p(3,"C6"), p(4,"C7"), p(0,"S3"));
+    var v = view(1, 0, nt, 20, "D6 D3 H5 HQ D10 DJ C2 HJ", "",
+        new CardFriend(card("SA")), new RevealedFriend(new Seat(1)), List.of(first, second), List.of());
+    var original = new Bid(16, Trump.SPADE);
+    for (boolean marked : List.of(false, true)) {
+      var bids = marked ? List.of(original, new Bid(20, Trump.HEART), v.contract())
+                        : List.of(original, v.contract());
+      var c = v.context();
+      var current = new View(v.self(), v.privateInfo(), v.role(), v.contract(), v.friendSelection(),
+          new Context(c.playOrder(), c.declarer(), c.friendStatus(), c.history(), bids), v.trick());
+      for (var a : List.of(policy.choose(current), policy.chooseForContractTrial(current))) {
+        var suit = ((StandardCard) a.card()).suit();
+        if (marked) assertEquals(Suit.HEART, suit);
+        else assertTrue(suit == Suit.HEART || suit == Suit.DIAMOND);
       }
     }
   }
