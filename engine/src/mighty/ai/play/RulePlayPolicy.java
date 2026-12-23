@@ -44,6 +44,13 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   public RulePlayPolicy(boolean reuse, NoTrumpTrial trial) {
+    this(reuse, trial, java.util.Set.of());
+  }
+
+  private final java.util.Set<SupportTrial> support;
+
+  public RulePlayPolicy(boolean reuse, NoTrumpTrial trial, java.util.Set<SupportTrial> support) {
+    this.support = java.util.Set.copyOf(support);
     this.trial = trial;
     this.declarerStrategy = new DeclarerStrategy(trial);
     this.reuse = reuse;
@@ -86,6 +93,13 @@ public final class RulePlayPolicy implements PlayPolicy {
 
   private PlayDecision finalRecommendation(View view, PlayFacts facts, List<Action> legal,
                                            boolean traced) {
+    var decision = baseRecommendation(view, facts, legal, traced);
+    if (support.isEmpty()) return decision;
+    return validate(facts, SupportTrial.refine(support, view, facts, legal, decision));
+  }
+
+  private PlayDecision baseRecommendation(View view, PlayFacts facts, List<Action> legal,
+                                          boolean traced) {
     var baseline = compareScoreOpportunity(view, facts, legal);
     if (Boolean.getBoolean(NoTrumpJokerFriendTiming.EXPERIMENT)) {
       baseline = TurnTrace.changed(view, "declarer:joker-friend-timing", baseline,
