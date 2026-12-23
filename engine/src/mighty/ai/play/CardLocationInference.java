@@ -270,9 +270,8 @@ public final class CardLocationInference {
       if (card instanceof Joker && jokerCallNonHolders.contains(seat)) continue;
       long submitted = view.trick().stream().filter(p -> p.seat().equals(seat)).count();
       if (10 - view.context().history().size() - submitted <= 0) continue;
-      // 마이티는 문양을 따르지 않아도 되므로 일반 무문양 증거로 배제하지 않습니다.
+      // 마이티도 같은 문양 보유로 센다. 조커나 마이티를 낸 행동은 무문양 증거에서 제외된다.
       if (card instanceof StandardCard ordinary
-          && !card.equals(Rules.mighty(view.contract().trump()))
           && cards.isVoid(seat, ordinary.suit())) continue;
       if (view.friendSelection() instanceof CardFriend called && called.card().equals(card)) {
         if (seat.equals(view.context().declarer())) continue;

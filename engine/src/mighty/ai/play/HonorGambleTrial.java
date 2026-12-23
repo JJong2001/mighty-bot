@@ -103,16 +103,21 @@ final class HonorGambleTrial {
     var random = new Random(view.hand().stream().map(Card::toCode).sorted().toList().hashCode());
     int[] totals = new int[alternatives.size()];
     int[] successes = new int[alternatives.size()];
+    int largestJokerGain = 0;
     int samples = 0;
     for (int attempt = 0; samples < RECOVERY_DEALS && attempt < RECOVERY_DEALS * 8; attempt++) {
       var deal = draw(view, pool, past, random);
       var start = position(view, deal, past);
       if (start.isEmpty()) continue;
       try (var scope = mighty.game.round.ChipEvaluation.withDraw(deal.hands(), deal.buried())) {
+        int ordinaryResult = 0;
         for (int i = 0; i < alternatives.size(); i++) {
           var round = i == 0 ? start.get() : position(view, deal, past).orElseThrow();
           var outcome = finish(round, view, alternatives.get(i), policy::usualDecision, true);
           totals[i] += outcome.settlement();
+          if (i == 0) ordinaryResult = outcome.settlement();
+          if (alternatives.get(i).card() == Joker.INSTANCE)
+            largestJokerGain = Math.max(largestJokerGain, outcome.settlement() - ordinaryResult);
           if (outcome.success()) successes[i]++;
         }
       }
@@ -122,10 +127,17 @@ final class HonorGambleTrial {
     int best = 0;
     for (int i = 1; i < totals.length; i++)
       if (totals[i] > totals[best] || totals[i] == totals[best] && successes[i] > successes[best]) best = i;
+    // 성공 수가 같고 가장 유리한 한 배분을 빼면 조커 우위가 사라질 때만 기루용으로 남긴다.
+    boolean reserve = alternatives.size() == 2 && best == 1
+        && alternatives.get(0).card() instanceof StandardCard ordinaryCard
+        && !ordinaryCard.equals(Rules.mighty(trump))
+        && successes[0] == successes[1] && totals[1] - totals[0] <= largestJokerGain;
+    if (reserve) best = 0;
     var reason = new StringBuilder("기루 승격과 현재 회수 비교 ").append(samples).append("배분");
     for (int i = 0; i < totals.length; i++)
       reason.append(" / ").append(alternatives.get(i).card().toCode())
           .append(" 성공 ").append(successes[i]).append("회, 정산 합계 ").append(totals[i]);
+    if (reserve) reason.append(" / 한 배분에 의존하는 정산 우위로 조커 보존");
     return Optional.of(new PlayDecision(alternatives.get(best), reason.toString(), true));
   }
 
