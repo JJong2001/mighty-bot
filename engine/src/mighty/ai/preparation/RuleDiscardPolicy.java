@@ -3,6 +3,8 @@ package mighty.ai.preparation;
 import java.util.*;
 import mighty.game.observation.DiscardView;
 import mighty.model.Card;
+import mighty.model.Suit;
+import mighty.model.Trump;
 
 /** 버리기 후보 생성과 제한 탐색의 비교를 연결합니다. 공약 비교는 PreparationPlanner가 담당합니다. */
 public final class RuleDiscardPolicy implements DiscardPolicy {
@@ -12,12 +14,23 @@ public final class RuleDiscardPolicy implements DiscardPolicy {
 
   @Override
   public List<Card> choose(DiscardView view) {
-    return ranked(view, 1).get(0);
+    var ranked = candidates.ranked(view);
+    var choice = select(view, ranked, 1).get(0);
+    var trump = view.contract().trump();
+    if (trump == Trump.NO_TRUMP) return choice;
+    var guard = TrumpDiscardGuard.from(trump, Arrays.stream(Suit.values())
+        .map(s -> DiscardLine.analyze(s, trump, view.hand(), List.of())).toList());
+    if (guard.allows(choice)) return choice;
+    return ranked.stream().map(DiscardCandidate::cards)
+        .filter(guard::allows).findFirst().orElseThrow();
   }
 
   List<List<Card>> ranked(DiscardView view, int limit) {
     Objects.requireNonNull(view);
-    var ranked = candidates.ranked(view);
+    return select(view, candidates.ranked(view), limit);
+  }
+
+  private List<List<Card>> select(DiscardView view, List<DiscardCandidate> ranked, int limit) {
     // 같은 저공약의 별도 운영이 가능한 경우에만 받침과 개발패를 보존합니다.
     if (mighty.ai.planning.TumbleNoTrumpPlan.find(
             mighty.ai.bidding.BiddingHand.from(view.hand()), List.of(), view.contract())

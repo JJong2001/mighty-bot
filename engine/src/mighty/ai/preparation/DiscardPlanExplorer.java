@@ -227,9 +227,11 @@ final class DiscardPlanExplorer {
           && splitDevelopment(original)) {
         continue;
       }
+      var guard = TrumpDiscardGuard.from(trump, original);
       var disposable = seen.stream().filter(c -> !c.equals(mighty) && c != Joker.INSTANCE).toList();
       for (var buried : discards(disposable, original, trump, sampled && !draw,
           !seen.contains(Joker.INSTANCE))) {
+        if (!guard.allows(buried)) continue;
         var kept = new ArrayList<>(seen);
         kept.removeAll(buried);
         var lines = Arrays.stream(Suit.values())
