@@ -49,3 +49,37 @@ java @audit recheck 7
 이 검사는 묻기와 후보 선택을 확인한다. 실제 정산 개선이나 묻힌 기루의 확률 보정까지 검증하지는 않았다.
 
 같은 시드로 단독 정책을 다시 검사했다. 기루 5장 이상 표본은 2,400판 중 4판에서 0판으로 줄었다. 별도 8장 이상 표본은 240판 중 3판으로 같았다. 세 판 모두 마이티를 남기려면 필요한 최소 장수만 묻었다. 단독 정책 표본은 실전 준비 절차의 발생률을 뜻하지 않는다.
+
+## 기루 보존 적용 후 비주공의 묻기 가중치 비교
+
+fc68726에서 시작 기루 5장 이상인 fixed 시드 0~239와 마이티 보존 때문에 기루를 묻은 long 시드 115·134·154를 분리했다. 15~17 기루를 고정하고 RuleDiscardPolicy와 RuleFriendPolicy를 사용했다. 실제 입찰·전환 분포는 포함하지 않았다.
+
+3·6·9구 비주공의 출수 직전에 미확정 기루 카드별로 다섯 자리와 묻기의 확률을 계산했다. 동일 관측에서 묻기 항만 기존 대비 비례 조정해 다시 정규화했다. 다범주 브라이어 점수는 실제 위치를 1, 나머지를 0으로 놓은 제곱 오차의 합을 카드 관측별로 평균한다. 낮을수록 좋다.
+
+| 묻기 가중치 | 일반 240판 11,844건 | 예외 3판 211건 |
+|---|---:|---:|
+| 0.30 | 0.53393 | 0.57430 |
+| 0.15 | 0.52870 | 0.58114 |
+| 0.05 | 0.52646 | 0.58785 |
+| 0.01 | 0.52588 | 0.59111 |
+
+일반 표본에는 기루 묻기가 없었다. 0.05의 평균 오차 변화는 −0.00747이며 판 단위 군집 표준오차 기반 95% 근사 오차폭은 ±0.00060이다. 앞뒤 120판에서도 각각 −0.00821, −0.00678이었다. 자리 간 순위는 그대로라 동률을 균등 배분한 최고 자리 적중률은 66.19%로 동일했다. 예외는 의도적으로 고른 세 판이라 두 집단을 합쳐 실전 최적값을 정할 수 없다.
+
+별도 빌드 사본에서 0.30과 0.05로 일반 첫 60판과 예외 3판을 동일 묻기·프렌드로 각각 완주했다. 63쌍 모두 50수, 여당 득점과 주공 명목 정산이 같았다. 기본값 변경은 보류한다.
+
+### 재현
+
+engine에서 JDK 17, PowerShell 7, Node.js로 실행한다. 스크립트는 build 아래의 비교용 사본에만 가중치 설정을 추가한다.
+
+```powershell
+.\gradlew.bat :compileJava
+$b = 'benchmark/mighty/benchmark'
+& "$b/RunTrumpBurialPairs.ps1"
+$d = 'build/burial-audit'
+node "$b/summarize-trump-pairs.cjs" "$d/main.csv" "$d/stress.csv"
+$a = @('-Xmx768m','-cp',"$d;build/classes/java/main",'mighty.benchmark.TrumpBurialCalibration')
+java @a 240 > build/burialMain.csv
+java @a 3 stress > build/burialStress.csv
+node "$b/trump-burial-calibration.cjs" build/burialMain.csv
+node "$b/trump-burial-calibration.cjs" build/burialStress.csv stress
+```
