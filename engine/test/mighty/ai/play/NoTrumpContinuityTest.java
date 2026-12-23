@@ -120,4 +120,20 @@ class NoTrumpContinuityTest {
       assertTrue(round.result().isPresent());
     }
   }
+
+  @Test
+  void observesPossibleConcentrationBeforeSpendingJoker() {
+    var v = view(0, 0, NT, 17, "S6 SJ H8 H9 JK", "D9 C2 CQ",
+        SpecialFriend.FIRST_TRICK, new RevealedFriend(new Seat(3)),
+        List.of(row(1, NT, p(0, "S3"), p(1, "S5"), p(2, "S8"), p(3, "SK"), p(4, "S9")),
+            row(2, NT, p(3, "S7"), p(4, "H5"), p(0, "SA"), p(1, "S2"), p(2, "H3")),
+            row(3, NT, p(0, "HA"), p(1, "H10"), p(2, "H4"), p(3, "HJ"), p(4, "H2")),
+            row(4, NT, p(0, "HK"), p(1, "C7"), p(2, "H7"), p(3, "C3"), p(4, "H6")),
+            row(5, NT, p(0, "HQ"), p(1, "D8"), p(2, "D4"), p(3, "S10"), p(4, "C5"))),
+        List.of());
+    var observe = new RulePlayPolicy(true, new NoTrumpTrial(true, true, true, true));
+    var winners = Set.of(card("H8"), card("H9"));
+    assertTrue(winners.contains(observe.choose(v).card()));
+    assertTrue(winners.contains(observe.chooseForContractTrial(v).card()));
+  }
 }

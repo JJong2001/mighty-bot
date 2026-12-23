@@ -906,6 +906,23 @@ final class NoTrumpOperations {
         bestGain = (int) gain;
       }
     }
+    // 남은 두 장이 한 자리에 몰릴 수 있으면 다른 문양의 확정 승구로 한 번 더 관측한다.
+    if (position.trial().cashBeforeUncertainSweep() && best instanceof JokerLead sweep
+        && !certain && view.trickNumber().value() < 9 && SpecialCardPlan.usedOwnMighty(view)) {
+      var outside = List.copyOf(facts.cards().outsideCards(sweep.declaredSuit()));
+      if (outside.size() == 2 && !Collections.disjoint(
+          facts.locations().possibleHolders(outside.get(0)),
+          facts.locations().possibleHolders(outside.get(1)))) {
+        var winner = position.legal().stream()
+            .filter(a -> a instanceof StandardPlay play && !play.call()
+                && play.card().suit() != sweep.declaredSuit() && facts.isMasterLead(a))
+            .max(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+        if (winner.isPresent()) {
+          return Optional.of(new PlayDecision(winner.get(),
+              "외부 두 장의 동시 소진이 불확실해 다른 문양의 확정 승구로 분포를 더 확인합니다.", true));
+        }
+      }
+    }
     return Optional.ofNullable(best)
         .map(
             action ->

@@ -22,9 +22,9 @@ public final class ContinuityReplay {
     int mask = Integer.parseInt(args[0]);
     int first = Integer.parseInt(args[1]);
     int end = Integer.parseInt(args[2]);
-    if (mask < 0 || mask > 7 || first < 0 || end <= first) throw new IllegalArgumentException();
+    if (mask < 0 || mask > 15 || first < 0 || end <= first) throw new IllegalArgumentException();
     var policy = new RulePlayPolicy(true, new mighty.ai.play.declarer.NoTrumpTrial(
-        (mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0));
+        (mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0));
     for (int stage : List.of(2, 5)) {
       for (int seed = first; seed < end; seed++) {
         var random = new Random(seed);
