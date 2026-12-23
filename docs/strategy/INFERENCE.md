@@ -27,3 +27,18 @@
 4. 같은 공개 상태에서 실제 숨은 카드만 바꿨을 때 실전 결정이 달라지면 정보 누출과 난수 차이를 먼저 검사한다.
 
 관련 코드 — [PublicBehaviorInference.java](../../engine/src/mighty/ai/play/PublicBehaviorInference.java), [CardLocationInference.java](../../engine/src/mighty/ai/play/CardLocationInference.java), [ConnectedCardSignal.java](../../engine/src/mighty/ai/play/ConnectedCardSignal.java).
+
+## 검수 인계 3차 · 공개 정보와 실제 배패 대조
+
+[PublicInferenceReplayTest](../../engine/test/mighty/ai/play/PublicInferenceReplayTest.java)는 엔진에 현재 행동자의 관측만 제공한다. 검사용으로 따로 보존한 손패에서 출수 카드를 한 장씩 제거한다.
+
+- 시드 0~19의 동일 배패를 기루 네 문양과 노기루로 각각 재생했다. 짝수 시드는 16, 홀수는 20으로 고정하고 바닥 세 장을 그대로 묻었다. 독립 원본은 20개이며 공약 선택이나 묻기 실력을 평가하지 않는다.
+- 100판 5,000수에서 상대 네 자리의 실제 보유자 누락, 보유 확정 오류(묻은 카드 포함), 마이티를 제외한 문양별 잔여 범위 이탈은 모두 0건이었다. 후보가 지나치게 넓거나 추정 확률이 부정확한 경우는 이 검사만으로 판별할 수 없다.
+- 별도 시드 42로 계약 종류별 1쌍씩 검사했다. 2구까지 출수하지 않은 같은 문양 일반패 두 장을 관측자 외 두 자리 사이에서 교환했다. 동일한 10수를 합법적으로 재생한 5쌍에서 3구 선의 관측과 추천은 같았고 두 자리 모두 후보로 남았다.
+- 추론 및 공개 카드 이력 관련 검사 128건 통과. 기본 회귀는 시드 2개를 사용한다. 확장 재생은 아래처럼 engine에서 실행한다. 시드 수는 Gradle 입력이 아니므로 재실행을 지정한다.
+
+```powershell
+$env:MIGHTY_INFERENCE_SEEDS = '20'
+.\gradlew.bat :test --tests '*PublicInferenceReplayTest' --rerun-tasks
+Remove-Item Env:MIGHTY_INFERENCE_SEEDS
+```
