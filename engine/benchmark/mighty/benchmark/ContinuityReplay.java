@@ -22,17 +22,26 @@ public final class ContinuityReplay {
     int mask = Integer.parseInt(args[0]);
     int first = Integer.parseInt(args[1]);
     int end = Integer.parseInt(args[2]);
-    if (mask < 0 || mask > 15 || first < 0 || end <= first) throw new IllegalArgumentException();
+    if (mask < 0 || mask > 31 || first < 0 || end <= first) throw new IllegalArgumentException();
     var policy = new RulePlayPolicy(true, new mighty.ai.play.declarer.NoTrumpTrial(
-        (mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0));
-    for (int stage : List.of(2, 5)) {
+        (mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0, (mask & 16) != 0));
+    var cases = args.length > 3 && args[3].equals("timing") ? timing() : args.length > 3 && args[3].equals("variants")
+        ? variants() : List.of(new Case("2", 2, BASE, KITTY), new Case("5", 5, BASE, KITTY));
+    for (var example : cases) {
+      int stage = example.stage();
       for (int seed = first; seed < end; seed++) {
         var random = new Random(seed);
+        var initial = switch (stage) {
+          case 2 -> List.of(example.hand(), "S5", "S8", "SK S7", "S9 H5");
+          case 3 -> List.of(example.hand(), "S5 S2", "S8 S4", "SK S7", "S9 H5");
+          case 4 -> List.of(example.hand(), "S5 S2 H2 H3 H4 H6", "S8 S4 H7 D2",
+              "SK S7 H8 D3", "S9 H5 H9 D4");
+          case 5 -> List.of(example.hand(), "S5 S2 H2 H3 H4 HJ", "S8 S4 H6 D2",
+              "SK S7 H7 D3", "S9 H5 H10 D4");
+          default -> throw new IllegalArgumentException();
+        };
+        var kitty = CardParser.parseList(example.kitty());
         var hands = new LinkedHashMap<Seat, List<Card>>();
-        var initial = stage==2
-            ? List.of("S3 S6 SJ SA H8 H9 HQ HK HA JK","S5","S8","SK S7","S9 H5")
-            : List.of("S3 S6 SJ SA H8 H9 HQ HK HA JK","S5 S2 H2 H3 H4 HJ","S8 S4 H6 D2","SK S7 H7 D3","S9 H5 H10 D4");
-        var kitty = CardParser.parseList("D9 C2 CQ");
         var pool = new ArrayList<Card>();
         for (Suit suit:Suit.values()) for (Rank rank:Rank.values()) pool.add(new StandardCard(suit, rank));
         pool.removeAll(kitty);
@@ -47,11 +56,14 @@ public final class ContinuityReplay {
         for (var card:pool) if (last.size()<10 && card instanceof StandardCard c && c.suit() != Suit.SPADE) last.add(card);
         pool.removeAll(last);
         for(var hand:hands.values()) while(hand.size()<10) hand.add(pool.remove(0));
+        if (!pool.isEmpty() || hands.values().stream().anyMatch(h -> h.size() != 10)) throw new IllegalStateException(example.id());
         var round = RoundState.start(order, new BiddingResult(me, new Bid(17, Trump.NO_TRUMP)), hands, kitty);
         round.takeKitty(me);
         round.discard(me, kitty);
         round.chooseFriend(me, SpecialFriend.FIRST_TRICK);
-        var prefix = "S3 S5 S8 SK S9 S7 H5" + (stage==2 ? "" : " SA S2 S4 HA H2 H6 H7 H10 HK H3 D2 D3 D4");
+        var prefix = "S3 S5 S8 SK S9 S7 H5" + (stage == 2 ? "" : " SA S2 S4")
+            + (stage == 4 ? " HA H2 H7 H8 H9 HK H3 D2 D3 D4" : "")
+            + (stage == 5 ? " HA H2 H6 H7 H10 HK H3 D2 D3 D4" : "");
         for(String code:prefix.split(" ")) round.play(new PublicPlay(round.currentView().self(), ActionConverter.decode(code)));
         var path = new StringJoiner("-");
         long start=System.nanoTime();
@@ -65,9 +77,39 @@ public final class ContinuityReplay {
         long elapsed = System.nanoTime() - start;
         var result = round.result().orElseThrow();
         int net = mighty.game.round.RoundSettlement.nominal(result, false).get(me);
-        System.out.println(stage + "," + seed + "," + result.teamPoints() + "," + path
+        System.out.println(example.id() + "," + seed + "," + result.teamPoints() + "," + path
             + "," + elapsed + "," + net);
       }
     }
+  }
+
+  private record Case(String id, int stage, String hand, String kitty) {}
+  private static final String BASE = "S3 S6 SJ SA H8 H9 HQ HK HA JK";
+  private static final String KITTY = "D9 C2 CQ";
+
+  private static List<Case> variants() {
+    return List.of(
+        new Case("short", 2, "S3 S6 SJ SA H9 HQ HK HA D8 JK", KITTY),
+        new Case("diamond", 2, "S3 S6 SJ SA D6 D8 DQ DK DA JK", KITTY),
+        new Case("club", 2, "S3 S6 SJ SA C6 C8 CQ CK CA JK", "D9 C2 DQ"),
+        new Case("twoTops", 2, "S3 S6 SJ SA H4 H8 H9 HK HA JK", KITTY),
+        new Case("sixLong", 2, "S3 S6 SA H4 H8 H9 HQ HK HA JK", KITTY),
+        new Case("weak", 2, "S3 S6 SJ SA H4 H6 H8 H9 HQ JK", KITTY),
+        new Case("before", 3, BASE, KITTY),
+        new Case("beforeGunBuried", 3, BASE, "D9 C3 CQ"),
+        new Case("afterGunBuried", 5, BASE, "D9 C3 CQ"),
+        new Case("afterConnected", 5, "S3 S10 SJ SA H8 H9 HQ HK HA JK", KITTY),
+        new Case("afterQueen", 5, "S3 S6 SQ SA H8 H9 HQ HK HA JK", KITTY));
+  }
+
+  private static List<Case> timing() {
+    var hand = "S3 SA H10 HJ HQ HK HA CA D5 JK";
+    return List.of(
+        new Case("safe", 3, hand, "D9 C3 CQ"),
+        new Case("liveGun", 3, hand, KITTY),
+        new Case("revealed", 4, hand, "D9 C3 CQ"),
+        new Case("twoWater", 3, "S3 SA H10 HJ HQ HK HA C4 D5 JK", "D9 C3 CQ"),
+        new Case("sixHearts", 3, "S3 SA H9 H10 HJ HQ HK HA D5 JK", "D9 C3 CQ"),
+        new Case("diamonds", 3, "S3 SA D9 D10 DJ DQ DK DA H4 JK", "D8 C3 CQ"));
   }
 }
