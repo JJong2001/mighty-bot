@@ -1,8 +1,8 @@
 package mighty.ai.evaluation;
 
 import java.util.*;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
+
 import java.util.stream.IntStream;
 import mighty.ai.preparation.*;
 import mighty.ai.planning.NamedKingEntryPlan;
@@ -892,6 +892,84 @@ public final class PreparedRoundEvaluator {
     return priceEntries(history,seen,auction,base,List.of(entry),quick,true);
   }
 
+  private record HonorOutcome(int chips, boolean success, boolean backrun) {}
+
+  // Bound concurrency across simultaneous auctions. Never queue old work after a timeout.
+  private static final class HonorWorkers {
+    static final int SIZE = Math.max(1, Math.min(8, Runtime.getRuntime().availableProcessors()-1));
+    static final ThreadPoolExecutor POOL = new ThreadPoolExecutor(SIZE, SIZE, 30,
+        TimeUnit.SECONDS, new ArrayBlockingQueue<>(24), task -> {
+          var thread = new Thread(null, task, "mighty-honor", 0, false);
+          thread.setDaemon(true);
+          return thread;
+        });
+    static { POOL.allowCoreThreadTimeOut(true); }
+  }
+
+  private boolean honorBatch(List<Card> seen, List<Bid> history, List<PublicBid> auction,
+      List<PreparationPlan> plans, List<Card> unseen, Random rng, int draws, long deadline,
+      List<List<Integer>> scores, int[] successes, int[] backruns) {
+    var frame = ChipEvaluation.current();
+    var tasks = new ArrayList<Future<HonorOutcome>>();
+    try {
+      for (int n=0;n<draws;n++) {
+        var pool = new ArrayList<>(unseen);
+        Collections.shuffle(pool,rng);
+        for (var plan : plans) {
+          if (Thread.currentThread().isInterrupted()) throw new CancellationException();
+          if (nanoTime.getAsLong() >= deadline) return false;
+          tasks.add(HonorWorkers.POOL.submit(() -> {
+            try (var ledger = ChipEvaluation.bind(frame)) {
+              if (Thread.currentThread().isInterrupted() || nanoTime.getAsLong()>=deadline) return null;
+              var round = createRound(seen.subList(0,10),history.get(0),seen.subList(10,13),
+                  new ArrayList<>(pool),auction);
+              for (int h=1;h<history.size();h++)
+                if (!history.get(h).equals(round.contract())) round.reviseContract(DECLARER,history.get(h));
+              round.takeKitty(DECLARER);
+              resolvePreparation(round,plan);
+              while (round.phase()!=GamePhase.FINISHED) {
+                if (Thread.currentThread().isInterrupted() || nanoTime.getAsLong()>=deadline) return null;
+                CONTRACT_TRIAL_SERVICE.advance(round);
+              }
+              var r=round.result().orElseThrow();
+              return new HonorOutcome(ChipEvaluation.score(r,false,DECLARER),r.succeeded(),
+                  r.teamPoints()<=r.contract().points()-10);
+            }
+          }));
+        }
+      }
+      for (int n=0;n<tasks.size();n++) {
+        HonorOutcome outcome;
+        while (true) {
+          long remaining = deadline - nanoTime.getAsLong();
+          if (remaining <= 0) return false;
+          try {
+            outcome = tasks.get(n).get(remaining, TimeUnit.NANOSECONDS);
+            break;
+          } catch (TimeoutException expired) {
+            // Recheck the injected clock, which may be frozen in research.
+          }
+        }
+        if (outcome==null || nanoTime.getAsLong()>=deadline) return false;
+        int i=n%2;
+        scores.get(i).add(outcome.chips());
+        if (outcome.success()) successes[i]++;
+        if (outcome.backrun()) backruns[i]++;
+      }
+      return true;
+    } catch (RejectedExecutionException ex) {
+      return false;
+    } catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
+      throw new CancellationException();
+    } catch (ExecutionException ex) {
+      throw new CompletionException(ex.getCause());
+    } finally {
+      for (var task:tasks) if (!task.isDone()) task.cancel(true);
+      HonorWorkers.POOL.purge();
+    }
+  }
+
   private PreparationPlan priceEntries(List<Bid> history, List<Card> seen, List<PublicBid> auction,
       PreparationPlan base, List<PreparationPlan> alternatives, boolean quick, boolean pairedHonor) {
     if (alternatives.isEmpty()) return base;
@@ -932,6 +1010,13 @@ public final class PreparedRoundEvaluator {
           for (var score : scores) score.clear();
           Arrays.fill(backruns, 0);
           Arrays.fill(successes, 0);
+        }
+        if (pairedHonor && quick) {
+          int draws = sample==0 ? 4 : 8;
+          if (!honorBatch(seen,history,auction,plans,unseen,rng,draws,deadline,scores,successes,backruns))
+            return base;
+          sample+=draws-1;
+          continue;
         }
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, rng);

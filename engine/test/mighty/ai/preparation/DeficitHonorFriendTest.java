@@ -47,6 +47,7 @@ class DeficitHonorFriendTest {
     var selected=planner.withOptionalNoTrumpPlans(v,List.of(NT),proposed,false);
     assertEquals(NT,selected.contract());
     assertEquals(new CardFriend(card("HK")),selected.friend());
+    assertEquals(selected,planner.withOptionalNoTrumpPlans(v,List.of(NT),proposed,true));
     assertSame(proposed,evaluator.compareRetainedHonor(List.of(NT,seventeen),
         v.hand(),v.auction(),proposed,selected,false));
     assertSame(selected,planner.withOptionalNoTrumpPlans(v,List.of(NT),selected,false));
@@ -124,6 +125,9 @@ class DeficitHonorFriendTest {
       assertEquals(0,nano.get());
       System.setProperty(paired,"true");
       assertSame(base,planner.withOptionalNoTrumpPlans(v,List.of(NT),base,false));
+      assertTrue(nano.get()>0);
+      nano.set(0);
+      assertSame(base,planner.withOptionalNoTrumpPlans(v,List.of(NT),base,true));
       assertTrue(nano.get()>0);
       nano.set(0);
       System.setProperty(key,"true");
