@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import mighty.ai.play.JokerSuitPlan;
 import mighty.ai.play.PlayDecision;
 import mighty.ai.play.PlaySupport;
+import mighty.ai.play.SuitDevelopment;
 import mighty.ai.play.SpecialCardPlan;
 import mighty.game.Seat;
 import mighty.game.action.Action;
@@ -16,6 +17,7 @@ import mighty.game.rule.Rules;
 import mighty.game.trick.PublicPlay;
 import mighty.model.Joker;
 import mighty.model.StandardCard;
+import mighty.model.Suit;
 import mighty.model.Trump;
 
 /** 선출과 흘림으로 다음 구의 조커콜을 허용하는지 자기 패와 공개 정보로 비교합니다. */
@@ -49,15 +51,20 @@ final class NoTrumpJokerExposure {
     if (view.hand().contains(mightyCard)) {
       if (!planned.action().card().equals(mightyCard)
           || !view.trick().isEmpty() && facts.conditions().jokerCalled()) return planned;
-      // A guaranteed win now plus a retained master in the returned suit
-      // keeps the opponents from leading the gun before we can use Joker.
-      // Do not apply this to generic Mighty captures or speculative leads.
-      if (planned.purpose() == PlayDecision.Purpose.MIGHTY_MAIN_DEVELOPMENT
-          && !view.trick().isEmpty()
-          && facts.isSecured(new PublicPlay(view.self(), planned.action()))
-          && position.inSuit(facts.conditions().leadSuit()).stream()
-              .anyMatch(a -> !a.card().equals(mightyCard) && facts.isMasterLead(a))) {
-        return planned;
+      if ((position.trial().crossSuit() || planned.purpose() == PlayDecision.Purpose.MIGHTY_MAIN_DEVELOPMENT)
+          && !view.trick().isEmpty() && facts.isSecured(new PublicPlay(view.self(), planned.action()))) {
+        var returned = facts.conditions().leadSuit();
+        if (planned.purpose() == PlayDecision.Purpose.MIGHTY_MAIN_DEVELOPMENT
+            && position.inSuit(returned).stream()
+                .anyMatch(a -> !a.card().equals(mightyCard) && facts.isMasterLead(a))) {
+          return planned;
+        }
+        // 추종 가능한 카드만 보면 다른 문양의 연속 승구가 사라진다.
+        if (position.trial().crossSuit() && facts.teams().isAlly(view.trick().get(0).seat())) {
+          for (Suit suit : Suit.values()) {
+            if (suit != returned && uninterruptedRun(position, suit, false)) return planned;
+          }
+        }
       }
       return preserveMighty(position, planned, callers, gun);
     }
@@ -96,6 +103,37 @@ final class NoTrumpJokerExposure {
     return useJoker(position, planned.action(), callers, gun)
         .map(action -> new PlayDecision(action, "야당의 다음 구 조커콜에 앞서 조커로 선을 확보합니다."))
         .orElse(planned);
+  }
+
+  // 마이티로 이긴 다음 구 또는 현재 선에서 일반 탑을 걷고 9구 이내에 조커를 쓸 수 있는가.
+  // 선을 넘기는 대안과 비교할 때는 남은 외부 문양까지 전부 소진할 수 있는 경우만 보호한다.
+  private static boolean uninterruptedRun(DeclarerPosition position, Suit suit, boolean leading) {
+    var view = position.view();
+    var facts = position.facts();
+    var held = SuitDevelopment.analyze(view, facts, suit).held();
+    int tops = 0;
+    while (tops < held.size() && facts.isSuitTop(held.get(tops))) tops++;
+    if (tops < (leading ? 1 : 2) || tops == held.size()
+        || view.trickNumber().value() + (leading ? 0 : 1) + tops > 9) return false;
+    return !leading || facts.cards().outsideCards(suit).size() <= tops + 1;
+  }
+
+  static boolean interruptsSafeRun(
+      DeclarerPosition position, PlayDecision planned, PlayDecision alternative) {
+    var view = position.view();
+    var facts = position.facts();
+    if (view.contract().trump() != Trump.NO_TRUMP || !view.trick().isEmpty()
+        || !(planned.action().card() instanceof StandardCard top)
+        || !view.hand().contains(Joker.INSTANCE) || !SpecialCardPlan.usedOwnMighty(view)
+        || !facts.isSuitTop(top) || !uninterruptedRun(position, top.suit(), true)) return false;
+    var gun = Rules.gun(Trump.NO_TRUMP);
+    if (!facts.cards().outsideCards().contains(gun) || facts.cards().isDesignatedFriendCard(gun)) {
+      return false;
+    }
+    var callers = facts.locations().possibleHolders(gun).stream()
+        .filter(seat -> !facts.teams().isAlly(seat)).collect(Collectors.toSet());
+    return !callers.isEmpty()
+        && outlook(position, alternative.action(), callers, gun) == LeadOutlook.EXPOSED;
   }
 
   private static PlayDecision preserveMighty(

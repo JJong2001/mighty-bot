@@ -16,7 +16,11 @@ import mighty.model.StandardCard;
 import mighty.model.Suit;
 
 /** 주공의 자기 패·자기 버리기·공개 진행으로만 만드는 이번 차례의 운영 자료입니다. */
-record DeclarerPosition(View view, PlayFacts facts, List<Action> legal) {
+record DeclarerPosition(View view, PlayFacts facts, List<Action> legal, NoTrumpTrial trial) {
+
+  DeclarerPosition(View view, PlayFacts facts, List<Action> legal) {
+    this(view, facts, legal, NoTrumpTrial.OFF);
+  }
 
   DeclarerPosition {
     legal = List.copyOf(legal);

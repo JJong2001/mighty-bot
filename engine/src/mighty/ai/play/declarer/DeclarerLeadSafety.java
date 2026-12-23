@@ -12,6 +12,17 @@ public final class DeclarerLeadSafety {
 
   private DeclarerLeadSafety() {}
 
+  /** 회수 제안이 실제 조커콜 기회를 열면 확정된 주력 소진을 우선한다. */
+  public static PlayDecision resolveRecovery(
+      PlayDecision planned, View view, PlayFacts facts, List<Action> legal, NoTrumpTrial trial) {
+    var recovery = ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, planned);
+    if (recovery.isEmpty()) return planned;
+    if (!trial.protectRun()) return recovery.get();
+    var position = new DeclarerPosition(view, facts, legal);
+    return NoTrumpJokerExposure.interruptsSafeRun(position, planned, recovery.get())
+        ? planned : recovery.get();
+  }
+
   public static PlayDecision apply(
       PlayDecision decision, View view, PlayFacts facts, List<Action> legal) {
     if (!view.trick().isEmpty()

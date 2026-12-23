@@ -874,6 +874,7 @@ final class NoTrumpOperations {
 
     Action best = null;
     int bestGain = 0;
+    boolean certain = false;
     for (Action action : position.legal()) {
       if (!(action instanceof JokerLead joker) || !facts.isMasterLead(action)) {
         continue;
@@ -897,7 +898,10 @@ final class NoTrumpOperations {
               .filter(card -> ((StandardCard) card.card()).rank().value() < highest)
               .count();
       // 두 장이 남았을 때는 조커 한 장으로 두 장 이상이 살아날 가능성이 있어야 시도합니다.
-      if (gain > bestGain && (outside.size() == 1 || gain >= 2)) {
+      boolean winsTie = position.trial().preferCertainSweep() && gain == bestGain
+          && gain > 0 && !certain && outside.size() == 1;
+      if (winsTie || gain > bestGain && (outside.size() == 1 || gain >= 2)) {
+        certain = outside.size() == 1;
         best = action;
         bestGain = (int) gain;
       }

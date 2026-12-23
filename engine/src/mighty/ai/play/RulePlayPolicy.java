@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import mighty.ai.play.declarer.DeclarerStrategy;
+import mighty.ai.play.declarer.NoTrumpTrial;
 import mighty.ai.play.friend.FriendStrategy;
 import mighty.ai.play.opposition.OppositionStrategy;
 import mighty.ai.play.opposition.OppositionFutureForecast;
@@ -39,10 +40,17 @@ public final class RulePlayPolicy implements PlayPolicy {
   }
 
   RulePlayPolicy(boolean reuse) {
+    this(reuse, NoTrumpTrial.OFF);
+  }
+
+  public RulePlayPolicy(boolean reuse, NoTrumpTrial trial) {
+    this.trial = trial;
+    this.declarerStrategy = new DeclarerStrategy(trial);
     this.reuse = reuse;
   }
 
-  private final DeclarerStrategy declarerStrategy = new DeclarerStrategy();
+  private final NoTrumpTrial trial;
+  private final DeclarerStrategy declarerStrategy;
   private final RoleStrategy friendStrategy = new FriendStrategy();
   private final OppositionStrategy oppositionStrategy = new OppositionStrategy();
 
@@ -831,8 +839,7 @@ public final class RulePlayPolicy implements PlayPolicy {
               view,
               "개발 뒤 회수 자원 보존",
               decision,
-              ControlRecoveryPlan.preserveDevelopmentRecovery(view, facts, legal, decision)
-                  .orElse(decision));
+              mighty.ai.play.declarer.DeclarerLeadSafety.resolveRecovery(decision, view, facts, legal, trial));
     }
     decision = TurnTrace.changed(view, "노기루 주력 상위 소진 압박", decision,
         NoTrumpMainPressure.prefer(view, facts, legal, decision).orElse(decision));
