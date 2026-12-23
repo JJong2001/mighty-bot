@@ -197,8 +197,8 @@ public final class PreparationPlanner {
       alternateDenomination = midrangeAlternative(view, awarded, explorer, ordinaryOptions, baseline)
           // A short friend screen does not replace the independent denomination proof.
           .filter(plan -> !finalists.contains(plan)
-              || (Boolean.getBoolean("mighty.experimental.preserveDenominationProof")
-                  && Boolean.getBoolean(NoTrumpNamedAceAlternatives.OPTION)
+              || (mighty.ai.PersonalStrategyDefaults.enabled("mighty.experimental.preserveDenominationProof")
+                  && mighty.ai.PersonalStrategyDefaults.enabled(NoTrumpNamedAceAlternatives.OPTION)
                   && !plan.equals(baseline) && finalists.subList(1, friendScreenEnd).contains(plan)
                   && plan.contract().equals(current)
                   && current.trump() == Trump.NO_TRUMP));

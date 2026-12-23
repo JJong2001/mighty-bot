@@ -31,7 +31,7 @@ final class NoTrumpReturn {
   /** D14-A: honor explicit 20-level order after an actual public lead transfer. */
   static Optional<PlayDecision> afterOrderedFullCall(View view, PlayFacts facts,
       List<Action> ordinary) {
-    if (!Boolean.getBoolean(ORDERED_FULL_RETURN)
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(ORDERED_FULL_RETURN)
         || !view.contract().equals(new Bid(Bid.MAX_POINTS, Trump.NO_TRUMP))) {
       return Optional.empty();
     }
@@ -47,7 +47,9 @@ final class NoTrumpReturn {
       var trick = history.get(i);
       var suit = Rules.conditionsFor(Trump.NO_TRUMP, trick.number(), trick.cards().get(0).action())
           .leadSuit();
-      if (requests.contains(suit)) return Optional.empty();
+      if (requests.contains(suit) && !(trick.cards().get(0).action() instanceof StandardPlay cash
+          && cash.card().rank() == Rank.ACE && !cash.card().equals(Rules.mighty(Trump.NO_TRUMP))
+          && requests.indexOf(suit) > 0)) return Optional.empty();
       i--;
     }
     if (i < 0) return Optional.empty();
@@ -58,6 +60,12 @@ final class NoTrumpReturn {
         || lead.call()) return Optional.empty();
 
     var mighty = Rules.mighty(Trump.NO_TRUMP);
+    // A named ordinary friend can rely on the full NT bid unless public evidence
+    // excludes declarer. This is a tactical inference, never a location fact.
+    boolean trust = view.friendSelection() instanceof CardFriend namedFriend
+        && namedFriend.card() instanceof StandardCard named && !named.equals(mighty)
+        && facts.cards().outsideCards().contains(mighty)
+        && facts.locations().possibleHolders(mighty).contains(declarer);
     for (var suit : requests) {
       if (facts.cards().isVoid(declarer, suit)
           || suit == mighty.suit() && facts.cards().outsideCards().contains(mighty)
@@ -66,6 +74,14 @@ final class NoTrumpReturn {
       }
       var target = returning(ordinary, suit);
       if (target.isEmpty()) continue;
+      if (trust) {
+        var ace = ordinary.stream().filter(a -> a.card() instanceof StandardCard c
+            && c.rank() == Rank.ACE && !c.equals(mighty) && c.suit() != suit
+            && (!requests.contains(c.suit()) || requests.indexOf(c.suit()) > requests.indexOf(suit)))
+            .findFirst();
+        if (ace.isPresent()) return Optional.of(new PlayDecision(ace.get(),
+            "Cash a side ace before returning the requested suit in full NT.", true));
+      }
       var cash = FriendSideCash.choose(view, facts, ordinary.stream()
           .filter(a -> ((StandardCard) a.card()).suit() != suit && facts.isMasterLead(a)).toList());
       return cash.or(() -> target.map(d ->
@@ -77,7 +93,7 @@ final class NoTrumpReturn {
   /** A successful ordinary opening is weaker evidence than an explicit, usable return. */
   static Optional<PlayDecision> afterOpeningHonorSignal(
       View view, PlayFacts facts, List<Action> ordinary) {
-    if (!Boolean.getBoolean(HONOR_RETURN_EXPERIMENT)
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(HONOR_RETURN_EXPERIMENT)
         || view.contract().trump() != Trump.NO_TRUMP || !isJokerFriend(view)) {
       return Optional.empty();
     }
@@ -104,6 +120,18 @@ final class NoTrumpReturn {
             ? Rank.KING.value() : Rank.ACE.value())
         || opener.card().suit() == request.card().suit()) return Optional.empty();
 
+    var explicit = PublicContractHistory.explicitFullNoTrumpReturns(view.context().contractHistory());
+    // The joker call transfers the lead. It does not cancel a public full-bid request.
+    if (!explicit.isEmpty() && callIndex == history.size() - 1) {
+      for (var suit : explicit) {
+        if (facts.cards().isVoid(declarer, suit)) continue;
+        var special = Rules.mighty(Trump.NO_TRUMP);
+        if (suit == special.suit() && facts.cards().outsideCards().contains(special)
+            && !facts.locations().possibleHolders(special).contains(declarer)) continue;
+        var target = returning(ordinary, suit);
+        if (target.isPresent()) return target;
+      }
+    }
     var announced = PlaySupport.announcedReturnSuit(view)
         .filter(suit -> suit == request.card().suit()
             || !NoTrumpExtraSupport.cashedAnnouncedRun(view, call, suit));

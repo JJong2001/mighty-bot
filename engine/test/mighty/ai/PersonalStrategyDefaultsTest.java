@@ -12,7 +12,11 @@ import org.junit.jupiter.api.parallel.Resources;
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 class PersonalStrategyDefaultsTest {
   @Test void adoptedPoliciesDefaultOnAndExplicitOffSeparatesCacheKeys() {
-    for (String key : List.of(PersonalStrategyDefaults.S06_R, PersonalStrategyDefaults.STAGED_RECOVERY, PersonalStrategyDefaults.D15_R, PersonalStrategyDefaults.D08_R2,
+    for (String key : List.of("mighty.experimental.returnedSuitRecovery", "mighty.experimental.preserveDenominationProof",
+        "mighty.experimental.noTrumpNamedAceAlternatives", "mighty.experimental.controlledMainEarlyLoss",
+        "mighty.experimental.friendOrderedFullReturn", "mighty.experimental.declarerOrderedFullReturn",
+        "mighty.experimental.noTrumpOpeningHonorSignal", "mighty.experimental.noTrumpJokerReturnSignal",
+        PersonalStrategyDefaults.S06_R, PersonalStrategyDefaults.STAGED_RECOVERY, PersonalStrategyDefaults.D15_R, PersonalStrategyDefaults.D08_R2,
         PersonalStrategyDefaults.D16, PersonalStrategyDefaults.D17, PersonalStrategyDefaults.D18, PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11, PersonalStrategyDefaults.D19,
         PersonalStrategyDefaults.SIDE_ACE_RECOVERY, PersonalStrategyDefaults.COVERED_SINGLETON,
         PersonalStrategyDefaults.LOW_SIDE_RETURN, PersonalStrategyDefaults.SHED_ON_RETURN)) {
@@ -34,7 +38,7 @@ class PersonalStrategyDefaultsTest {
   }
 
   @Test void newResearchAndLegacyD20StayOffAndCanBeOverridden() {
-    var keys = List.of("mighty.experimental.returnedSuitRecovery", "mighty.experimental.preserveDenominationProof", "mighty.experimental.noTrumpNamedAceAlternatives", PersonalStrategyDefaults.D20, "mighty.experimental.noTrumpOrdinaryRaiseProof", "mighty.experimental.weakNoTrumpRecoveryAlternatives");
+    var keys = List.of(PersonalStrategyDefaults.D20, "mighty.experimental.noTrumpOrdinaryRaiseProof", "mighty.experimental.weakNoTrumpRecoveryAlternatives");
     var prior = new java.util.HashMap<String, String>();
     for (var key : keys) { prior.put(key, System.getProperty(key)); System.clearProperty(key); }
     try {

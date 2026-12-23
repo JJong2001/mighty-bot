@@ -33,7 +33,7 @@ public final class PreparationDeclarations {
   public static List<Bid> discardDeclarations(
       DiscardView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
     if (plan.publicReturn().isPresent()) {
-      if (Boolean.getBoolean(OrderedFullReturnDeclarations.PROPERTY)) {
+      if (mighty.ai.PersonalStrategyDefaults.enabled(OrderedFullReturnDeclarations.PROPERTY)) {
         var kept = new ArrayList<>(view.hand());
         kept.removeAll(plan.discarded());
         var ordered = OrderedFullReturnDeclarations.forPlan(
@@ -90,7 +90,7 @@ public final class PreparationDeclarations {
   /** An explicit return request was already published before burying. */
   public static List<Bid> declarationSequence(
       FriendView view, Bid awarded, List<Bid> history, PreparationPlan plan) {
-    if (Boolean.getBoolean(OrderedFullReturnDeclarations.PROPERTY)) {
+    if (mighty.ai.PersonalStrategyDefaults.enabled(OrderedFullReturnDeclarations.PROPERTY)) {
       var ordered = OrderedFullReturnDeclarations.forPlan(
           view.hand(), view.discardedCards(), awarded, view.contract(), history, GamePhase.FRIEND, plan);
       if (ordered.isPresent()) return ordered.orElseThrow();

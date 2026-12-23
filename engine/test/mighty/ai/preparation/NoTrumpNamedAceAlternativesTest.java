@@ -25,11 +25,11 @@ class NoTrumpNamedAceAlternativesTest {
   @Test void separateDirectAndSidePathsInBothModes() {
     var prior=System.getProperty(R2); var old=System.getProperty(OLD);
     try {
-      System.clearProperty(R2);System.setProperty(OLD,"false");
+      System.setProperty(R2,"false");System.setProperty(OLD,"false");
       assertFalse(PersonalStrategyDefaults.report().get(R2));
       var key=EvaluationOptions.snapshot();
       for(boolean quick:List.of(false,true)){
-        System.clearProperty(R2);
+        System.setProperty(R2,"false");
         var x=new DiscardPlanExplorer();
         var off=quick?x.sampledCandidates(E,N16):x.explore(E,N16);
         System.setProperty(R2,"true");

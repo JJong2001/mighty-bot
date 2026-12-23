@@ -26,7 +26,7 @@ public final class OrderedFullReturnDeclarations {
 
   static Optional<List<Bid>> forPlan(List<Card> kept, List<Card> buried,
       Bid awarded, Bid current, List<Bid> history, GamePhase phase, PreparationPlan plan) {
-    if (!Boolean.getBoolean(PROPERTY) || !plan.contract().equals(FULL)) return Optional.empty();
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(PROPERTY) || !plan.contract().equals(FULL)) return Optional.empty();
     var committed = java.util.stream.Stream.concat(plan.openingLead().stream(), plan.secondLead().stream()).toList();
     var primary = plan.publicReturn();
     if (primary.isEmpty() && plan.friend() instanceof CardFriend named
@@ -46,7 +46,7 @@ public final class OrderedFullReturnDeclarations {
 
   static Optional<List<Bid>> forRoute(List<Card> kept, List<Card> buried, List<StandardCard> committed,
       Bid awarded, Bid current, List<Bid> history, GamePhase phase, Suit primary) {
-    if (!Boolean.getBoolean(PROPERTY)) return Optional.empty();
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(PROPERTY)) return Optional.empty();
     var remaining = new ArrayList<>(kept);
     var gone = new ArrayList<>(buried);
     for (var card : committed) {

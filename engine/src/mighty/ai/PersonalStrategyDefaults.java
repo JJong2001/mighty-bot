@@ -32,7 +32,11 @@ public final class PersonalStrategyDefaults {
   public static final String STAGED_RECOVERY = PREFIX + "stagedFriendRecovery";
 
   private static final Set<String> ADOPTED = Set.of(D15_R, D08_R2, D16, D17, D18, D18_R, D20_R, F11, D19, F01, F02, B08_R2,
-      SIDE_ACE_RECOVERY, COVERED_SINGLETON, LOW_SIDE_RETURN, SHED_ON_RETURN, S06_R, STAGED_RECOVERY);
+      SIDE_ACE_RECOVERY, COVERED_SINGLETON, LOW_SIDE_RETURN, SHED_ON_RETURN, S06_R, STAGED_RECOVERY,
+      PREFIX + "noTrumpOpeningHonorSignal", PREFIX + "noTrumpJokerReturnSignal",
+      PREFIX + "friendOrderedFullReturn", PREFIX + "declarerOrderedFullReturn",
+      PREFIX + "returnedSuitRecovery", PREFIX + "noTrumpNamedAceAlternatives",
+      PREFIX + "preserveDenominationProof", PREFIX + "controlledMainEarlyLoss");
 
   private PersonalStrategyDefaults() {}
 
@@ -57,13 +61,11 @@ public final class PersonalStrategyDefaults {
         "noTrumpRebidRevised", "noTrumpRebidPaths", "declarerFriendWinnerYield",
         "declarerMightyRotation", "trialJokerRecovery", "declarerJokerManagement",
         "friendJokerManagement", "oppositionJokerManagement", "noTrumpDeficitHonorFriend",
-        "friendOrderedFullReturn", "declarerOrderedFullReturn", "noTrumpOpeningHonorSignal",
-        "noTrumpJokerReturnSignal", "noTrumpNamedAcePromotion", "friendEntryPlanning",
+        "noTrumpNamedAcePromotion", "friendEntryPlanning",
         "oppositionSuitSharing", "jointContractPlanning", "preserveOperationalBurials",
         "sharedPreparationDeadline", "cacheCompletedRiskProofs",
         "oppositionDefenseDeadline", "oppositionResidualSuit", "weakNoTrumpRuffAlternative",
-        "noTrumpMainFirstMightyCall", "noTrumpOrdinaryRaiseProof", "weakNoTrumpRecoveryAlternatives",
-        "returnedSuitRecovery", "preserveDenominationProof", "noTrumpNamedAceAlternatives"}) {
+        "noTrumpMainFirstMightyCall", "noTrumpOrdinaryRaiseProof", "weakNoTrumpRecoveryAlternatives"}) {
       options.put(PREFIX + name, Boolean.getBoolean(PREFIX + name));
     }
     // The refined branch bypasses the legacy yield branch when both are requested.

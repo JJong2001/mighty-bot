@@ -27,7 +27,7 @@ final class NoTrumpNamedAceAlternatives {
     var contract = view.contract();
     var seen = view.hand();
     var nt = Trump.NO_TRUMP;
-    if (!Boolean.getBoolean(OPTION) || contract.trump() != nt
+    if (!mighty.ai.PersonalStrategyDefaults.enabled(OPTION) || contract.trump() != nt
         || contract.points() < 16 || contract.points() >= 20
         || !seen.contains(Rules.mighty(nt)) || !seen.contains(Joker.INSTANCE)) return List.of();
 

@@ -47,7 +47,7 @@ public final class NoTrumpOpeningHonorSignal {
   }
 
   private static boolean applies(View view) {
-    return Boolean.getBoolean(OPTION) && view.role() == Role.DECLARER
+    return mighty.ai.PersonalStrategyDefaults.enabled(OPTION) && view.role() == Role.DECLARER
         && view.contract().trump() == Trump.NO_TRUMP
         && view.friendSelection() instanceof CardFriend named
         && (named.card() == Joker.INSTANCE || named.card().equals(Rules.mighty(Trump.NO_TRUMP)));

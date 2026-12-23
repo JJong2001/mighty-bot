@@ -20,7 +20,7 @@ final class ReturnedSuitRecovery {
 
   static Optional<PlayDecision> choose(View view, PlayFacts facts, List<Action> legal) {
     boolean side = PersonalStrategyDefaults.enabled(SIDE);
-    if ((!Boolean.getBoolean(OPTION) && !side) || view.role() != Role.DECLARER
+    if ((!mighty.ai.PersonalStrategyDefaults.enabled(OPTION) && !side) || view.role() != Role.DECLARER
         || view.contract().trump() != Trump.NO_TRUMP || !view.hand().contains(Joker.INSTANCE)
         || view.hand().size() < 4 || (!view.trick().isEmpty() && facts.conditions().jokerCalled())) return Optional.empty();
     var history = view.context().history();
@@ -30,7 +30,7 @@ final class ReturnedSuitRecovery {
         && opening.winner().equals(view.self())
         && opening.cards().get(0).action() instanceof StandardPlay cash
         && cash.card().rank() == Rank.ACE && !cash.card().equals(Rules.mighty(Trump.NO_TRUMP));
-    if (!afterAce && !Boolean.getBoolean(OPTION)) return Optional.empty();
+    if (!afterAce && !mighty.ai.PersonalStrategyDefaults.enabled(OPTION)) return Optional.empty();
     if (afterAce) history = history.subList(1, history.size());
     var first = history.get(0);
     if (!first.leader().equals(view.self()) || first.winner().equals(view.self())
@@ -48,8 +48,12 @@ final class ReturnedSuitRecovery {
     var held = SuitDevelopment.analyze(view, facts, suit).held();
     if (held.size() < 2) return Optional.empty();
     var top = held.get(0);
+    boolean directAce = !afterAce && view.friendSelection() instanceof mighty.game.friend.CardFriend cf
+        && cf.card() instanceof StandardCard namedAce && namedAce.suit() == suit
+        && namedAce.rank() == Rank.ACE && first.cards().stream().anyMatch(x ->
+            x.seat().equals(first.winner()) && x.action().card().equals(namedAce));
     if (!view.trick().isEmpty()) {
-      if (!view.hand().contains(mighty) || top.rank() != cashRank || held.size() < 3
+      if (!view.hand().contains(mighty) || (!directAce && top.rank() != cashRank) || held.size() < 3
           || !view.trick().get(0).seat().equals(first.winner())
           || facts.conditions().leadSuit() != suit || facts.isAllyTrickSecured()
           || history.stream().anyMatch(t -> !t.winner().equals(first.winner()))
@@ -72,7 +76,11 @@ final class ReturnedSuitRecovery {
         || returned.card().suit() != suit
         || recovery.cards().stream().noneMatch(p -> p.seat().equals(view.self())
             && p.action().card().equals(mighty))) return Optional.empty();
-    if (!cashed && top.rank() != cashRank) return Optional.empty();
+    if (directAce && threat(facts, top)) {
+      return legal.stream().filter(a -> a instanceof JokerLead j && j.declaredSuit() == suit)
+          .findFirst().map(a -> new PlayDecision(a, "Draw the remaining blocker after the named ace.", true));
+    }
+    if (!directAce && !cashed && top.rank() != cashRank) return Optional.empty();
     if (cashed && threat(facts, top)) {
       return legal.stream().filter(a -> a instanceof JokerLead j && j.declaredSuit() == suit)
           .findFirst().map(a -> new PlayDecision(a, "An opposing blocker can still survive the cash.", true));

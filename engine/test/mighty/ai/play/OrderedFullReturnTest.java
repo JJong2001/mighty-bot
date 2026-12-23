@@ -48,8 +48,8 @@ class OrderedFullReturnTest {
 
   @Test
   void d14s01OriginalL2StillHasHeartsAndUsesThemBeforeSpades() {
-    withFlags(null, false, true, () -> {
-      returns(l2(), "S8"); // Original, default-off behavior; F03 remains on.
+    withFlags(false, false, true, () -> {
+      returns(l2(), "S8"); // Explicit legacy behavior; F03 remains on.
     });
     withFlags(true, false, true, () -> returns(l2(), "H7"));
     withFlags(true, true, false, () -> returns(l2(), "H7"));
@@ -62,6 +62,21 @@ class OrderedFullReturnTest {
       returns(synthetic("C6 C7 SQ S9 S8 D9 D8 D7 D6", List.of(H,S,D,NT), false), "SQ");
       returns(synthetic("C6 C7 D9 D8 D7 D6 D4 D3 D2", List.of(H,S,D,NT), false), "D9");
       returns(synthetic("C6 C7 HK H9 H8 D9 D8 D7 D6", List.of(H,D,S,NT), true), "D9");
+    });
+  }
+
+  @Test void cashLowerPrioritySideAceWithoutForgettingSpades() {
+    withFlags(true, true, true, () -> {
+      var v = synthetic("S4 DA D9 D7 D5 C6 C7 C8 CQ", List.of(H,S,D,NT), false);
+      returns(v, "DA");
+      var h = new ArrayList<>(v.context().history());
+      h.add(row(2,Trump.NO_TRUMP,p(1,"DA"),p(2,"D4"),p(3,"D6"),p(4,"D2"),p(0,"S9")));
+      var after = view(1,0,Trump.NO_TRUMP,20,"S4 D9 D7 D5 C6 C7 C8 CQ","",new CardFriend(card("CA")),
+          new RevealedFriend(new Seat(1)),h,List.of());
+      var c = after.context();
+      returns(new View(after.self(),after.privateInfo(),after.role(),NT,after.friendSelection(),
+          new Context(c.playOrder(),c.declarer(),c.friendStatus(),h,List.of(H,S,D,NT),List.of()),
+          after.trick()), "S4");
     });
   }
 
