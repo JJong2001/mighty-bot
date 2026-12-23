@@ -36,6 +36,22 @@ class DeficitHonorFriendTest {
         "existing",Optional.of(card("CA")));
   }
 
+  @Test @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void retainedEntryCanBeatProposalButCannotUndoADeclaration() {
+    var seventeen = new Bid(17,Trump.NO_TRUMP);
+    var v = view(L5,NT,Trump.HEART);
+    var evaluator = PreparedRoundEvaluator.withResearchClock(() -> 0L);
+    var planner = new PreparationPlanner(evaluator);
+    var proposed = new PreparationPlan(seventeen,CardParser.parseList("C4 CQ D6"),
+        SpecialFriend.FIRST_TRICK,"FIRST_TRICK",Optional.of(card("H4")),Optional.empty());
+    var selected=planner.withOptionalNoTrumpPlans(v,List.of(NT),proposed,false);
+    assertEquals(NT,selected.contract());
+    assertEquals(new CardFriend(card("HK")),selected.friend());
+    assertSame(proposed,evaluator.compareRetainedHonor(List.of(NT,seventeen),
+        v.hand(),v.auction(),proposed,selected,false));
+    assertSame(selected,planner.withOptionalNoTrumpPlans(v,List.of(NT),selected,false));
+  }
+
   @Test void l5OffersTheHeartGapIndependentlyOfTheRivalSuit() {
     var base = baseline(NT,"D6 H4 C4");
     var first = DeficitHonorFriend.candidates(view(L5,NT,Trump.HEART),base);
@@ -99,14 +115,22 @@ class DeficitHonorFriendTest {
     var planner = new PreparationPlanner(new PreparedRoundEvaluator(() -> nano.getAndAdd(3_000_000_000L)));
     var key = DeficitHonorFriend.OPTION;
     var prior = System.getProperty(key);
+    var paired = mighty.ai.PersonalStrategyDefaults.D13_R;
+    var saved = System.getProperty(paired);
     try {
       System.clearProperty(key);
+      System.setProperty(paired,"false");
       assertSame(base,planner.withOptionalNoTrumpPlans(v,List.of(NT),base,false));
       assertEquals(0,nano.get());
+      System.setProperty(paired,"true");
+      assertSame(base,planner.withOptionalNoTrumpPlans(v,List.of(NT),base,false));
+      assertTrue(nano.get()>0);
+      nano.set(0);
       System.setProperty(key,"true");
       assertSame(base,planner.withOptionalNoTrumpPlans(v,List.of(NT),base,false));
       assertTrue(nano.get()>0);
     } finally {
+      if (saved == null) System.clearProperty(paired); else System.setProperty(paired,saved);
       if (prior == null) System.clearProperty(key); else System.setProperty(key,prior);
     }
   }

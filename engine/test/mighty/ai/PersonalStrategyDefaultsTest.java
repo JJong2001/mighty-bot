@@ -16,7 +16,7 @@ class PersonalStrategyDefaultsTest {
         "mighty.experimental.noTrumpNamedAceAlternatives", "mighty.experimental.controlledMainEarlyLoss",
         "mighty.experimental.friendOrderedFullReturn", "mighty.experimental.declarerOrderedFullReturn",
         "mighty.experimental.noTrumpOpeningHonorSignal", "mighty.experimental.noTrumpJokerReturnSignal",
-        PersonalStrategyDefaults.S06_R, PersonalStrategyDefaults.STAGED_RECOVERY, PersonalStrategyDefaults.D15_R, PersonalStrategyDefaults.D08_R2,
+        PersonalStrategyDefaults.D13_R, PersonalStrategyDefaults.S06_R, PersonalStrategyDefaults.STAGED_RECOVERY, PersonalStrategyDefaults.D15_R, PersonalStrategyDefaults.D08_R2,
         PersonalStrategyDefaults.D16, PersonalStrategyDefaults.D17, PersonalStrategyDefaults.D18, PersonalStrategyDefaults.D18_R, PersonalStrategyDefaults.D20_R, PersonalStrategyDefaults.F11, PersonalStrategyDefaults.D19,
         PersonalStrategyDefaults.SIDE_ACE_RECOVERY, PersonalStrategyDefaults.COVERED_SINGLETON,
         PersonalStrategyDefaults.LOW_SIDE_RETURN, PersonalStrategyDefaults.SHED_ON_RETURN)) {

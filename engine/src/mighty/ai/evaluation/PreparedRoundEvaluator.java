@@ -860,16 +860,46 @@ public final class PreparedRoundEvaluator {
     return selected;
   }
 
+  // Require a paired majority among changed outcomes, no lost success count,
+  // and positive net chips. Worst loss and backruns are checked by the caller.
+  static boolean acceptsHonor(List<Integer> base, List<Integer> entry) {
+    if (base.size()!=8 || entry.size()!=8) return false;
+    int wins=0, losses=0, gain=0;
+    for (int i=0;i<base.size();i++) {
+      int a=base.get(i), b=entry.get(i);
+      if (b>a) wins++;
+      if (b<a) losses++;
+      gain+=b-a;
+    }
+    return wins>=2 && wins>losses && gain>0;
+  }
+
   private static final Map<FriendEntryKey, PreparationPlan> FRIEND_ENTRY_CACHE = new ConcurrentHashMap<>();
 
   /** Compare ordinary entry plans only at the chosen contract; an incomplete trial keeps base. */
   public PreparationPlan compareFriendEntries(List<Bid> history, List<Card> seen, List<PublicBid> auction,
       PreparationPlan base, List<PreparationPlan> alternatives, boolean quick) {
+    return priceEntries(history,seen,auction,base,alternatives,quick,false);
+  }
+
+  public PreparationPlan compareRetainedHonor(List<Bid> history, List<Card> seen,
+      List<PublicBid> auction, PreparationPlan base, PreparationPlan entry, boolean quick) {
+    if (base.friend() != SpecialFriend.FIRST_TRICK || history.isEmpty()
+        || !entry.contract().equals(history.get(history.size()-1))
+        || !entry.contract().equals(new Bid(16,Trump.NO_TRUMP))
+        || base.contract().trump()!=Trump.NO_TRUMP || base.contract().points()<16 || base.contract().points()>17
+        || !(entry.friend() instanceof CardFriend) || !entry.exactFriend()) return base;
+    return priceEntries(history,seen,auction,base,List.of(entry),quick,true);
+  }
+
+  private PreparationPlan priceEntries(List<Bid> history, List<Card> seen, List<PublicBid> auction,
+      PreparationPlan base, List<PreparationPlan> alternatives, boolean quick, boolean pairedHonor) {
     if (alternatives.isEmpty()) return base;
     var trace = java.util.logging.Logger.getLogger("mighty.ai.contract");
+    var label = pairedHonor ? "D13-R" : "D06";
     var key = new FriendEntryKey(List.copyOf(history), List.copyOf(seen), List.copyOf(auction),
         base, List.copyOf(alternatives), ChipEvaluation.cacheKey(), quick, EvaluationOptions.snapshot());
-    var cached = FRIEND_ENTRY_CACHE.get(key);
+    var cached = pairedHonor ? null : FRIEND_ENTRY_CACHE.get(key);
     if (cached != null) return cached;
     if (FRIEND_ENTRY_CACHE.size() > 256) FRIEND_ENTRY_CACHE.clear();
     long deadline = nanoTime.getAsLong() + (quick ? 120_000_000L : CHOICE_BUDGET_NANOS);
@@ -880,6 +910,7 @@ public final class PreparedRoundEvaluator {
     var rng = new Random(0x31a36L ^ seen.stream().map(Card::toCode).sorted().toList().hashCode());
     List<List<Integer>> scores = plans.stream().map(p -> (List<Integer>) new ArrayList<Integer>()).toList();
     int[] backruns = new int[plans.size()];
+    int[] successes = new int[plans.size()];
     var resolved = new ResolvedPreparation[plans.size()];
     int finalist = -1;
     try (var roundOnly = ChipEvaluation.roundOnly(); var synthetic = ChipEvaluation.synthetic()) {
@@ -894,12 +925,13 @@ public final class PreparedRoundEvaluator {
             }
           }
           if (finalist < 0) {
-            trace.fine(() -> "D06 screen kept base; paired scores=" + scores);
-            FRIEND_ENTRY_CACHE.putIfAbsent(key, base);
+            trace.fine(() -> label + " screen kept base; paired scores=" + scores);
+            if (!pairedHonor) FRIEND_ENTRY_CACHE.putIfAbsent(key, base);
             return base;
           }
           for (var score : scores) score.clear();
           Arrays.fill(backruns, 0);
+          Arrays.fill(successes, 0);
         }
         var pool = new ArrayList<>(unseen);
         Collections.shuffle(pool, rng);
@@ -908,7 +940,7 @@ public final class PreparedRoundEvaluator {
             if (sample >= 4 && i != 0 && i != finalist) continue;
             if (Thread.currentThread().isInterrupted()) throw new CancellationException();
             if (nanoTime.getAsLong() >= deadline) {
-              trace.fine(() -> "D06 incomplete comparison; keeping existing plan");
+              trace.fine(() -> label + " incomplete comparison; keeping existing plan");
               return base;
             }
             var round = createRound(seen.subList(0, 10), history.get(0), seen.subList(10, 13), pool, auction);
@@ -918,17 +950,18 @@ public final class PreparedRoundEvaluator {
             round.takeKitty(DECLARER);
             if (resolved[i] == null) resolved[i] = resolvePreparation(round, plans.get(i));
             else applyPreparation(round, resolved[i]);
-            // Confirmation uses the live service, including the unchanged friend decisions.
-            var service = sample < 4 ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE;
+            // Only D13-R uses a fresh fast holdout. Legacy D06/D13 still confirm live.
+            var service = pairedHonor || sample < 4 ? CONTRACT_TRIAL_SERVICE : ROUND_SERVICE;
             while (round.phase() != GamePhase.FINISHED) {
               if (Thread.currentThread().isInterrupted()) throw new CancellationException();
               if (nanoTime.getAsLong() >= deadline) {
-                trace.fine(() -> "D06 incomplete comparison; keeping existing plan");
+                trace.fine(() -> label + " incomplete comparison; keeping existing plan");
                 return base;
               }
               service.advance(round);
             }
             var result = round.result().orElseThrow();
+            if (result.succeeded()) successes[i]++;
             scores.get(i).add(ChipEvaluation.score(result, plans.get(i).friend() == SpecialFriend.NONE, DECLARER));
             if (result.teamPoints() <= result.contract().points() - 10) backruns[i]++;
           }
@@ -936,16 +969,17 @@ public final class PreparedRoundEvaluator {
       }
     }
     if (nanoTime.getAsLong() >= deadline) {
-      trace.fine(() -> "D06 comparison exceeded its limit; keeping existing plan");
+      trace.fine(() -> label + " comparison exceeded its limit; keeping existing plan");
       return base;
     }
     var decision = backruns[finalist] <= backruns[0]
-        && PairedSettlementComparison.hasClearGain(scores.get(0), scores.get(finalist))
+        && (pairedHonor ? successes[finalist] >= successes[0] && acceptsHonor(scores.get(0), scores.get(finalist))
+            : PairedSettlementComparison.hasClearGain(scores.get(0), scores.get(finalist)))
         && Collections.min(scores.get(finalist)) >= Collections.min(scores.get(0))
         ? plans.get(finalist) : base;
-    trace.fine(() -> "D06 confirmed " + (decision == base ? "baseline" : "challenger")
+    trace.fine(() -> label + " confirmed " + (decision == base ? "baseline" : "challenger")
         + "; paired scores=" + scores + " backruns=" + Arrays.toString(backruns));
-    FRIEND_ENTRY_CACHE.putIfAbsent(key, decision);
+    if (!pairedHonor) FRIEND_ENTRY_CACHE.putIfAbsent(key, decision);
     return decision;
   }
 

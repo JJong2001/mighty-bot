@@ -398,14 +398,22 @@ public final class PreparationPlanner {
         retained(view.hand(), contextual.discarded()));
     boolean namedAce = Boolean.getBoolean(FRIEND_ENTRY_PLANNING);
     boolean deficitHonor = Boolean.getBoolean(DeficitHonorFriend.OPTION);
-    if ((!namedAce && !deficitHonor) || history.isEmpty()) return selected;
+    if (history.isEmpty()) return selected;
+    boolean pairedHonor = !namedAce && !deficitHonor
+        && mighty.ai.PersonalStrategyDefaults.enabled(mighty.ai.PersonalStrategyDefaults.D13_R)
+        && selected.friend() == mighty.game.friend.SpecialFriend.FIRST_TRICK
+        && selected.contract().trump() == mighty.model.Trump.NO_TRUMP
+        && (selected.contract().points() == 16 || selected.contract().points() == 17)
+        && view.contract().points() == 16
+        && view.contract().trump() == mighty.model.Trump.NO_TRUMP;
+    if (!namedAce && !deficitHonor && !pairedHonor) return selected;
     var frame = mighty.game.round.ChipEvaluation.current();
     if (frame != null && (frame.table().active().size() != 5
         || !frame.numbering().isEmpty() || !frame.declarer().equals(view.self()))) return selected;
     if (selected.requestsMidToss() || selected.requestsNoTrumpSupportTrial()) return selected;
     var entries = new ArrayList<PreparationPlan>();
     if (namedAce) entries.addAll(FriendEntryPlanning.candidates(view, history, selected));
-    var deficitEntries = deficitHonor ? DeficitHonorFriend.candidates(view, selected)
+    var deficitEntries = (deficitHonor || pairedHonor) ? DeficitHonorFriend.candidates(view, selected)
         .stream().filter(p -> qualifyNoTrump(view.hand(), p).isPresent()).toList()
         : List.<PreparationPlan>of();
     entries.addAll(deficitEntries);
@@ -414,6 +422,13 @@ public final class PreparationPlanner {
         + " contract=" + selected.contract()
         + " quick=" + quick);
     if (deficitHonor) trace.fine(() -> "D13 candidates=" + deficitEntries);
+    if (pairedHonor) {
+      var challenger = deficitEntries.stream().filter(p -> p.contract().equals(view.contract())).findFirst();
+      if (challenger.isEmpty()) return selected;
+      return preparedScores.compareRetainedHonor(history, view.hand(),
+          DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), selected,
+          challenger.get(), quick);
+    }
     var compared = preparedScores.compareFriendEntries(history, view.hand(),
         DiscardCandidateComparison.relativeAuction(view.self(), view.auction()), selected, entries, quick);
     if (deficitHonor && !deficitEntries.isEmpty()) trace.fine(() -> "D13 selected="

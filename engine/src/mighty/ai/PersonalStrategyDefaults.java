@@ -28,6 +28,7 @@ public final class PersonalStrategyDefaults {
   public static final String LOW_SIDE_RETURN = PREFIX + "lowSideReturn";
   public static final String SHED_ON_RETURN = PREFIX + "shedOnLowReturn";
 
+  public static final String D13_R = PREFIX + "pairedDeficitHonor";
   public static final String S06_R = PREFIX + "noTrumpFriendRecoveryAlternatives";
   public static final String STAGED_RECOVERY = PREFIX + "stagedFriendRecovery";
 
@@ -36,7 +37,7 @@ public final class PersonalStrategyDefaults {
       PREFIX + "noTrumpOpeningHonorSignal", PREFIX + "noTrumpJokerReturnSignal",
       PREFIX + "friendOrderedFullReturn", PREFIX + "declarerOrderedFullReturn",
       PREFIX + "returnedSuitRecovery", PREFIX + "noTrumpNamedAceAlternatives",
-      PREFIX + "preserveDenominationProof", PREFIX + "controlledMainEarlyLoss");
+      PREFIX + "preserveDenominationProof", PREFIX + "controlledMainEarlyLoss", D13_R);
 
   private PersonalStrategyDefaults() {}
 
