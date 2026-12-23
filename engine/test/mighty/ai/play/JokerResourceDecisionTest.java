@@ -150,7 +150,7 @@ class JokerResourceDecisionTest {
             Trump.HEART,
             16,
             "HQ H4 H5 JK S2 S3 C6 D6",
-            "S6 S7 S8",
+            "H6 S7 S8",
             new CardFriend(card("C2")),
             new RevealedFriend(new Seat(1)),
             h,

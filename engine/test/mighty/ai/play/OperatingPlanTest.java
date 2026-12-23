@@ -777,7 +777,7 @@ class OperatingPlanTest {
   @Test
   @DisplayName("남은 낮은 기루가 프렌드에게 있을 수 있으면 주공의 마지막 탑 기루를 남긴다")
   void preservesLastTrumpWhenFriendCanStillHoldTheOther() {
-    var first = row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "C2"), p(3, "C3"), p(4, "C4"));
+    var first = row(1, Trump.SPADE, p(0, "DA"), p(1, "JK"), p(2, "D2"), p(3, "D3"), p(4, "D4"));
     var second = row(2, Trump.SPADE, p(0, "SA"), p(1, "S2"), p(2, "S3"), p(3, "S4"), p(4, "S5"));
     var third = row(3, Trump.SPADE, p(0, "SJ"), p(1, "S6"), p(2, "C6"), p(3, "S7"), p(4, "C7"));
     var fourth = row(4, Trump.SPADE, p(0, "SK"), p(1, "S10"), p(2, "C8"), p(3, "S9"), p(4, "C9"));
@@ -1228,7 +1228,7 @@ class OperatingPlanTest {
             SpecialFriend.FIRST_TRICK,
             new RevealedFriend(new Seat(1)),
             List.of(first),
-            List.of(p(1, "SA"), p(2, "D2"), p(3, "D3"), p(4, "D4")));
+            List.of(p(1, "SA"), p(2, "S2"), p(3, "S3"), p(4, "S4")));
     assertEquals(card("D10"), policy.choose(v).card());
   }
 
@@ -2412,10 +2412,10 @@ class OperatingPlanTest {
   }
 
   @Test
-  @DisplayName("야당이 A를 마이티에 소모해도 주공은 승격 K를 조커보다 먼저 쓴다")
+  @DisplayName("프렌드가 A를 마이티에 소모해도 주공은 승격 K를 조커보다 먼저 쓴다")
   void promotedTrumpUsesPublicCountRegardlessWhoSpentAce() {
     var first = row(1, Trump.HEART, p(0, "CA"), p(1, "C2"), p(2, "C3"), p(3, "C4"), p(4, "C5"));
-    var main = row(2, Trump.HEART, p(0, "SA"), p(1, "HA"), p(2, "H2"), p(3, "H3"), p(4, "H4"));
+    var main = row(2, Trump.HEART, p(0, "SA"), p(1, "HA"), p(2, "S4"), p(3, "S5"), p(4, "S6"));
     View v =
         view(
             0,
@@ -4085,7 +4085,7 @@ class OperatingPlanTest {
             Trump.SPADE,
             17,
             "DK D2 S4 S5 S6 S7",
-            "D7 D8 D9",
+            "S8 D8 D9",
             new CardFriend(card("DA")),
             new RevealedFriend(new Seat(1)),
             List.of(first, second, third, fourth),

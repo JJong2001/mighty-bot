@@ -329,7 +329,7 @@ class PlayFeedbackRegressionTest {
             Trump.SPADE,
             15,
             "S2 S3 S4 S5 S6 C2 C3 H2",
-            "D2 D3 D4",
+            "C4 D3 D4",
             new CardFriend(Joker.INSTANCE),
             new RevealedFriend(new Seat(3)),
             List.of(first, second),
