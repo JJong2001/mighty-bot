@@ -2,6 +2,28 @@
 
 2026-12-23 · 기준 62a568a · 정책 5a08108 · 실험 기본 OFF
 
+## 인수인계 · 5개 모두 기본 OFF
+
+구현 범위는 62a568a 이후 eb31bbd까지다. 일반 실행과 기본 공약 평가에서는 [RulePlayPolicy](../../engine/src/mighty/ai/play/RulePlayPolicy.java)가 [NoTrumpTrial.OFF](../../engine/src/mighty/ai/play/declarer/NoTrumpTrial.java)를 사용한다. 아래 번호는 [비교 프로그램](../../engine/benchmark/mighty/benchmark/ContinuityReplay.java)의 실험 비트다. 실행기 설정에는 추가하지 않았다. 공약과 재입찰 정책은 변경하지 않았다.
+
+| 비트 | 코드 | 기본값 | 검토할 사항 |
+|---|---|---|---|
+| 1 | crossSuit | OFF | 다른 문양의 연속 승구로 마이티 선사용을 허용한다. 최초 256배분에서 단독 적용 시 평균 −5.36칩 차이가 났다. |
+| 2 | protectRun | OFF | 회수 카드 보존 때문에 조커콜에 노출되는 선택을 막는다. 5구 단독 적용 시 성공이 70판에서 26판으로 줄었다. |
+| 4 | preferCertainSweep | OFF | 승격 장수가 같을 때 외부 한 장인 문양을 우선한다. 비트 2와 함께 썼을 때 개선됐지만 단독 효과는 확인되지 않았다. |
+| 8 | cashBeforeUncertainSweep | OFF | 외부 두 장이 한 자리에 몰릴 수 있으면 확정 탑으로 한 구 더 본다. 원래 패에서는 개선됐지만 짧은 메인에서 결합 결과가 나빴다. |
+| 16 | earlyLoss | OFF | 먼저 맞기와 독립 회수 검사를 함께 적용한다. 우선 검토 후보이며 17노에서 한 구에 4점을 내준 반례가 있다. |
+
+**첫 검토는 기존 0과 먼저 맞기 16의 같은 시드 비교를 권한다.** engine 폴더에서 아래 재현 절의 컴파일을 마치고 PowerShell로 실행한다. 31은 다섯 기능을 모두 켜는 비교용 값이다. 이 명령은 실전 기본값을 바꾸지 않는다.
+
+```powershell
+foreach ($m in 0, 16, 31) {
+  java -cp "build/replay;build/classes/java/main" mighty.benchmark.ContinuityReplay $m 3000 3064 timing > "build/timing-$m.csv"
+}
+```
+
+결과의 첫 두 열인 조건 이름과 시드를 맞춰 비교한다. 3002번과 3061번은 4실점, 3004번 liveGun은 총 소진 직후의 판단 변경 사례다. 빠른 회귀에서 기존 실패 8건은 그대로이고 신규 10건은 통과했다. 장시간 전체 회귀와 배포 빌드는 미확인이다.
+
 ## 관측과 분기
 
 주공이 ♠36JA ♥89QKA 조커를 남기고 ♦9 ♣2Q를 묻었다. 초구 ♠3·5·8·K·9를 프렌드가 잡고 ♠7을 반환한 뒤 4번이 ♥5를 버렸다. 이 시점에서 원본은 조커를 선택한다. 5구 사례는 같은 제보에서 이어 만든 가정이다. 마이티로 잡고 ♥AK를 걷는 동안 외부 ♥4J와 ♠10Q가 남는다. 이때 원본은 ♥Q를 보존하려고 ♠6을 먼저 낸다.
