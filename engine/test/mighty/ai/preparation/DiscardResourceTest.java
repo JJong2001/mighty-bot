@@ -41,5 +41,15 @@ class DiscardResourceTest {
     var guard = TrumpDiscardGuard.from(trump, Arrays.stream(Suit.values())
         .map(s -> DiscardLine.analyze(s, trump, hand, List.of())).toList());
     assertTrue(guard.allows(chosen));
+    var shortlist = new RuleDiscardPolicy().ranked(view, 8);
+    assertEquals(8, shortlist.size());
+    var unique = new HashSet<Set<Card>>();
+    for (var option : shortlist) {
+      assertTrue(seen.contains(Set.copyOf(option)));
+      assertTrue(unique.add(Set.copyOf(option)));
+      assertFalse(option.contains(Rules.mighty(trump)));
+      assertFalse(option.contains(Joker.INSTANCE));
+    }
+    assertTrue(unique.contains(Set.copyOf(chosen)));
   }
 }
