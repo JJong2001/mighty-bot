@@ -69,13 +69,11 @@ final class SuitBidEvaluator {
       ceiling = 20;
     }
     int opening = length >= 6 || (ceiling >= 17 && resources.sideAces() >= 2) ? 16 : 15;
-    int preference = ceiling * 10 + (resources.mighty() ? 3 : 0) + (resources.joker() ? 2 : 0);
     return new BidAssessment(
         resources.trump(),
         true,
         opening,
         ceiling,
-        preference,
         List.of(
             "기루 "
                 + length

@@ -114,7 +114,6 @@ final class FlexibleNoTrumpOpening {
           true,
           opening,
           ceiling,
-          175,
           List.of(
               "두 문양 이상의 일반 탑과 마이티·조커로 선을 잡고 빈 문양을 물패 처리에 씁니다.",
               "탑이 없는 문양의 상위 연결은 바닥과 프렌드 지원을 보고 다시 평가합니다."));
@@ -124,7 +123,6 @@ final class FlexibleNoTrumpOpening {
         true,
         15,
         ceiling,
-        ceiling * 10 + 15,
         List.of(
             "일반 연속 승리 " + ordinary + "구와 특수카드·프렌드 지원을 경쟁 자원으로 평가합니다.",
             "바닥의 미확인 카드는 승리 수에 더하지 않고 실제 버리기 이후 공약을 다시 평가합니다."));

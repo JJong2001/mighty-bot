@@ -19,7 +19,7 @@ final class NoTrumpBidEvaluator {
       var own = Arrays.stream(Suit.values()).flatMap(s -> hand.holding(s).ranks().stream()
           .<Card>map(r -> new StandardCard(s, r))).toList();
       if (own.size() == 10 && mighty.ai.planning.MightyDrawPlan.find(own,List.copyOf(excluded)).isPresent()) {
-        return new BidAssessment(Trump.NO_TRUMP, true, 16, 19, 0,
+        return new BidAssessment(Trump.NO_TRUMP, true, 16, 19,
             List.of("주력 연속 상위로 마이티를 유도하고 독립적인 두 문양으로 회수합니다."), true);
       }
     }
@@ -36,7 +36,6 @@ final class NoTrumpBidEvaluator {
           true,
           15,
           15,
-          165,
           List.of("마쪼·마공 받침과 A 프렌드의 주력 연결을 남기고 사이드 K를 개발하는 닷노입니다."));
     }
     if (!excluded.isEmpty()
@@ -50,7 +49,6 @@ final class NoTrumpBidEvaluator {
         true,
         opening,
         17,
-        185,
         List.of("세 문양에 일반 탑이 있고 마이티와 조커로 선을 회수할 수 있어 바닥 전에는 곱노까지 경쟁합니다."));
   }
 
@@ -68,7 +66,6 @@ final class NoTrumpBidEvaluator {
             true,
             16,
             high.get().competitiveCeiling(),
-            185,
             List.of("주력의 상위 연결과 별도 초구로 엿노에 진입해 공개 입찰에 따라 경쟁합니다."));
       }
     }
@@ -110,7 +107,6 @@ final class NoTrumpBidEvaluator {
               true,
               soloCeiling,
               soloCeiling,
-              soloCeiling * 10 + 25,
               List.of("자력 노기루 운영을 가상 배분에서 평가했습니다."));
         }
       }
@@ -122,7 +118,6 @@ final class NoTrumpBidEvaluator {
             true,
             16,
             17,
-            185,
             List.of("자력 주력과 프렌드의 별도 지원으로 곱노도 도전 후보에 올려 엿노와 비교합니다."),
             true);
       }
@@ -132,7 +127,6 @@ final class NoTrumpBidEvaluator {
             true,
             ceiling,
             ceiling,
-            ceiling * 10 + 25,
             List.of(
                 "프렌드 "
                     + support.friend().toCode()
@@ -167,20 +161,19 @@ final class NoTrumpBidEvaluator {
           true,
           15,
           15,
-          175,
           List.of("마이티와 주력의 자력 승리로 바닥 전 닷노 진입만 허용합니다. 바닥 뒤에는 다시 평가합니다."));
     }
     // 이 경로는 바닥을 보기 전 닷노 입찰용입니다. 바닥을 본 뒤에는 실제 패로 다시 비교합니다.
     if (excluded.isEmpty()) {
       var route = FlexibleNoTrumpOpening.fifteenPointRoute(hand, plan);
       if (route.isPresent()) {
-        return new BidAssessment(Trump.NO_TRUMP, true, 15, 15, 165, List.of(route.get()));
+        return new BidAssessment(Trump.NO_TRUMP, true, 15, 15, List.of(route.get()));
       }
       if (NoTrumpPlanner.jokerSweepSuit(hand).isPresent()
           && Arrays.stream(Suit.values()).mapToInt(s -> hand.holding(s).size()).sum() == 9) {
         // 조커와 일반 카드 아홉 장으로 바닥을 보기 전의 오마 입찰만 평가합니다.
         return new BidAssessment(
-            Trump.NO_TRUMP, true, 15, 15, 165, List.of("조커로 주력을 살리는 닷노와 기루의 평균 정산점을 비교합니다."), true);
+            Trump.NO_TRUMP, true, 15, 15, List.of("조커로 주력을 살리는 닷노와 기루의 평균 정산점을 비교합니다."), true);
       }
     }
     return unavailable(resources);

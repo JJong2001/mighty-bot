@@ -5,7 +5,7 @@ import java.util.Objects;
 import mighty.game.bidding.Bid;
 import mighty.model.Trump;
 
-/** 입찰 자격, 기본 공약, 문양별 상한과 후보 선호를 분리한 평가입니다. */
+/** 입찰 자격, 기본 공약, 문양별 상한과 공약 비교 여부를 분리한 평가입니다. */
 public record BidAssessment(
     Trump trump,
     boolean canCompete,
@@ -14,6 +14,16 @@ public record BidAssessment(
     int preference,
     List<String> reasons,
     boolean compareWithSuitedBids) {
+
+  public BidAssessment(Trump trump, boolean canCompete, int openingPoints, int ceilingPoints,
+      List<String> reasons, boolean compareWithSuitedBids) {
+    this(trump, canCompete, openingPoints, ceilingPoints, 0, reasons, compareWithSuitedBids);
+  }
+
+  public BidAssessment(Trump trump, boolean canCompete, int openingPoints, int ceilingPoints,
+      List<String> reasons) {
+    this(trump, canCompete, openingPoints, ceilingPoints, reasons, false);
+  }
 
   // 기존 preference 필드는 외부 진단과 생성자 호환에만 남긴다.
   static final java.util.Comparator<BidAssessment> ROUTE_ORDER =
