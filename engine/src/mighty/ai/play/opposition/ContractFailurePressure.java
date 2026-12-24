@@ -67,6 +67,8 @@ final class ContractFailurePressure {
         .filter(behind -> facts.locations().possibleHolders(behind.card()).stream()
             .allMatch(seat -> facts.teams().isAlly(seat) && facts.remainingSeats().contains(seat))
             || behind.knownVoid() && (behind.ownershipWeight() > 1 - behind.ownershipWeight()
+                || facts.allyRuffWinning()
+                    && safeFromOpponents(facts, facts.currentWinner().orElseThrow().action().card())
                 || pointsBackedByOpposition(view, facts, behind.seat())))
         .filter(behind -> safeFromOpponents(facts, behind.card()));
     if (ruff.isEmpty()) return Optional.empty();
@@ -77,7 +79,7 @@ final class ContractFailurePressure {
         .filter(action -> Rules.strength(action.card(), facts.conditions()) < Rules.strength(projected, facts.conditions()))
         .min(facts.resources().supportOrder())
         .map(action -> new PlayDecision(action,
-            "공개 위치가 지지하는 뒤 야당의 점수 기루까지 합쳐 이번 구에서 공약 실패선을 채웁니다.", true));
+            "뒤 야당의 점수 간이 더해지면 공약 실패선에 도달할 수 있어 점수를 지원합니다.", true));
   }
 
   static Optional<PlayDecision> closeWithWinningRuff(View view, PlayFacts facts, List<Action> legal) {

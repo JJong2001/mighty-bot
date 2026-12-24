@@ -68,6 +68,10 @@ class OppositionRuffFailureLineTest {
     var position = pairedPosition();
     var feed = at(position.hands(), position.buried(), position.bid(), position.prefix());
     var view = feed.currentView();
+    var facts = new PlayFacts(view);
+    assertTrue(facts.allyRuffWinning());
+    assertFalse(facts.locations().mustHoldAny(SEATS.get(4),
+        List.of(card("HA"), card("HK"), card("HQ"), card("HJ"), card("HT"))));
     assertEquals(card("DJ"), traced("feeder / point ruff", view).action().card());
 
     feed.play(p(2, "DJ"));
