@@ -26,6 +26,10 @@ class TrumpSignalReplayTest {
 
   // 제보한 공개 수순. 바닥과 주공의 마지막 두 장은 재현용 가정이다.
   private static RoundState replay() {
+    return replay(false);
+  }
+
+  private static RoundState replay(boolean spendHonorOnJoker) {
     var seats = IntStream.range(0, 5).mapToObj(Seat::new).toList();
     var order = PlayOrder.from(new TableLayout(GameMode.FIVE_PLAYER, seats), Set.copyOf(seats));
     var bid = new Bid(15, Trump.DIAMOND);
@@ -49,6 +53,7 @@ class TrumpSignalReplayTest {
     round.chooseFriend(declarer, new CardFriend(card("SA")));
     String line = "S3 SQ S4 S5 SK D5 JK DJ D6 D2 D3 DQ HT D8 SA CA C9 C4 H9 C7 "
         + "HA H3 H4 H8 DK SJ S8 S2 C3 S7 ST H5 D4 H6 S6 D9";
+    if (spendHonorOnJoker) line = line.replace("D6 D2", "D6 DK").replace("H8 DK", "H8 D2");
     for (var code : line.split(" ")) play(round, code);
     return round;
   }
@@ -62,6 +67,14 @@ class TrumpSignalReplayTest {
     assertEquals(1.0, owners.values().stream().mapToDouble(Double::doubleValue).sum(), 1e-9);
     assertTrue(owners.size() > 1);
     assertEquals(facts.locations().possibleHolders(ace), owners.keySet());
+  }
+
+  @Test
+  void sameCardsDoNotImplyTheSameSignalWhenTheRuffWasLow() {
+    var view = replay(true).currentView();
+    var facts = new PlayFacts(view);
+    assertTrue(facts.behavior().bypassedOrdinaryControl(view.context().declarer(), card("DA")));
+    assertTrue(facts.cards().trumps().supportedRuffer(card("DA"), facts).isEmpty());
   }
 
   @Test
