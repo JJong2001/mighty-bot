@@ -11,6 +11,18 @@ import org.junit.jupiter.api.Test;
 
 class CardLocationInferenceTest {
   @Test
+  void jointCapacityProvesAnEntryWithoutAssumingAnyOneCard() {
+    var v = view(1, 0, Trump.NO_TRUMP, 15, "H2 H3 D2 D3 C2 C4 S2 S3 S4 S5",
+        "", new CardFriend(card("DA")), UnrevealedFriend.INSTANCE, List.of(), List.of(p(0, "HJ")));
+    var facts = new PlayFacts(v);
+    var seat = new Seat(2);
+    var unknown = facts.cards().outsideCards();
+    assertTrue(facts.locations().mustHoldAny(seat, unknown));
+    assertFalse(facts.locations().mustHoldAny(seat, List.of(card("HK"))));
+    assertFalse(facts.locations().mustHoldAny(seat, List.of()));
+  }
+
+  @Test
   void openingHonorsSignalUpperRunWithIndependentFriend() {
     for (var trump : List.of(Trump.NO_TRUMP, Trump.CLUB)) {
       for (var friend : List.of(Joker.INSTANCE, card("DA"))) {

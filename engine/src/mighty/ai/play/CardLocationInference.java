@@ -54,6 +54,18 @@ public final class CardLocationInference {
     return space().probability(allowed);
   }
 
+  /** 지정 카드 중 한 장도 받지 않는 배분이 불가능할 때만 확정한다. 묻기도 한 자리다. */
+  public boolean mustHoldAny(Seat seat, Collection<? extends Card> candidates) {
+    if (candidates.isEmpty()) return false;
+    if (view.self().equals(seat)) return !Collections.disjoint(view.hand(), candidates);
+    var d = distribution();
+    int row = d.seats.indexOf(seat);
+    if (!d.valid || row < 0) return false;
+    Map<Card, Integer> without = new HashMap<>();
+    for (Card card : candidates) without.put(card, ~(1 << row));
+    return space().probability(without).orElse(1) == 0;
+  }
+
   private mighty.ai.analysis.DealSpace space() {
     var d = distribution();
     if (space == null) space = new mighty.ai.analysis.DealSpace(d.capacity, d.domains);
