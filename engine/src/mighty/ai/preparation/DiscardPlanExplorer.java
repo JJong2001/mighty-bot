@@ -534,6 +534,23 @@ final class DiscardPlanExplorer {
     return result;
   }
 
+  // 정상 후보가 없어도 주력의 연속 승구를 물패보다 먼저 묻지 않는다.
+  static List<Card> emergencyDiscard(Trump trump, List<Card> seen) {
+    var tops = new HashSet<StandardCard>();
+    for (var suit : Suit.values()) {
+      var line = DiscardLine.analyze(suit, trump, seen, List.of());
+      tops.addAll(line.held().subList(0, line.tops()));
+    }
+    return seen.stream().filter(c -> c instanceof StandardCard && !c.equals(Rules.mighty(trump)))
+        .map(StandardCard.class::cast)
+        .sorted(Comparator.comparing((StandardCard c) -> trump.matches(c.suit()))
+            .thenComparing(tops::contains)
+            .thenComparing(c -> c.rank() == Rank.ACE)
+            .thenComparing(Comparator.comparingInt(StandardCard::points).reversed())
+            .thenComparingInt(c -> c.rank().value()))
+        .limit(3).map(Card.class::cast).toList();
+  }
+
   // 수행 상한을 넘긴 강제 공약에서도 특수 카드를 보존하고 합법적인 준비를 끝낸다.
   private static Candidate emergency(DiscardView view, Bid awarded, List<Card> seen) {
     Bid bid = view.contract();
@@ -547,13 +564,7 @@ final class DiscardPlanExplorer {
     }
     var trump = bid.trump();
     var mighty = Rules.mighty(trump);
-    var buried = seen.stream().filter(c -> c instanceof StandardCard && !c.equals(mighty))
-        .map(StandardCard.class::cast)
-        .sorted(Comparator.comparing((StandardCard c) -> trump.matches(c.suit()))
-            .thenComparing(c -> c.rank() == Rank.ACE)
-            .thenComparing(Comparator.comparingInt(StandardCard::points).reversed())
-            .thenComparingInt(c -> c.rank().value()))
-        .limit(3).map(Card.class::cast).toList();
+    var buried = emergencyDiscard(trump, seen);
     var kept = new ArrayList<>(seen);
     kept.removeAll(buried);
     var lines = Arrays.stream(Suit.values()).map(s -> DiscardLine.analyze(s, trump, kept, buried))
