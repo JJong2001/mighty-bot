@@ -13,6 +13,7 @@ public final class TrumpOwnership {
 
   private final Set<Seat> likelyShort;
   private final View view;
+  private Boolean exposedLooseSide;
   private final CardKnowledge cards;
 
   public TrumpOwnership(View view, CardKnowledge cards) {
@@ -247,14 +248,43 @@ public final class TrumpOwnership {
     }
     adjustForTrumpRounds(weights);
     // 낮은 기루 선출의 반증은 behavioralWeight에서 한 번만 반영합니다.
-    // 비주공에게는 버림패도 미확인이므로 모든 잔여 카드를 특정 자리에 강제로 배정하지 않습니다.
-    double buried = view.privateInfo() instanceof mighty.game.observation.DeclarerInfo ? 0 : 0.3;
+    double buried = burialAllowance();
     double total = weights.values().stream().mapToDouble(Double::doubleValue).sum() + buried;
     if (total == 0) {
       return Map.of();
     }
     weights.replaceAll((seat, w) -> w / total);
     return Map.copyOf(weights);
+  }
+
+  // 버릴 사이드가 모자라 기루까지 묻었다면, 하위 사이드를 손에 남길 이유가 없다.
+  // 정상 운영의 추정에만 사용한다. 합법 배분과 확정 보유 범위는 그대로 둔다.
+  private double burialAllowance() {
+    if (view.privateInfo() instanceof mighty.game.observation.DeclarerInfo) return 0;
+    if (exposedLooseSide == null) {
+      var trump = view.contract().trump();
+      var mighty = Rules.mighty(trump);
+      var declarer = view.context().declarer();
+      List<StandardCard> sides = new ArrayList<>();
+      Map<Suit, Integer> higher = new EnumMap<>(Suit.class);
+      for (var card : view.hand()) {
+        if (card instanceof StandardCard c && !c.equals(mighty)) {
+          higher.merge(c.suit(), c.rank().value(), Math::max);
+        }
+      }
+      var plays = java.util.stream.Stream.concat(
+          view.context().history().stream().flatMap(t -> t.cards().stream()), view.trick().stream());
+      plays.forEach(p -> {
+        if (p.action().card() instanceof StandardCard c && !c.equals(mighty)
+            && !trump.matches(c.suit())) {
+          if (p.seat().equals(declarer)) sides.add(c);
+          else higher.merge(c.suit(), c.rank().value(), Math::max);
+        }
+      });
+      exposedLooseSide = sides.stream()
+          .anyMatch(c -> higher.getOrDefault(c.suit(), 0) > c.rank().value());
+    }
+    return exposedLooseSide ? 0 : 0.3;
   }
 
   private void adjustForTrumpRounds(Map<Seat, Double> weights) {
