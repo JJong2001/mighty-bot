@@ -3,8 +3,11 @@ const fs = require('node:fs');
 const rows = fs.readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n/).slice(1).map(line => {
   const [seed,trick,observer,card,owner,buriedCount,...raw] = line.split(',');
   const p = raw.map(Number);
-  const b = 1 - p.reduce((a,v) => a + v, 0);
-  if (p.length !== 5 || !(b > 0 && b < 1) || !(+owner >= 0 && +owner <= 5)) throw Error(line);
+  const residual = 1 - p.reduce((a,v) => a + v, 0);
+  // Zero burial mass is a valid inference. Ignore only floating-point noise around zero.
+  const b = Math.abs(residual) < 1e-12 ? 0 : residual;
+  if (p.length !== 5 || p.some(v => !(v >= 0 && v <= 1)) || !(b >= 0 && b < 1)
+      || !(+owner >= 0 && +owner <= 5)) throw Error(line);
   const max = Math.max(...p);
   const hit = p[+owner] === max ? 1 / p.filter(v => v === max).length : 0;
   return {seed:+seed,trick:+trick,owner:+owner,buriedCount:+buriedCount,p,b,max,hit};

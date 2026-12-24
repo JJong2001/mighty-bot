@@ -73,7 +73,10 @@ public class TrumpBurialCalibration {
           var facts = new PlayFacts(view);
           for (var card : facts.cards().trumps().outside()) {
             var prob = facts.cards().trumps().ownerProbabilities(card, facts);
-            if (prob.isEmpty() || prob.containsValue(1.0)) continue;
+            // 주공 외에 후보가 없고 묻힘을 할인하지 않으면 추정치도 1이 된다.
+            // 이때 공개 정보로 확정되지 않은 카드까지 평가에서 누락하지 않는다.
+            if (prob.isEmpty() || prob.keySet().stream()
+                .anyMatch(seat -> facts.locations().guaranteedInHand(seat, card))) continue;
             int index = deck.indexOf(card);
             int owner = burial.contains(card) ? 5 : index < 13 ? 0 : 1 + (index - 13) / 10;
             if (owner != 5 && !prob.containsKey(new Seat(owner))) throw new AssertionError(card);
