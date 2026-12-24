@@ -36,3 +36,7 @@
 [HeartContestTest](../../engine/test/mighty/ai/bidding/HeartContestTest.java)는 응수자의 선택을 확인한다. 이후 곱노를 불렀던 사람이 덜노와 홉삽 중 무엇을 할지는 [별도 비교 실험](../../engine/test/mighty/ai/bidding/PendingAuctionComparisonTest.java)이다. 상대 패를 고정한 실험으로 그런 상대를 만날 확률을 추정할 수 없다.
 
 관련 코드 — [RuleBiddingPolicy.java](../../engine/src/mighty/ai/bidding/RuleBiddingPolicy.java), [ContestedSuitAuction.java](../../engine/src/mighty/ai/bidding/ContestedSuitAuction.java), [AuctionContinuation.java](../../engine/src/mighty/ai/bidding/AuctionContinuation.java). [검증 기록](EXPERIMENTS.md)도 함께 본다.
+
+## 위장 비딩의 손실 검증
+
+무경쟁 낙찰과 경쟁 후 정산을 각각 같은 배분으로 비교한다. 두 경우 모두 본래 선언 쪽의 정산 우위가 기존 신뢰 하한을 넘으면 추첨 전에 위장 후보를 제외한다. 두 상황의 손익이 엇갈리면 기존 비교 조건을 적용한다. 이 단계에서 최초 위장 빈도와 상대의 비딩 가능도를 같은 값으로 통합하지 않는다. [가중치 개선 기록](../testing/weight-review/README.md)

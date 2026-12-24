@@ -20,3 +20,9 @@
 13장 단계의 문양 선별 후 필요한 문양만 버림을 탐색한다. 현 공약 유지 가능성, 최저 합법 전환, 노기루 자격과 예고런 경로를 누락하지 않는다. 제외 후보와 채택 후보를 같은 배분에서 다시 비교한다. 준비 단계의 내부 점수가 높다는 사실만으로 실제 수익 우위를 주장하지 않는다.
 
 관련 코드 — [PreparationPlanner.java](../../engine/src/mighty/ai/preparation/PreparationPlanner.java), [PreparedRoundEvaluator.java](../../engine/src/mighty/ai/evaluation/PreparedRoundEvaluator.java), [BridgePreparationPlans.java](../../bot/BridgePreparationPlans.java).
+
+## 기루를 묻어야 하는 조건과 외부 관측
+
+기루 공약에서는 사이드의 연속 탑과 특수카드를 지키면서도 버릴 카드가 세 장에 못 미칠 때만 부족한 장수만큼 기루를 묻을 수 있다. 최종 노기루의 이전 낙찰 문양에는 이 상한을 적용하지 않는다. 다른 자리는 실제 묻기를 모른다. 주공이 보유한 사이드 위의 일반 카드가 다른 자리에 있었음이 드러나면 정상 운영에서 기루를 묻었다는 가정은 보유 추정에서 제외한다. 합법 배분 자체는 지우지 않는다.
+
+단독 묻기의 과거 점수 합산식과 12점 비교 제한은 폐기했다. [후보 보존 검사 및 단독 정책 비교](../testing/weight-review/README.md)를 참고한다.
