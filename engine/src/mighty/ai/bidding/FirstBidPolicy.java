@@ -205,6 +205,12 @@ final class FirstBidPolicy {
         && PairedSettlementComparison.lowerGainBound(genuine, disguised) >= -MAX_DISGUISE_LOSS;
   }
 
+  // 정보 은폐의 이익까지 모의한 두 경로에서 모두 손해인 선택을 빈도 추첨으로 복구하지 않는다.
+  static boolean dominated(List<? extends Number> direct, List<? extends Number> hidden) {
+    return direct.size() >= MIN_PAIRED_DEALS && direct.size() == hidden.size()
+        && PairedSettlementComparison.hasClearGain(hidden, direct);
+  }
+
   static boolean mix(int points, int roll) {
     return roll < disguisePercent(points);
   }

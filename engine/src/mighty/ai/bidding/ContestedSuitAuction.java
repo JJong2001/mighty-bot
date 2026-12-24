@@ -926,12 +926,14 @@ public final class ContestedSuitAuction {
           && alternative.contested().settlement()
               < truth.contested().settlement() - FirstBidPolicy.MAX_DISGUISE_LOSS) return false;
     }
-    return FirstBidPolicy.smallLoss(
-            truths.stream().map(trial -> trial.uncontested().settlement()).toList(),
-            disguised.stream().map(trial -> trial.uncontested().settlement()).toList())
-        && FirstBidPolicy.smallLoss(
-            truths.stream().map(trial -> trial.contested().settlement()).toList(),
-            disguised.stream().map(trial -> trial.contested().settlement()).toList());
+    var directAlone = truths.stream().map(t -> t.uncontested().settlement()).toList();
+    var hiddenAlone = disguised.stream().map(t -> t.uncontested().settlement()).toList();
+    var directContest = truths.stream().map(t -> t.contested().settlement()).toList();
+    var hiddenContest = disguised.stream().map(t -> t.contested().settlement()).toList();
+    return FirstBidPolicy.smallLoss(directAlone, hiddenAlone)
+        && FirstBidPolicy.smallLoss(directContest, hiddenContest)
+        && !(FirstBidPolicy.dominated(directAlone, hiddenAlone)
+            && FirstBidPolicy.dominated(directContest, hiddenContest));
   }
 
   private static void publish(

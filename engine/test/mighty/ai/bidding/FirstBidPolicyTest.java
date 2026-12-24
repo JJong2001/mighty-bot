@@ -108,6 +108,15 @@ class FirstBidPolicyTest {
   }
 
   @Test
+  void disguiseLossMustBeConsistentAcrossPairedDeals() {
+    var direct = List.of(12, 16, -8);
+    assertTrue(FirstBidPolicy.dominated(direct, List.of(11, 15, -9)));
+    assertFalse(FirstBidPolicy.dominated(direct, direct));
+    assertFalse(FirstBidPolicy.dominated(direct, List.of(11, 14, -6)));
+    assertFalse(FirstBidPolicy.dominated(direct, List.of(11, 14)));
+  }
+
+  @Test
   void oneDeterministicRollSetsTheCombinedDisguiseRate() {
     var seeds = new Random(2026);
     int[] counts = new int[3];
