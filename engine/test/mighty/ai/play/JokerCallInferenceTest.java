@@ -101,6 +101,20 @@ class JokerCallInferenceTest {
   }
 
   @Test
+  void actualCallKeepsWaitingSeatAndMightyResponderInThePlan() {
+    var trump = Trump.NO_TRUMP;
+    var history = List.of(opening(trump));
+    var current = calledTrick(trump, true).cards().subList(0, 3);
+    var v = view(0, 2, trump, 16, ownCards(9, history, current), "",
+        new CardFriend(Rules.mighty(trump)), new mighty.game.friend.RevealedFriend(new Seat(3)),
+        history, current);
+    var facts = new PlayFacts(v);
+    assertFalse(facts.joker().normalNoTrumpAssumption());
+    assertTrue(facts.locations().suggestedHolders(Joker.INSTANCE).isEmpty());
+    assertEquals(Set.of(new Seat(1), new Seat(2), new Seat(3)), facts.joker().relativeWeights().keySet());
+  }
+
+  @Test
   void callerWithoutJokerCanIdentifyOnlyMightyResponder() {
     var trump = Trump.HEART;
     var history = List.of(opening(trump), calledTrick(trump, true));

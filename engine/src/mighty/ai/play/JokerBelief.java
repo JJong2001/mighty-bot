@@ -39,8 +39,13 @@ public final class JokerBelief {
     boolean buried =
         view.privateInfo() instanceof mighty.game.observation.DeclarerInfo info
             && info.discardedCards().contains(Joker.INSTANCE);
+    // 실제 총은 외부 조커를 빼는 운영이다. 응답 전까지 뒤 자리도 남겨 둔다.
+    boolean calledByDeclarer = view.context().history().stream()
+        .anyMatch(t -> declarerCalled(view, t.number(), t.cards()))
+        || declarerCalled(view, view.trickNumber(), view.trick());
     normalNoTrumpAssumption =
         view.contract().trump() == mighty.model.Trump.NO_TRUMP
+            && !calledByDeclarer
             && !view.self().equals(view.context().declarer())
             && !view.hand().contains(Joker.INSTANCE)
             && !buried
@@ -76,6 +81,13 @@ public final class JokerBelief {
       }
     }
     weights = Map.copyOf(values);
+  }
+
+  private static boolean declarerCalled(
+      View view, mighty.game.TrickNumber number, List<mighty.game.trick.PublicPlay> plays) {
+    return !plays.isEmpty() && plays.get(0).seat().equals(view.context().declarer())
+        && mighty.game.rule.Rules.conditionsFor(view.contract().trump(), number,
+            plays.get(0).action()).jokerCalled();
   }
 
   /** 보정된 빈도나 확률이 아닌, 공개 증거에 따른 상대적인 보유 가능성 가중치입니다. */

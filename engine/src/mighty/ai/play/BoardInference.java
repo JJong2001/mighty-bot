@@ -54,7 +54,8 @@ public final class BoardInference {
                           HoldingEvidence.INDEPENDENT_FRIEND_OPENING_HONOR,
                           HoldingAssessment.HINT)));
     }
-    if (card.equals(Rules.gun(view.contract().trump()))) {
+    if (card.equals(Rules.gun(view.contract().trump()))
+        && !Rules.conditionsFor(view.contract().trump(), number, lead.action()).jokerCalled()) {
       // 초구도 보유 신호다. 마지막 카드를 제출한 자리에는 남은 조커가 없다.
       hints.add(
           new HoldingHint(
