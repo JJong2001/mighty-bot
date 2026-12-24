@@ -296,7 +296,10 @@ public final class PublicBehaviorInference {
                 && king.suit() == top.suit()
                 && king.rank() == Rank.KING;
         if (top != null
-            && (spent.contains(mighty) || adjacentControl)
+            && (spent.contains(mighty) || adjacentControl
+                || view.contract().trump().matches(conditions.leadSuit())
+                    && view.friendSelection() instanceof CardFriend f
+                    && f.card().equals(mighty))
             && winner.action().card() instanceof StandardCard leading
             && leading.suit() == conditions.leadSuit()
             && Rules.strength(top, conditions)

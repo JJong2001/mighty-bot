@@ -63,4 +63,29 @@ class TrumpSignalReplayTest {
     assertTrue(owners.size() > 1);
     assertEquals(facts.locations().possibleHolders(ace), owners.keySet());
   }
+
+  @Test
+  void bothDefendersRecognizeTheRearRuffAndCanDefeatTheContract() {
+    var round = replay();
+    var ai = new RulePlayPolicy();
+    var view = round.currentView();
+    var facts = new PlayFacts(view);
+    assertEquals(Optional.of(new Seat(3)), facts.cards().trumps().supportedRuffer(card("DA"), facts));
+    assertTrue(facts.cards().trumps().supportedRuffer(card("DT"), facts).isEmpty());
+    assertEquals(card("CK"), ai.choose(view).card());
+    play(round, "CK");
+    assertEquals(card("HQ"), ai.choose(round.currentView()).card());
+    play(round, "HQ");
+    play(round, "DA");
+    play(round, "H7");
+    var context = round.currentView().context();
+    assertEquals(6, IntStream.rangeClosed(1, 3).map(i -> context.captured(new Seat(i))).sum());
+  }
+
+  @Test
+  void keepOneHeartWinnerEvenWhenThePreviousDefenderDidNotSupport() {
+    var round = replay();
+    play(round, "C6");
+    assertEquals(card("HQ"), new RulePlayPolicy().choose(round.currentView()).card());
+  }
 }

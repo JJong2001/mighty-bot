@@ -141,6 +141,31 @@ final class OppositionSupport {
     if (winner.action().card() instanceof StandardCard current && current.suit() == suit) {
       controls.add(current);
     }
+    // 마지막 지원 기회에는 지금 실을 점수와 뒤 야당이 더할 수 있는 점수를 함께 본다.
+    if (facts.cards().trumps().own().isEmpty() && !facts.allyWinning()) {
+      var opportunity = new TrickContinuation(view, facts).alliedTrumpFollowBehind();
+      if (opportunity.isPresent()) {
+        var top = opportunity.get().card();
+        var ruffer = facts.cards().trumps().supportedRuffer(top, facts);
+        int needed = ContractFailurePressure.pointsToDefeat(view, facts) - facts.trickPoints();
+        long allies = facts.remainingSeats().stream().filter(facts.teams()::isAlly).count();
+        if (ruffer.isPresent() && needed > top.points()) {
+          var points = PlaySupport.ordinary(legal, view).stream()
+              .filter(a -> a.card().points() > 0)
+              .filter(a -> needed <= allies + 1 || view.hand().stream()
+                  .anyMatch(other -> other instanceof StandardCard high
+                      && a.card() instanceof StandardCard point && high.suit() == point.suit()
+                      && high.rank().value() > point.rank().value()
+                      && facts.cards().outsideCards(high.suit()).stream()
+                          .noneMatch(c -> c.rank().value() > high.rank().value())))
+              .min(Comparator.comparingInt(a -> ((StandardCard) a.card()).rank().value()));
+          if (points.isPresent()) {
+            return Optional.of(new PlayDecision(points.get(),
+                "주공의 조커 사용과 뒤 야당의 연결 기루 간을 근거로 공약 실패에 필요한 점수를 지원합니다.", true));
+          }
+        }
+      }
+    }
     var inferred = controls.stream()
         .filter(c -> facts.behavior().declarerPassedTrumpHonor(c)
             || c.rank() == Rank.ACE && facts.behavior().trumpAceBypassedAgainstKing())

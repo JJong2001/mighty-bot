@@ -246,7 +246,9 @@ public final class TrumpOwnership {
       double weight = likelyShort(seat) ? 0.08 : seat.equals(view.context().declarer()) ? 2.0 : 1.0;
       weights.put(seat, weight * facts.locations().behavioralWeight(seat, card));
     }
-    adjustForTrumpRounds(weights);
+    if (!facts.behavior().bypassedOrdinaryControl(view.context().declarer(), card)) {
+      adjustForTrumpRounds(weights);
+    }
     // 낮은 기루 선출의 반증은 behavioralWeight에서 한 번만 반영합니다.
     double buried = burialAllowance();
     double total = weights.values().stream().mapToDouble(Double::doubleValue).sum() + buried;
@@ -288,42 +290,70 @@ public final class TrumpOwnership {
   }
 
   private void adjustForTrumpRounds(Map<Seat, Double> weights) {
-    long rounds =
-        view.context().history().stream()
-            .filter(
-                t ->
-                    view.contract()
-                        .trump()
-                        .matches(
-                            Rules.conditionsFor(
-                                    view.contract().trump(), t.number(), t.cards().get(0).action())
-                                .leadSuit()))
-            .count();
-    boolean seekingLoss =
-        view.context().history().stream()
-                .anyMatch(
-                    t ->
-                        t.leader().equals(view.context().declarer())
-                            && !view.contract()
-                                .trump()
-                                .matches(
-                                    Rules.conditionsFor(
-                                            view.contract().trump(),
-                                            t.number(),
-                                            t.cards().get(0).action())
-                                        .leadSuit()))
-            || view.trick().stream()
-                .anyMatch(
-                    p ->
-                        p.seat().equals(view.context().declarer())
-                            && p.action().card() instanceof StandardCard c
-                            && !view.contract().trump().matches(c.suit())
-                            && !c.equals(Rules.mighty(view.contract().trump())));
-    if (rounds >= 2 && seekingLoss) {
-      // 순회 뒤 사이드를 냈다는 이유만으로 여러 자리에 남은 상위까지 주공에게 몰지 않습니다.
-      boolean onlyDeclarer = weights.keySet().stream().allMatch(view.context().declarer()::equals);
-      weights.computeIfPresent(view.context().declarer(), (seat, w) -> w * (onlyDeclarer ? 12 : 2));
+    int rounds = 0;
+    var trump = view.contract().trump();
+    for (var trick : view.context().history()) {
+      var first = trick.cards().get(0);
+      if (trump.matches(Rules.conditionsFor(trump, trick.number(), first.action()).leadSuit())) {
+        rounds++;
+      } else if (rounds >= 2 && first.seat().equals(view.context().declarer())) {
+        reinforceDeclarer(weights);
+        return;
+      }
     }
+    if (rounds >= 2 && !view.trick().isEmpty()) {
+      var lead = view.trick().get(0);
+      if (lead.seat().equals(view.context().declarer())
+          && !trump.matches(Rules.conditionsFor(trump, view.trickNumber(), lead.action()).leadSuit())) {
+        reinforceDeclarer(weights);
+      }
+    }
+  }
+
+  private void reinforceDeclarer(Map<Seat, Double> weights) {
+    var declarer = view.context().declarer();
+    // 직접 지나친 상위를 일반적인 순회 근거로 다시 주공에게 몰지 않는다.
+    boolean onlyDeclarer = weights.keySet().stream().allMatch(declarer::equals);
+    weights.computeIfPresent(declarer, (seat, w) -> w * (onlyDeclarer ? 12 : 2));
+  }
+
+  /**
+   * 주공이 조커로 건너뛴 탑과 야당의 차상위 간을 교차 확인한다.
+   * 더 낮은 점수 기루까지 함께 남아야 연결 상위를 보존하는 간과 구별할 수 있다.
+   */
+  public Optional<Seat> supportedRuffer(StandardCard top, PlayFacts facts) {
+    var declarer = view.context().declarer();
+    var trump = view.contract().trump();
+    if (!trump.matches(top.suit()) || !facts.behavior().bypassedOrdinaryControl(declarer, top)
+        || !view.publicCardHistory().hasBeenPlayed(Rules.mighty(trump))) return Optional.empty();
+    Set<Card> spent = new HashSet<>();
+    for (var trick : view.context().history()) {
+      var seat = trick.winner();
+      var winning = trick.cards().stream().filter(p -> p.seat().equals(seat))
+          .findFirst().orElseThrow().action().card();
+      if (winning instanceof StandardCard cut && cut.suit() == top.suit()
+          && cut.points() > 0 && cut.rank().value() < top.rank().value()
+          && spent.contains(Joker.INSTANCE) && spent.contains(Rules.mighty(trump))
+          && !trump.matches(Rules.conditionsFor(trump, trick.number(),
+              trick.cards().get(0).action()).leadSuit())
+          && facts.remainingSeats().contains(seat) && facts.teams().isAlly(seat)
+          && facts.locations().possibleHolders(top).contains(seat)) {
+        var remaining = Arrays.stream(Rank.values())
+            .map(rank -> new StandardCard(top.suit(), rank))
+            .filter(c -> !spent.contains(c) && c.points() > 0)
+            .sorted(Comparator.comparingInt((StandardCard c) -> c.rank().value()).reversed())
+            .toList();
+        if (remaining.size() >= 3 && remaining.get(0).equals(top) && remaining.get(1).equals(cut)) {
+          var lower = remaining.get(2);
+          if (outside().contains(lower)
+              && facts.locations().jointOwnership(Map.of(top, seat, lower, declarer)).orElse(0) > 0) {
+            return Optional.of(seat);
+          }
+        }
+      }
+      trick.cards().forEach(p -> spent.add(p.action().card()));
+    }
+    return Optional.empty();
   }
 
   public double expectedCount(Seat seat, PlayFacts facts) {
