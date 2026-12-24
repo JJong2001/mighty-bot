@@ -104,15 +104,14 @@ final class ContractFailurePressure {
 
   private static boolean pointsBackedByOpposition(View view, PlayFacts facts, Seat seat) {
     int current = Rules.strength(facts.currentWinner().orElseThrow().action().card(), facts.conditions());
-    double expected = facts.cards().trumps().outside().stream()
+    var winningPoints = facts.cards().trumps().outside().stream()
         .filter(card -> card.points() > 0 && Rules.strength(card, facts.conditions()) > current)
         .filter(card -> !facts.cards().isDesignatedFriendCard(card)
             && !card.equals(Rules.mighty(view.contract().trump())))
         .filter(card -> facts.locations().possibleHolders(card).stream().allMatch(facts.teams()::isAlly))
-        .mapToDouble(card -> facts.cards().trumps().ownerProbabilities(card, facts).getOrDefault(seat, 0.0))
-        .sum();
-    // 확률을 곱하지 않습니다. 공개 무문양의 뒤 동료에게 승리 가능한 점수 기루 한 장분의 보유 근거가 있어야 합니다.
-    return expected >= 1;
+        .toList();
+    // 보유 기대 장수가 한 장 이상이어도 모두 다른 자리나 묻기에 있을 수 있다.
+    return facts.locations().mustHoldAny(seat, winningPoints);
   }
 
   static Optional<PlayDecision> follow(View view, PlayFacts facts, List<Action> legal) {
