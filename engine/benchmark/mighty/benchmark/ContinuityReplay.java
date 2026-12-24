@@ -27,6 +27,12 @@ public final class ContinuityReplay {
         (mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0, (mask & 16) != 0));
     var cases = args.length > 3 && args[3].equals("timing") ? timing() : args.length > 3 && args[3].equals("variants")
         ? variants() : List.of(new Case("2", 2, BASE, KITTY), new Case("5", 5, BASE, KITTY));
+    boolean audit = args.length > 3 && args[3].equals("audit");
+    if (audit && mask != 0) throw new IllegalArgumentException("audit requires baseline mask 0");
+    boolean holdout = audit && args.length > 4 && args[4].equals("holdout");
+    if (audit) cases = Stream.of(cases, variants(), timing()).flatMap(List::stream).toList();
+    if (holdout) cases = cases.stream().filter(c -> Set.of("beforeGunBuried", "short",
+        "safe", "sixHearts", "diamonds", "liveGun", "twoWater", "revealed").contains(c.id())).toList();
     for (var example : cases) {
       int stage = example.stage();
       for (int seed = first; seed < end; seed++) {
@@ -65,6 +71,38 @@ public final class ContinuityReplay {
             + (stage == 4 ? " HA H2 H7 H8 H9 HK H3 D2 D3 D4" : "")
             + (stage == 5 ? " HA H2 H6 H7 H10 HK H3 D2 D3 D4" : "");
         for(String code:prefix.split(" ")) round.play(new PublicPlay(round.currentView().self(), ActionConverter.decode(code)));
+        if (audit) {
+          var cache = new HashMap<List<mighty.game.action.Action>, mighty.game.action.Action>();
+          var chips = new HashMap<Seat,Integer>();
+          seats.forEach(seat -> chips.put(seat,40));
+          for (int bits = 0; bits <= 31; bits++) {
+            if (holdout && (bits & ~24) != 0) continue;
+            if (Integer.bitCount(bits)>2 && bits!=31) continue;
+            var p = new RulePlayPolicy(true, new mighty.ai.play.declarer.NoTrumpTrial(
+                (bits&1)!=0,(bits&2)!=0,(bits&4)!=0,(bits&8)!=0,(bits&16)!=0));
+            var game = RoundState.start(order, new BiddingResult(me, new Bid(17, Trump.NO_TRUMP)), hands, kitty);
+            game.takeKitty(me);
+            game.discard(me,kitty);
+            game.chooseFriend(me,SpecialFriend.FIRST_TRICK);
+            for(String code:prefix.split(" ")) game.play(new PublicPlay(game.currentView().self(), ActionConverter.decode(code)));
+            var played = new ArrayList<mighty.game.action.Action>();
+            var leads = new StringJoiner("-");
+            while (game.result().isEmpty()) {
+              var v = game.currentView();
+              // Only declarer logic uses these switches. Reuse other seats only on identical prefixes.
+              var a = v.self().equals(me) ? p.choose(v)
+                  : cache.computeIfAbsent(List.copyOf(played), ignored -> policy.choose(v));
+              if (v.self().equals(me)) leads.add(a instanceof mighty.game.action.JokerLead j
+                  ? "JK"+j.declaredSuit() : a.card().toCode()+(a instanceof mighty.game.action.StandardPlay st && st.call() ? "!" : ""));
+              played.add(a);
+              game.play(new PublicPlay(v.self(),a));
+            }
+            var res=game.result().orElseThrow();
+            int actual=mighty.game.round.RoundSettlement.settle(res,false,chips,0,new Random(seed)).net(me);
+            System.out.println(example.id()+","+seed+","+bits+","+res.teamPoints()+","+actual+","+leads);
+          }
+          continue;
+        }
         var path = new StringJoiner("-");
         long start=System.nanoTime();
         while(round.result().isEmpty()) {
