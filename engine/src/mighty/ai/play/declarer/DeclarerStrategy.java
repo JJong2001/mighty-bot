@@ -58,6 +58,7 @@ public final class DeclarerStrategy implements RoleStrategy {
     PlayDecision planned = view.trick().isEmpty()
         ? DeclarerLeadStrategy.choose(position)
         : DeclarerFollowStrategy.choose(position);
-    return NoTrumpJokerExposure.avoidCall(position, planned);
+    var safe = NoTrumpJokerExposure.avoidCall(position, planned);
+    return NoTrumpLossTiming.cashBeforeLastWater(position, safe).orElse(safe);
   }
 }

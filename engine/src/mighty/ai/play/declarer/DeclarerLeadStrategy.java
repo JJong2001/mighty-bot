@@ -230,8 +230,6 @@ final class DeclarerLeadStrategy {
               view, position.facts(), position.legal(), sweep.get())
           .orElseGet(sweep::get);
     }
-    var finish = NoTrumpLossTiming.cashBeforeLastWater(position);
-    if (finish.isPresent()) return finish.get();
     var earlyLoss = NoTrumpOperations.shedBeforeOppositionDiscards(position);
     if (earlyLoss.isPresent()) {
       return earlyLoss.get();
