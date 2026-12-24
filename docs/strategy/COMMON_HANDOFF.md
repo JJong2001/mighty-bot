@@ -1,5 +1,7 @@
 # 공통판 인수인계 · 1~3차 검수와 후속 개선
 
+[a9e8f81 이후 풀노 운영·추론 검증과 동료 검토 요청](../testing/weight-review/CONTINUATION.md)에 제한 후보 순서 검사, 공개 배분 검증, 수순별 변경과 재현 방법을 정리했다.
+
 [76fbeeb 이후 가중치·묻기 개선과 회귀 결과](../testing/weight-review/README.md)에서 변경된 판단과 남은 수치, 같은 배분 비교를 확인한다. 아래 본문은 이전 검수 당시 기록이다.
 
 2026-12-23 · `codex/strategy-evidence-4266031` · [인수 기준 62a568a부터 4559dde까지 19개 커밋](https://github.com/JJong2001/mighty-bot/compare/62a568a...4559dde)
