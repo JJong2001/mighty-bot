@@ -23,6 +23,8 @@ final class FriendFollowStrategy {
   static PlayDecision choose(View view, PlayFacts facts, List<Action> legal) {
     var jokerResponse = answerJokerRequest(view, facts, legal);
     if (jokerResponse.isPresent()) return jokerResponse.get();
+    var cover = FriendPointSupport.keepLastCover(view, facts, legal);
+    if (cover.isPresent()) return cover.get();
     var preserved = NoTrumpReturn.preservePromotedTop(view, facts, legal);
     if (preserved.isPresent()) {
       return preserved.get();

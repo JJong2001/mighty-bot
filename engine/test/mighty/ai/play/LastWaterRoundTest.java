@@ -39,6 +39,23 @@ class LastWaterRoundTest {
   }
 
   @Test
+  void jokerLeadLeavesPartnerAnEntryForTheLastTrick() {
+    var round = start();
+    for (int i = 0; i < 50; i++) {
+      var view = round.currentView();
+      var decision = policy.recommend(view);
+      if (i == 41) {
+        assertEquals(new Seat(1), view.self());
+        assertEquals(CardParser.parse("S2"), decision.action().card());
+        assertEquals(decision.action(), policy.chooseForContractTrial(view));
+        assertTrue(decision.reason().contains("마지막 구"));
+      }
+      round.play(new PublicPlay(view.self(), decision.action()));
+    }
+    assertEquals(20, round.result().orElseThrow().teamPoints());
+  }
+
+  @Test
   void afterSpendingBothSpecialsCashWinnersBeforeLastWater() {
     var round = start();
     for (int i = 0; i < 40; i++) {
