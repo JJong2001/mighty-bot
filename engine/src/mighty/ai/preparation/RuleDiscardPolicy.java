@@ -32,9 +32,9 @@ public final class RuleDiscardPolicy implements DiscardPolicy {
 
   private List<List<Card>> select(DiscardView view, List<DiscardCandidate> ranked, int limit) {
     // 같은 저공약의 별도 운영이 가능한 경우에만 받침과 개발패를 보존합니다.
-    if (mighty.ai.planning.TumbleNoTrumpPlan.find(
-            mighty.ai.bidding.BiddingHand.from(view.hand()), List.of(), view.contract())
-        .isPresent()) {
+    var tumble = mighty.ai.planning.TumbleNoTrumpPlan.find(
+        mighty.ai.bidding.BiddingHand.from(view.hand()), List.of(), view.contract());
+    if (tumble.isPresent()) {
       var preserving =
           ranked.stream()
               .filter(
@@ -49,7 +49,13 @@ public final class RuleDiscardPolicy implements DiscardPolicy {
                   })
               .toList();
       if (!preserving.isEmpty()) {
-        return preserving.stream().limit(limit).map(DiscardCandidate::cards).toList();
+        // 같은 호출을 유지할 수 있으면 프렌드 A 아래로 돌릴 받침을 먼저 남긴다.
+        var primary = tumble.get().friend().suit();
+        return preserving.stream()
+            .sorted(Comparator.comparingLong(candidate -> candidate.cards().stream()
+                .filter(c -> c instanceof mighty.model.StandardCard card && card.suit() == primary)
+                .count()))
+            .limit(limit).map(DiscardCandidate::cards).toList();
       }
     }
     // 전체 열거에서는 시뮬레이션을 생략했던 기존 탐색 범위를 유지합니다.

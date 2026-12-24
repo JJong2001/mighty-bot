@@ -28,7 +28,7 @@ final class DiscardCandidateComparison {
       boolean developsInstead =
           other.topCards() < base.topCards()
               && other.development() > base.development()
-              && base.score() - other.score() <= RetainedHandEvaluator.TOP_RUN_VALUE;
+              && other.topCards() + other.development() >= base.topCards();
       if (!preservesTops && !developsInstead) {
         continue;
       }

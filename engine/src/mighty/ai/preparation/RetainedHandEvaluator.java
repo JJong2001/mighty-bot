@@ -19,9 +19,6 @@ import mighty.model.*;
 /** 남길 패의 기루 장수, 사이드 회수와 상위 연결을 평가합니다. 묻는 점수는 부차적입니다. */
 public final class RetainedHandEvaluator {
 
-  static final int TOP_RUN_VALUE = 12;
-  private static final int NO_TRUMP_GUN_VALUE = 16;
-
   /** 동점에서는 프렌드가 버림패를 몰라도 알아볼 수 있는 일반 탑을 남깁니다. */
   public int visibleTopCount(List<Card> kept, Trump trump) {
     int count = 0;
@@ -39,12 +36,9 @@ public final class RetainedHandEvaluator {
     return count;
   }
 
-  public double score(List<Card> kept, List<Card> discarded, Trump trump) {
-    return assess(kept, discarded, trump).score();
-  }
-
   record Assessment(
-      double score,
+      int entries, int voids, int exposedPoints, int buriedPoints, boolean keepsGun,
+      int protectedPoints, int primaryLength, int longSide, boolean controlsGun,
       int topCards,
       int development,
       int trumps,
@@ -56,7 +50,7 @@ public final class RetainedHandEvaluator {
       return trumps == other.trumps
           && mighty == other.mighty
           && joker == other.joker
-          && hasNoTrumpPlan == other.hasNoTrumpPlan;
+          && hasNoTrumpPlan == other.hasNoTrumpPlan && controlsGun == other.controlsGun;
     }
   }
 
@@ -77,62 +71,37 @@ public final class RetainedHandEvaluator {
     boolean hasNoTrumpPlan = noTrump.filter(NoTrumpPlan::available).isPresent();
     int topCards = 0;
     int development = 0;
-    double score = (mighty ? 1000 : 0) + (joker ? 900 : 0) + trumps * 30;
-    if (trump == Trump.NO_TRUMP) {
-      // 주력의 현재 탑과 운영으로 살릴 수 있는 나머지 장수의 값을 구분합니다.
-      int mainRun = controls.values().stream().mapToInt(HoldingControl::topRun).max().orElse(0);
-      score += mainRun * 20;
-      if (hasNoTrumpPlan && noTrump.orElseThrow().jokerBreaks() <= 1) {
-        var primary = controls.get(noTrump.orElseThrow().primary());
-        score += primary.topRun() > 0 ? (primary.length() - primary.topRun()) * 6 : 0;
-      }
-      // 노기루 후보의 버리기 자체도 같은 운영 가능성 검사를 통과해야 합니다.
-      if (hasNoTrumpPlan) {
-        score += 120;
-      }
+    int entries = 0, voids = 0, exposed = 0, protectedPoints = 0, longSide = 0;
+    int primaryLength = 0;
+    if (hasNoTrumpPlan) {
+      var primary = controls.get(noTrump.orElseThrow().primary());
+      int mainRun = primary.topRun();
+      if (mainRun > 0 && noTrump.orElseThrow().jokerBreaks() <= 1) primaryLength = primary.length();
     }
     for (Suit suit : Suit.values()) {
       var holding = hand.ordinaryHolding(suit, trump);
       var control = controls.get(suit);
       int run = control.topRun();
       topCards += run;
-      score += run * TOP_RUN_VALUE;
-      if (trump.matches(suit)) {
-        score += holding.ranks().stream().filter(r -> r.value() >= Rank.TEN.value()).count() * 3;
-        continue;
-      }
-      // 외부 상위를 빼고도 남는 카드가 있어야 부기루 길이에 개발 가치를 준다.
-      // 이미 탑인 문양은 아래의 회수·연결 평가에서 계산한다.
-      if (trump != Trump.NO_TRUMP && run == 0 && control.possibleWinners() > 0) {
-        score += holding.size() * (holding.size() - 1) * 2;
-      }
-      // 사이드 탑카의 선 회수는 막힌 문양의 예상 승리보다 먼저 평가합니다.
+      if (trump.matches(suit)) continue;
       if (run > 0) {
-        score += 24;
-        score += supportedPoints(holding.ranks(), discarded, trump, suit, run) * 2;
-      }
-      if (run == 0 && control.blockers() > 0) {
-        long points =
-            holding.ranks().stream().filter(rank -> rank.value() >= Rank.TEN.value()).count();
-        long cover = holding.size() - points;
-        // 막힌 점수만 남기면 상대 상위에 강제로 따라내게 됩니다.
-        score -= Math.min(points, Math.max(0, control.blockers() - cover)) * 10;
-        if (trump != Trump.NO_TRUMP
-            && points > 0
-            && cover >= control.blockers()
-            && control.blockers() <= 2) {
-          // 상대 상위를 따를 물패가 있으면 사이드 점수 보호를 평가합니다. 승리 장수로 세지는 않습니다.
-          score += 6;
+        entries++;
+        if (hasNoTrumpPlan && run < holding.size()) primaryLength = Math.max(primaryLength, holding.size());
+        protectedPoints += supportedPoints(holding.ranks(), discarded, trump, suit, run);
+      } else if (holding.size() > 0) {
+        int points = (int) holding.ranks().stream().filter(r -> r.value() >= Rank.TEN.value()).count();
+        int cover = holding.size() - points;
+        if (trump != Trump.NO_TRUMP && cover >= control.blockers()) {
+          // 상대 상위를 모두 따라낸 뒤 남는 단독 점수는 승격할 수 있다.
+          protectedPoints += Math.min(points, control.connected());
         }
-      }
-      int water = holding.size() - run;
-      boolean primaryRun =
-          noTrump.filter(plan -> plan.available() && plan.primary() == suit).isPresent();
-      if (!primaryRun) {
-        score -= water * 3;
-      }
-      if (holding.size() == 0 && trump != Trump.NO_TRUMP) {
-        score += 15;
+        exposed += Math.min(points, Math.max(0, control.blockers() - cover));
+        if (trump != Trump.NO_TRUMP && control.possibleWinners() > 1) {
+          // 한 번 승격한 뒤에도 돌릴 카드가 남는 부기루만 간 기회보다 우선한다.
+          longSide = Math.max(longSide, control.possibleWinners());
+        }
+      } else if (trump != Trump.NO_TRUMP) {
+        voids++;
       }
       if (run == 0 && control.blockers() > 0 && control.connected() >= 2) {
         boolean sideEntry =
@@ -159,29 +128,19 @@ public final class RetainedHandEvaluator {
         int removalOptions = (joker ? 1 : 0) + (friendRemovesBlocker ? 1 : 0);
         if (sideEntry && control.blockers() <= removalOptions) {
           development += control.connected();
-          score += control.connected() * 6;
         }
       }
     }
     // 총은 노기루 조커 처리 경로이며, 단순 비점수 물패로 버리지 않습니다.
     var gun = Rules.gun(trump);
-    boolean keepsGun = hand.contains(gun);
-    if (keepsGun) {
-      score += trump == Trump.NO_TRUMP ? NO_TRUMP_GUN_VALUE : 1;
-    }
-    // 조커를 총으로 빼면서 클럽 A 프렌드에게 선을 주면 남겨 둔 K가 탑이 됩니다.
-    if (trump == Trump.NO_TRUMP
-        && !joker
-        && discarded.contains(new StandardCard(gun.suit(), Rank.KING))
-        && !discarded.contains(Joker.INSTANCE)
-        && (keepsGun || discarded.contains(gun))) {
-      var ace = new StandardCard(gun.suit(), Rank.ACE);
-      if (!hand.contains(ace) && !discarded.contains(ace)) {
-        score -= NO_TRUMP_GUN_VALUE;
-      }
-    }
+    var ace = new StandardCard(gun.suit(), Rank.ACE);
+    boolean losesPromotedKing = discarded.contains(new StandardCard(gun.suit(), Rank.KING))
+        && !hand.contains(ace) && !discarded.contains(ace);
+    boolean controlsGun = trump != Trump.NO_TRUMP || joker
+        || hand.contains(gun) && !losesPromotedKing;
     return new Assessment(
-        score + discarded.stream().mapToInt(Card::points).sum(),
+        entries, voids, exposed, discarded.stream().mapToInt(Card::points).sum(),
+        hand.contains(gun), protectedPoints, primaryLength, longSide, controlsGun,
         topCards,
         development,
         trumps,
@@ -190,7 +149,7 @@ public final class RetainedHandEvaluator {
         hasNoTrumpPlan);
   }
 
-  // 회수 수단이 전혀 없는 후보에서만 기존 조커콜 보존 점수보다 보존 여부를 먼저 비교합니다.
+  // 회수 수단이 전혀 없는 후보에서만 조커콜 보존 여부를 비교합니다.
   static boolean losesJokerControl(FriendView view, FriendSelection friend) {
     return view.discardedCards().contains(Rules.gun(view.contract().trump()))
         && !view.hand().contains(Joker.INSTANCE)

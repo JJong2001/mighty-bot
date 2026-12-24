@@ -28,7 +28,22 @@ final class DiscardCandidates {
     java.util.logging.Logger.getLogger("mighty.ai.contract").fine(
         () -> "DISCARD rankings=" + view.contract() + " combinations=" + candidates.size());
     candidates.sort(
-        Comparator.comparingDouble((DiscardCandidate candidate) -> candidate.assessment().score())
+        Comparator.comparing(DiscardCandidate::assessment,
+            Comparator.comparing(RetainedHandEvaluator.Assessment::mighty)
+                .thenComparing(RetainedHandEvaluator.Assessment::joker)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::trumps)
+                .thenComparing(RetainedHandEvaluator.Assessment::hasNoTrumpPlan)
+                .thenComparing(RetainedHandEvaluator.Assessment::controlsGun)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::topCards)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::entries)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::primaryLength)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::development)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::longSide)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::voids)
+                .thenComparingInt(a -> -a.exposedPoints())
+                .thenComparingInt(RetainedHandEvaluator.Assessment::protectedPoints)
+                .thenComparingInt(RetainedHandEvaluator.Assessment::buriedPoints)
+                .thenComparing(RetainedHandEvaluator.Assessment::keepsGun))
             .thenComparingInt(DiscardCandidate::visibleTops)
             .reversed());
     return candidates;
