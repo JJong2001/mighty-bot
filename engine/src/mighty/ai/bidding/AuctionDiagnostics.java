@@ -13,7 +13,7 @@ final class AuctionDiagnostics {
 
   enum Counter {
     BASE_CANDIDATES, EXTRA_CANDIDATES, DRAWS, ACCEPTED, REACTION_CALLS,
-    ROUNDS, REUSED, BASE_PAIRS, EXTRA_PAIRS
+    ROUNDS, REUSED, BASE_PAIRS, EXTRA_PAIRS, UNSUPPORTED_DEAL, SAMPLED_OUT
   }
 
   enum Phase {DRAW, REACTION, BEFORE_KITTY, DISCARD, FRIEND, PLAY}
@@ -90,6 +90,13 @@ final class AuctionDiagnostics {
 
   static AuctionDiagnostics active() {
     return ACTIVE.get();
+  }
+
+  // 불가능하다고 본 배분과 가능하지만 추출되지 않은 배분을 구분한다.
+  static boolean acceptsDeal(double likelihood, double draw) {
+    if (draw < likelihood) return true;
+    count(likelihood > 0 ? Counter.SAMPLED_OUT : Counter.UNSUPPORTED_DEAL, 1);
+    return false;
   }
 
   static void count(Counter counter, int value) {

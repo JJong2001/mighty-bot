@@ -14,6 +14,21 @@ import org.junit.jupiter.api.Test;
 
 class AuctionDiagnosticsTest {
   @Test
+  void separatesUnsupportedDealsFromSamplingWithoutChangingTheBoundary() {
+    var trace = new AuctionDiagnostics();
+    AuctionDiagnostics.enter(trace);
+    try {
+      assertFalse(AuctionDiagnostics.acceptsDeal(0, 0));
+      assertFalse(AuctionDiagnostics.acceptsDeal(.25, .25));
+      assertTrue(AuctionDiagnostics.acceptsDeal(.25, .24));
+      assertEquals(1, trace.counts.get(AuctionDiagnostics.Counter.UNSUPPORTED_DEAL.ordinal()));
+      assertEquals(1, trace.counts.get(AuctionDiagnostics.Counter.SAMPLED_OUT.ordinal()));
+    } finally {
+      AuctionDiagnostics.exit();
+    }
+  }
+
+  @Test
   void independentDealsSharePublicLedgerAndTraceButNotTheCallerThread() throws Exception {
     var self = new Seat(0);
     var table = new ChipEvaluation.Table(List.of(self), Map.of(self, 27), 3);

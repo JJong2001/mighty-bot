@@ -301,7 +301,7 @@ public final class ContestedSuitAuction {
       Collections.shuffle(pool, random);
       var sampledRival = BiddingHand.from(pool.subList(0, 10));
       double likelihood = recoveryRivalLikelihood(sampledRival, rivalBid, observed);
-      if (random.nextDouble() >= likelihood) continue;
+      if (!AuctionDiagnostics.acceptsDeal(likelihood, random.nextDouble())) continue;
       var hands = dealHands(seats, view.self(), view.hand(), standing.seat(), pool);
       var kitty = List.copyOf(pool.subList(40, 43));
       AuctionDiagnostics.count(AuctionDiagnostics.Counter.ACCEPTED, 1);
@@ -627,7 +627,7 @@ public final class ContestedSuitAuction {
       }
       AuctionDiagnostics.end(AuctionDiagnostics.Phase.DRAW, drawStart);
       // 입찰 확률로 채택한 배분만 끝까지 플레이하므로 정산에 같은 확률을 다시 곱하지 않습니다.
-      if (random.nextDouble() >= likelihood) {
+      if (!AuctionDiagnostics.acceptsDeal(likelihood, random.nextDouble())) {
         continue;
       }
       var hands = dealHands(seats, view.self(), view.hand(), rival, pool);
