@@ -13,11 +13,13 @@ import mighty.model.*;
 /** Frozen plays, paired rescoring against the 0.3 baseline at fc68726. */
 public class TrumpBurialCalibration {
   public static void main(String[] args) {
+    boolean replay = Arrays.asList(args).contains("replay");
     boolean paired = Arrays.asList(args).contains("paired");
     if (paired && Arrays.stream(TrumpOwnership.class.getDeclaredMethods())
         .noneMatch(field -> field.getName().equals("auditBurialWeight")))
       throw new IllegalStateException("Compile the audit-only copy of TrumpOwnership first");
-    if (paired) System.out.println("seed,weight,points,net,line");
+    if (replay) System.out.println("seed,burial,points,net,line");
+    else if (paired) System.out.println("seed,weight,points,net,line");
     else System.out.println("seed,trick,observer,card,owner,buriedCount,p0,p1,p2,p3,p4");
     for (int i = 0; i < Integer.parseInt(args[0]); i++) {
       boolean stress = Arrays.asList(args).contains("stress");
@@ -36,14 +38,14 @@ public class TrumpBurialCalibration {
       round.discard(me, burial);
       var friend = new RuleFriendPolicy().choose(round.friendView(me));
       round.chooseFriend(me, friend);
-      if (paired) {
-        for (String weight : List.of("0.3", "0.05")) {
+      if (paired || replay) {
+        for (String weight : replay ? List.of("default") : List.of("0.3", "0.05")) {
           var copy = PreparedRoundEvaluator.createRound(deck.subList(0, 10), round.contract(),
               deck.subList(10, 13), deck.subList(13, 53));
           copy.takeKitty(me);
           copy.discard(me, burial);
           copy.chooseFriend(me, friend);
-          System.setProperty("audit.burial", weight);
+          if (paired) System.setProperty("audit.burial", weight);
           try {
             var play = new RulePlayPolicy();
             var line = new StringJoiner("-");
@@ -55,9 +57,10 @@ public class TrumpBurialCalibration {
             }
             var result = copy.result().orElseThrow();
             var net = mighty.game.round.RoundSettlement.nominal(result, false);
-            System.out.println(seed + "," + weight + "," + result.teamPoints() + "," + net.get(me) + "," + line);
+            String label = replay ? String.join("-", burial.stream().map(Card::toCode).sorted().toList()) : weight;
+            System.out.println(seed + "," + label + "," + result.teamPoints() + "," + net.get(me) + "," + line);
           } finally {
-            System.clearProperty("audit.burial");
+            if (paired) System.clearProperty("audit.burial");
           }
         }
         continue;
