@@ -33,6 +33,25 @@ final class NoTrumpLossTiming {
     return ownMighty && trick <= 7 ? 2 : 1;
   }
 
+  /** 주력을 정리한 뒤 독립 회수가 없으면 마지막 물패보다 확정 승구를 먼저 쓴다. */
+  static Optional<PlayDecision> cashBeforeLastWater(DeclarerPosition position) {
+    var view = position.view();
+    if (view.contract().trump() != Trump.NO_TRUMP || !view.trick().isEmpty()
+        || !(view.context().friendStatus() instanceof RevealedFriend)
+        || view.hand().size() < 2) return Optional.empty();
+    var facts = position.facts();
+    var ordinary = position.ordinary();
+    // 조커 기한과 특수카드 운영은 해당 정책에서 처리한다.
+    if (ordinary.size() != view.hand().size()) return Optional.empty();
+    var loose = ordinary.stream().filter(a -> !facts.isMasterLead(a)).toList();
+    if (loose.size() != 1 || loose.get(0).card().points() != 0
+        || independentReturns(view, facts, Set.of(loose.get(0).card())) != 0) return Optional.empty();
+    return ordinary.stream().filter(facts::isMasterLead)
+        .max(java.util.Comparator.comparingInt(a -> a.card().points()))
+        .map(a -> new PlayDecision(a,
+            "독립 회수가 없어 확정 승구를 먼저 쓰고 유일한 물패는 마지막에 남깁니다.", true));
+  }
+
   static Optional<PlayDecision> beforeReveal(DeclarerPosition position) {
     var view = position.view();
     var facts = position.facts();
