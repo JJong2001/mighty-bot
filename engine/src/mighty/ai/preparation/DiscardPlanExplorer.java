@@ -977,6 +977,22 @@ final class DiscardPlanExplorer {
       return view.hand().stream().filter(c -> c instanceof StandardCard s && s.suit() == suit).count();
     }
 
+    // 이미 받은 풀노에서만 비교한다. 지정 A로 한 문양을 완성한 뒤 남는
+    // 비점수 한 장은 마지막 승리 가능성이지 확정 승구가 아니다.
+    private boolean canTrialLastWater(Route route, Suit side, Bid bid, int losses) {
+      if (route != Route.CALL_TOP || side == null || !nt || !bid.equals(view.contract())
+          || bid.points() != Bid.MAX_POINTS || losses != 1 || !mighty || !joker
+          || main.tops() == 0) return false;
+      var entry = lines.get(side.ordinal());
+      int promoted = promotedByAce(entry);
+      if (promoted < 1 || entry.loose() != promoted + 1) return false;
+      var named = new CardFriend(entry.outside().get(0));
+      if (main.loose() > 0
+          && SuitExposure.after(main, named, main.tops() + 2).possibleSurvival() >= 1) return false;
+      var remaining = sides.stream().filter(l -> l != entry && l.loose() > 0).toList();
+      return remaining.size() == 1 && remaining.get(0).loose() == 1 && remaining.get(0).hasWater();
+    }
+
     void offer(Route route, Suit side, FriendSelection friend, StandardCard first,
         StandardCard second, boolean call) {
       if (first == null || first.equals(second) || !openings.contains(first)) {
@@ -1071,7 +1087,8 @@ final class DiscardPlanExplorer {
             && friend instanceof CardFriend target
             && target.card().equals(mighty ? Joker.INSTANCE : Rules.mighty(trump))
             && losses == allowance + 1;
-        boolean speculativeReturn = route == Route.TRUMP_RETURN || route == Route.TWO_SOURCE_ENTRY
+        boolean speculativeReturn = canTrialLastWater(route, side, bid, losses)
+            || route == Route.TRUMP_RETURN || route == Route.TWO_SOURCE_ENTRY
             || route == Route.RUFF_RECOVERY || trialOnReturn
             && (bid.points() < Bid.MAX_POINTS || namedSideConcessions == 0);
         boolean trialToss = route == Route.NO_TRUMP_TOSS && bid.points() < Bid.MAX_POINTS
