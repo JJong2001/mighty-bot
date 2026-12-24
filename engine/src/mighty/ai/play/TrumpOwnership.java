@@ -245,6 +245,19 @@ public final class TrumpOwnership {
       double weight = likelyShort(seat) ? 0.08 : seat.equals(view.context().declarer()) ? 2.0 : 1.0;
       weights.put(seat, weight * facts.locations().behavioralWeight(seat, card));
     }
+    adjustForTrumpRounds(weights);
+    // 낮은 기루 선출의 반증은 behavioralWeight에서 한 번만 반영합니다.
+    // 비주공에게는 버림패도 미확인이므로 모든 잔여 카드를 특정 자리에 강제로 배정하지 않습니다.
+    double buried = view.privateInfo() instanceof mighty.game.observation.DeclarerInfo ? 0 : 0.3;
+    double total = weights.values().stream().mapToDouble(Double::doubleValue).sum() + buried;
+    if (total == 0) {
+      return Map.of();
+    }
+    weights.replaceAll((seat, w) -> w / total);
+    return Map.copyOf(weights);
+  }
+
+  private void adjustForTrumpRounds(Map<Seat, Double> weights) {
     long rounds =
         view.context().history().stream()
             .filter(
@@ -281,15 +294,6 @@ public final class TrumpOwnership {
       boolean onlyDeclarer = weights.keySet().stream().allMatch(view.context().declarer()::equals);
       weights.computeIfPresent(view.context().declarer(), (seat, w) -> w * (onlyDeclarer ? 12 : 2));
     }
-    // 낮은 기루 선출의 반증은 behavioralWeight에서 한 번만 반영합니다.
-    // 비주공에게는 버림패도 미확인이므로 모든 잔여 카드를 특정 자리에 강제로 배정하지 않습니다.
-    double buried = view.privateInfo() instanceof mighty.game.observation.DeclarerInfo ? 0 : 0.3;
-    double total = weights.values().stream().mapToDouble(Double::doubleValue).sum() + buried;
-    if (total == 0) {
-      return Map.of();
-    }
-    weights.replaceAll((seat, w) -> w / total);
-    return Map.copyOf(weights);
   }
 
   public double expectedCount(Seat seat, PlayFacts facts) {
