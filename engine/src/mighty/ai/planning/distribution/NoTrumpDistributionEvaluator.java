@@ -112,13 +112,14 @@ public final class NoTrumpDistributionEvaluator {
   }
 
   public static int soloCeiling(NoTrumpDistribution distribution) {
+    if (distribution.samples() == 0) return 0;
     if (distribution.twentyRate() >= 0.60) {
       return 20;
     }
-    if (distribution.nineteenWins() >= SAMPLES * 0.80) {
+    if (distribution.nineteenWins() >= distribution.samples() * 0.80) {
       return 19;
     }
-    if (distribution.eighteenWins() >= SAMPLES * 0.80) {
+    if (distribution.eighteenWins() >= distribution.samples() * 0.80) {
       return 18;
     }
     return 0;

@@ -66,6 +66,7 @@ public record NoTrumpSoloPlan(StandardCard opening, double fourPointRisk) {
     var distribution = NoTrumpDistributionEvaluator.evaluateSolo(BiddingHand.from(hand), buried);
     int successes =
         contract.points() == 16 ? distribution.sixteenWins() : distribution.seventeenWins();
+    if (distribution.samples() == 0) return Optional.empty();
     double risk = 1.0 - (double) successes / distribution.samples();
     return 1 - risk >= MIN_SEVENTEEN_SUCCESS
         ? Optional.of(new NoTrumpSoloPlan(side.get(0), risk))
