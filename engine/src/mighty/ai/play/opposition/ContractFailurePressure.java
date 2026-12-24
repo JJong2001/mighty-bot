@@ -68,10 +68,7 @@ final class ContractFailurePressure {
             .allMatch(seat -> facts.teams().isAlly(seat) && facts.remainingSeats().contains(seat))
             || behind.knownVoid() && (behind.ownershipWeight() > 1 - behind.ownershipWeight()
                 || pointsBackedByOpposition(view, facts, behind.seat())))
-        .filter(behind -> facts.remainingSeats().stream().filter(seat -> !facts.teams().isAlly(seat))
-            .noneMatch(seat -> facts.cards().outsideCards().stream().anyMatch(card ->
-                Rules.strength(card, facts.conditions()) > Rules.strength(behind.card(), facts.conditions())
-                    && facts.locations().mayPlay(seat, card, facts.conditions()))));
+        .filter(behind -> safeFromOpponents(facts, behind.card()));
     if (ruff.isEmpty()) return Optional.empty();
     var projected = ruff.get().card();
     return PlaySupport.ordinary(legal, view).stream()
@@ -100,6 +97,14 @@ final class ContractFailurePressure {
         .min(Comparator.comparing((Action action) -> facts.winningActions().contains(action))
             .thenComparing(facts.resources().supportOrder()))
         .map(action -> new PlayDecision(action, "동료의 지원 점수와 내 카드 점수로 공약 실패를 즉시 확정합니다.", true));
+  }
+
+  private static boolean safeFromOpponents(PlayFacts facts, mighty.model.Card winning) {
+    int strength = Rules.strength(winning, facts.conditions());
+    return facts.remainingSeats().stream().filter(seat -> !facts.teams().isAlly(seat))
+        .noneMatch(seat -> facts.cards().outsideCards().stream().anyMatch(card ->
+            Rules.strength(card, facts.conditions()) > strength
+                && facts.locations().mayPlay(seat, card, facts.conditions())));
   }
 
   private static boolean pointsBackedByOpposition(View view, PlayFacts facts, Seat seat) {
