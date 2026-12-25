@@ -499,7 +499,8 @@ final class DiscardPlanExplorer {
       if (line.size() == 0 && line != main) {
         continue;
       }
-      var order = Comparator.comparing((StandardCard c) -> tops.contains(c))
+      var order = Comparator.comparing((StandardCard c) -> trump.matches(c.suit()))
+          .thenComparing(tops::contains)
           .thenComparing(c -> c.suit() == main.suit())
           .thenComparing(c -> line == main ? externalJoker && c.equals(Rules.gun(trump))
               : c.suit() != line.suit())
