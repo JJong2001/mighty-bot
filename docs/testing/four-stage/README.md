@@ -92,3 +92,21 @@ Invoke-MightyReview mighty.benchmark.TrumpBurialCalibration 60 replay
 Invoke-MightyReview mighty.benchmark.TrumpBurialCalibration 3 replay stress
 .\gradlew.bat :test
 ~~~
+
+## 최종 전체 회귀
+
+최종 엔진 6832182, JDK 17, Gradle 9.8.2, 기본 정책과 실전 시간 제한, 테스트 프로세스 2개, 별도 빌드 폴더로 1시간 15분 51초가 걸렸다.
+
+|버전|전체|통과|기존 실패|추가 실패|건너뜀|
+|---|---:|---:|---:|---:|---:|
+|동료 인계 acf7731|2000|1986|14|0|0|
+|중간본 51fddc4|2001|1984|14|3|0|
+|최종 6832182|2002|1988|14|0|0|
+
+최종 JUnit XML에서 실패 클래스와 표시 이름을 [인계 당시 14건](../weight-review/regression.csv)과 대조해 완전히 일치했다. 미해결 실패가 남아 Gradle 전체 판정은 FAILED다. 기존 검사를 삭제하거나 기대값을 갱신하지 않았다. 추가한 기루 보존과 미공개 패 교환 검사 두 건이 모두 통과했다.
+
+중간본의 FirstBidPolicyTest 실패는 8ffa423에서 표본 생성 순서를 고쳐 복원했다. PreparationExecutionParityTest와 TrumpInsuranceCandidateTest는 시간 제한에 따라 다른 공약이 선택된 실행이 있었다. 준비 이력 불일치는 기준 엔진에서도 별도 재현했다. 고정 표본 재검사와 최종 기본 설정에서 두 클래스 모두 통과했다. 시간 제한으로 달라지는 선택의 재현성은 별도 검토할 문제다.
+
+입찰 정책 검사 45건, 통합 대국 검사 8건, 마지막 물패 관련 4건, 야당 실패선 지원 3건 모두 통과했다. 가장 오래 걸린 단일 검사는 RuleBiddingPolicyTest의 반복 표본 비교로 약 42분 39초였다. 실행 시간은 병행 부하가 있는 단발 측정이다.
+
+남은 공동 결정은 과거 묻기 순서 해시 10건을 계속 고정할지, 변경할 수 없는 공약에서 기루와 마이티를 모두 지킬 수 없을 때 무엇을 우선할지다. 공약 판단에 관한 전략 실패를 임의로 승인하지 않았다.
