@@ -241,12 +241,16 @@ public final class RulePlayPolicy implements PlayPolicy {
     checkCancellation();
     var facts = new PlayFacts(view, reuse);
     var legal = policyCandidates(view, facts);
-    return sharedPriority(view, facts, legal)
+    var proposed = sharedPriority(view, facts, legal)
         .or(() -> preparedOpening(view, legal))
         .or(() -> NoTrumpFriendReturnRecovery.choose(view, facts, legal))
         .or(() -> openingMightyResponse(view, facts, legal))
         .or(() -> LastTrumpJokerSweep.choose(view, facts, legal))
         .orElseGet(() -> usualDecision(view, facts, legal, planOpposition));
+    // 노기루 평가 대국도 일반 탑으로 확정 승리하면 조커를 다음 회수에 남긴다.
+    return !planOpposition && view.contract().trump() == Trump.NO_TRUMP
+        && proposed.action().card() == Joker.INSTANCE
+        ? preserveSpecialControls(view, facts, legal, proposed) : proposed;
   }
 
   private static Optional<PlayDecision> designatedKingOpeningResponse(
