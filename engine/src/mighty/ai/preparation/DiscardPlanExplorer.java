@@ -228,6 +228,8 @@ final class DiscardPlanExplorer {
         continue;
       }
       var guard = TrumpDiscardGuard.from(trump, original);
+      // 고정 공약 외에는 보존 가능한 대안을 먼저 심사한다. 불가능한 경우에만 emergency로 진행한다.
+      if (guard.limit() > 0 && !nt && targetTrump == null) continue;
       var disposable = seen.stream().filter(c -> !c.equals(mighty) && c != Joker.INSTANCE).toList();
       for (var buried : discards(disposable, original, trump, sampled && !draw,
           !seen.contains(Joker.INSTANCE))) {
@@ -334,7 +336,10 @@ final class DiscardPlanExplorer {
     if (distinct.isEmpty()) return List.of(emergency(view, awarded, seen));
     if (distinct.values().stream().allMatch(c -> c.plan().publicReturn().isPresent())) {
       var fallback = emergency(view, awarded, seen);
-      distinct.put(new Actions(fallback), fallback);
+      if (fallback.plan().discarded().stream().noneMatch(c -> c instanceof StandardCard s
+          && fallback.plan().contract().trump().matches(s.suit()))) {
+        distinct.put(new Actions(fallback), fallback);
+      }
     }
     return List.copyOf(distinct.values());
   }
@@ -565,6 +570,9 @@ final class DiscardPlanExplorer {
     var trump = bid.trump();
     var mighty = Rules.mighty(trump);
     var buried = emergencyDiscard(trump, seen);
+    long lost = buried.stream().filter(c -> c instanceof StandardCard s && trump.matches(s.suit())).count();
+    if (lost > 0) java.util.logging.Logger.getLogger("mighty.ai.contract")
+        .fine("FORCED_TRUMP_DISCARD contract=" + bid + " count=" + lost);
     var kept = new ArrayList<>(seen);
     kept.removeAll(buried);
     var lines = Arrays.stream(Suit.values()).map(s -> DiscardLine.analyze(s, trump, kept, buried))

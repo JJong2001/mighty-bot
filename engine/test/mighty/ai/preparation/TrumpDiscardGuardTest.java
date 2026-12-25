@@ -11,6 +11,22 @@ import org.junit.jupiter.api.Test;
 
 class TrumpDiscardGuardTest {
   @Test
+  void evenSideWinnersCannotDisplaceRetainableTrumps() {
+    var bid = new Bid(16, Trump.CLUB);
+    var hand = CardParser.parseList("C2 C3 C4 C5 C6 C7 C8 CK SA JK DA DK HA");
+    var view = new DiscardView(new Seat(0), bid, hand);
+    var sides = Set.copyOf(CardParser.parseList("DA DK HA"));
+    assertEquals(sides, Set.copyOf(new RuleDiscardPolicy().choose(view)));
+    assertEquals(sides, Set.copyOf(DiscardPlanExplorer.emergencyDiscard(bid.trump(), hand)));
+    var explorer = new DiscardPlanExplorer();
+    for (var plans : List.of(explorer.explore(view, bid), explorer.sampledCandidates(view, bid))) {
+      assertFalse(plans.isEmpty());
+      for (var c : plans) if (c.plan().contract().trump() == Trump.CLUB)
+        assertEquals(sides, Set.copyOf(c.plan().discarded()));
+    }
+  }
+
+  @Test
   void keepsSevenSpadesAcrossOrdinaryAndSampledPlans() {
     var bid = new Bid(17, Trump.SPADE);
     var view = new DiscardView(new Seat(0), bid,

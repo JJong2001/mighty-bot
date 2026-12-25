@@ -4,12 +4,12 @@ import java.util.*;
 import mighty.game.rule.Rules;
 import mighty.model.*;
 
-/** 후보 공약의 13장 기준. 사이드의 연속 탑과 특수패는 버릴 물패로 세지 않는다. */
+/** 후보 공약의 13장 기준. 마이티와 조커를 제외한 사이드가 모자랄 때만 최소한의 기루 손실을 계산한다. */
 record TrumpDiscardGuard(Trump trump, int limit) {
   static TrumpDiscardGuard from(Trump trump, List<DiscardLine> lines) {
-    int looseSides = lines.stream().filter(line -> !trump.matches(line.suit()))
-        .mapToInt(DiscardLine::loose).sum();
-    return new TrumpDiscardGuard(trump, Math.max(0, 3 - looseSides));
+    int ordinarySides = lines.stream().filter(line -> !trump.matches(line.suit()))
+        .mapToInt(DiscardLine::size).sum();
+    return new TrumpDiscardGuard(trump, Math.max(0, 3 - ordinarySides));
   }
 
   boolean allows(List<Card> discard) {
